@@ -1,8 +1,13 @@
 @extends('layouts.app')
 @section('content')
 
-@include('pages.partials.hero')
-@include('pages.partials.clients')
+{{-- Unified Showcase Backdrop: Header + Rounded Hero Card + Client/Diliput Pills --}}
+<div class="bg-gray-100 dark:bg-[#061009]">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a] rounded-b-[2.5rem] md:rounded-b-[3.5rem] pt-24 sm:pt-28 pb-7 md:pb-10 shadow-[0_20px_60px_-15px_rgba(0,155,75,0.28)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)]">
+        @include('pages.partials.hero')
+        @include('pages.partials.clients')
+    </div>
+</div>
 @include('pages.partials.about-services')
 @include('pages.partials.map-cta')
 
