@@ -12,6 +12,7 @@
 
 <form id="settingsForm" method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" novalidate>
     @csrf @method('POST')
+    <input type="hidden" name="_active_tab" id="activeSettingTabInput" value="{{ session('active_tab', $settings->keys()->first()) }}">
 
     <div class="flex flex-col lg:flex-row gap-6 items-start">
         
@@ -58,7 +59,7 @@
                     <h3 class="text-white font-medium text-lg capitalize mb-2 relative z-10">Pengaturan {{ ucfirst($group) }}</h3>
                     <div class="mb-8 relative z-10">
                         @if($group === 'clients')
-                            <p class="text-white/40 text-sm font-light">Upload logo klien (tampil sebagai ticker berjalan, disarankan logo transparan satu warna atau PNG HD).</p>
+                            <p class="text-white/40 text-sm font-light">Upload logo klien (disarankan PNG/WebP transparan HD). Anda dapat menambah slot klien baru tanpa batas (unlimited).</p>
                         @elseif($group === 'mentions')
                             <p class="text-white/40 text-sm font-light">Logo media yang meliput HVM Digital. Gunakan logo yang jelas dan sertakan link asli artikel liputan.</p>
                         @elseif($group === 'photos')
@@ -75,12 +76,13 @@
                     </div>
 
                     @if($group === 'clients')
-                    {{-- Special layout for clients: pair logo + alt per row --}}
+                    {{-- Special layout for clients: unlimited dynamic slots --}}
                     <div class="space-y-6 relative z-10">
                         @php
                             $clientItems = $items->keyBy('key');
-                            $slots = range(1, 8);
+                            $slots = $clientSlotNumbers ?? range(1, 8);
                         @endphp
+                        <div id="clientSlotsContainer" class="space-y-6">
                         @foreach($slots as $i)
                         @php
                             $logoKey = "client_{$i}_logo";
@@ -88,9 +90,24 @@
                             $logoSetting = $clientItems->get($logoKey);
                             $altSetting  = $clientItems->get($altKey);
                         @endphp
-                        @if($logoSetting || $altSetting)
-                        <div class="bg-white/5 rounded-xl p-5 border border-white/5">
-                            <p class="text-[#9acb03] text-[10px] uppercase tracking-widest mb-4 font-semibold">Slot Klien {{ $i }}</p>
+                        <div class="bg-white/5 rounded-xl p-5 border border-white/5" data-client-slot="{{ $i }}">
+                            <div class="flex items-center justify-between gap-4 mb-4">
+                                <p class="text-[#9acb03] text-[10px] uppercase tracking-widest font-semibold">Slot Klien {{ $i }}</p>
+                                <div class="flex items-center gap-3">
+                                    @if($logoSetting?->value)
+                                    <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-300/90 hover:text-amber-200 cursor-pointer">
+                                        <input type="checkbox" name="clear_client_logos[]" value="{{ $i }}" class="rounded border-white/20 bg-[#0a1f12] text-amber-400">
+                                        Hapus Logo
+                                    </label>
+                                    @endif
+                                    @if($i > 8)
+                                    <label class="inline-flex items-center gap-1.5 text-[11px] text-red-400 hover:text-red-300 cursor-pointer">
+                                        <input type="checkbox" name="delete_client_slots[]" value="{{ $i }}" class="rounded border-white/20 bg-[#0a1f12] text-red-500">
+                                        Hapus Slot
+                                    </label>
+                                    @endif
+                                </div>
+                            </div>
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 <div>
                                     <label class="block text-white/40 text-xs font-medium mb-2.5">Logo (PNG/WebP transparan)</label>
@@ -104,15 +121,23 @@
                                            class="w-full bg-[#0a1f12] border border-white/10 text-white/50 font-light text-xs px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:bg-white/10 file:text-white/60 hover:file:bg-white/20">
                                 </div>
                                 <div>
-                                    <label class="block text-white/40 text-xs font-medium mb-2.5">Alt Text — SEO Friendly</label>
-                                    <input type="text" name="{{ $altKey }}" value="{{ $altSetting?->value }}" placeholder="Contoh: PT Mitra Jaya — Klien Website HVM Digital Surabaya"
+                                    <label class="block text-white/40 text-xs font-medium mb-2.5">Alt Text - SEO Friendly</label>
+                                    <input type="text" name="{{ $altKey }}" value="{{ $altSetting?->value }}" placeholder="Contoh: PT Mitra Jaya - Klien Website HVM Digital Surabaya"
                                            class="w-full bg-[#0a1f12] border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all">
                                     <p class="text-white/20 text-[10px] mt-2 font-light leading-relaxed">Penting untuk SEO: Masukkan nama bisnis + layanan yang dikerjakan.</p>
                                 </div>
                             </div>
                         </div>
-                        @endif
                         @endforeach
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="button" onclick="addClientSlot()"
+                                    class="inline-flex items-center gap-2 bg-[#9acb03]/15 hover:bg-[#9acb03]/25 border border-[#9acb03]/40 text-[#9acb03] text-xs font-semibold px-5 py-3 rounded-xl transition-all cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                Tambah Slot Client Baru (Unlimited)
+                            </button>
+                        </div>
                     </div>
 
                     @elseif($group === 'mentions')
@@ -339,7 +364,48 @@
             btn.classList.remove('text-white/50', 'border-transparent');
             btn.classList.add('bg-[#9acb03]/10', 'text-[#9acb03]', 'border-[#9acb03]');
         }
+
+        const tabInput = document.getElementById('activeSettingTabInput');
+        if (tabInput) tabInput.value = tabName;
     }
+
+    let nextClientSlotNumber = {{ (collect($clientSlotNumbers ?? range(1, 8))->max() ?? 8) + 1 }};
+
+    function addClientSlot() {
+        const container = document.getElementById('clientSlotsContainer');
+        if (!container) return;
+
+        const slotNum = nextClientSlotNumber++;
+        const card = document.createElement('div');
+        card.className = 'bg-white/5 rounded-xl p-5 border border-[#9acb03]/30';
+        card.setAttribute('data-client-slot', slotNum);
+        card.innerHTML = `
+            <div class="flex items-center justify-between gap-4 mb-4">
+                <p class="text-[#9acb03] text-[10px] uppercase tracking-widest font-semibold">Slot Klien ${slotNum} (Baru)</p>
+                <button type="button" onclick="this.closest('[data-client-slot]').remove()" class="text-[11px] text-red-400 hover:text-red-300 cursor-pointer">Hapus</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-white/40 text-xs font-medium mb-2.5">Logo (PNG/WebP transparan)</label>
+                    <input type="file" name="client_${slotNum}_logo" accept="image/*"
+                           class="w-full bg-[#0a1f12] border border-white/10 text-white/50 font-light text-xs px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:bg-white/10 file:text-white/60 hover:file:bg-white/20">
+                </div>
+                <div>
+                    <label class="block text-white/40 text-xs font-medium mb-2.5">Alt Text - SEO Friendly</label>
+                    <input type="text" name="client_${slotNum}_alt" value="" placeholder="Contoh: PT Mitra Jaya - Klien Website HVM Digital Surabaya"
+                           class="w-full bg-[#0a1f12] border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all">
+                    <p class="text-white/20 text-[10px] mt-2 font-light leading-relaxed">Penting untuk SEO: Masukkan nama bisnis + layanan yang dikerjakan.</p>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    }
+
+    @if(session('active_tab'))
+    document.addEventListener('DOMContentLoaded', () => {
+        openSettingTab(@json(session('active_tab')));
+    });
+    @endif
 </script>
 @endpush
 @endsection

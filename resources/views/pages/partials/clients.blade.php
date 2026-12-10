@@ -1,88 +1,100 @@
-{{-- Client Logo Ticker + Diliput Media --}}
-
-{{-- === LOGO KLIEN === --}}
+{{-- Client Logos (Left) + Diliput Media (Right) - Unified Proportional Section --}}
 @php
-// Load up to 8 client slots from settings
-$clientLogos = [];
-for ($i = 1; $i <= 8; $i++) {
-    $logo = setting("client_{$i}_logo");
-    if ($logo) {
-        $clientLogos[] = [
-            'logo' => $logo,
-            'alt'  => setting("client_{$i}_alt", "Klien HVM Digital"),
-        ];
+    // Load semua logo klien secara dinamis tanpa batas (urut nomor slot)
+    $clientLogos = [];
+    $clientRows = \App\Models\Setting::where('key', 'like', 'client_%_logo')->get();
+    foreach ($clientRows as $row) {
+        if (!empty($row->value) && preg_match('/^client_(\d+)_logo$/', $row->key, $m)) {
+            $slotNum = (int) $m[1];
+            $clientLogos[$slotNum] = [
+                'logo' => $row->value,
+                'alt'  => setting("client_{$slotNum}_alt", "Klien HVM Digital"),
+            ];
+        }
     }
-}
-// Fallback placeholder if no logos set yet
-if (empty($clientLogos)) {
-    $clientLogos = [
-        ['logo' => null, 'alt' => 'Klien HVM Digital - Jasa Website Profesional'],
-        ['logo' => null, 'alt' => 'Klien HVM Digital - Digital Marketing'],
-        ['logo' => null, 'alt' => 'Klien HVM Digital - SEO Surabaya'],
-        ['logo' => null, 'alt' => 'Klien HVM Digital - Pembuatan Website'],
-        ['logo' => null, 'alt' => 'Klien HVM Digital - Toko Online'],
-    ];
-}
+    ksort($clientLogos);
+    $clientLogos = array_values($clientLogos);
+
+    // Load semua logo media liputan secara dinamis (urut nomor slot)
+    $mentions = [];
+    $mentionRows = \App\Models\Setting::where('key', 'like', 'mention_%_logo')->get();
+    foreach ($mentionRows as $row) {
+        if (!empty($row->value) && preg_match('/^mention_(\d+)_logo$/', $row->key, $m)) {
+            $slotNum = (int) $m[1];
+            $mentions[$slotNum] = [
+                'logo' => $row->value,
+                'alt'  => setting("mention_{$slotNum}_alt", "HVM Digital Diliput Media"),
+                'link' => setting("mention_{$slotNum}_link", '#') ?: '#',
+            ];
+        }
+    }
+    ksort($mentions);
+    $mentions = array_values($mentions);
+
+    $hasClients  = count($clientLogos) > 0;
+    $hasMentions = count($mentions) > 0;
 @endphp
 
-@if(count(array_filter(array_column($clientLogos, 'logo'))) > 0)
-<section class="py-14 bg-white dark:bg-[#0a1510] border-y border-gray-200 dark:border-[#9acb03]/10 overflow-hidden"
-         aria-label="Klien Terpercaya HVM Digital">
-    <p class="text-center text-xs text-black/75 dark:text-gray-400 font-light tracking-widest uppercase mb-8">Dipercaya oleh berbagai bisnis terkemuka</p>
-    <div class="overflow-hidden">
-        <div class="ticker-track">
-            @foreach(array_merge($clientLogos, $clientLogos) as $c)
-            @if($c['logo'])
-            <div class="flex-shrink-0 mx-10 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
-                <img src="{{ get_image_url($c['logo']) }}"
-                     alt="{{ $c['alt'] }}"
-                     class="h-10 w-auto max-w-[140px] object-contain filter grayscale hover:grayscale-0 transition-all duration-300"
-                     loading="lazy"
-                     width="140" height="40">
+@if($hasClients || $hasMentions)
+<section class="py-12 md:py-16 bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:bg-none dark:bg-[#0a1510] border-y border-gray-200 dark:border-[#9acb03]/10"
+         aria-label="Klien Terpercaya dan Liputan Media HVM Digital">
+    <div class="container mx-auto px-4 lg:px-8">
+        <div class="{{ ($hasClients && $hasMentions) ? 'grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch' : 'max-w-4xl mx-auto' }}">
+
+            {{-- KIRI: KLIEN TERPERCAYA --}}
+            @if($hasClients)
+            <div class="h-full flex flex-col justify-between rounded-2xl p-6 md:p-8 bg-white dark:bg-[#0f1d15] border border-gray-200/90 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none">
+                <div class="text-center pb-5 mb-6 border-b border-gray-100 dark:border-white/10">
+                    <span class="inline-block text-[11px] font-semibold tracking-widest uppercase text-black dark:text-[#9acb03]">
+                        Dipercaya oleh Berbagai Bisnis Terkemuka
+                    </span>
+                </div>
+
+                <div class="flex-1 flex items-center justify-center">
+                    <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 w-full">
+                        @foreach($clientLogos as $c)
+                        <div class="flex items-center justify-center h-11 px-2 opacity-80 hover:opacity-100 transition-all duration-300">
+                            <img src="{{ get_image_url($c['logo']) }}"
+                                 alt="{{ $c['alt'] }}"
+                                 class="h-9 sm:h-10 w-auto max-w-[130px] object-contain filter grayscale hover:grayscale-0 transition-all duration-300"
+                                 loading="lazy"
+                                 width="130" height="40">
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
             </div>
             @endif
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
 
-{{-- === DILIPUT & DIAKUI OLEH === --}}
-@php
-// Load up to 5 media mention slots from settings
-$mentions = [];
-for ($i = 1; $i <= 5; $i++) {
-    $logo = setting("mention_{$i}_logo");
-    if ($logo) {
-        $mentions[] = [
-            'logo' => $logo,
-            'alt'  => setting("mention_{$i}_alt", "HVM Digital Diliput Media"),
-            'link' => setting("mention_{$i}_link", '#'),
-        ];
-    }
-}
-@endphp
+            {{-- KANAN: DILIPUT & DIAKUI OLEH --}}
+            @if($hasMentions)
+            <div class="h-full flex flex-col justify-between rounded-2xl p-6 md:p-8 bg-white dark:bg-[#0f1d15] border border-gray-200/90 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none">
+                <div class="text-center pb-5 mb-6 border-b border-gray-100 dark:border-white/10">
+                    <span class="inline-block text-[11px] font-semibold tracking-widest uppercase text-black dark:text-[#9acb03]">
+                        Diliput &amp; Diakui Oleh
+                    </span>
+                </div>
 
-@if(count($mentions) > 0)
-<section class="py-10 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] border-y border-white/15 dark:border-white/5" aria-label="Media yang Meliput HVM Digital">
-    <div class="container mx-auto px-4 lg:px-8">
-        <div class="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-14">
-            <p class="text-xs font-semibold text-white tracking-widest uppercase whitespace-nowrap">Diliput &amp; Diakui oleh</p>
-            <div class="flex flex-wrap items-center justify-center gap-10">
-                @foreach($mentions as $mention)
-                <a href="{{ $mention['link'] }}"
-                   target="{{ $mention['link'] !== '#' ? '_blank' : '_self' }}"
-                   rel="{{ $mention['link'] !== '#' ? 'noopener noreferrer' : '' }}"
-                   class="block opacity-80 hover:opacity-100 transition-opacity duration-300"
-                   title="{{ $mention['alt'] }}">
-                    <img src="{{ get_image_url($mention['logo']) }}"
-                         alt="{{ $mention['alt'] }}"
-                         class="h-10 w-auto max-w-[120px] object-contain"
-                         loading="lazy"
-                         width="120" height="40">
-                </a>
-                @endforeach
+                <div class="flex-1 flex items-center justify-center">
+                    <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 w-full">
+                        @foreach($mentions as $mention)
+                        <a href="{{ $mention['link'] }}"
+                           target="{{ $mention['link'] !== '#' ? '_blank' : '_self' }}"
+                           rel="{{ $mention['link'] !== '#' ? 'noopener noreferrer' : '' }}"
+                           class="flex items-center justify-center h-11 px-2 opacity-85 hover:opacity-100 hover:scale-105 transition-all duration-300"
+                           title="{{ $mention['alt'] }}">
+                            <img src="{{ get_image_url($mention['logo']) }}"
+                                 alt="{{ $mention['alt'] }}"
+                                 class="h-9 sm:h-10 w-auto max-w-[130px] object-contain"
+                                 loading="lazy"
+                                 width="130" height="40">
+                        </a>
+                        @endforeach
+                    </div>
+                </div>
             </div>
+            @endif
+
         </div>
     </div>
 </section>

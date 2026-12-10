@@ -87,10 +87,12 @@
 <section class="py-16 md:py-20 bg-white dark:bg-[#0a1510]" id="bidang-usaha">
     <div class="container mx-auto px-4 lg:px-8">
         <div class="text-center mb-12">
-            <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Untuk Semua
+            <span
+                class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Untuk
+                Semua
                 Segmen Bisnis</span>
             <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">
-                Cocok untuk <span class="text-black dark:text-[#9acb03]">Semua Bidang Usaha</span>
+                Untuk <span class="text-black dark:text-[#9acb03]">Semua Bidang</span>
                 <span class="block text-sm font-normal text-black/75 dark:text-gray-500 mt-1">di
                     {{ $cityConfig['name'] }}</span>
             </h2>
@@ -102,15 +104,15 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-4" id="industry-grid">
             @foreach($industries as $industry)
                 <div class="industry-card group flex items-start gap-3.5 p-4 md:p-5 rounded-2xl border
-                            bg-gray-50 dark:bg-[#0d1f15]
-                            border-gray-200 dark:border-[#9acb03]/10
-                            hover:border-gray-400 dark:hover:border-[#9acb03]/50 hover:shadow-lg hover:-translate-y-1
-                            transition-all duration-300 cursor-default">
+                                    bg-gray-50 dark:bg-[#0d1f15]
+                                    border-gray-200 dark:border-[#9acb03]/10
+                                    hover:border-gray-400 dark:hover:border-[#9acb03]/50 hover:shadow-lg hover:-translate-y-1
+                                    transition-all duration-300 cursor-default">
                     <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center
-                                bg-gradient-to-br from-[#009b4b] to-[#7de71e]
-                                dark:from-[#075749]/10 dark:to-[#9acb03]/15
-                                dark:group-hover:from-[#075749] dark:group-hover:to-[#0a6d58]
-                                transition-all duration-300 mt-0.5">
+                                        bg-gradient-to-br from-[#009b4b] to-[#7de71e]
+                                        dark:from-[#075749]/10 dark:to-[#9acb03]/15
+                                        dark:group-hover:from-[#075749] dark:group-hover:to-[#0a6d58]
+                                        transition-all duration-300 mt-0.5">
                         <svg style="width:18px;height:18px;flex-shrink:0;"
                             class="text-white dark:text-[#9acb03] dark:group-hover:text-white transition-colors" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -123,7 +125,8 @@
                             {{ $industry['label'] }}
                         </p>
                         <p class="text-black/70 dark:text-gray-500 text-[11px] font-light mt-0.5 leading-snug">
-                            {{ $industry['sub'] }}</p>
+                            {{ $industry['sub'] }}
+                        </p>
                     </div>
                 </div>
             @endforeach
