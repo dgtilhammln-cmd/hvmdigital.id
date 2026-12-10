@@ -65,15 +65,15 @@ for d in ~/domains/*/public_html ~/domains/* ~/public_html; do
   fi
 done
 
-for d in ~/domains/hvmdigital.id/public_html ~/domains/hvmdigital.id ~/public_html ~/domains/*hvmdigital*/public_html; do
+for d in ~/domains/hvm-digital.id/public_html ~/domains/hvm-digital.id ~/domains/hvmdigital.id/public_html ~/domains/hvmdigital.id ~/public_html ~/domains/*hvm*digital*/public_html; do
   if [ -d "`$d" ] && [ -f "`$d/artisan" ]; then
     REAL_D=`$(cd "`$d" && pwd -P)
-    if echo "`$REAL_D" | grep -qiE "/hvmdigital\.id(/|$)"; then
+    if echo "`$REAL_D" | grep -qiE "/hvm-?digital\.id(/|$)"; then
       APP_DIR="`$REAL_D"
       break
     fi
     REMOTE_URL=`$(git -C "`$d" remote get-url origin 2>/dev/null || true)
-    if [ -z "`$APP_DIR" ] && echo "`$REMOTE_URL" | grep -qi "hvmdigital"; then
+    if [ -z "`$APP_DIR" ] && echo "`$REMOTE_URL" | grep -qiE "hvm-?digital"; then
       APP_DIR="`$REAL_D"
     fi
   fi
