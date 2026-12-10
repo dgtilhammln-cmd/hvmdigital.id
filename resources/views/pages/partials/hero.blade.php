@@ -20,7 +20,7 @@
     }
 @endphp
 
-<section id="hero" class="relative pt-28 pb-12 md:pt-32 md:pb-16 overflow-hidden bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:from-[#0a1f12] dark:via-[#08180e] dark:to-[#061009] min-h-screen flex items-center"
+<section id="hero" class="relative pt-32 pb-14 md:pt-36 md:pb-16 overflow-hidden bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:from-[#0a1f12] dark:via-[#08180e] dark:to-[#061009] min-h-screen flex items-center"
          x-data="{ 
             currentSlide: 0, 
             totalSlides: {{ $hero_slides->count() }},
@@ -33,6 +33,13 @@
             }
          }">
     
+    {{-- Subtle Studio Lighting & Grid Effects (light mode) --}}
+    <div class="dark:hidden absolute -top-24 -left-24 w-[460px] h-[460px] bg-white/75 rounded-full blur-[110px] pointer-events-none"></div>
+    <div class="dark:hidden absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/4 w-[480px] h-[480px] md:w-[580px] md:h-[580px] bg-gradient-to-tr from-[#009b4b]/10 via-white/80 to-[#7de71e]/15 rounded-full blur-[110px] pointer-events-none"></div>
+    <div class="dark:hidden absolute bottom-0 left-1/3 w-[420px] h-[420px] bg-gray-400/20 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="dark:hidden absolute inset-0 opacity-65 pointer-events-none" style="background-image: linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px); background-size: 56px 56px; background-position: center;"></div>
+    <div class="dark:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white/70 to-transparent pointer-events-none"></div>
+
     {{-- Grid Background & Glow Effects (dark only) --}}
     <div class="hidden dark:block absolute top-0 right-0 w-[400px] h-[400px] md:w-[600px] md:h-[600px] bg-[#9acb03]/5 rounded-full blur-[100px] md:blur-[150px] pointer-events-none translate-x-1/3 -translate-y-1/4"></div>
     <div class="hidden dark:block absolute bottom-0 left-0 w-[400px] h-[400px] md:w-[600px] md:h-[600px] bg-[#075749]/20 rounded-full blur-[100px] md:blur-[150px] pointer-events-none -translate-x-1/3 translate-y-1/4"></div>
@@ -160,7 +167,7 @@
             @foreach($hero_slides as $index => $slide)
                 <button @click="currentSlide = {{ $index }}" aria-label="Tampilkan Slide {{ $index + 1 }}"
                         class="h-3 rounded-full transition-all duration-300"
-                        :class="currentSlide === {{ $index }} ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#9acb03] w-8' : 'bg-gray-300 dark:bg-gray-700 w-3 hover:bg-black/40 dark:hover:bg-[#075749]'">
+                        :class="currentSlide === {{ $index }} ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#9acb03] w-8' : 'bg-gray-400/75 dark:bg-gray-700 w-3 hover:bg-black/50 dark:hover:bg-[#075749]'">
                 </button>
             @endforeach
         </div>

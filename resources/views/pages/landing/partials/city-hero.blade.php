@@ -1,4 +1,9 @@
-<section class="relative min-h-[90vh] flex items-center overflow-hidden pt-20 bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative min-h-[90vh] flex items-center overflow-hidden pt-28 pb-12 md:pt-32 bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+    {{-- Light studio grid & soft glow --}}
+    <div class="dark:hidden absolute -top-24 -left-24 w-[420px] h-[420px] bg-white/75 rounded-full blur-[110px] pointer-events-none"></div>
+    <div class="dark:hidden absolute top-1/2 right-0 -translate-y-1/2 w-[480px] h-[480px] bg-gradient-to-tr from-[#009b4b]/10 via-white/80 to-[#7de71e]/12 rounded-full blur-[110px] pointer-events-none"></div>
+    <div class="dark:hidden absolute inset-0 opacity-60 pointer-events-none" style="background-image:linear-gradient(rgba(15,23,42,0.045) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,0.045) 1px,transparent 1px);background-size:52px 52px;"></div>
+
     {{-- Grid overlay (dark only) --}}
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
 

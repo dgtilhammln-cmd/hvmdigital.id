@@ -59,9 +59,9 @@
                 @endphp
                 <img src="{{ $logoUrl }}"
                      alt="{{ setting('site_name', 'HVM Digital') }}"
-                     class="h-10 md:h-11 w-auto relative z-10"
-                     width="160"
-                     height="44"
+                     class="h-7 md:h-8 w-auto relative z-10"
+                     width="130"
+                     height="32"
                      loading="eager">
             </a>
 
