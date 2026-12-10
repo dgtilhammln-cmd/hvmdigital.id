@@ -1,4 +1,4 @@
-, hjw@extends('errors.layout')
+@extends('errors.layout')
 
 @section('title', '404 — Halaman Tidak Ditemukan')
 @section('description', 'Halaman yang Anda cari tidak ditemukan. Mungkin sudah dipindahkan atau dihapus.')
