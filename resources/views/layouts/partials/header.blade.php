@@ -1,13 +1,18 @@
 {{-- resources/views/layouts/partials/header.blade.php --}}
 <header id="navbar"
-    class="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
+    class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 pointer-events-none transition-all duration-500"
     x-data="{ mobileMenu: false, scrolled: false }"
-    x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 50)">
+    x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => scrolled = window.scrollY > 50)">
 
-    {{-- Top Bar (Socials & Changing Text) --}}
-    <div class="bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/80 backdrop-blur-md text-white dark:text-white/80 transition-all duration-500 overflow-hidden"
-         :class="scrolled ? 'h-0 opacity-0 py-0 border-transparent' : 'h-10 opacity-100 py-2 border-b border-white/10 dark:border-white/5'">
-        <div class="container mx-auto px-4 lg:px-8 flex items-center justify-between h-full text-[11px] font-light tracking-wide uppercase">
+    <div class="max-w-7xl mx-auto relative pointer-events-auto">
+        {{-- Floating Capsule Header --}}
+        <div :class="scrolled ? 'shadow-[0_18px_40px_-8px_rgba(0,155,75,0.45),0_8px_20px_-6px_rgba(0,0,0,0.22)] dark:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.75)]' : 'shadow-[0_10px_28px_-6px_rgba(0,155,75,0.28)] dark:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.45)]'"
+             class="bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/95 backdrop-blur-xl border border-white/25 dark:border-white/10 rounded-full transition-all duration-500">
+
+            {{-- Top Bar (Socials & Changing Text) --}}
+            <div class="text-white dark:text-white/80 transition-all duration-500 overflow-hidden"
+                 :class="scrolled ? 'h-0 opacity-0 py-0' : 'h-9 opacity-100 py-1.5'">
+                <div class="px-7 sm:px-10 lg:px-12 flex items-center justify-between h-full text-[11px] font-light tracking-wide uppercase">
             {{-- Left: Socials --}}
             <div class="flex items-center gap-4">
                 <span class="text-white/85 dark:text-white/40 hidden sm:inline-block">FOLLOW US:</span>
@@ -38,13 +43,14 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-white dark:bg-[#9acb03] shadow-[0_0_8px_#ffffff] dark:shadow-[0_0_8px_#9acb03] animate-pulse"></span>
                 <span class="text-white dark:text-[#9acb03] font-medium" x-text="texts[index]"></span>
             </div>
-        </div>
-    </div>
+                </div>
+                <div class="mx-7 sm:mx-10 lg:mx-12 border-b border-white/20 dark:border-white/10"></div>
+            </div>
 
-    {{-- Main Navbar --}}
-    <div :class="scrolled ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/95 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.2)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.3)] py-3 border-b border-white/15 dark:border-white/5' : 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/80 backdrop-blur-md py-5 border-b border-white/15 dark:border-white/5'"
-         class="transition-all duration-500">
-        <div class="container mx-auto px-4 lg:px-8 flex items-center justify-between">
+            {{-- Main Navbar --}}
+            <div :class="scrolled ? 'py-2.5 lg:py-3' : 'py-3.5 lg:py-4'"
+                 class="transition-all duration-500">
+                <div class="px-6 sm:px-9 lg:px-12 flex items-center justify-between">
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-3 relative">
@@ -190,7 +196,7 @@
             <div class="hidden lg:flex items-center gap-3">
                 {{-- Dark mode toggle --}}
                 <button onclick="toggleTheme()" title="Toggle dark/light mode" aria-label="Ubah Tema Gelap Terang"
-                        class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all">
+                        class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all">
                     {{-- Sun icon (visible in dark mode) --}}
                     <svg class="w-4 h-4 hidden dark:block" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.166 17.834a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06l-1.59-1.591zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.166 6.166a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06L6.166 6.166z"/>
@@ -237,24 +243,25 @@
 
             {{-- Mobile: dark toggle + hamburger --}}
             <div class="lg:hidden flex items-center gap-2">
-                <button onclick="toggleTheme()" aria-label="Ubah Tema Gelap Terang" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white">
+                <button onclick="toggleTheme()" aria-label="Ubah Tema Gelap Terang" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">
                     <svg class="w-4 h-4 hidden dark:block" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.166 17.834a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06l-1.59-1.591zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.166 6.166a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06L6.166 6.166z"/></svg>
                     <svg class="w-4 h-4 block dark:hidden" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/></svg>
                 </button>
-                <button @click="mobileMenu = !mobileMenu" aria-label="Menu Navigasi Mobile" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white">
+                <button @click="mobileMenu = !mobileMenu" aria-label="Menu Navigasi Mobile" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">
                     <svg x-show="!mobileMenu" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     <svg x-show="mobileMenu" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
+                </div>
+            </div>
         </div>
-    </div>
 
-    {{-- Mobile Menu --}}
-    <div x-show="mobileMenu"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0 -translate-y-4"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         class="lg:hidden absolute top-full left-0 right-0 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0a1f12]/95 backdrop-blur-xl border-t border-white/15 dark:border-white/10 px-4 py-6 shadow-[0_20px_40px_rgba(0,0,0,0.4)]">
+        {{-- Mobile Menu --}}
+        <div x-show="mobileMenu"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 -translate-y-4"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             class="lg:hidden absolute top-full left-0 right-0 mt-2 rounded-3xl bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0a1f12]/95 backdrop-blur-xl border border-white/25 dark:border-white/10 px-5 py-6 shadow-[0_20px_40px_rgba(0,0,0,0.35)]">
         <div class="flex flex-col space-y-1">
             
             {{-- Mobile Dropdown Layanan --}}
@@ -326,6 +333,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
                     Login
                 </a>
+            </div>
             </div>
         </div>
     </div>

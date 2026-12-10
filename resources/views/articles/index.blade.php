@@ -6,15 +6,14 @@
 {{-- ═══════════════════════════════════════════════════════════════
      HERO - matches services page style exactly
 ════════════════════════════════════════════════════════════════════ --}}
-<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07]" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
 
     <div class="relative container mx-auto px-4 lg:px-8 text-center max-w-3xl">
 
         {{-- Breadcrumb --}}
-        <div class="mb-6 flex justify-center">
-        <nav class="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-gray-200/90 via-gray-100 to-gray-200/90 border border-gray-300/70 shadow-xs text-black/75 dark:bg-none dark:bg-white/5 dark:border-white/10 dark:text-white/50 text-xs font-medium flex-wrap" aria-label="Breadcrumb">
+        <nav class="flex items-center justify-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-6 flex-wrap" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             @if($activeCategory)
@@ -29,7 +28,6 @@
                 <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">Artikel & Blog</span>
             @endif
         </nav>
-        </div>
 
         <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-4">Blog & Insight</span>
 
@@ -280,7 +278,7 @@
 
                 {{-- Pagination --}}
                 @if($articles->hasPages())
-                <div class="mt-12 flex justify-center">{{ $articles->withQueryString()->links() }}</div>
+                <div class="mt-12 flex justify-center">{{ $articles->withQueryString()->links('vendor.pagination.hvm') }}</div>
                 @endif
 
                 @else

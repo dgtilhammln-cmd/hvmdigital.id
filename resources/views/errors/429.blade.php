@@ -22,13 +22,11 @@
     <div class="relative container mx-auto px-4 lg:px-8 text-center max-w-3xl">
 
         {{-- Breadcrumb --}}
-        <div class="mb-12 flex justify-center">
-        <nav class="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-gray-200/90 via-gray-100 to-gray-200/90 border border-gray-300/70 shadow-xs text-black/75 dark:bg-none dark:bg-white/5 dark:border-white/10 dark:text-white/40 text-xs font-medium" aria-label="Breadcrumb">
+        <nav class="flex items-center justify-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-12" aria-label="Breadcrumb">
             <a href="{{ url('/') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <span class="text-black font-medium dark:font-normal dark:text-[#9acb03]">Error 429</span>
         </nav>
-        </div>
 
         {{-- Big number --}}
         <div class="relative mb-6 inline-block select-none">

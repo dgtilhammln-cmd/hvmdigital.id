@@ -4,11 +4,10 @@ import collapse from '@alpinejs/collapse';
 Alpine.plugin(collapse);
 window.Alpine = Alpine;
 
-// Apply theme immediately before Alpine starts (avoid FOUC)
+// Apply theme immediately before Alpine starts (avoid FOUC; default light)
 const applyTheme = () => {
     const stored = localStorage.getItem('hvm-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (stored === 'dark' || (!stored && prefersDark)) {
+    if (stored === 'dark') {
         document.documentElement.classList.add('dark');
     } else {
         document.documentElement.classList.remove('dark');

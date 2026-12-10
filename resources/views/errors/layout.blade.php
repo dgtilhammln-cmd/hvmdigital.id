@@ -17,12 +17,11 @@
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
-    {{-- Dark mode: apply instantly to prevent flash --}}
+    {{-- Theme: default light; apply .dark only if explicitly chosen --}}
     <script>
         (function(){
             var t = localStorage.getItem('hvm-theme');
-            var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (t === 'dark' || (t === null && d)) { document.documentElement.classList.add('dark'); }
+            if (t === 'dark') { document.documentElement.classList.add('dark'); }
         })();
     </script>
 

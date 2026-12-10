@@ -19,8 +19,7 @@
     <script>
         (function(){
             var t=localStorage.getItem('hvm-theme');
-            var d=window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if(t==='dark'||(t===null&&d)){document.documentElement.classList.add('dark');}
+            if(t==='dark'){document.documentElement.classList.add('dark');}
         })();
     </script>
 

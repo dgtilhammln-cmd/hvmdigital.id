@@ -27,7 +27,7 @@ $brandColor = '#9acb03';
 @endphp
 
 {{-- HERO --}}
-<section class="relative min-h-[92vh] flex items-center overflow-hidden pt-36 bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative min-h-[92vh] flex items-center overflow-hidden pt-36 bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none"
          style="background-image:linear-gradient(rgba(154,203,3,0.4)1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4)1px,transparent 1px);background-size:48px 48px;"></div>
 
@@ -43,8 +43,7 @@ $brandColor = '#9acb03';
     {{-- Left content --}}
     <div class="relative z-10 container mx-auto px-4 lg:px-8 py-14">
         <div class="md:w-[52%]">
-            <div class="mb-6">
-            <nav class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-gray-200/90 via-gray-100 to-gray-200/90 border border-gray-300/70 shadow-xs text-black/75 dark:bg-none dark:bg-white/5 dark:border-white/10 dark:text-white/50 text-xs font-medium" aria-label="Breadcrumb">
+            <nav class="flex items-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-6" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors flex items-center gap-1">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7A1 1 0 003 11h1v6a1 1 0 001 1h4v-4h2v4h4a1 1 0 001-1v-6h1a1 1 0 00.707-1.707l-7-7z"/></svg>
                     Beranda
@@ -54,7 +53,6 @@ $brandColor = '#9acb03';
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">{{ $service->name }}</span>
             </nav>
-            </div>
 
             <div class="inline-flex items-center gap-2 border border-gray-300 bg-white dark:border-[#9acb03]/40 dark:bg-[#9acb03]/10 rounded-full px-4 py-1.5 mb-5">
                 <span class="w-2 h-2 rounded-full animate-pulse bg-[#009b4b] dark:bg-[#9acb03]"></span>

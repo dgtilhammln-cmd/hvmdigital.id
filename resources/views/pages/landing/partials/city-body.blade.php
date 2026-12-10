@@ -68,38 +68,39 @@ Menggunakan config/city-profiles.php
                             </li>
                         </ul>
 
-                        {{-- Tagline section (Header gradient in light mode, dark glassmorphism in dark mode) --}}
-                        <div
-                            class="mt-8 relative overflow-hidden rounded-3xl p-6 md:p-8 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0d1f15] border border-transparent dark:border-[#9acb03]/20 shadow-xl transition-all duration-300 hover:shadow-2xl dark:hover:border-[#9acb03]/40">
-                            {{-- Decorative glow (dark only) --}}
-                            <div
-                                class="hidden dark:block absolute -top-12 -right-12 w-32 h-32 bg-[#9acb03]/15 rounded-full blur-2xl pointer-events-none">
-                            </div>
-                            <div
-                                class="hidden dark:block absolute -bottom-12 -left-12 w-32 h-32 bg-[#075749]/20 rounded-full blur-2xl pointer-events-none">
-                            </div>
+                    </div>
 
-                            {{-- Quote Icon Header --}}
-                            <div class="relative flex items-start gap-4">
-                                <div
-                                    class="w-10 h-10 rounded-2xl bg-white/20 dark:bg-[#9acb03]/15 flex items-center justify-center shrink-0 border border-white/30 dark:border-[#9acb03]/30 shadow-inner">
-                                    <svg class="w-5 h-5 text-white dark:text-[#9acb03]" fill="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path
-                                            d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.999v10h-9.999z" />
-                                    </svg>
-                                </div>
-                                <div class="flex-1 pt-1">
+                    {{-- Tagline section (Header gradient in light mode, dark glassmorphism in dark mode) --}}
+                    <div
+                        class="mt-8 relative overflow-hidden rounded-3xl p-6 md:p-8 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0d1f15] border border-transparent dark:border-[#9acb03]/20 shadow-xl transition-all duration-300 hover:shadow-2xl dark:hover:border-[#9acb03]/40">
+                        {{-- Decorative glow (dark only) --}}
+                        <div
+                            class="hidden dark:block absolute -top-12 -right-12 w-32 h-32 bg-[#9acb03]/15 rounded-full blur-2xl pointer-events-none">
+                        </div>
+                        <div
+                            class="hidden dark:block absolute -bottom-12 -left-12 w-32 h-32 bg-[#075749]/20 rounded-full blur-2xl pointer-events-none">
+                        </div>
+
+                        {{-- Quote Icon Header --}}
+                        <div class="relative flex items-start gap-4">
+                            <div
+                                class="w-10 h-10 rounded-2xl bg-white/20 dark:bg-[#9acb03]/15 flex items-center justify-center shrink-0 border border-white/30 dark:border-[#9acb03]/30 shadow-inner">
+                                <svg class="w-5 h-5 text-white dark:text-[#9acb03]" fill="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path
+                                        d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.999v10h-9.999z" />
+                                </svg>
+                            </div>
+                            <div class="flex-1 pt-1">
+                                <p
+                                    class="!text-white font-semibold text-base md:text-lg leading-relaxed tracking-wide mb-3">
+                                    "{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], (string) ($profile['tagline'] ?? 'Kota dengan potensi bisnis digital yang terus berkembang')) }}"
+                                </p>
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-block w-4 h-0.5 bg-white/60 dark:bg-[#9acb03]/50 rounded-full"></span>
                                     <p
-                                        class="text-white font-semibold text-base md:text-lg leading-relaxed tracking-wide mb-3">
-                                        "{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], (string) ($profile['tagline'] ?? 'Kota dengan potensi bisnis digital yang terus berkembang')) }}"
-                                    </p>
-                                    <div class="flex items-center gap-2">
-                                        <span class="inline-block w-4 h-0.5 bg-white/60 dark:bg-[#9acb03]/50 rounded-full"></span>
-                                        <p
-                                            class="text-white/90 dark:text-[#9acb03]/80 text-xs font-medium uppercase tracking-wider">
-                                            Profil pasar {{ $kota }}, {{ $provinsi }}</p>
-                                    </div>
+                                        class="!text-white/90 dark:!text-[#9acb03]/80 text-xs font-medium uppercase tracking-wider">
+                                        Profil pasar {{ $kota }}, {{ $provinsi }}</p>
                                 </div>
                             </div>
                         </div>

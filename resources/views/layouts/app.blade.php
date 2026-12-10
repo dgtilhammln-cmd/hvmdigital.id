@@ -70,12 +70,11 @@
     @endif
     @endif
     
-    {{-- Dark mode: apply class instantly to prevent flash --}}
+    {{-- Theme: default light; apply .dark only if explicitly chosen --}}
     <script>
         (function(){
             var t=localStorage.getItem('hvm-theme');
-            var d=window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if(t==='dark'||(t===null&&d)){document.documentElement.classList.add('dark');}
+            if(t==='dark'){document.documentElement.classList.add('dark');}
         })();
     </script>
 

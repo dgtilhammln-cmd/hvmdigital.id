@@ -1,4 +1,4 @@
-<section class="relative min-h-[90vh] flex items-center overflow-hidden pt-20 bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative min-h-[90vh] flex items-center overflow-hidden pt-20 bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     {{-- Grid overlay (dark only) --}}
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
 
@@ -29,13 +29,11 @@
     <div class="relative z-10 container mx-auto px-4 lg:px-8 py-12 md:py-16">
         <div class="md:w-1/2 xl:w-[52%] lg:pl-6 xl:pl-10">
             {{-- Breadcrumb --}}
-            <div class="mb-6">
-            <nav class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-gray-200/90 via-gray-100 to-gray-200/90 border border-gray-300/70 shadow-xs text-black/75 dark:bg-none dark:bg-white/5 dark:border-white/10 dark:text-white/50 text-xs font-medium" aria-label="Breadcrumb">
+            <nav class="flex items-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-6" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">Jasa Website {{ $cityConfig['name'] }}</span>
             </nav>
-            </div>
 
             {{-- HQ Badge --}}
             @if(!empty($cityConfig['is_hq']))

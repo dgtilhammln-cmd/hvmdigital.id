@@ -87,8 +87,8 @@ class SitemapController extends Controller
             ],
         ];
 
-        // City landing pages - hanya Surabaya & Lamongan yang di-index
-        $priorityCities = ['surabaya', 'lamongan'];
+        // City landing pages yang di-index (Surabaya, Lamongan, Gresik, Bali/Denpasar, Sidoarjo, Solo)
+        $priorityCities = ['surabaya', 'lamongan', 'gresik', 'denpasar', 'sidoarjo', 'solo'];
         foreach ($priorityCities as $cityKey) {
             $cityConfig = $cities[$cityKey] ?? null;
             if (!$cityConfig) continue;

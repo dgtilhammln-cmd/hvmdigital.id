@@ -2,18 +2,16 @@
 @section('content')
 
 {{-- HERO --}}
-<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none"
          style="background-image:linear-gradient(rgba(154,203,3,0.4)1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4)1px,transparent 1px);background-size:48px 48px;"></div>
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
     <div class="relative z-10 container mx-auto px-4 lg:px-8 text-center max-w-3xl">
-        <div class="mb-6 flex justify-center">
-        <nav class="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-gray-200/90 via-gray-100 to-gray-200/90 border border-gray-300/70 shadow-xs text-black/75 dark:bg-none dark:bg-white/5 dark:border-white/10 dark:text-white/50 text-xs font-medium" aria-label="Breadcrumb">
+        <nav class="flex items-center justify-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-6" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">Portfolio</span>
         </nav>
-        </div>
         <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-4">Hasil Nyata</span>
         <h1 class="text-3xl md:text-5xl font-bold text-black dark:text-white mb-4 leading-tight">
             Portfolio HVM Digital
@@ -134,7 +132,7 @@
         {{-- Pagination --}}
         @if($portfolios->hasPages())
         <div class="mt-10 flex justify-center">
-            {{ $portfolios->links() }}
+            {{ $portfolios->withQueryString()->links('vendor.pagination.hvm') }}
         </div>
         @endif
 
