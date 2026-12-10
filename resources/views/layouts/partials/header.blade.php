@@ -5,27 +5,27 @@
     x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 50)">
 
     {{-- Top Bar (Socials & Changing Text) --}}
-    <div class="bg-[#075749]/90 dark:bg-[#061009]/80 backdrop-blur-md text-white/80 transition-all duration-500 overflow-hidden"
-         :class="scrolled ? 'h-0 opacity-0 py-0 border-transparent' : 'h-10 opacity-100 py-2 border-b border-white/5'">
+    <div class="bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/80 backdrop-blur-md text-white dark:text-white/80 transition-all duration-500 overflow-hidden"
+         :class="scrolled ? 'h-0 opacity-0 py-0 border-transparent' : 'h-10 opacity-100 py-2 border-b border-white/10 dark:border-white/5'">
         <div class="container mx-auto px-4 lg:px-8 flex items-center justify-between h-full text-[11px] font-light tracking-wide uppercase">
             {{-- Left: Socials --}}
             <div class="flex items-center gap-4">
-                <span class="text-white/40 hidden sm:inline-block">FOLLOW US:</span>
+                <span class="text-white/85 dark:text-white/40 hidden sm:inline-block">FOLLOW US:</span>
                 <div class="flex items-center gap-4">
                     {{-- Instagram --}}
-                    <a href="https://www.instagram.com/hvmdigital.id" target="_blank" class="hover:text-[#9acb03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5" title="Instagram" aria-label="Instagram HVM Digital">
+                    <a href="https://www.instagram.com/hvmdigital.id" target="_blank" class="hover:text-white dark:hover:text-[#9acb03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5" title="Instagram" aria-label="Instagram HVM Digital">
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
                     </a>
                     {{-- TikTok --}}
-                    <a href="https://www.tiktok.com/@hvmdigital.id" target="_blank" class="hover:text-[#9acb03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5" title="TikTok" aria-label="TikTok HVM Digital">
+                    <a href="https://www.tiktok.com/@hvmdigital.id" target="_blank" class="hover:text-white dark:hover:text-[#9acb03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5" title="TikTok" aria-label="TikTok HVM Digital">
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 2.22-1.15 4.41-2.9 5.6-1.45 1-3.28 1.43-5.06 1.19-2.06-.28-3.95-1.55-4.88-3.41-.83-1.66-1.04-3.65-.49-5.43.51-1.65 1.7-3.08 3.25-3.83 1.09-.54 2.33-.74 3.55-.66v4.06c-.66-.02-1.34.05-1.95.34-.84.41-1.5 1.19-1.68 2.13-.19.98.05 2.05.69 2.8.69.81 1.8 1.25 2.87 1.16 1.06-.09 2.04-.68 2.58-1.59.45-.75.64-1.63.66-2.52.06-5.83.02-11.66.02-17.5h.28z"/></svg>
                     </a>
                     {{-- LinkedIn --}}
-                    <a href="https://www.linkedin.com/company/hvm-digital-id" target="_blank" class="hover:text-[#9acb03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5" title="LinkedIn" aria-label="LinkedIn HVM Digital">
+                    <a href="https://www.linkedin.com/company/hvm-digital-id" target="_blank" class="hover:text-white dark:hover:text-[#9acb03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5" title="LinkedIn" aria-label="LinkedIn HVM Digital">
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
                     </a>
                     {{-- Threads --}}
-                    <a href="https://www.threads.net/@hvmdigital" target="_blank" class="hover:text-[#9acb03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5" title="Threads" aria-label="Threads HVM Digital">
+                    <a href="https://www.threads.net/@hvmdigital" target="_blank" class="hover:text-white dark:hover:text-[#9acb03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5" title="Threads" aria-label="Threads HVM Digital">
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M14.545 11.238l-2.05-1.572a.853.853 0 00-.737-.17c-.453.076-.84.453-.941.895-.121.536.027 1.096.402 1.498.423.454.992.656 1.614.542l1.712-.315zm.603 2.628c-.689.691-1.68 1.132-2.73 1.132-2.032 0-3.684-1.64-3.684-3.655 0-2.016 1.652-3.656 3.684-3.656 1.036 0 2.012.43 2.695 1.104l1.192-1.391a5.413 5.413 0 00-3.887-1.542c-3.036 0-5.503 2.45-5.503 5.485 0 3.033 2.467 5.483 5.503 5.483 1.487 0 2.871-.592 3.896-1.579zm6.657-1.874V12c0-5.46-4.463-9.923-9.923-9.923C6.42 2.077 1.958 6.54 1.958 12S6.42 21.923 11.882 21.923c1.773 0 3.498-.485 5.01-1.4l-1.042-1.442a8.03 8.03 0 01-3.968.966c-4.425 0-8.02-3.596-8.02-8.047 0-4.453 3.595-8.048 8.02-8.048 4.424 0 8.018 3.595 8.018 8.048v.01c0 1.576-1.282 2.858-2.858 2.858H16.89c-.664 0-1.286-.25-1.765-.694a5.378 5.378 0 01-2.98.922c-2.453 0-4.45-1.996-4.45-4.45 0-2.454 1.997-4.451 4.45-4.451 1.832 0 3.46 1.133 4.137 2.793h.755c0-.623.504-1.127 1.127-1.127.622 0 1.126.504 1.126 1.127v.757c0 2.502 2.036 4.538 4.538 4.538 2.501 0 4.537-2.036 4.537-4.538 0-.003 0-.007 0-.01z"/></svg>
                     </a>
                 </div>
@@ -35,14 +35,14 @@
             <div class="hidden md:flex items-center gap-2" 
                  x-data="{ texts: ['UMKM Go Digital', 'Upgrade Your System', 'Meroket With HVM'], index: 0 }" 
                  x-init="setInterval(() => { index = (index + 1) % texts.length }, 3000)">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#9acb03] shadow-[0_0_8px_#9acb03] animate-pulse"></span>
-                <span class="text-[#9acb03] font-medium" x-text="texts[index]"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white dark:bg-[#9acb03] shadow-[0_0_8px_#ffffff] dark:shadow-[0_0_8px_#9acb03] animate-pulse"></span>
+                <span class="text-white dark:text-[#9acb03] font-medium" x-text="texts[index]"></span>
             </div>
         </div>
     </div>
 
     {{-- Main Navbar --}}
-    <div :class="scrolled ? 'bg-[#075749]/95 dark:bg-[#061009]/95 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.3)] py-3 border-b border-white/5' : 'bg-[#075749]/90 dark:bg-[#061009]/80 backdrop-blur-md py-5 border-b border-white/5'"
+    <div :class="scrolled ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/95 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.2)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.3)] py-3 border-b border-white/15 dark:border-white/5' : 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/80 backdrop-blur-md py-5 border-b border-white/15 dark:border-white/5'"
          class="transition-all duration-500">
         <div class="container mx-auto px-4 lg:px-8 flex items-center justify-between">
 
@@ -86,10 +86,10 @@
 
                 {{-- Dropdown Layanan --}}
                 <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                    <a href="{{ route('services') }}" class="relative text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors flex items-center gap-1 py-2 {{ request()->routeIs('services*') ? 'text-[#9acb03]' : '' }}">
+                    <a href="{{ route('services') }}" class="relative text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors flex items-center gap-1 py-2 {{ request()->routeIs('services*') ? 'text-white dark:text-[#9acb03] font-medium' : '' }}">
                         Layanan
-                        <svg class="w-4 h-4 transition-transform duration-300" :class="open ? 'rotate-180 text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        <span class="absolute bottom-0 left-0 h-0.5 bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('services*') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
+                        <svg class="w-4 h-4 transition-transform duration-300" :class="open ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('services*') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                     </a>
                     
                     {{-- Dropdown Menu Layanan (Compact Mega Menu) --}}
@@ -108,15 +108,15 @@
 
                          <div class="grid grid-cols-2 gap-1.5">
                              @foreach($headerServices as $svc)
-                             <a href="{{ route('services.show', $svc) }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
-                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-[#075749] dark:text-[#9acb03] bg-gradient-to-br from-[#075749]/10 to-[#9acb03]/15 group-hover:from-[#075749] group-hover:to-[#9acb03] dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 group-hover:text-white transition-all shadow-2xs group-hover:shadow-sm">
+                             <a href="{{ route('services.show', $svc) }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors group">
+                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-white dark:text-[#9acb03] bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15 dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 transition-all shadow-2xs group-hover:shadow-sm">
                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          {!! $serviceIcons[$svc->icon ?? 'default'] ?? $serviceIcons['default'] !!}
                                      </svg>
                                  </div>
                                  <div class="flex-1 min-w-0">
-                                     <h4 class="font-bold text-[#0a1f12] dark:text-white text-xs group-hover:text-[#075749] dark:group-hover:text-[#9acb03] transition-colors mb-0.5 truncate">{{ $svc->name }}</h4>
-                                     <p class="text-[11px] text-gray-500 dark:text-white/50 truncate font-light">{{ $svc->short_description }}</p>
+                                     <h4 class="font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">{{ $svc->name }}</h4>
+                                     <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">{{ $svc->short_description }}</p>
                                  </div>
                              </a>
                              @endforeach
@@ -124,18 +124,18 @@
                          
                          {{-- Bottom bar CTA inside dropdown --}}
                          <div class="mt-3 pt-3 border-t border-gray-100 dark:border-white/10 flex justify-between items-center px-2">
-                            <p class="text-[11px] text-gray-500 dark:text-white/50 font-light">Tidak menemukan yang Anda butuhkan?</p>
-                            <a href="{{ wa_link('Halo HVM Digital, saya butuh layanan custom') }}" target="_blank" class="text-[#075749] dark:text-[#9acb03] text-[11px] font-semibold hover:underline flex items-center gap-1">Konsultasi Kustom <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></a>
+                            <p class="text-[11px] text-black/75 dark:text-white/50 font-light">Tidak menemukan yang Anda butuhkan?</p>
+                            <a href="{{ wa_link('Halo HVM Digital, saya butuh layanan custom') }}" target="_blank" class="text-black dark:text-[#9acb03] text-[11px] font-semibold hover:underline flex items-center gap-1">Konsultasi Kustom <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></a>
                          </div>
                     </div>
                 </div>
 
                 {{-- Dropdown Trigger Aktifitas --}}
                 <div x-data="{ openAktifitas: false }" @mouseenter="openAktifitas = true" @mouseleave="openAktifitas = false" class="relative group">
-                    <button class="flex items-center gap-1 text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors py-2">
+                    <button class="flex items-center gap-1 text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors py-2">
                         Aktifitas
                         <svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        <span class="absolute bottom-0 left-0 h-0.5 bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('career*') || request()->routeIs('internship*') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
+                        <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('career*') || request()->routeIs('internship*') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                     </button>
                     
                     {{-- Dropdown Menu Aktifitas (Compact Single Column) --}}
@@ -152,22 +152,22 @@
                          <div class="absolute -top-5 left-0 right-0 h-5 bg-transparent"></div>
 
                          <div class="flex flex-col gap-1">
-                             <a href="{{ route('career.index') }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
-                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-[#075749] dark:text-[#9acb03] bg-gradient-to-br from-[#075749]/10 to-[#9acb03]/15 group-hover:from-[#075749] group-hover:to-[#9acb03] dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 group-hover:text-white transition-all shadow-2xs group-hover:shadow-sm">
+                             <a href="{{ route('career.index') }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors group">
+                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-white dark:text-[#9acb03] bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15 dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 transition-all shadow-2xs group-hover:shadow-sm">
                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                  </div>
                                  <div class="flex-1 min-w-0">
-                                     <h4 class="font-bold text-[#0a1f12] dark:text-white text-xs group-hover:text-[#075749] dark:group-hover:text-[#9acb03] transition-colors mb-0.5 truncate">Karir</h4>
-                                     <p class="text-[11px] text-gray-500 dark:text-white/50 truncate font-light">Bergabung bersama tim inti HVM.</p>
+                                     <h4 class="font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Karir</h4>
+                                     <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">Bergabung bersama tim inti HVM.</p>
                                  </div>
                              </a>
-                             <a href="{{ route('internship.index') }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
-                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-[#075749] dark:text-[#9acb03] bg-gradient-to-br from-[#075749]/10 to-[#9acb03]/15 group-hover:from-[#075749] group-hover:to-[#9acb03] dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 group-hover:text-white transition-all shadow-2xs group-hover:shadow-sm">
+                             <a href="{{ route('internship.index') }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors group">
+                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-white dark:text-[#9acb03] bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15 dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 transition-all shadow-2xs group-hover:shadow-sm">
                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                                  </div>
                                  <div class="flex-1 min-w-0">
-                                     <h4 class="font-bold text-[#0a1f12] dark:text-white text-xs group-hover:text-[#075749] dark:group-hover:text-[#9acb03] transition-colors mb-0.5 truncate">Internship</h4>
-                                     <p class="text-[11px] text-gray-500 dark:text-white/50 truncate font-light">Program magang bersertifikat.</p>
+                                     <h4 class="font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Internship</h4>
+                                     <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">Program magang bersertifikat.</p>
                                  </div>
                              </a>
                          </div>
@@ -175,14 +175,14 @@
                 </div>
 
                 {{-- Sisa Menu --}}
-                <a href="{{ route('portfolio') }}" class="relative text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors group py-2 {{ request()->routeIs('portfolio') ? 'text-white' : '' }}">
-                    Portfolio <span class="absolute bottom-0 left-0 h-0.5 bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('portfolio') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
+                <a href="{{ route('portfolio') }}" class="relative text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors group py-2 {{ request()->routeIs('portfolio') ? 'text-white font-medium' : '' }}">
+                    Portfolio <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('portfolio') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                 </a>
-                <a href="{{ route('articles') }}" class="relative text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors group py-2 {{ request()->routeIs('articles') ? 'text-white' : '' }}">
-                    Artikel <span class="absolute bottom-0 left-0 h-0.5 bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('articles') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
+                <a href="{{ route('articles') }}" class="relative text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors group py-2 {{ request()->routeIs('articles') ? 'text-white font-medium' : '' }}">
+                    Artikel <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('articles') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                 </a>
-                <a href="{{ route('contact') }}" class="relative text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors group py-2 {{ request()->routeIs('contact') ? 'text-white' : '' }}">
-                    Kontak <span class="absolute bottom-0 left-0 h-0.5 bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('contact') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
+                <a href="{{ route('contact') }}" class="relative text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors group py-2 {{ request()->routeIs('contact') ? 'text-white font-medium' : '' }}">
+                    Kontak <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('contact') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                 </a>
             </nav>
 
@@ -203,7 +203,7 @@
 
                 {{-- Actions Dropdown --}}
                 <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                    <button class="relative wa-btn flex items-center gap-2 bg-gradient-to-r from-[#075749] to-[#9acb03] text-white font-semibold text-sm px-6 py-2.5 rounded-full hover:scale-105 transition-all duration-300 shadow-[0_4px_15px_rgba(154,203,3,0.3)] hover:shadow-[0_8px_25px_rgba(154,203,3,0.5)]">
+                    <button class="relative wa-btn flex items-center gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-6 py-2.5 rounded-full hover:scale-105 transition-all duration-300 shadow-[0_4px_15px_rgba(0,155,75,0.3)] hover:shadow-[0_8px_25px_rgba(125,231,30,0.45)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] dark:hover:shadow-[0_8px_25px_rgba(154,203,3,0.5)] border border-white/25 dark:border-transparent">
                         <div class="absolute inset-0 bg-white/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                         <svg class="w-4 h-4 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                         <span class="relative z-10">Actions</span>
@@ -219,15 +219,15 @@
                          x-transition:leave-start="opacity-100 translate-y-0"
                          x-transition:leave-end="opacity-0 translate-y-2"
                          class="absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-[#0a1f12] shadow-xl border border-gray-100 dark:border-white/10 overflow-hidden py-2 z-50">
-                        <a href="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" target="_blank" onclick="trackWaClick('navbar')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-white hover:bg-[#f0fdf4] dark:hover:bg-[#075749]/50 hover:text-[#075749] dark:hover:text-[#9acb03] transition-colors">
+                        <a href="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" target="_blank" onclick="trackWaClick('navbar')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                             Konsultasi
                         </a>
-                        <a href="{{ route('register') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-white hover:bg-[#f0fdf4] dark:hover:bg-[#075749]/50 hover:text-[#075749] dark:hover:text-[#9acb03] transition-colors">
+                        <a href="{{ route('register') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                             Register
                         </a>
-                        <a href="{{ route('login') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-white hover:bg-[#f0fdf4] dark:hover:bg-[#075749]/50 hover:text-[#075749] dark:hover:text-[#9acb03] transition-colors">
+                        <a href="{{ route('login') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
                             Login
                         </a>
@@ -254,23 +254,23 @@
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0 -translate-y-4"
          x-transition:enter-end="opacity-100 translate-y-0"
-         class="lg:hidden absolute top-full left-0 right-0 bg-[#075749]/95 dark:bg-[#0a1f12]/95 backdrop-blur-xl border-t border-white/10 px-4 py-6 shadow-[0_20px_40px_rgba(0,0,0,0.5)]">
+         class="lg:hidden absolute top-full left-0 right-0 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0a1f12]/95 backdrop-blur-xl border-t border-white/15 dark:border-white/10 px-4 py-6 shadow-[0_20px_40px_rgba(0,0,0,0.4)]">
         <div class="flex flex-col space-y-1">
             
             {{-- Mobile Dropdown Layanan --}}
-            <div x-data="{ openMobile: false }" class="border-b border-white/5">
-                <button @click="openMobile = !openMobile" class="flex items-center justify-between w-full text-left text-white/80 hover:text-[#9acb03] py-3 text-sm font-light transition-colors">
+            <div x-data="{ openMobile: false }" class="border-b border-white/15 dark:border-white/5">
+                <button @click="openMobile = !openMobile" class="flex items-center justify-between w-full text-left text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light transition-colors">
                     Layanan
-                    <svg class="w-4 h-4 transition-transform duration-300" :class="openMobile ? 'rotate-180 text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    <svg class="w-4 h-4 transition-transform duration-300" :class="openMobile ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
                 <div x-show="openMobile" x-collapse class="pl-4 pb-2 space-y-2">
-                    <a href="{{ route('services') }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/80 hover:text-white transition-colors group border-b border-white/5 mb-2 pb-3">
+                    <a href="{{ route('services') }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/95 dark:text-white/80 hover:text-white transition-colors group border-b border-white/15 dark:border-white/5 mb-2 pb-3">
                         <span class="text-sm font-medium">Lihat Semua Layanan</span>
-                        <svg class="w-4 h-4 text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <svg class="w-4 h-4 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
                     @foreach($headerServices as $svc)
-                    <a href="{{ route('services.show', $svc) }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/60 hover:text-white transition-colors group">
-                        <div class="w-6 h-6 rounded flex items-center justify-center text-white bg-gradient-to-r from-[#075749]/40 to-[#9acb03]/40 group-hover:from-[#075749] group-hover:to-[#9acb03] transition-colors">
+                    <a href="{{ route('services.show', $svc) }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/90 dark:text-white/60 hover:text-white transition-colors group">
+                        <div class="w-6 h-6 rounded flex items-center justify-center text-white bg-white/20 dark:bg-gradient-to-r dark:from-[#075749]/40 dark:to-[#9acb03]/40 dark:group-hover:from-[#075749] dark:group-hover:to-[#9acb03] transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 {!! $serviceIcons[$svc->icon ?? 'default'] ?? $serviceIcons['default'] !!}
                             </svg>
@@ -282,20 +282,20 @@
             </div>
 
             {{-- Mobile Dropdown Aktifitas --}}
-            <div x-data="{ openMobileAktifitas: false }" class="border-b border-white/5">
-                <button @click="openMobileAktifitas = !openMobileAktifitas" class="flex items-center justify-between w-full text-left text-white/80 hover:text-[#9acb03] py-3 text-sm font-light transition-colors">
+            <div x-data="{ openMobileAktifitas: false }" class="border-b border-white/15 dark:border-white/5">
+                <button @click="openMobileAktifitas = !openMobileAktifitas" class="flex items-center justify-between w-full text-left text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light transition-colors">
                     Aktifitas
-                    <svg class="w-4 h-4 transition-transform duration-300" :class="openMobileAktifitas ? 'rotate-180 text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    <svg class="w-4 h-4 transition-transform duration-300" :class="openMobileAktifitas ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
                 <div x-show="openMobileAktifitas" x-collapse class="pl-4 pb-2 space-y-2">
-                    <a href="{{ route('career.index') }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/60 hover:text-white transition-colors group">
-                        <div class="w-6 h-6 rounded flex items-center justify-center text-white bg-gradient-to-r from-[#075749]/40 to-[#9acb03]/40 group-hover:from-[#075749] group-hover:to-[#9acb03] transition-colors">
+                    <a href="{{ route('career.index') }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/90 dark:text-white/60 hover:text-white transition-colors group">
+                        <div class="w-6 h-6 rounded flex items-center justify-center text-white bg-white/20 dark:bg-gradient-to-r dark:from-[#075749]/40 dark:to-[#9acb03]/40 dark:group-hover:from-[#075749] dark:group-hover:to-[#9acb03] transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                         </div>
                         <span class="text-sm font-light">Karir</span>
                     </a>
-                    <a href="{{ route('internship.index') }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/60 hover:text-white transition-colors group">
-                        <div class="w-6 h-6 rounded flex items-center justify-center text-white bg-gradient-to-r from-[#075749]/40 to-[#9acb03]/40 group-hover:from-[#075749] group-hover:to-[#9acb03] transition-colors">
+                    <a href="{{ route('internship.index') }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/90 dark:text-white/60 hover:text-white transition-colors group">
+                        <div class="w-6 h-6 rounded flex items-center justify-center text-white bg-white/20 dark:bg-gradient-to-r dark:from-[#075749]/40 dark:to-[#9acb03]/40 dark:group-hover:from-[#075749] dark:group-hover:to-[#9acb03] transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                         </div>
                         <span class="text-sm font-light">Internship</span>
@@ -303,12 +303,12 @@
                 </div>
             </div>
 
-            <a href="{{ route('portfolio') }}" @click="mobileMenu=false" class="block text-white/80 hover:text-[#9acb03] py-3 text-sm font-light border-b border-white/5 transition-colors">Portfolio</a>
-            <a href="{{ route('articles') }}" @click="mobileMenu=false" class="block text-white/80 hover:text-[#9acb03] py-3 text-sm font-light border-b border-white/5 transition-colors">Artikel</a>
-            <a href="{{ route('contact') }}" @click="mobileMenu=false" class="block text-white/80 hover:text-[#9acb03] py-3 text-sm font-light border-b border-white/5 transition-colors">Kontak</a>
+            <a href="{{ route('portfolio') }}" @click="mobileMenu=false" class="block text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light border-b border-white/15 dark:border-white/5 transition-colors">Portfolio</a>
+            <a href="{{ route('articles') }}" @click="mobileMenu=false" class="block text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light border-b border-white/15 dark:border-white/5 transition-colors">Artikel</a>
+            <a href="{{ route('contact') }}" @click="mobileMenu=false" class="block text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light border-b border-white/15 dark:border-white/5 transition-colors">Kontak</a>
         </div>
         <div x-data="{ openMobileActions: false }" class="mt-6">
-            <button @click="openMobileActions = !openMobileActions" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#075749] to-[#9acb03] text-white font-semibold text-sm px-5 py-3.5 rounded-xl shadow-[0_4px_15px_rgba(154,203,3,0.3)]">
+            <button @click="openMobileActions = !openMobileActions" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-5 py-3.5 rounded-xl shadow-[0_4px_15px_rgba(0,155,75,0.3)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] border border-white/25 dark:border-transparent">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 <span>Actions</span>
                 <svg class="w-4 h-4 transition-transform duration-300" :class="openMobileActions ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>

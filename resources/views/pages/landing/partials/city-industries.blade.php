@@ -87,14 +87,14 @@
 <section class="py-16 md:py-20 bg-white dark:bg-[#0a1510]" id="bidang-usaha">
     <div class="container mx-auto px-4 lg:px-8">
         <div class="text-center mb-12">
-            <span class="inline-block text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Untuk Semua
+            <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Untuk Semua
                 Segmen Bisnis</span>
-            <h2 class="text-2xl md:text-3xl font-bold text-[#0a1f12] dark:text-white mb-3">
-                Cocok untuk <span class="text-[#075749] dark:text-[#9acb03]">Semua Bidang Usaha</span>
-                <span class="block text-sm font-normal text-gray-400 dark:text-gray-500 mt-1">di
+            <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">
+                Cocok untuk <span class="text-black dark:text-[#9acb03]">Semua Bidang Usaha</span>
+                <span class="block text-sm font-normal text-black/75 dark:text-gray-500 mt-1">di
                     {{ $cityConfig['name'] }}</span>
             </h2>
-            <p class="text-gray-500 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">
+            <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">
                 Dari UMKM hingga korporat — HVM Digital punya solusi website yang tepat untuk setiap jenis bisnis.
             </p>
         </div>
@@ -102,26 +102,27 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-4" id="industry-grid">
             @foreach($industries as $industry)
                 <div class="industry-card group flex items-start gap-3.5 p-4 md:p-5 rounded-2xl border
-                            bg-[#f8fdfb] dark:bg-[#0d1f15]
-                            border-[#075749]/10 dark:border-[#9acb03]/10
-                            hover:border-[#9acb03]/50 hover:shadow-lg hover:-translate-y-1
+                            bg-gray-50 dark:bg-[#0d1f15]
+                            border-gray-200 dark:border-[#9acb03]/10
+                            hover:border-gray-400 dark:hover:border-[#9acb03]/50 hover:shadow-lg hover:-translate-y-1
                             transition-all duration-300 cursor-default">
                     <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center
-                                bg-gradient-to-br from-[#075749]/10 to-[#9acb03]/15
-                                group-hover:from-[#075749] group-hover:to-[#0a6d58]
+                                bg-gradient-to-br from-[#009b4b] to-[#7de71e]
+                                dark:from-[#075749]/10 dark:to-[#9acb03]/15
+                                dark:group-hover:from-[#075749] dark:group-hover:to-[#0a6d58]
                                 transition-all duration-300 mt-0.5">
                         <svg style="width:18px;height:18px;flex-shrink:0;"
-                            class="text-[#075749] dark:text-[#9acb03] group-hover:text-white transition-colors" fill="none"
+                            class="text-white dark:text-[#9acb03] dark:group-hover:text-white transition-colors" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
                             {!! $industry['icon'] !!}
                         </svg>
                     </div>
                     <div class="min-w-0 flex-1">
                         <p
-                            class="font-semibold text-[#0a1f12] dark:text-white text-sm leading-snug group-hover:text-[#075749] dark:group-hover:text-[#9acb03] transition-colors">
+                            class="font-semibold text-black dark:text-white text-sm leading-snug dark:group-hover:text-[#9acb03] transition-colors">
                             {{ $industry['label'] }}
                         </p>
-                        <p class="text-gray-400 dark:text-gray-500 text-[11px] font-light mt-0.5 leading-snug">
+                        <p class="text-black/70 dark:text-gray-500 text-[11px] font-light mt-0.5 leading-snug">
                             {{ $industry['sub'] }}</p>
                     </div>
                 </div>
@@ -129,14 +130,16 @@
         </div>
 
         <div class="text-center mt-10">
-            <p class="text-gray-400 dark:text-gray-500 text-sm mb-4">Tidak menemukan bidang usaha Anda? Kami tetap bisa
+            <p class="text-black/75 dark:text-gray-500 text-sm mb-4">Tidak menemukan bidang usaha Anda? Kami tetap bisa
                 membantu.</p>
             <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi website untuk bisnis saya di ' . $cityConfig['name']) }}"
                 target="_blank" rel="noopener" class="wa-btn inline-flex items-center gap-2.5 text-sm font-semibold
-                      text-[#075749] dark:text-[#9acb03]
-                      border border-[#075749]/30 dark:border-[#9acb03]/30
+                      text-white
+                      bg-gradient-to-r from-[#009b4b] to-[#7de71e]
+                      dark:bg-none dark:text-[#9acb03]
+                      border border-transparent dark:border-[#9acb03]/30
                       px-7 py-3.5 rounded-full
-                      hover:bg-[#075749] hover:text-white hover:border-[#075749]
+                      hover:scale-105 hover:shadow-lg
                       dark:hover:bg-[#9acb03] dark:hover:text-[#053d33]
                       transition-all duration-300">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">

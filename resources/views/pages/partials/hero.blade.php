@@ -20,7 +20,7 @@
     }
 @endphp
 
-<section id="hero" class="relative pt-28 pb-12 md:pt-32 md:pb-16 overflow-hidden bg-gradient-to-b from-[#f8fdfa] to-white dark:from-[#0a1f12] dark:to-[#061009] min-h-screen flex items-center"
+<section id="hero" class="relative pt-28 pb-12 md:pt-32 md:pb-16 overflow-hidden bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:from-[#0a1f12] dark:to-[#061009] min-h-screen flex items-center"
          x-data="{ 
             currentSlide: 0, 
             totalSlides: {{ $hero_slides->count() }},
@@ -33,10 +33,10 @@
             }
          }">
     
-    {{-- Grid Background & Glow Effects --}}
-    <div class="absolute top-0 right-0 w-[400px] h-[400px] md:w-[600px] md:h-[600px] bg-[#9acb03]/10 dark:bg-[#9acb03]/5 rounded-full blur-[100px] md:blur-[150px] pointer-events-none translate-x-1/3 -translate-y-1/4"></div>
-    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] md:w-[600px] md:h-[600px] bg-[#075749]/5 dark:bg-[#075749]/20 rounded-full blur-[100px] md:blur-[150px] pointer-events-none -translate-x-1/3 translate-y-1/4"></div>
-    <div class="absolute inset-0 opacity-40 dark:opacity-20 pointer-events-none" style="background-image: linear-gradient(rgba(154,203,3,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(154,203,3,0.1) 1px, transparent 1px); background-size: 60px 60px; background-position: center;"></div>
+    {{-- Grid Background & Glow Effects (dark only) --}}
+    <div class="hidden dark:block absolute top-0 right-0 w-[400px] h-[400px] md:w-[600px] md:h-[600px] bg-[#9acb03]/5 rounded-full blur-[100px] md:blur-[150px] pointer-events-none translate-x-1/3 -translate-y-1/4"></div>
+    <div class="hidden dark:block absolute bottom-0 left-0 w-[400px] h-[400px] md:w-[600px] md:h-[600px] bg-[#075749]/20 rounded-full blur-[100px] md:blur-[150px] pointer-events-none -translate-x-1/3 translate-y-1/4"></div>
+    <div class="hidden dark:block absolute inset-0 opacity-20 pointer-events-none" style="background-image: linear-gradient(rgba(154,203,3,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(154,203,3,0.1) 1px, transparent 1px); background-size: 60px 60px; background-position: center;"></div>
     
     <div class="relative z-10 container mx-auto px-4 w-full">
         
@@ -56,42 +56,42 @@
                         
                         {{-- Headline --}}
                         @if($index === 0)
-                        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem] font-montserrat font-light tracking-tight text-[#0a1f12] dark:text-white leading-[1.15] mb-4">
+                        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem] font-montserrat font-light tracking-tight text-black dark:text-white leading-[1.15] mb-4">
                             @php
                                 $headline = nl2br(e($slide->headline));
                                 if (!str_contains($headline, '**') && str_contains($headline, 'HVM Digital')) {
                                     $headline = str_replace('HVM Digital', '**HVM Digital**', $headline);
                                 }
-                                $headline = preg_replace('/\*\*(.*?)\*\*/', '<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#075749] to-[#9acb03] font-medium">$1</span>', $headline);
+                                $headline = preg_replace('/\*\*(.*?)\*\*/', '<span class="text-black dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-[#075749] dark:to-[#9acb03] font-semibold">$1</span>', $headline);
                             @endphp
                             {!! $headline !!}
                         </h1>
                         @else
-                        <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem] font-montserrat font-light tracking-tight text-[#0a1f12] dark:text-white leading-[1.15] mb-4">
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem] font-montserrat font-light tracking-tight text-black dark:text-white leading-[1.15] mb-4">
                             @php
                                 $headline = nl2br(e($slide->headline));
                                 if (!str_contains($headline, '**') && str_contains($headline, 'HVM Digital')) {
                                     $headline = str_replace('HVM Digital', '**HVM Digital**', $headline);
                                 }
-                                $headline = preg_replace('/\*\*(.*?)\*\*/', '<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#075749] to-[#9acb03] font-medium">$1</span>', $headline);
+                                $headline = preg_replace('/\*\*(.*?)\*\*/', '<span class="text-black dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-[#075749] dark:to-[#9acb03] font-semibold">$1</span>', $headline);
                             @endphp
                             {!! $headline !!}
                         </h2>
                         @endif
                         
                         @if($slide->subheadline)
-                        <p class="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 mb-5 font-light leading-relaxed max-w-lg">
+                        <p class="text-sm sm:text-base md:text-lg text-black/80 dark:text-gray-400 mb-5 font-light leading-relaxed max-w-lg">
                             {{ $slide->subheadline }}
                         </p>
                         @endif
                         
                         {{-- Features (Checkmarks) --}}
                         @if(($slide->feature_1 ?? null) || ($slide->feature_2 ?? null) || ($slide->feature_3 ?? null))
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 mb-5 text-sm text-gray-600 dark:text-gray-400 font-medium">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 mb-5 text-sm text-black dark:text-gray-400 font-medium">
                             @foreach(['feature_1', 'feature_2', 'feature_3'] as $feature)
                                 @if($slide->$feature ?? null)
                                 <div class="flex items-center gap-2">
-                                    <div class="w-5 h-5 rounded-full bg-[#9acb03]/20 flex items-center justify-center text-[#9acb03] shrink-0">
+                                    <div class="w-5 h-5 rounded-full bg-gradient-to-br from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03]/20 dark:text-[#9acb03] flex items-center justify-center shrink-0">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                     </div>
                                     <span>{{ $slide->$feature }}</span>
@@ -108,7 +108,7 @@
                             @endphp
                             <a href="{{ $btnLink }}"
                                target="_blank" onclick="trackWaClick('hero')"
-                               class="w-full sm:w-auto text-center inline-block bg-gradient-to-r from-[#075749] to-[#9acb03] text-white font-bold text-base px-6 py-3.5 rounded-full shadow-[0_10px_30px_rgba(154,203,3,0.3)] hover:shadow-[0_15px_40px_rgba(154,203,3,0.5)] hover:scale-105 transition-all duration-300 whitespace-nowrap">
+                               class="w-full sm:w-auto text-center inline-block bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-bold text-base px-6 py-3.5 rounded-full shadow-[0_10px_30px_rgba(0,155,75,0.3)] hover:shadow-[0_15px_40px_rgba(125,231,30,0.45)] dark:shadow-[0_10px_30px_rgba(154,203,3,0.3)] dark:hover:shadow-[0_15px_40px_rgba(154,203,3,0.5)] hover:scale-105 transition-all duration-300 whitespace-nowrap">
                                {{ $slide->button_text ?: 'Konsultasi Gratis Sekarang' }}
                             </a>
 
@@ -120,7 +120,7 @@
                                     <img class="w-10 h-10 rounded-full border-2 border-white dark:border-[#0a1f12] object-cover bg-gray-200" src="{{ $slide->avatar_2 ? get_image_url($slide->avatar_2) : 'https://i.pravatar.cc/100?img=2' }}" alt="Client" width="40" height="40" loading="lazy">
                                     <img class="w-10 h-10 rounded-full border-2 border-white dark:border-[#0a1f12] object-cover bg-gray-200" src="{{ $slide->avatar_3 ? get_image_url($slide->avatar_3) : 'https://i.pravatar.cc/100?img=3' }}" alt="Client" width="40" height="40" loading="lazy">
                                 </div>
-                                <div class="text-xs font-medium text-gray-600 dark:text-gray-400">
+                                <div class="text-xs font-medium text-black dark:text-gray-400">
                                     <div class="flex items-center gap-1 text-yellow-400 mb-0.5">
                                         @for($i=1; $i<=5; $i++)
                                             @if($i <= ($slide->stars ?? 5))
@@ -130,7 +130,7 @@
                                             @endif
                                         @endfor
                                     </div>
-                                    <span>{!! str_replace(['900+', '100+'], ['<span class="text-[#075749] dark:text-[#9acb03] font-bold">100+</span>', '<span class="text-[#075749] dark:text-[#9acb03] font-bold">100+</span>'], e($slide->rating_text ?: '100+ bisnis bergabung')) !!}</span>
+                                    <span>{!! str_replace(['900+', '100+'], ['<span class="text-black dark:text-[#9acb03] font-bold">100+</span>', '<span class="text-black dark:text-[#9acb03] font-bold">100+</span>'], e($slide->rating_text ?: '100+ bisnis bergabung')) !!}</span>
                                 </div>
                             </div>
                             @endif
@@ -160,7 +160,7 @@
             @foreach($hero_slides as $index => $slide)
                 <button @click="currentSlide = {{ $index }}" aria-label="Tampilkan Slide {{ $index + 1 }}"
                         class="h-3 rounded-full transition-all duration-300"
-                        :class="currentSlide === {{ $index }} ? 'bg-[#9acb03] w-8' : 'bg-gray-300 dark:bg-gray-700 w-3 hover:bg-[#075749]'">
+                        :class="currentSlide === {{ $index }} ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#9acb03] w-8' : 'bg-gray-300 dark:bg-gray-700 w-3 hover:bg-black/40 dark:hover:bg-[#075749]'">
                 </button>
             @endforeach
         </div>

@@ -3,19 +3,18 @@
 {{-- About Us section removed as requested --}}
 
 {{-- === OUR SERVICES === --}}
-<section class="py-24 bg-[#f0fdf4] dark:bg-[#061009]">
+<section class="py-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]">
     <div class="container mx-auto px-4 lg:px-8">
         <div class="text-center mb-14">
-            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-[#9acb03] mb-4">Apa yang Kami Tawarkan</span>
-            <h2 class="text-3xl md:text-4xl font-bold text-[#0a1f12] dark:text-white mb-4">Agensi Digital Marketing & Website</h2>
-            <p class="text-[#3a6b5d] dark:text-white/50 font-light max-w-xl mx-auto">Solusi digital lengkap dari satu pintu — desain, development, pemasaran, hingga analitik.</p>
+            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-4">Apa yang Kami Tawarkan</span>
+            <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white mb-4">Agensi Digital Marketing & Website</h2>
+            <p class="text-black/80 dark:text-white/50 font-light max-w-xl mx-auto">Solusi digital lengkap dari satu pintu — desain, development, pemasaran, hingga analitik.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach($services as $service)
             <a href="{{ route('services.show', $service->slug) }}"
-               class="group bg-white dark:bg-[#0d1f15] rounded-2xl p-8 border border-[#075749]/10 dark:border-[#9acb03]/10 hover:border-[#9acb03]/40 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-all duration-300 shadow-md shadow-[#075749]/20"
-                     style="background: linear-gradient(135deg, #075749 0%, #9acb03 100%);">
+               class="group bg-white dark:bg-[#0d1f15] rounded-2xl p-8 border border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-400 dark:hover:border-[#9acb03]/40 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-all duration-300 shadow-md shadow-[#009b4b]/20 dark:shadow-[#075749]/20 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                     @switch($service->icon)
                         @case('globe')
                         <svg class="w-6 h-6 text-white group-hover:rotate-12 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
@@ -36,9 +35,9 @@
                         <svg class="w-6 h-6 text-white group-hover:rotate-12 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
                     @endswitch
                 </div>
-                <h3 class="font-semibold text-[#0a1f12] dark:text-white text-lg mb-3 group-hover:text-[#075749] dark:group-hover:text-[#9acb03] transition-colors">{{ $service->name }}</h3>
-                <p class="text-gray-500 dark:text-gray-400 text-sm font-light leading-relaxed mb-4">{{ $service->short_description }}</p>
-                <div class="flex items-center gap-1 text-[#075749] dark:text-[#9acb03] text-sm font-medium">
+                <h3 class="font-semibold text-black dark:text-white text-lg mb-3 dark:group-hover:text-[#9acb03] transition-colors">{{ $service->name }}</h3>
+                <p class="text-black/80 dark:text-gray-400 text-sm font-light leading-relaxed mb-4">{{ $service->short_description }}</p>
+                <div class="flex items-center gap-1 text-black dark:text-[#9acb03] text-sm font-medium">
                     <span>Pelajari lebih lanjut</span>
                     <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </div>
@@ -46,7 +45,7 @@
             @endforeach
         </div>
         <div class="text-center mt-10">
-            <a href="{{ route('services') }}" class="inline-flex items-center gap-2 font-medium border-b-2 border-[#9acb03] pb-1 text-[#075749] dark:text-[#9acb03] hover:opacity-80 transition-opacity">
+            <a href="{{ route('services') }}" class="inline-flex items-center gap-2 font-medium border-b-2 border-black dark:border-[#9acb03] pb-1 text-black dark:text-[#9acb03] hover:opacity-80 transition-opacity">
                 Lihat Semua Layanan
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>

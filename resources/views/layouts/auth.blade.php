@@ -29,9 +29,9 @@
 </head>
 <body class="font-montserrat antialiased bg-surface text-fg min-h-screen relative overflow-x-hidden">
     {{-- Global Background Gradient/Glow identical to Homepage --}}
-    <div class="fixed inset-0 pointer-events-none z-0">
-        <div class="absolute top-0 right-0 -mr-32 -mt-32 w-96 h-96 rounded-full bg-[#9acb03]/10 dark:bg-[#9acb03]/15 blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 -ml-32 -mb-32 w-96 h-96 rounded-full bg-[#075749]/20 dark:bg-[#075749]/30 blur-3xl"></div>
+    <div class="fixed inset-0 pointer-events-none z-0 hidden dark:block">
+        <div class="absolute top-0 right-0 -mr-32 -mt-32 w-96 h-96 rounded-full bg-[#9acb03]/15 blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 -ml-32 -mb-32 w-96 h-96 rounded-full bg-[#075749]/30 blur-3xl"></div>
     </div>
 
     <main class="relative z-10">

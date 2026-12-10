@@ -35,31 +35,31 @@ if ($profileObjs->count() >= 2) {
 @endphp
 
 @if(count($allFaqs) > 0)
-<section class="py-16 md:py-20 bg-[#f0fdf4] dark:bg-[#061009]" x-data="{ open: null }" id="faq">
+<section class="py-16 md:py-20 bg-gradient-to-b from-gray-50 to-white dark:bg-none dark:bg-[#061009]" x-data="{ open: null }" id="faq">
     <div class="container mx-auto px-4 lg:px-8 max-w-3xl">
         <div class="text-center mb-10">
-            <span class="inline-block text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Pertanyaan Umum</span>
-            <h2 class="text-2xl md:text-3xl font-bold text-[#0a1f12] dark:text-white mb-3">
+            <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Pertanyaan Umum</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">
                 FAQ — Jasa Website {{ $kota }}
             </h2>
-            <p class="text-gray-500 dark:text-gray-400 text-sm font-light">Pertanyaan yang sering ditanyakan calon klien kami di {{ $kota }} dan {{ $province }}</p>
+            <p class="text-black/80 dark:text-gray-400 text-sm font-light">Pertanyaan yang sering ditanyakan calon klien kami di {{ $kota }} dan {{ $province }}</p>
         </div>
         <div class="space-y-3">
             @foreach($allFaqs as $idx => $faq)
-            <div class="bg-white dark:bg-[#0d1f15] rounded-2xl border border-[#075749]/10 dark:border-[#9acb03]/10 overflow-hidden hover:border-[#9acb03]/30 transition-colors">
+            <div class="bg-white dark:bg-[#0d1f15] rounded-2xl border border-gray-200 dark:border-[#9acb03]/10 overflow-hidden hover:border-gray-300 dark:hover:border-[#9acb03]/30 transition-colors">
                 <button @click="open==={{ $idx }}?open=null:open={{ $idx }}"
-                        class="w-full flex items-center justify-between gap-4 px-6 py-5 text-left hover:bg-[#f0fdf4] dark:hover:bg-[#111d16] transition-colors">
-                    <span class="font-medium text-[#0a1f12] dark:text-white text-sm leading-snug">
+                        class="w-full flex items-center justify-between gap-4 px-6 py-5 text-left hover:bg-gray-50 dark:hover:bg-[#111d16] transition-colors">
+                    <span class="font-medium text-black dark:text-white text-sm leading-snug">
                         {{ is_array($faq) ? $faq['question'] : $faq->question }}
                     </span>
-                    <svg class="w-5 h-5 text-[#075749] dark:text-[#9acb03] shrink-0 transition-transform duration-200"
+                    <svg class="w-5 h-5 text-black dark:text-[#9acb03] shrink-0 transition-transform duration-200"
                          :class="open==={{ $idx }}?'rotate-45':''"
                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>
                 </button>
                 <div x-show="open==={{ $idx }}" x-transition class="px-6 pb-5">
-                    <p class="text-gray-500 dark:text-gray-400 font-light text-sm leading-relaxed">
+                    <p class="text-black/80 dark:text-gray-400 font-light text-sm leading-relaxed">
                         {{ is_array($faq) ? $faq['answer'] : $faq->answer }}
                     </p>
                 </div>

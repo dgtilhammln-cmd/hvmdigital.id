@@ -1,15 +1,15 @@
 {{-- Section 1: Kenapa Bisnis Anda Wajib Memiliki Website (Edukasi) --}}
-<section class="py-24 md:py-36 bg-[#f8fafc] dark:bg-[#061009] relative overflow-hidden border-t border-gray-100 dark:border-white/5">
-    {{-- Soft decorative backgrounds --}}
-    <div class="absolute top-0 right-0 w-[400px] h-[400px] rounded-full blur-3xl opacity-[0.06] dark:opacity-10 pointer-events-none" style="background: radial-gradient(circle, #075749 0%, transparent 70%);"></div>
+<section class="py-24 md:py-36 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009] relative overflow-hidden border-t border-gray-200 dark:border-white/5">
+    {{-- Soft decorative backgrounds (dark only) --}}
+    <div class="hidden dark:block absolute top-0 right-0 w-[400px] h-[400px] rounded-full blur-3xl opacity-10 pointer-events-none" style="background: radial-gradient(circle, #075749 0%, transparent 70%);"></div>
 
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="max-w-4xl mx-auto text-center mb-16">
-            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-[#075749] dark:text-[#9acb03] mb-3">Edukasi Bisnis</span>
-            <h2 class="text-3xl md:text-5xl font-bold text-[#0a1f12] dark:text-white mb-6 leading-tight">
-                Kenapa Bisnis Anda <span class="bg-gradient-to-r from-[#075749] to-[#9acb03] dark:from-[#9acb03] dark:to-[#b8e832] bg-clip-text text-transparent font-extrabold">Wajib Memiliki Website</span>?
+            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-3">Edukasi Bisnis</span>
+            <h2 class="text-3xl md:text-5xl font-bold text-black dark:text-white mb-6 leading-tight">
+                Kenapa Bisnis Anda <span class="text-black dark:bg-gradient-to-r dark:from-[#9acb03] dark:to-[#b8e832] dark:bg-clip-text dark:text-transparent font-extrabold">Wajib Memiliki Website</span>?
             </h2>
-            <p class="text-gray-600 dark:text-white/70 text-base md:text-lg font-light leading-relaxed max-w-2xl mx-auto">
+            <p class="text-black/80 dark:text-white/70 text-base md:text-lg font-light leading-relaxed max-w-2xl mx-auto">
                 Media sosial saja tidak cukup. Untuk membangun kredibilitas jangka panjang dan menguasai pasar lokal, website resmi berkecepatan tinggi adalah kunci utama pertumbuhan bisnis Anda.
             </p>
         </div>
@@ -41,14 +41,14 @@
             @endphp
 
             @foreach($whyWeb as $item)
-            <div class="group bg-white dark:bg-[#0d1f15] border border-gray-200/60 dark:border-white/5 hover:border-[#075749] dark:hover:border-[#9acb03]/40 rounded-2xl p-6 transition-all duration-500 hover:-translate-y-2 shadow-sm dark:shadow-none hover:shadow-lg dark:hover:shadow-[#075749]/10 flex flex-col h-full justify-between">
+            <div class="group bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-white/5 hover:border-gray-400 dark:hover:border-[#9acb03]/40 rounded-2xl p-6 transition-all duration-500 hover:-translate-y-2 shadow-sm dark:shadow-none hover:shadow-lg dark:hover:shadow-[#075749]/10 flex flex-col h-full justify-between">
                 <div>
                     {{-- Icon Box with Gradient Background and White Icon Path --}}
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 shadow-md" style="background: linear-gradient(135deg, #075749, #9acb03);">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 shadow-md bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $item['icon'] !!}</svg>
                     </div>
-                    <h3 class="text-[#0a1f12] dark:text-white font-bold text-lg mb-3 group-hover:text-[#075749] dark:group-hover:text-[#9acb03] transition-colors">{{ $item['title'] }}</h3>
-                    <p class="text-gray-500 dark:text-white/60 text-sm font-light leading-relaxed">{{ $item['desc'] }}</p>
+                    <h3 class="text-black dark:text-white font-bold text-lg mb-3 dark:group-hover:text-[#9acb03] transition-colors">{{ $item['title'] }}</h3>
+                    <p class="text-black/80 dark:text-white/60 text-sm font-light leading-relaxed">{{ $item['desc'] }}</p>
                 </div>
             </div>
             @endforeach
@@ -57,17 +57,17 @@
 </section>
 
 {{-- Section 2: Pilar Utama Semua Sektor Industri (Industries) --}}
-<section class="py-24 md:py-36 bg-white dark:bg-[#0a1510] relative overflow-hidden border-t border-gray-100 dark:border-white/5">
-    {{-- Soft decorative backgrounds --}}
-    <div class="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-3xl opacity-[0.06] dark:opacity-10 pointer-events-none" style="background: radial-gradient(circle, #9acb03 0%, transparent 70%);"></div>
+<section class="py-24 md:py-36 bg-white dark:bg-[#0a1510] relative overflow-hidden border-t border-gray-200 dark:border-white/5">
+    {{-- Soft decorative backgrounds (dark only) --}}
+    <div class="hidden dark:block absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-3xl opacity-10 pointer-events-none" style="background: radial-gradient(circle, #9acb03 0%, transparent 70%);"></div>
 
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="max-w-4xl mx-auto text-center mb-16">
-            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-[#075749] dark:text-[#9acb03] mb-3">Segmentasi Pasar</span>
-            <h2 class="text-3xl md:text-5xl font-bold text-[#0a1f12] dark:text-white mb-6 leading-tight">
-                Pilar Utama <span class="bg-gradient-to-r from-[#075749] to-[#9acb03] dark:from-[#9acb03] dark:to-[#b8e832] bg-clip-text text-transparent font-extrabold">Semua Sektor Industri</span>
+            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-3">Segmentasi Pasar</span>
+            <h2 class="text-3xl md:text-5xl font-bold text-black dark:text-white mb-6 leading-tight">
+                Pilar Utama <span class="text-black dark:bg-gradient-to-r dark:from-[#9acb03] dark:to-[#b8e832] dark:bg-clip-text dark:text-transparent font-extrabold">Semua Sektor Industri</span>
             </h2>
-            <p class="text-gray-600 dark:text-white/70 text-base md:text-lg font-light leading-relaxed max-w-2xl mx-auto">
+            <p class="text-black/80 dark:text-white/70 text-base md:text-lg font-light leading-relaxed max-w-2xl mx-auto">
                 Setiap sektor bisnis memiliki pola konversi unik. Kami merancang arsitektur website yang disesuaikan secara khusus dengan karakter industri Anda.
             </p>
         </div>
@@ -109,14 +109,14 @@
             @endphp
 
             @foreach($industries as $ind)
-            <div class="bg-white dark:bg-[#0d1f15] border border-gray-200/60 dark:border-white/5 hover:border-[#075749] dark:hover:border-[#9acb03]/40 rounded-2xl p-7 transition-all duration-300 hover:shadow-lg dark:hover:shadow-[#075749]/10 flex flex-col justify-between h-full">
+            <div class="bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-white/5 hover:border-gray-400 dark:hover:border-[#9acb03]/40 rounded-2xl p-7 transition-all duration-300 hover:shadow-lg dark:hover:shadow-[#075749]/10 flex flex-col justify-between h-full">
                 <div>
                     {{-- Icon Box with Gradient Background and White Icon Path --}}
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white mb-5 shadow-md" style="background: linear-gradient(135deg, #075749, #9acb03);">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white mb-5 shadow-md bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $ind['icon'] !!}</svg>
                     </div>
-                    <h3 class="text-[#0a1f12] dark:text-white font-bold text-base md:text-lg mb-3">{{ $ind['label'] }}</h3>
-                    <p class="text-gray-500 dark:text-white/60 text-xs md:text-sm font-light leading-relaxed">{{ $ind['desc'] }}</p>
+                    <h3 class="text-black dark:text-white font-bold text-base md:text-lg mb-3">{{ $ind['label'] }}</h3>
+                    <p class="text-black/80 dark:text-white/60 text-xs md:text-sm font-light leading-relaxed">{{ $ind['desc'] }}</p>
                 </div>
             </div>
             @endforeach
@@ -125,14 +125,14 @@
 </section>
 
 {{-- Section 3: Alur Pengerjaan Transparan & Terjadwal (Workflow) --}}
-<section class="py-24 md:py-36 bg-[#f8fafc] dark:bg-[#061009] relative overflow-hidden border-t border-gray-100 dark:border-white/5">
+<section class="py-24 md:py-36 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009] relative overflow-hidden border-t border-gray-200 dark:border-white/5">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="max-w-4xl mx-auto text-center mb-20">
-            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-[#075749] dark:text-[#9acb03] mb-3">Alur Kerja</span>
-            <h2 class="text-3xl md:text-5xl font-bold text-[#0a1f12] dark:text-white mb-6 leading-tight">
-                Alur Pengerjaan <span class="bg-gradient-to-r from-[#075749] to-[#9acb03] dark:from-[#9acb03] dark:to-[#b8e832] bg-clip-text text-transparent font-extrabold">Transparan & Terjadwal</span>
+            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-3">Alur Kerja</span>
+            <h2 class="text-3xl md:text-5xl font-bold text-black dark:text-white mb-6 leading-tight">
+                Alur Pengerjaan <span class="text-black dark:bg-gradient-to-r dark:from-[#9acb03] dark:to-[#b8e832] dark:bg-clip-text dark:text-transparent font-extrabold">Transparan & Terjadwal</span>
             </h2>
-            <p class="text-gray-600 dark:text-white/70 text-base md:text-lg font-light leading-relaxed max-w-2xl mx-auto">
+            <p class="text-black/80 dark:text-white/70 text-base md:text-lg font-light leading-relaxed max-w-2xl mx-auto">
                 Kami menerapkan standardisasi operasional 5 langkah bergaransi demi melahirkan maha karya digital yang optimal untuk mendatangkan profit bagi bisnis Anda.
             </p>
         </div>
@@ -173,24 +173,24 @@
                 {{-- Left line & dot column — Hidden on small mobile to maximize card text width, auto shows on sm and up --}}
                 <div class="hidden sm:flex flex-col items-center shrink-0">
                     {{-- Dot with Gradient Background and White text --}}
-                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm font-bold text-white z-10 shadow-md group-hover:scale-110 transition-transform duration-300" style="background: linear-gradient(135deg, #075749, #9acb03);">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm font-bold text-white z-10 shadow-md group-hover:scale-110 transition-transform duration-300 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                         {{ $step['num'] }}
                     </div>
                     {{-- Line --}}
                     @if(!$loop->last)
-                    <div class="w-0.5 flex-1 bg-gradient-to-b from-[#075749] to-[#9acb03]/40 my-2"></div>
+                    <div class="w-0.5 flex-1 bg-gradient-to-b from-[#009b4b] to-[#7de71e]/40 dark:from-[#075749] dark:to-[#9acb03]/40 my-2"></div>
                     @endif
                 </div>
 
                 {{-- Right card content column — 100% mobile-friendly with inline badge --}}
-                <div class="flex-1 bg-white dark:bg-[#0d1f15] border border-gray-200/60 dark:border-white/5 hover:border-[#075749] dark:hover:border-[#9acb03]/40 p-6 sm:p-8 rounded-2xl shadow-sm dark:shadow-none hover:shadow-lg dark:hover:shadow-[#075749]/10 transition-all duration-300 -mt-1 hover:-translate-y-1">
+                <div class="flex-1 bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-white/5 hover:border-gray-400 dark:hover:border-[#9acb03]/40 p-6 sm:p-8 rounded-2xl shadow-sm dark:shadow-none hover:shadow-lg dark:hover:shadow-[#075749]/10 transition-all duration-300 -mt-1 hover:-translate-y-1">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span class="inline-block text-[#075749] dark:text-[#9acb03] text-xs font-bold tracking-widest uppercase">Langkah {{ $step['num'] }}</span>
+                        <span class="inline-block text-black dark:text-[#9acb03] text-xs font-bold tracking-widest uppercase">Langkah {{ $step['num'] }}</span>
                         {{-- Mobile-only badge with Gradient Background --}}
-                        <span class="sm:hidden inline-flex items-center justify-center w-7 h-7 rounded-full text-white text-xs font-bold shadow-sm" style="background: linear-gradient(135deg, #075749, #9acb03);">{{ $step['num'] }}</span>
+                        <span class="sm:hidden inline-flex items-center justify-center w-7 h-7 rounded-full text-white text-xs font-bold shadow-sm bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">{{ $step['num'] }}</span>
                     </div>
-                    <h3 class="text-[#0a1f12] dark:text-white font-bold text-lg sm:text-xl mb-3 leading-snug group-hover:text-[#075749] dark:group-hover:text-[#9acb03] transition-colors">{{ $step['title'] }}</h3>
-                    <p class="text-gray-500 dark:text-white/60 text-xs sm:text-sm font-light leading-relaxed">{{ $step['desc'] }}</p>
+                    <h3 class="text-black dark:text-white font-bold text-lg sm:text-xl mb-3 leading-snug dark:group-hover:text-[#9acb03] transition-colors">{{ $step['title'] }}</h3>
+                    <p class="text-black/80 dark:text-white/60 text-xs sm:text-sm font-light leading-relaxed">{{ $step['desc'] }}</p>
                 </div>
             </div>
             @endforeach

@@ -26,9 +26,9 @@ if (empty($clientLogos)) {
 @endphp
 
 @if(count(array_filter(array_column($clientLogos, 'logo'))) > 0)
-<section class="py-14 bg-white dark:bg-[#0a1510] border-y border-[#075749]/10 dark:border-[#9acb03]/10 overflow-hidden"
+<section class="py-14 bg-white dark:bg-[#0a1510] border-y border-gray-200 dark:border-[#9acb03]/10 overflow-hidden"
          aria-label="Klien Terpercaya HVM Digital">
-    <p class="text-center text-xs text-gray-400 font-light tracking-widest uppercase mb-8">Dipercaya oleh berbagai bisnis terkemuka</p>
+    <p class="text-center text-xs text-black/75 dark:text-gray-400 font-light tracking-widest uppercase mb-8">Dipercaya oleh berbagai bisnis terkemuka</p>
     <div class="overflow-hidden">
         <div class="ticker-track">
             @foreach(array_merge($clientLogos, $clientLogos) as $c)
@@ -64,10 +64,10 @@ for ($i = 1; $i <= 5; $i++) {
 @endphp
 
 @if(count($mentions) > 0)
-<section class="py-10 bg-gradient-to-r from-[#075749] to-[#9acb03] border-y border-white/5" aria-label="Media yang Meliput HVM Digital">
+<section class="py-10 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] border-y border-white/15 dark:border-white/5" aria-label="Media yang Meliput HVM Digital">
     <div class="container mx-auto px-4 lg:px-8">
         <div class="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-14">
-            <p class="text-xs font-semibold text-white/80 tracking-widest uppercase whitespace-nowrap">Diliput &amp; Diakui oleh</p>
+            <p class="text-xs font-semibold text-white tracking-widest uppercase whitespace-nowrap">Diliput &amp; Diakui oleh</p>
             <div class="flex flex-wrap items-center justify-center gap-10">
                 @foreach($mentions as $mention)
                 <a href="{{ $mention['link'] }}"
