@@ -10,41 +10,52 @@ use Illuminate\Support\Facades\Http;
 class GoogleReviewsService
 {
     private const DEFAULT_MAPS_URL = 'https://maps.app.goo.gl/Go9K4eZvAqbxz3iS6';
-    private const DEFAULT_QUERY = 'HVM Digital Digital Marketing Agency Surabaya';
-    private const DEFAULT_LAT = -7.3251497;
-    private const DEFAULT_LNG = 112.7666982;
+    private const DEFAULT_DATA_ID  = '0x2dd7fb54f8a8d10d:0x8b6bae6f0a6055fa';
+    private const DEFAULT_QUERY    = 'HVM Digital Digital Marketing Agency Surabaya';
+    private const DEFAULT_LAT      = -7.3251497;
+    private const DEFAULT_LNG      = 112.7666982;
 
     /**
-     * Ambil ulasan Google Maps secara live (dengan cache singkat 15 menit)
-     * dan fallback aman ke tabel testimoni database jika API Key belum diisi.
+     * Ambil ulasan Google Maps secara live (SerpApi untuk seluruh 39+ ulasan atau Google Places API)
+     * dan fallback aman ke seluruh testimoni database jika API Key belum diisi.
      */
     public function getSummary(?Collection $dbTestimonials = null): array
     {
-        $mapsUrl = setting('google_maps_url', self::DEFAULT_MAPS_URL) ?: self::DEFAULT_MAPS_URL;
-        $apiKey  = trim((string) (setting('google_places_api_key') ?: env('GOOGLE_PLACES_API_KEY', '')));
-        $placeId = trim((string) (setting('google_place_id') ?: env('GOOGLE_PLACE_ID', '')));
+        $mapsUrl   = setting('google_maps_url', self::DEFAULT_MAPS_URL) ?: self::DEFAULT_MAPS_URL;
+        $serpKey   = trim((string) (setting('google_serpapi_key') ?: env('SERPAPI_API_KEY', '')));
+        $apiKey    = trim((string) (setting('google_places_api_key') ?: env('GOOGLE_PLACES_API_KEY', '')));
+        $placeId   = trim((string) (setting('google_place_id') ?: env('GOOGLE_PLACE_ID', '')));
 
         $liveData = null;
 
-        if ($apiKey !== '') {
+        if ($serpKey !== '' || $apiKey !== '') {
             $ver = Cache::get('google_reviews_cache_ver', 1);
-            $cacheKey = 'google_maps_reviews_v' . $ver . '_' . md5($apiKey . '|' . $placeId . '|' . $mapsUrl);
-            $liveData = Cache::remember($cacheKey, now()->addMinutes(15), function () use ($apiKey, $placeId) {
-                return $this->fetchFromGooglePlaces($apiKey, $placeId);
+            $cacheKey = 'google_maps_reviews_v' . $ver . '_' . md5($serpKey . '|' . $apiKey . '|' . $placeId . '|' . $mapsUrl);
+            $liveData = Cache::remember($cacheKey, now()->addMinutes(15), function () use ($serpKey, $apiKey, $placeId) {
+                if ($serpKey !== '') {
+                    $serpResult = $this->fetchFromSerpApi($serpKey, $placeId);
+                    if ($serpResult && !empty($serpResult['reviews'])) {
+                        return $serpResult;
+                    }
+                }
+                if ($apiKey !== '') {
+                    return $this->fetchFromGooglePlaces($apiKey, $placeId);
+                }
+                return null;
             });
         }
 
         if ($liveData && !empty($liveData['reviews'])) {
             return [
                 'is_live'      => true,
-                'rating'       => (float) ($liveData['rating'] ?? config('hvm.rating_value', 4.9)),
-                'review_count' => (int) ($liveData['review_count'] ?? config('hvm.review_count', 127)),
+                'rating'       => (float) ($liveData['rating'] ?? config('hvm.rating_value', 5.0)),
+                'review_count' => (int) ($liveData['review_count'] ?? config('hvm.review_count', 39)),
                 'maps_url'     => $liveData['maps_url'] ?: $mapsUrl,
                 'reviews'      => collect($liveData['reviews']),
             ];
         }
 
-        $items = ($dbTestimonials ?? Testimonial::active()->take(6)->get())->map(function ($t) {
+        $items = ($dbTestimonials ?? Testimonial::active()->get())->map(function ($t) {
             return (object) [
                 'name'          => $t->name,
                 'company'       => $t->company,
@@ -53,18 +64,107 @@ class GoogleReviewsService
                 'content'       => $this->cleanText((string) $t->content),
                 'photo'         => $t->photo ? get_image_url($t->photo) : null,
                 'relative_time' => null,
+                'author_meta'   => null,
                 'author_url'    => null,
+                'owner_reply'   => null,
+                'created_at'    => $t->created_at ?? null,
                 'source'        => 'db',
             ];
         });
 
         return [
             'is_live'      => false,
-            'rating'       => (float) ($liveData['rating'] ?? config('hvm.rating_value', 4.9)),
-            'review_count' => (int) ($liveData['review_count'] ?? config('hvm.review_count', 127)),
+            'rating'       => (float) ($liveData['rating'] ?? config('hvm.rating_value', 5.0)),
+            'review_count' => (int) ($liveData['review_count'] ?? config('hvm.review_count', 39)),
             'maps_url'     => $mapsUrl,
             'reviews'      => $items,
         ];
+    }
+
+    /**
+     * SerpApi Google Maps Reviews Engine - mengambil seluruh ulasan beserta profil pengulas.
+     */
+    private function fetchFromSerpApi(string $serpKey, string $placeId): ?array
+    {
+        try {
+            $allReviews = [];
+            $nextToken  = null;
+            $rating     = null;
+            $totalCount = null;
+
+            for ($page = 0; $page < 5; $page++) {
+                $params = [
+                    'engine'  => 'google_maps_reviews',
+                    'hl'      => 'id',
+                    'api_key' => $serpKey,
+                ];
+                if ($placeId !== '') {
+                    $params['place_id'] = $placeId;
+                } else {
+                    $params['data_id'] = self::DEFAULT_DATA_ID;
+                }
+                if ($nextToken) {
+                    $params['next_page_token'] = $nextToken;
+                }
+
+                $response = Http::timeout(10)->get('https://serpapi.com/search.json', $params);
+                if (!$response->successful()) {
+                    break;
+                }
+
+                $json = $response->json();
+                $rating     = $rating ?? ($json['place_info']['rating'] ?? null);
+                $totalCount = $totalCount ?? ($json['place_info']['reviews'] ?? null);
+
+                foreach (($json['reviews'] ?? []) as $r) {
+                    $user = $r['user'] ?? [];
+                    $snippet = $r['snippet'] ?? ($r['extracted_snippet']['original'] ?? '');
+                    if (trim((string) $snippet) === '') {
+                        continue;
+                    }
+                    $metaParts = [];
+                    if (!empty($user['reviews'])) {
+                        $metaParts[] = $user['reviews'] . ' ulasan';
+                    }
+                    if (!empty($user['photos'])) {
+                        $metaParts[] = $user['photos'] . ' foto';
+                    }
+
+                    $allReviews[] = (object) [
+                        'name'          => $user['name'] ?? 'Klien Google',
+                        'company'       => $r['date'] ?? 'Ulasan Google Maps',
+                        'city'          => null,
+                        'rating'        => (int) ($r['rating'] ?? 5),
+                        'content'       => $this->cleanText((string) $snippet),
+                        'photo'         => $user['thumbnail'] ?? null,
+                        'relative_time' => $r['date'] ?? null,
+                        'author_meta'   => count($metaParts) ? implode(' · ', $metaParts) : null,
+                        'author_url'    => $user['link'] ?? null,
+                        'owner_reply'   => $this->cleanText((string) ($r['response']['snippet'] ?? '')),
+                        'created_at'    => null,
+                        'source'        => 'google',
+                    ];
+                }
+
+                $nextToken = $json['serpapi_pagination']['next_page_token'] ?? null;
+                if (!$nextToken) {
+                    break;
+                }
+            }
+
+            if (!empty($allReviews)) {
+                return [
+                    'rating'       => $rating,
+                    'review_count' => $totalCount ?? count($allReviews),
+                    'maps_url'     => self::DEFAULT_MAPS_URL,
+                    'reviews'      => $allReviews,
+                ];
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return null;
     }
 
     private function fetchFromGooglePlaces(string $apiKey, string $placeId): ?array
@@ -100,7 +200,9 @@ class GoogleReviewsService
                         'content'       => $this->cleanText($text),
                         'photo'         => $r['authorAttribution']['photoUri'] ?? null,
                         'relative_time' => $r['relativePublishTimeDescription'] ?? null,
+                        'author_meta'   => null,
                         'author_url'    => $r['authorAttribution']['uri'] ?? null,
+                        'owner_reply'   => null,
                         'created_at'    => null,
                         'source'        => 'google',
                     ];
@@ -133,7 +235,9 @@ class GoogleReviewsService
                         'content'       => $this->cleanText($r['text'] ?? ''),
                         'photo'         => $r['profile_photo_url'] ?? null,
                         'relative_time' => $r['relative_time_description'] ?? null,
+                        'author_meta'   => null,
                         'author_url'    => $r['author_url'] ?? null,
+                        'owner_reply'   => null,
                         'created_at'    => null,
                         'source'        => 'google',
                     ];

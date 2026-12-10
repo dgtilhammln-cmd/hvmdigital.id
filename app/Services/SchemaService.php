@@ -40,8 +40,8 @@ class SchemaService
     {
         return [
             '@type'       => 'AggregateRating',
-            'ratingValue' => config('hvm.rating_value', '4.9'),
-            'reviewCount' => config('hvm.review_count', '87'),
+            'ratingValue' => config('hvm.rating_value', '5.0'),
+            'reviewCount' => config('hvm.review_count', '39'),
             'bestRating'  => '5',
             'worstRating' => '1',
         ];
@@ -109,7 +109,7 @@ class SchemaService
                 'priceCurrency' => 'IDR',
                 'lowPrice'      => config('hvm.price_low', '500000'),
                 'highPrice'     => config('hvm.price_high', '50000000'),
-                'offerCount'    => config('hvm.review_count', '127'),
+                'offerCount'    => config('hvm.review_count', '39'),
                 'availability'  => 'https://schema.org/InStock',
                 'validFrom'     => '2026-01-01',
                 'seller'        => [

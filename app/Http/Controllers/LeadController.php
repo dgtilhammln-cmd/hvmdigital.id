@@ -13,7 +13,7 @@ class LeadController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:50',
-            'company' => 'nullable|string|max:255',
+            'company' => 'required|string|max:255',
             'needs' => 'required|string|max:1000',
             'source_url' => 'nullable|string|max:1000',
         ]);

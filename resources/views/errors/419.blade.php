@@ -6,7 +6,7 @@
 @section('content')
 
 {{-- ===== HERO / MAIN ERROR SECTION ===== --}}
-<section class="relative pt-40 pb-32 min-h-[80vh] flex flex-col justify-center overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-none dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative pt-40 pb-32 min-h-[80vh] flex flex-col justify-center overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-gradient-to-b dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
 
     {{-- Background grid --}}
     <div class="hidden dark:block absolute inset-0 opacity-[0.06]"

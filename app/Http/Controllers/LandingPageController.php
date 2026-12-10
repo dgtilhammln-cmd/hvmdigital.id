@@ -6,6 +6,7 @@ use App\Models\LandingPage;
 use App\Models\Testimonial;
 use App\Models\Faq;
 use App\Models\Portfolio;
+use App\Services\GoogleReviewsService;
 use App\Services\SeoService;
 use App\Services\SchemaService;
 use Illuminate\View\View;
@@ -13,8 +14,9 @@ use Illuminate\View\View;
 class LandingPageController extends Controller
 {
     public function __construct(
-        private SeoService    $seo,
-        private SchemaService $schema
+        private SeoService           $seo,
+        private SchemaService        $schema,
+        private GoogleReviewsService $googleReviews
     ) {}
 
     public function show(string $city): View
@@ -41,7 +43,8 @@ class LandingPageController extends Controller
 
         $testimonials = Testimonial::active()
             ->where(fn($q) => $q->where('city_key', $city)->orWhereNull('city_key'))
-            ->take(6)->get();
+            ->get();
+        $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
 
         $portfolios = Portfolio::active()->take(6)->get();
 
@@ -97,7 +100,7 @@ class LandingPageController extends Controller
         ]);
 
         return view('pages.landing.city', compact(
-            'seo', 'cityConfig', 'landing', 'faqs', 'testimonials', 'portfolios', 'city'
+            'seo', 'cityConfig', 'landing', 'faqs', 'testimonials', 'googleReviewsSummary', 'portfolios', 'city'
         ));
     }
 }

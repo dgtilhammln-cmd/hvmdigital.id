@@ -47,8 +47,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">Nama Perusahaan/Bisnis <span class="text-black/60 dark:text-gray-400 font-light">(Opsional)</span></label>
-                    <input type="text" x-model="formData.company" placeholder="PT Maju Bersama" 
+                    <label class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">Nama Perusahaan/Bisnis <span class="text-red-500">*</span></label>
+                    <input type="text" x-model="formData.company" required placeholder="PT Maju Bersama" 
                            class="w-full bg-gray-50 dark:bg-[#061009] border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-[#009b4b] dark:focus:border-[#9acb03] focus:ring-1 focus:ring-[#009b4b] dark:focus:ring-[#9acb03] transition-all">
                 </div>
 
@@ -129,7 +129,12 @@
                         window.open(data.redirect_url, '_blank');
                     } else {
                         this.error = true;
-                        this.errorMsg = data.message || 'Terjadi kesalahan, silakan coba lagi.';
+                        if (data.errors) {
+                            const firstErr = Object.values(data.errors).flat()[0];
+                            this.errorMsg = firstErr || data.message || 'Mohon lengkapi seluruh data yang wajib diisi.';
+                        } else {
+                            this.errorMsg = data.message || 'Terjadi kesalahan, silakan coba lagi.';
+                        }
                     }
                 })
                 .catch(error => {

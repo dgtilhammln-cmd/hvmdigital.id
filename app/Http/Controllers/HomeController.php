@@ -23,7 +23,7 @@ class HomeController extends Controller
     {
         $hero_slides          = \App\Models\HeroSlide::where('is_active', true)->orderBy('order')->get();
         $services             = Service::active()->take(6)->get();
-        $testimonials         = Testimonial::active()->take(6)->get();
+        $testimonials         = Testimonial::active()->get();
         $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
         $portfolios           = Portfolio::active()->take(8)->get();
         $articles             = Article::published()->latest()->take(3)->get();

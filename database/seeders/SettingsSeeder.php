@@ -68,7 +68,7 @@ class SettingsSeeder extends Seeder
             // Analytics (Angka yang Bicara)
             ['key' => 'stat_businesses_count',  'value' => '100',  'group' => 'analytics', 'type' => 'text', 'label' => 'Jumlah Bisnis Bergabung'],
             ['key' => 'stat_experience_years',  'value' => '5',    'group' => 'analytics', 'type' => 'text', 'label' => 'Tahun Pengalaman'],
-            ['key' => 'stat_satisfaction_rate', 'value' => '4.9',  'group' => 'analytics', 'type' => 'text', 'label' => 'Rating Kepuasan (/5)'],
+            ['key' => 'stat_satisfaction_rate', 'value' => '5.0',  'group' => 'analytics', 'type' => 'text', 'label' => 'Rating Kepuasan (/5)'],
             ['key' => 'stat_cities_count',      'value' => '15',   'group' => 'analytics', 'type' => 'text', 'label' => 'Jumlah Kota Dilayani'],
             ['key' => 'gtm_id',                 'value' => '',     'group' => 'analytics', 'type' => 'text', 'label' => 'Google Tag Manager ID (GTM-XXXXXXX)'],
             ['key' => 'meta_pixel_id',          'value' => '',     'group' => 'analytics', 'type' => 'text', 'label' => 'Meta Pixel ID'],
@@ -141,7 +141,8 @@ class SettingsSeeder extends Seeder
             // Google Maps & Reviews Live
             ['key' => 'google_maps_url',       'value' => 'https://maps.app.goo.gl/Go9K4eZvAqbxz3iS6', 'group' => 'google', 'type' => 'text', 'label' => 'Link Google Maps Profil Bisnis'],
             ['key' => 'google_place_id',       'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'Google Place ID (Opsional)'],
-            ['key' => 'google_places_api_key', 'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'Google Places API Key'],
+            ['key' => 'google_places_api_key', 'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'Google Places API Key (Top 5 Ulasan Resmi)'],
+            ['key' => 'google_serpapi_key',    'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'SerpApi Key (Opsional - Tarik Seluruh 39+ Ulasan & Profil)'],
 
             // Payment Gateway (Midtrans)
             ['key' => 'midtrans_server_key',  'value' => '', 'group' => 'payment', 'type' => 'text', 'label' => 'Midtrans Server Key'],

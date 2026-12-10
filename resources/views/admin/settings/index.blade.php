@@ -222,16 +222,17 @@
 
                     @elseif($group === 'google')
                     <div class="space-y-6 relative z-10">
-                        <div class="bg-white/5 border border-white/10 rounded-xl p-5 text-xs text-white/60 leading-relaxed">
-                            <p class="text-[#9acb03] font-semibold uppercase tracking-wider mb-1">Google Maps Live Reviews</p>
-                            <p>Isi <strong class="text-white">Google Places API Key</strong> untuk menarik rating, jumlah ulasan, dan testimoni secara live dari Google Maps setiap 15 menit. Jika API Key masih kosong, website tetap menampilkan kartu rating &amp; link ke profil Google Maps dengan data testimoni dari menu Admin Testimoni.</p>
+                        <div class="bg-white/5 border border-white/10 rounded-xl p-5 text-xs text-white/60 leading-relaxed space-y-1.5">
+                            <p class="text-[#9acb03] font-semibold uppercase tracking-wider">Google Maps Live Reviews (5.0 &middot; 39+ Ulasan)</p>
+                            <p>&bull; Isi <strong class="text-white">SerpApi Key</strong> untuk menarik <strong>seluruh 39+ ulasan beserta foto profil, jumlah kontribusi, dan balasan pemilik</strong> langsung dari Google Maps secara live (cache 15 menit).</p>
+                            <p>&bull; Atau isi <strong class="text-white">Google Places API Key</strong> untuk menarik rating, total ulasan, dan top 5 ulasan resmi Google beserta profil pengulas.</p>
                         </div>
                         <div class="grid grid-cols-1 gap-5">
                             @foreach($items as $setting)
                             <div>
                                 <label class="block text-white/60 text-xs font-medium mb-2.5">{{ $setting->label ?? $setting->key }}</label>
                                 <input type="text" name="{{ $setting->key }}" value="{{ $setting->value }}"
-                                       placeholder="{{ $setting->key === 'google_maps_url' ? 'https://maps.app.goo.gl/...' : ($setting->key === 'google_place_id' ? 'Contoh: ChIJ... (kosongkan untuk deteksi otomatis)' : 'Masukkan Google Places API Key') }}"
+                                       placeholder="{{ $setting->key === 'google_maps_url' ? 'https://maps.app.goo.gl/...' : ($setting->key === 'google_place_id' ? 'Contoh: ChIJ... (kosongkan untuk deteksi otomatis)' : 'Masukkan API Key') }}"
                                        class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 focus:bg-[#0a1f12] transition-all">
                             </div>
                             @endforeach

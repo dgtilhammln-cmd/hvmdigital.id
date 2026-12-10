@@ -20,7 +20,7 @@
     }
 @endphp
 
-<section id="hero" class="relative pt-28 pb-12 md:pt-32 md:pb-16 overflow-hidden bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:from-[#0a1f12] dark:to-[#061009] min-h-screen flex items-center"
+<section id="hero" class="relative pt-28 pb-12 md:pt-32 md:pb-16 overflow-hidden bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:from-[#0a1f12] dark:via-[#08180e] dark:to-[#061009] min-h-screen flex items-center"
          x-data="{ 
             currentSlide: 0, 
             totalSlides: {{ $hero_slides->count() }},

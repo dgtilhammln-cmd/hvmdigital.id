@@ -34,36 +34,43 @@ Menggunakan config/city-profiles.php
 
                     <div
                         class="prose-hvm space-y-4 text-sm md:text-base text-black/85 dark:text-gray-300 leading-relaxed">
-                        @if(!empty($profile['body']))
-                            <p>{{ $profile['body'] }}</p>
+                        @php
+                            $konteks = ($kota === $provinsi) ? "Provinsi {$provinsi}" : "{$kota}, {$provinsi}";
+                            $industri3 = implode(', ', array_slice($industries, 0, 3));
+                            $rawBody = trim((string) ($profile['body'] ?? ''));
+                            $rawBody = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $rawBody);
+                            $focusedBody = '';
+                            if ($rawBody !== '') {
+                                $sentences = preg_split('/(?<=[.!?])\s+/', $rawBody, -1, PREG_SPLIT_NO_EMPTY);
+                                $focusedBody = implode(' ', array_slice($sentences, 0, 2));
+                            }
+                        @endphp
+                        @if($focusedBody !== '')
+                            <p>{{ $focusedBody }}</p>
                         @else
-                            @php
-                                // Safe context: avoid "Bali adalah pusat ekonomi penting di Bali"
-                                $konteks = ($kota === $provinsi) ? "Provinsi {$provinsi}" : "{$kota}, {$provinsi}";
-                                $industri3 = implode(', ', array_slice($industries, 0, 3));
-                            @endphp
-                            <p>Persaingan bisnis di <strong class="text-black dark:text-[#9acb03]">{{ $kota }}</strong>
-                                semakin ketat - dan semakin banyak konsumen yang memulai perjalanan pembelian mereka dari
-                                pencarian di Google. Bisnis yang belum memiliki kehadiran digital yang kuat berisiko
-                                kehilangan pelanggan kepada kompetitor yang sudah lebih siap secara online.</p>
-                            <p>HVM Digital hadir untuk membantu bisnis Anda di {{ $kota }} tampil profesional dan ditemukan
-                                oleh calon pelanggan yang tepat. Setiap website yang kami bangun dirancang dengan
-                                mempertimbangkan karakteristik pasar lokal {{ $konteks }} - dari perilaku konsumen, industri
-                                dominan, hingga kata kunci pencarian yang paling relevan di wilayah ini.</p>
-                            <p>Di {{ $kota }}, sektor seperti <strong
-                                    class="text-black dark:text-[#9acb03]">{{ $industri3 }}</strong> menjadi tulang punggung
-                                ekonomi lokal. Website yang kami kerjakan dirancang khusus untuk memenuhi kebutuhan bisnis
-                                di sektor-sektor ini - dengan fitur, desain, dan strategi SEO yang benar-benar relevan untuk
-                                pasar {{ $kota }}.</p>
-                            <p>Selain itu, setiap website yang kami bangun untuk klien {{ $kota }} memenuhi standar teknis
-                                terkini: <em>mobile-first</em> (karena &gt;70% pengguna internet Indonesia mengakses via
-                                smartphone), kecepatan loading optimal, dan struktur SEO yang membantu Google memahami
-                                relevansi bisnis Anda untuk pencarian lokal di {{ $kota }} dan sekitarnya.</p>
+                            <p>Di tengah persaingan bisnis di <strong class="text-black dark:text-[#9acb03]">{{ $kota }}</strong>, calon pelanggan semakin mengandalkan pencarian Google sebelum memilih partner atau vendor terpercaya.</p>
                         @endif
 
-                        {{-- Tagline section (Premium Glassmorphism Quote Box supporting Light & Dark Mode) --}}
+                        <p>Tanpa website profesional, bisnis di sektor <strong class="text-black dark:text-[#9acb03]">{{ $industri3 }}</strong> berisiko kalah bersaing secara online di pasar {{ $konteks }}. Website dari HVM Digital membantu bisnis Anda tampil kredibel, muncul di pencarian lokal Google, dan mengonversi pengunjung menjadi prospek WhatsApp.</p>
+
+                        <ul class="space-y-2.5 pt-1 text-sm">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-[#009b4b] to-[#7de71e] text-white flex items-center justify-center shrink-0 mt-0.5 text-[11px] font-bold">1</span>
+                                <span><strong class="text-black dark:text-white">Kredibilitas Lebih Tinggi:</strong> Membangun kepercayaan klien &amp; mitra bisnis B2B di {{ $kota }}.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-[#009b4b] to-[#7de71e] text-white flex items-center justify-center shrink-0 mt-0.5 text-[11px] font-bold">2</span>
+                                <span><strong class="text-black dark:text-white">Siap SEO Lokal {{ $kota }}:</strong> Struktur halaman cepat &amp; dioptimasi untuk kata kunci wilayah {{ $kota }}.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-[#009b4b] to-[#7de71e] text-white flex items-center justify-center shrink-0 mt-0.5 text-[11px] font-bold">3</span>
+                                <span><strong class="text-black dark:text-white">Fokus Konversi:</strong> Desain <em>mobile-first</em> dengan tombol konsultasi WhatsApp yang terukur.</span>
+                            </li>
+                        </ul>
+
+                        {{-- Tagline section (Header gradient in light mode, dark glassmorphism in dark mode) --}}
                         <div
-                            class="mt-8 relative overflow-hidden rounded-3xl p-6 md:p-8 bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/20 shadow-xl transition-all duration-300 hover:shadow-2xl hover:border-gray-400 dark:hover:border-[#9acb03]/40">
+                            class="mt-8 relative overflow-hidden rounded-3xl p-6 md:p-8 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0d1f15] border border-transparent dark:border-[#9acb03]/20 shadow-xl transition-all duration-300 hover:shadow-2xl dark:hover:border-[#9acb03]/40">
                             {{-- Decorative glow (dark only) --}}
                             <div
                                 class="hidden dark:block absolute -top-12 -right-12 w-32 h-32 bg-[#9acb03]/15 rounded-full blur-2xl pointer-events-none">
@@ -75,7 +82,7 @@ Menggunakan config/city-profiles.php
                             {{-- Quote Icon Header --}}
                             <div class="relative flex items-start gap-4">
                                 <div
-                                    class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#9acb03]/15 flex items-center justify-center shrink-0 border border-transparent dark:border-[#9acb03]/30 shadow-inner">
+                                    class="w-10 h-10 rounded-2xl bg-white/20 dark:bg-[#9acb03]/15 flex items-center justify-center shrink-0 border border-white/30 dark:border-[#9acb03]/30 shadow-inner">
                                     <svg class="w-5 h-5 text-white dark:text-[#9acb03]" fill="currentColor"
                                         viewBox="0 0 24 24">
                                         <path
@@ -84,13 +91,13 @@ Menggunakan config/city-profiles.php
                                 </div>
                                 <div class="flex-1 pt-1">
                                     <p
-                                        class="text-black dark:text-white font-semibold text-base md:text-lg leading-relaxed tracking-wide mb-3">
-                                        "{{ $profile['tagline'] ?? 'Kota dengan potensi bisnis digital yang terus berkembang' }}"
+                                        class="text-white font-semibold text-base md:text-lg leading-relaxed tracking-wide mb-3">
+                                        "{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], (string) ($profile['tagline'] ?? 'Kota dengan potensi bisnis digital yang terus berkembang')) }}"
                                     </p>
                                     <div class="flex items-center gap-2">
-                                        <div class="w-4 h-px bg-black/40 dark:bg-[#9acb03]/50"></div>
+                                        <span class="inline-block w-4 h-0.5 bg-white/60 dark:bg-[#9acb03]/50 rounded-full"></span>
                                         <p
-                                            class="text-black/75 dark:text-[#9acb03]/80 text-xs font-medium uppercase tracking-wider">
+                                            class="text-white/90 dark:text-[#9acb03]/80 text-xs font-medium uppercase tracking-wider">
                                             Profil pasar {{ $kota }}, {{ $provinsi }}</p>
                                     </div>
                                 </div>
@@ -101,10 +108,10 @@ Menggunakan config/city-profiles.php
 
                 {{-- Side stats + area pills --}}
                 <div class="space-y-6">
-                    {{-- Stats --}}
+                    {{-- Keunggulan Kami (Header gradient in light, dark card in dark) --}}
                     <div
-                        class="bg-gray-50 dark:bg-[#0d1f15] rounded-2xl p-6 border border-gray-200 dark:border-[#9acb03]/10">
-                        <h3 class="text-black dark:text-[#9acb03] font-semibold text-xs uppercase tracking-widest mb-4">
+                        class="bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0d1f15] rounded-2xl p-6 border border-transparent dark:border-[#9acb03]/10 shadow-lg">
+                        <h3 class="text-white dark:text-[#9acb03] font-semibold text-xs uppercase tracking-widest mb-4">
                             Keunggulan Kami</h3>
                         @foreach([
                                 ['Support 1 Tahun Penuh', 'Garansi tanpa biaya tambahan'],
@@ -114,33 +121,33 @@ Menggunakan config/city-profiles.php
                                 ['Konsultasi Gratis', 'Sebelum & sesudah project'],
                             ] as [$title, $sub])
                             <div
-                                class="flex items-start gap-3 py-2.5 border-b border-gray-200 dark:border-[#9acb03]/5 last:border-0">
-                                <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03] shrink-0 mt-0.5" fill="none"
+                                class="flex items-start gap-3 py-2.5 border-b border-white/20 dark:border-[#9acb03]/5 last:border-0">
+                                <svg class="w-4 h-4 text-white dark:text-[#9acb03] shrink-0 mt-0.5" fill="none"
                                     stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
                                 </svg>
                                 <div>
-                                    <p class="text-black dark:text-white text-xs font-semibold">{{ $title }}</p>
-                                    <p class="text-black/70 dark:text-gray-500 text-[11px] font-light">{{ $sub }}</p>
+                                    <p class="text-white text-xs font-semibold">{{ $title }}</p>
+                                    <p class="text-white/85 dark:text-gray-500 text-[11px] font-light">{{ $sub }}</p>
                                 </div>
                             </div>
                         @endforeach
                     </div>
 
-                    {{-- Area layanan --}}
+                    {{-- Area layanan (Header gradient in light, dark card in dark) --}}
                     @if(count($kecamatan) > 0)
                         <div
-                            class="bg-gray-50 dark:bg-[#0d1f15] rounded-2xl p-5 border border-gray-200 dark:border-[#9acb03]/10">
-                            <h3 class="text-black dark:text-[#9acb03] font-semibold text-xs uppercase tracking-widest mb-3">
+                            class="bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0d1f15] rounded-2xl p-5 border border-transparent dark:border-[#9acb03]/10 shadow-lg">
+                            <h3 class="text-white dark:text-[#9acb03] font-semibold text-xs uppercase tracking-widest mb-3">
                                 Area Layanan di {{ $kota }}</h3>
                             <div class="flex flex-wrap gap-1.5">
                                 @foreach($kecamatan as $area)
                                     <span
-                                        class="text-[10px] text-black/80 dark:text-gray-400 bg-white dark:bg-[#1a2e1e] border border-gray-200 dark:border-[#9acb03]/10 px-2.5 py-1 rounded-full">{{ $area }}</span>
+                                        class="text-[10px] text-white dark:text-gray-400 bg-white/15 dark:bg-[#1a2e1e] border border-white/25 dark:border-[#9acb03]/10 px-2.5 py-1 rounded-full">{{ $area }}</span>
                                 @endforeach
                             </div>
-                            <p class="text-[10px] text-black/70 dark:text-gray-500 font-light mt-3 leading-relaxed">
+                            <p class="text-[10px] text-white/90 dark:text-gray-500 font-light mt-3 leading-relaxed">
                                 HVM Digital melayani bisnis di seluruh kecamatan {{ $kota }} dan wilayah sekitarnya di
                                 {{ $provinsi }}.
                             </p>

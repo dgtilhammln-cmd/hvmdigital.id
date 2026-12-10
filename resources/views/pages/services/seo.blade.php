@@ -6,7 +6,7 @@
 {{-- ═══════════════════════════════════════════════════════════════
      1. HERO SECTION
 ════════════════════════════════════════════════════════════════════ --}}
-<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-none dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07]" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
 
@@ -153,7 +153,7 @@
 {{-- ═══════════════════════════════════════════════════════════════
      4. KENAPA PENGUSAHA MEMPERCAYAKAN SEO DI HVM DIGITAL
 ════════════════════════════════════════════════════════════════════ --}}
-<section class="py-24 relative overflow-hidden bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="py-24 relative overflow-hidden bg-gradient-to-b from-gray-100 to-white dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute top-0 right-0 w-full h-full" style="background-image:linear-gradient(rgba(154,203,3,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.1) 1px,transparent 1px);background-size:60px 60px;"></div>
     
     <div class="container mx-auto px-4 lg:px-8 relative z-10">

@@ -1,4 +1,4 @@
-<section class="relative min-h-[90vh] flex items-center overflow-hidden pt-20 bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-none dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative min-h-[90vh] flex items-center overflow-hidden pt-20 bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     {{-- Grid overlay (dark only) --}}
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
 
@@ -114,17 +114,17 @@
         </h2>
         <div class="prose-hvm text-sm md:text-base">
             @if($landing?->content_intro)
-                {!! nl2br(e($landing->content_intro)) !!}
+                {!! nl2br(e(str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], (string) $landing->content_intro))) !!}
             @else
                 <p>HVM Digital adalah mitra digital terpercaya untuk bisnis Anda di <strong>{{ $cityConfig['name'] }}</strong>. Dengan pengalaman lebih dari 5 tahun, lebih dari 200 klien puas, dan tim yang berpengalaman, kami siap membangun kehadiran online bisnis Anda di {{ $cityConfig['name'] }} dengan standar premium.</p>
             @endif
         </div>
         @if(!empty($cityConfig['nearby']))
-        <div class="mt-5 p-4 md:p-5 rounded-2xl bg-gray-100 dark:bg-[#111d16] border border-gray-200 dark:border-[#9acb03]/10">
-            <p class="text-black dark:text-[#9acb03] font-semibold text-xs mb-3 uppercase tracking-widest">Melayani Area:</p>
+        <div class="mt-5 p-4 md:p-5 rounded-2xl bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#111d16] border border-transparent dark:border-[#9acb03]/10 shadow-lg">
+            <p class="text-white dark:text-[#9acb03] font-semibold text-xs mb-3 uppercase tracking-widest">Melayani Area:</p>
             <div class="flex flex-wrap gap-2">
                 @foreach($cityConfig['nearby'] as $area)
-                <span class="bg-white dark:bg-[#1a2e1e] border border-gray-200 dark:border-[#9acb03]/15 text-black/80 dark:text-gray-400 text-xs font-light px-3 py-1.5 rounded-full">{{ $area }}</span>
+                <span class="bg-white/15 dark:bg-[#1a2e1e] border border-white/25 dark:border-[#9acb03]/15 text-white dark:text-gray-400 text-xs font-light px-3 py-1.5 rounded-full">{{ $area }}</span>
                 @endforeach
             </div>
         </div>

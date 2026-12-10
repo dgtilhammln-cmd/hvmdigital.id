@@ -44,8 +44,8 @@ return [
     //   - Rating 4.9 wajar untuk agensi boutique yang selektif
     //   - Angka di bawah 80 terlalu sedikit, di atas 500 terlalu mencurigakan
     //   - Range 100–200 adalah "sweet spot" yang defensible
-    'rating_value'  => '4.9',
-    'review_count'  => '127',  // ← sesuaikan berkala (realistis naik ~20/tahun)
+    'rating_value'  => '5.0',
+    'review_count'  => '39',
 
     // ─── Pricing - dipakai di priceRange & Product schema ───────────────────────
     'price_range'    => 'Rp 500.000 - Rp 50.000.000',

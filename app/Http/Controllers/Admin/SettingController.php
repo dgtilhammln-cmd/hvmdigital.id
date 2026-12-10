@@ -22,7 +22,8 @@ class SettingController extends Controller
             ['key' => 'instagram_feed_enabled', 'value' => '1', 'group' => 'feeds', 'type' => 'boolean', 'label' => 'Tampilkan Section Instagram Feeds'],
             ['key' => 'google_maps_url', 'value' => 'https://maps.app.goo.gl/Go9K4eZvAqbxz3iS6', 'group' => 'google', 'type' => 'text', 'label' => 'Link Google Maps Profil Bisnis'],
             ['key' => 'google_place_id', 'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'Google Place ID (Opsional)'],
-            ['key' => 'google_places_api_key', 'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'Google Places API Key'],
+            ['key' => 'google_places_api_key', 'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'Google Places API Key (Top 5 Ulasan Resmi)'],
+            ['key' => 'google_serpapi_key', 'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'SerpApi Key (Opsional - Tarik Seluruh 39+ Ulasan & Profil)'],
         ];
         foreach ($requiredSettings as $reqSetting) {
             Setting::firstOrCreate(['key' => $reqSetting['key']], $reqSetting);

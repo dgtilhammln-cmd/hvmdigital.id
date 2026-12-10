@@ -27,7 +27,7 @@ $brandColor = '#9acb03';
 @endphp
 
 {{-- HERO --}}
-<section class="relative min-h-[92vh] flex items-center overflow-hidden pt-36 bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-none dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative min-h-[92vh] flex items-center overflow-hidden pt-36 bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none"
          style="background-image:linear-gradient(rgba(154,203,3,0.4)1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4)1px,transparent 1px);background-size:48px 48px;"></div>
 
