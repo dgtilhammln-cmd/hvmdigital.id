@@ -48,20 +48,73 @@ Write-Host "`n[3/5] Push ke GitHub (origin/main)..." -ForegroundColor Cyan
 & git push origin main
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# 3. Pull di Hostinger (via scripts/deploy.sh), pastikan folder tujuan ada, lalu upload public/build
+# 3. Deteksi folder aplikasi hvmdigital.id di Hostinger, pull, clear cache, lalu upload public/build
 $SshTarget = "u664715641@46.202.186.86"
 $SshPort = 65002
 
-Write-Host "`n[4/5] Menjalankan deploy.sh di server Hostinger & menyiapkan folder build..." -ForegroundColor Cyan
-& ssh -p $SshPort $SshTarget "bash ~/public_html/scripts/deploy.sh && mkdir -p ~/public_html/public/build"
+$remoteScript = @'
+APP_DIR=""
+for d in ~/domains/*hvmdigital*/public_html ~/domains/*hvmdigital* ~/domains/*/public_html ~/public_html; do
+  if [ -d "$d" ] && [ -f "$d/artisan" ]; then
+    REMOTE_URL=$(git -C "$d" remote get-url origin 2>/dev/null || true)
+    if echo "$REMOTE_URL" | grep -qi "hvmdigital"; then
+      APP_DIR=$(cd "$d" && pwd -P)
+      break
+    fi
+    if [ -z "$APP_DIR" ] && echo "$d" | grep -qi "hvmdigital"; then
+      APP_DIR=$(cd "$d" && pwd -P)
+    fi
+  fi
+done
+
+if [ -z "$APP_DIR" ]; then
+  echo "APP_DIR_NOT_FOUND"
+  echo "--- LARAVEL DIRS FOUND ---"
+  for d in ~ ~/domains/* ~/domains/*/public_html ~/public_html; do
+    if [ -f "$d/artisan" ]; then
+      echo "ARTISAN=$(cd "$d" && pwd -P) remote=$(git -C "$d" remote get-url origin 2>/dev/null || echo 'no-git')"
+    fi
+  done
+  echo "--- HOME ---"
+  ls -la ~
+  [ -d ~/domains ] && echo "--- DOMAINS ---" && ls -la ~/domains
+  exit 2
+fi
+
+echo "APP_DIR=$APP_DIR"
+cd "$APP_DIR" || exit 1
+if [ -d ".git" ]; then
+  git pull origin main || exit 1
+else
+  echo "Info: folder .git tidak ditemukan di $APP_DIR (kemungkinan dikelola Git Auto-Deploy Hostinger)."
+fi
+php artisan config:clear
+php artisan cache:clear
+php artisan view:clear
+php artisan route:clear
+mkdir -p "$APP_DIR/public/build"
+'@ -replace "`r", ""
+
+$remoteB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($remoteScript))
+
+Write-Host "`n[4/5] Pull & clear cache di server Hostinger..." -ForegroundColor Cyan
+& ssh -p $SshPort $SshTarget "echo $remoteB64 | base64 -d | bash" | Tee-Object -Variable sshOutput
 if ($LASTEXITCODE -ne 0) {
-    Write-Warning "SSH deploy.sh gagal."
+    Write-Warning "SSH deploy gagal (exit code $LASTEXITCODE)."
     exit $LASTEXITCODE
 }
 
+$appDirLine = $sshOutput | Where-Object { $_ -match '^APP_DIR=(.+)$' } | Select-Object -First 1
+if ($appDirLine -match '^APP_DIR=(.+)$') {
+    $remoteAppDir = $Matches[1].Trim()
+} else {
+    Write-Warning "Tidak bisa membaca APP_DIR dari output SSH."
+    exit 1
+}
+
 if (Test-Path ".\public\build") {
-    Write-Host "`n[5/5] Mengunggah public/build ke Hostinger..." -ForegroundColor Cyan
-    & scp -P $SshPort -r ".\public\build" "${SshTarget}:public_html/public"
+    Write-Host "`n[5/5] Mengunggah public/build ke ${remoteAppDir}/public..." -ForegroundColor Cyan
+    & scp -P $SshPort -r ".\public\build" "${SshTarget}:${remoteAppDir}/public"
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "Upload SCP public/build gagal. Pastikan koneksi SSH/SCP ke Hostinger aktif atau upload public/build secara manual."
         exit $LASTEXITCODE
