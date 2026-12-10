@@ -5,10 +5,42 @@
 {{-- === OUR SERVICES === --}}
 <section class="py-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]">
     <div class="container mx-auto px-4 lg:px-8">
-        <div class="text-center mb-14">
-            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-4">Apa yang Kami Tawarkan</span>
-            <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white mb-4">Agensi Digital Marketing & Website</h2>
-            <p class="text-black/80 dark:text-white/50 font-light max-w-xl mx-auto">Solusi digital lengkap dari satu pintu - desain, development, pemasaran, hingga analitik.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch mb-14 pb-12 border-b border-gray-200/80 dark:border-white/10">
+            {{-- Kiri: Eyebrow & Stacked Headline --}}
+            <div class="lg:col-span-6">
+                <span class="inline-block text-sm md:text-base font-medium text-black dark:text-[#9acb03] mb-3 tracking-wide">
+                    Apa yang Kami Tawarkan
+                </span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-black dark:text-white leading-[1.15] tracking-tight">
+                    Strategi Tepat<br>
+                    Hasil Nyata<br>
+                    Pertumbuhan Terukur
+                </h2>
+            </div>
+
+            {{-- Kanan: Value Statement + Sub-caption & Pill CTA --}}
+            <div class="lg:col-span-6 flex flex-col justify-between gap-8">
+                <p class="text-lg sm:text-xl lg:text-2xl font-normal text-black/85 dark:text-white/90 leading-relaxed">
+                    Kami memadukan desain website berkonversi tinggi, SEO, dan pemasaran berbasis data agar brand Anda tumbuh berkelanjutan.
+                </p>
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <p class="text-xs sm:text-sm font-light text-black/65 dark:text-white/50 leading-snug">
+                        Bangun Brand Anda<br>
+                        Bersama HVM Digital
+                    </p>
+                    <a href="{{ wa_link(setting('wa_message_default', 'Halo HVM Digital, saya ingin konsultasi layanan digital')) }}"
+                       target="_blank"
+                       onclick="trackWaClick('services-header')"
+                       class="group inline-flex items-center gap-3.5 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm pl-6 pr-2 py-2 rounded-full shadow-[0_10px_25px_rgba(0,155,75,0.3)] dark:shadow-[0_10px_25px_rgba(154,203,3,0.25)] hover:scale-105 transition-all duration-300">
+                        <span>Konsultasi Gratis</span>
+                        <span class="w-8 h-8 rounded-full bg-white text-[#009b4b] dark:text-[#075749] flex items-center justify-center shadow-sm group-hover:translate-x-0.5 transition-transform">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+            </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach($services as $service)

@@ -36,15 +36,15 @@
 @endphp
 
 @if($hasClients || $hasMentions)
-<section class="py-12 md:py-16 bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:bg-none dark:bg-[#0a1510] border-y border-gray-200 dark:border-[#9acb03]/10"
+<section class="py-12 md:py-16 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0a1510] border-y border-white/20 dark:border-[#9acb03]/10"
          aria-label="Klien Terpercaya dan Liputan Media HVM Digital">
     <div class="container mx-auto px-4 lg:px-8">
         <div class="{{ ($hasClients && $hasMentions) ? 'grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch' : 'max-w-4xl mx-auto' }}">
 
             {{-- KIRI: KLIEN TERPERCAYA --}}
             @if($hasClients)
-            <div class="h-full flex flex-col justify-between rounded-2xl p-6 md:p-8 bg-white dark:bg-[#0f1d15] border border-gray-200/90 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none">
-                <div class="text-center pb-5 mb-6 border-b border-gray-100 dark:border-white/10">
+            <div class="h-full flex flex-col justify-between rounded-2xl p-6 md:p-8 bg-gradient-to-br from-white via-gray-100 to-gray-200 dark:bg-none dark:bg-[#0f1d15] border border-white/80 dark:border-white/10 shadow-[0_18px_45px_rgba(0,0,0,0.22)] dark:shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
+                <div class="text-center pb-5 mb-6 border-b border-gray-300/60 dark:border-white/10">
                     <span class="inline-block text-[11px] font-semibold tracking-widest uppercase text-black dark:text-[#9acb03]">
                         Dipercaya oleh Berbagai Bisnis Terkemuka
                     </span>
@@ -68,8 +68,8 @@
 
             {{-- KANAN: DILIPUT & DIAKUI OLEH --}}
             @if($hasMentions)
-            <div class="h-full flex flex-col justify-between rounded-2xl p-6 md:p-8 bg-white dark:bg-[#0f1d15] border border-gray-200/90 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none">
-                <div class="text-center pb-5 mb-6 border-b border-gray-100 dark:border-white/10">
+            <div class="h-full flex flex-col justify-between rounded-2xl p-6 md:p-8 bg-gradient-to-br from-white via-gray-100 to-gray-200 dark:bg-none dark:bg-[#0f1d15] border border-white/80 dark:border-white/10 shadow-[0_18px_45px_rgba(0,0,0,0.22)] dark:shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
+                <div class="text-center pb-5 mb-6 border-b border-gray-300/60 dark:border-white/10">
                     <span class="inline-block text-[11px] font-semibold tracking-widest uppercase text-black dark:text-[#9acb03]">
                         Diliput &amp; Diakui Oleh
                     </span>
