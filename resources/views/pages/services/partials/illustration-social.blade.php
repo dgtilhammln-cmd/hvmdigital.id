@@ -1,4 +1,4 @@
-{{-- Social Media — brand colors only --}}
+{{-- Social Media - brand colors only --}}
 <style>
 .sm-p1{animation:smRise .5s .1s ease both;opacity:0;transform:translateY(16px)}
 .sm-p2{animation:smRise .5s .5s ease both;opacity:0;transform:translateY(16px)}

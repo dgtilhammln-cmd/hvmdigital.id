@@ -1,4 +1,4 @@
-{{-- Branding — brand colors only --}}
+{{-- Branding - brand colors only --}}
 <style>
 .br-ring{animation:brSpin 10s linear infinite;transform-origin:150px 135px}
 .br-sw1{animation:brFloat 3s 0s ease-in-out infinite}

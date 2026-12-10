@@ -2,22 +2,24 @@
 @section('content')
 
 {{-- HERO --}}
-<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:bg-none dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-none dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none"
          style="background-image:linear-gradient(rgba(154,203,3,0.4)1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4)1px,transparent 1px);background-size:48px 48px;"></div>
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
     <div class="relative z-10 container mx-auto px-4 lg:px-8 text-center max-w-3xl">
-        <nav class="flex items-center justify-center gap-2 text-black/60 dark:text-white/40 text-xs font-light mb-6" aria-label="Breadcrumb">
+        <div class="mb-6 flex justify-center">
+        <nav class="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-gray-200/90 via-gray-100 to-gray-200/90 border border-gray-300/70 shadow-xs text-black/75 dark:bg-none dark:bg-white/5 dark:border-white/10 dark:text-white/50 text-xs font-medium" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">Portfolio</span>
         </nav>
+        </div>
         <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-4">Hasil Nyata</span>
         <h1 class="text-3xl md:text-5xl font-bold text-black dark:text-white mb-4 leading-tight">
             Portfolio HVM Digital
         </h1>
         <p class="text-black/80 dark:text-white/60 text-base font-light max-w-2xl mx-auto mb-8">
-            Karya nyata yang telah kami bangun untuk klien di seluruh Indonesia — firma hukum, perusahaan engineering, properti, hingga F&B.
+            Karya nyata yang telah kami bangun untuk klien di seluruh Indonesia, mulai dari firma hukum, perusahaan engineering, properti, hingga F&B.
         </p>
         {{-- Quick stats --}}
         <div class="flex flex-wrap items-center justify-center gap-6">
@@ -90,14 +92,14 @@
                 <meta itemprop="name" content="{{ $p->title }}">
                 {{-- Image --}}
                 <img src="{{ asset($p->featured_image_thumb ?: $p->featured_image) }}"
-                     alt="{{ $p->title }}{{ $p->city ? ' — '.$p->city : '' }} | Portfolio HVM Digital"
+                     alt="{{ $p->title }}{{ $p->city ? ' - '.$p->city : '' }} | Portfolio HVM Digital"
                      title="{{ $p->title }}"
                      class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                      loading="lazy" width="360" height="640"
                      onerror="this.src='{{ asset('images/portfolio/portoweb1.webp') }}'">
                 {{-- Gradient always-on --}}
                 <div class="absolute inset-0" style="background:linear-gradient(to top,rgba(0,0,0,0.95) 0%,rgba(0,0,0,0.6) 40%,rgba(0,0,0,0.1) 70%,transparent 100%);"></div>
-                {{-- City badge only — top-left --}}
+                {{-- City badge only - top-left --}}
                 @if($p->city)
                 <div class="absolute top-3 left-3 z-10">
                     <span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] px-2.5 py-1 rounded-full leading-none">
@@ -155,7 +157,7 @@
 <section class="py-16 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
     <div class="container mx-auto px-4 lg:px-8 text-center max-w-xl">
         <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Siap Membangun Website Anda?</h2>
-        <p class="text-white/90 dark:text-white/75 font-light mb-7 text-sm">Konsultasi gratis — ceritakan kebutuhan Anda, kami siapkan solusinya.</p>
+        <p class="text-white/90 dark:text-white/75 font-light mb-7 text-sm">Konsultasi gratis - ceritakan kebutuhan Anda, kami siapkan solusinya.</p>
         <a href="{{ wa_link('Halo HVM Digital, saya melihat portfolio Anda dan ingin konsultasi') }}"
            target="_blank" rel="noopener"
            class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all">

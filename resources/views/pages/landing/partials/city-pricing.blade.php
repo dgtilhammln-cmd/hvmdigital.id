@@ -1,4 +1,4 @@
-{{-- PREMIUM PRICING — Horizontal 4-column, SVG icons --}}
+{{-- PREMIUM PRICING - Horizontal 4-column, SVG icons --}}
 @php $kota = isset($cityConfig) ? $cityConfig['name'] : 'Seluruh Indonesia'; @endphp
 <section class="py-16 md:py-20 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]" id="harga-website">
 <div class="container mx-auto px-4 lg:px-8">

@@ -7,13 +7,15 @@
         $_currentUrl = preg_replace('#https?://[^/]+(/public_html/public)?#', 'https://hvm-digital.id', $_currentUrl);
     }
     $_canonicalUrl = rtrim($_currentUrl, '/');
+    // Clean any em-dash across SEO meta tags
+    $_cleanSeo = fn($v) => is_string($v) ? str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $v) : $v;
 @endphp
 
 {{-- === BASIC META === --}}
-<title>{{ $seo['title'] ?? config('hvm.name') }}</title>
-<meta name="description" content="{{ $seo['description'] ?? '' }}">
-@if(!empty($seo['keywords']))<meta name="keywords" content="{{ $seo['keywords'] }}">@endif
-<meta name="author" content="{{ $seo['author'] ?? config('hvm.name') }}">
+<title>{{ $_cleanSeo($seo['title'] ?? config('hvm.name')) }}</title>
+<meta name="description" content="{{ $_cleanSeo($seo['description'] ?? '') }}">
+@if(!empty($seo['keywords']))<meta name="keywords" content="{{ $_cleanSeo($seo['keywords']) }}">@endif
+<meta name="author" content="{{ $_cleanSeo($seo['author'] ?? config('hvm.name')) }}">
 <meta name="robots" content="{{ $seo['robots'] ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
 <meta name="language" content="Indonesian">
 <meta name="revisit-after" content="7 days">
@@ -29,8 +31,8 @@
 {{-- === OPEN GRAPH (Facebook, WhatsApp, LinkedIn, Telegram, etc.) === --}}
 <meta property="og:type" content="{{ $seo['og_type'] ?? 'website' }}">
 <meta property="og:url" content="{{ $_canonicalUrl }}">
-<meta property="og:title" content="{{ $seo['og_title'] ?? ($seo['title'] ?? config('hvm.name')) }}">
-<meta property="og:description" content="{{ $seo['og_description'] ?? ($seo['description'] ?? '') }}">
+<meta property="og:title" content="{{ $_cleanSeo($seo['og_title'] ?? ($seo['title'] ?? config('hvm.name'))) }}">
+<meta property="og:description" content="{{ $_cleanSeo($seo['og_description'] ?? ($seo['description'] ?? '')) }}">
 <meta property="og:image" content="{{ $seo['og_image'] ?? asset('images/logohvm.png') }}">
 <meta property="og:image:secure_url" content="{{ $seo['og_image'] ?? asset('images/logohvm.png') }}">
 @php
@@ -41,8 +43,8 @@ $_ogMime = match($_ogExt) { 'png' => 'image/png', 'jpg','jpeg' => 'image/jpeg', 
 <meta property="og:image:type" content="{{ $_ogMime }}">
 <meta property="og:image:width" content="{{ $seo['og_image_width'] ?? '1200' }}">
 <meta property="og:image:height" content="{{ $seo['og_image_height'] ?? '800' }}">
-<meta property="og:image:alt" content="{{ $seo['og_title'] ?? ($seo['title'] ?? config('hvm.name')) }}">
-<meta property="og:site_name" content="{{ $seo['og_site_name'] ?? config('hvm.name') }}">
+<meta property="og:image:alt" content="{{ $_cleanSeo($seo['og_title'] ?? ($seo['title'] ?? config('hvm.name'))) }}">
+<meta property="og:site_name" content="{{ $_cleanSeo($seo['og_site_name'] ?? config('hvm.name')) }}">
 <meta property="og:locale" content="{{ $seo['og_locale'] ?? 'id_ID' }}">
 <meta property="og:locale:alternate" content="en_US">
 @if(!empty($seo['og_updated_time']))<meta property="og:updated_time" content="{{ $seo['og_updated_time'] }}">@endif
@@ -53,10 +55,10 @@ $_ogMime = match($_ogExt) { 'png' => 'image/png', 'jpg','jpeg' => 'image/jpeg', 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="{{ setting('twitter_handle','@hvmdigital') }}">
 <meta name="twitter:creator" content="{{ setting('twitter_handle','@hvmdigital') }}">
-<meta name="twitter:title" content="{{ $seo['twitter_title'] ?? ($seo['title'] ?? config('hvm.name')) }}">
-<meta name="twitter:description" content="{{ $seo['twitter_description'] ?? ($seo['description'] ?? '') }}">
+<meta name="twitter:title" content="{{ $_cleanSeo($seo['twitter_title'] ?? ($seo['title'] ?? config('hvm.name'))) }}">
+<meta name="twitter:description" content="{{ $_cleanSeo($seo['twitter_description'] ?? ($seo['description'] ?? '')) }}">
 <meta name="twitter:image" content="{{ $seo['twitter_image'] ?? ($seo['og_image'] ?? asset('images/logohvm.png')) }}">
-<meta name="twitter:image:alt" content="{{ $seo['og_title'] ?? ($seo['title'] ?? config('hvm.name')) }}">
+<meta name="twitter:image:alt" content="{{ $_cleanSeo($seo['og_title'] ?? ($seo['title'] ?? config('hvm.name'))) }}">
 <meta name="twitter:domain" content="{{ parse_url(config('app.url'), PHP_URL_HOST) === 'localhost' ? 'hvm-digital.id' : parse_url(config('app.url'), PHP_URL_HOST) }}">
 
 {{-- === JSON-LD SCHEMAS === --}}

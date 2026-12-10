@@ -1,4 +1,4 @@
-{{-- ===== WA DUAL AGENT BUTTON — Bottom RIGHT ===== --}}
+{{-- ===== WA DUAL AGENT BUTTON - Bottom RIGHT ===== --}}
 <style>
 #hvm-wa-widget { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
 #hvm-wa-panel  { display:none; flex-direction:column; gap:10px; margin-bottom:4px; width:300px; }
@@ -45,7 +45,7 @@
     <div id="hvm-wa-panel">
         {{-- Header --}}
         <div class="wa-header-bubble">
-            <p class="text-white dark:text-[#9acb03]" style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">HVM Digital — Chat Langsung</p>
+            <p class="text-white dark:text-[#9acb03]" style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">HVM Digital - Chat Langsung</p>
             <p style="color:rgba(255,255,255,.85);font-size:12px;font-weight:300;margin-top:2px;">Pilih siapa yang ingin Anda hubungi</p>
         </div>
 

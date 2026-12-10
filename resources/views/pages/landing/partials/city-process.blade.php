@@ -9,7 +9,7 @@
         $steps = [
             ['num'=>'01','icon'=>'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z','title'=>'Desain & Wireframe','desc'=>'Merancang tampilan dan struktur halaman sesuai brand dan target audiens bisnis Anda.'],
             ['num'=>'02','icon'=>'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4','title'=>'Development','desc'=>'Membangun website dengan kode bersih, cepat, mobile-friendly, dan siap SEO sejak hari pertama.'],
-            ['num'=>'03','icon'=>'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z','title'=>'Revisi & Testing','desc'=>'Revisi hingga 3x dan testing menyeluruh di semua perangkat — desktop, tablet, dan mobile.'],
+            ['num'=>'03','icon'=>'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z','title'=>'Revisi & Testing','desc'=>'Revisi hingga 3x dan testing menyeluruh di semua perangkat - desktop, tablet, dan mobile.'],
             ['num'=>'04','icon'=>'M15 11a3 3 0 11-6 0 3 3 0 016 0zm6 0c0 7-7 13-9 13S3 18 3 11a9 9 0 0118 0z','title'=>'Launch & Support','desc'=>'Website live! Support teknis 30 hari pasca peluncuran dan panduan pengelolaan konten.'],
         ];
         @endphp

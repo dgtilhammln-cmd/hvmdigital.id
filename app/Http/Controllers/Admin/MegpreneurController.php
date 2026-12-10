@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 class MegpreneurController extends Controller
 {
     /**
-     * GET /admin/megpreneur — Panel admin utama.
+     * GET /admin/megpreneur - Panel admin utama.
      */
     public function index(Request $request)
     {
@@ -62,7 +62,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * POST /admin/megpreneur/set-winners — Simpan pilihan pemenang (status tetap draft).
+     * POST /admin/megpreneur/set-winners - Simpan pilihan pemenang (status tetap draft).
      */
     public function setWinners(Request $request)
     {
@@ -82,11 +82,11 @@ class MegpreneurController extends Controller
 
         $session->update(['winner_ids' => $request->winner_ids]);
 
-        return back()->with('success', count($request->winner_ids) . ' pemenang berhasil disimpan. Status masih DRAFT — belum dikunci.');
+        return back()->with('success', count($request->winner_ids) . ' pemenang berhasil disimpan. Status masih DRAFT - belum dikunci.');
     }
 
     /**
-     * POST /admin/megpreneur/lock — Kunci hasil undian.
+     * POST /admin/megpreneur/lock - Kunci hasil undian.
      */
     public function lockDraw()
     {
@@ -106,7 +106,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * POST /admin/megpreneur/activate — Toggle tampilan halaman publik.
+     * POST /admin/megpreneur/activate - Toggle tampilan halaman publik.
      */
     public function activatePublic()
     {
@@ -119,7 +119,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * POST /admin/megpreneur/trigger — Remote start animasi undian.
+     * POST /admin/megpreneur/trigger - Remote start animasi undian.
      */
     public function triggerDraw(Request $request)
     {
@@ -139,7 +139,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * POST /admin/megpreneur/announce — Umumkan pemenang.
+     * POST /admin/megpreneur/announce - Umumkan pemenang.
      */
     public function announceDraw()
     {
@@ -155,7 +155,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * POST /admin/megpreneur/reset — Reset undian untuk sesi baru
+     * POST /admin/megpreneur/reset - Reset undian untuk sesi baru
      */
     public function resetDraw()
     {
@@ -172,7 +172,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * GET /admin/megpreneur/export — Export CSV peserta.
+     * GET /admin/megpreneur/export - Export CSV peserta.
      */
     public function export()
     {
@@ -218,7 +218,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * DELETE /admin/megpreneur/{id} — Hapus peserta.
+     * DELETE /admin/megpreneur/{id} - Hapus peserta.
      */
     public function destroyParticipant($id)
     {

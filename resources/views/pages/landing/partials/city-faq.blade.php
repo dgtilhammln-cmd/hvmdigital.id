@@ -16,16 +16,16 @@ if ($profileObjs->count() >= 2) {
     // Supplement profile with DB FAQs
     $allFaqs = $profileObjs->concat($dbFaqs)->values()->toArray();
 } else {
-    // Full generic fallback — at least uses $kota for differentiation
+    // Full generic fallback - at least uses $kota for differentiation
     $allFaqs = [
         (object)['question'=>"Berapa biaya jasa pembuatan website di {$kota}?",
-                 'answer'=>"Harga website di {$kota} mulai dari Rp 2,5 juta (landing page) hingga Rp 15 juta (toko online lengkap). Kami sesuaikan paket dengan kebutuhan dan skala bisnis Anda — konsultasi gratis tanpa komitmen."],
+                 'answer'=>"Harga website di {$kota} mulai dari Rp 2,5 juta (landing page) hingga Rp 15 juta (toko online lengkap). Kami sesuaikan paket dengan kebutuhan dan skala bisnis Anda - konsultasi gratis tanpa komitmen."],
         (object)['question'=>"Berapa lama pengerjaan website untuk bisnis di {$kota}?",
                  'answer'=>"Company profile: 7–14 hari kerja. Toko online: 14–21 hari. Website custom: 30–60 hari. Semua pengerjaan untuk klien {$kota} dilakukan dengan timeline transparan dan milestone yang jelas."],
         (object)['question'=>"Saya sudah aktif di Instagram dan TikTok. Kenapa masih butuh website?",
-                 'answer'=>"Sosmed bagus untuk awareness, tapi tidak menjawab kebutuhan B2B. Mitra korporat, distributor, dan tim seleksi tender butuh dokumen yang bisa diverifikasi: alamat, legalitas, katalog terstruktur, halaman tentang perusahaan. Algoritma sosmed juga bisa berubah kapan saja. Website adalah aset digital yang Anda miliki sepenuhnya — tidak akan tiba-tiba shadow ban atau hilang reach."],
+                 'answer'=>"Sosmed bagus untuk awareness, tapi tidak menjawab kebutuhan B2B. Mitra korporat, distributor, dan tim seleksi tender butuh dokumen yang bisa diverifikasi: alamat, legalitas, katalog terstruktur, halaman tentang perusahaan. Algoritma sosmed juga bisa berubah kapan saja. Website adalah aset digital yang Anda miliki sepenuhnya - tidak akan tiba-tiba shadow ban atau hilang reach."],
         (object)['question'=>"Apakah HVM Digital melayani klien {$kota} secara online?",
-                 'answer'=>"Ya! Seluruh proses — konsultasi, desain, revisi, serah terima — dilakukan via WhatsApp, Zoom, dan Google Meet. Klien kami di {$kota} tidak perlu datang ke Surabaya."],
+                 'answer'=>"Ya! Seluruh proses - konsultasi, desain, revisi, serah terima - dilakukan via WhatsApp, Zoom, dan Google Meet. Klien kami di {$kota} tidak perlu datang ke Surabaya."],
         (object)['question'=>"Apakah website bisa muncul di Google untuk pencarian di {$kota}?",
                  'answer'=>"Ya. Setiap website dilengkapi SEO on-page: meta title & description spesifik {$kota}, schema LocalBusiness, heading terstruktur, dan konten yang mengandung keyword relevan untuk pasar {$kota} dan {$province}."],
         (object)['question'=>"Apa yang termasuk dalam paket website HVM Digital untuk {$kota}?",
@@ -40,7 +40,7 @@ if ($profileObjs->count() >= 2) {
         <div class="text-center mb-10">
             <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Pertanyaan Umum</span>
             <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">
-                FAQ — Jasa Website {{ $kota }}
+                FAQ - Jasa Website {{ $kota }}
             </h2>
             <p class="text-black/80 dark:text-gray-400 text-sm font-light">Pertanyaan yang sering ditanyakan calon klien kami di {{ $kota }} dan {{ $province }}</p>
         </div>

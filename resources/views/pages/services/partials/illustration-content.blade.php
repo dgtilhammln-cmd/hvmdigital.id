@@ -1,4 +1,4 @@
-{{-- Content Creator — brand colors only --}}
+{{-- Content Creator - brand colors only --}}
 <style>
 .ct-float{animation:ctFloat 3s ease-in-out infinite}
 .ct-rec{animation:ctBlink 1s step-end infinite}

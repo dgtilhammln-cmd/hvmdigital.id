@@ -15,7 +15,7 @@ return [
     'hashtag'    => '#MeroketWithHVM',
     'philosophy' => 'Harbour Visionary Minds - pelabuhan bagi ide-ide besar',
 
-    // Otomatis ikut APP_URL di .env — tidak perlu ubah manual
+    // Otomatis ikut APP_URL di .env - tidak perlu ubah manual
     'url'        => rtrim(env('APP_URL', 'https://hvm-digital.id'), '/'),
 
     'whatsapp'         => '+6285179982373',
@@ -37,7 +37,7 @@ return [
     'default_position'   => '-7.2575;112.7521',
     'default_icbm'       => '-7.2575, 112.7521',
 
-    // ─── AggregateRating — sumber tunggal untuk semua JSON-LD schema ───────────
+    // ─── AggregateRating - sumber tunggal untuk semua JSON-LD schema ───────────
     // Logika angka aman:
     //   - HVM Digital berdiri 2021 (~5 tahun operasi)
     //   - Estimasi konservatif 20–30 project/tahun = ~127 klien total
@@ -47,7 +47,7 @@ return [
     'rating_value'  => '4.9',
     'review_count'  => '127',  // ← sesuaikan berkala (realistis naik ~20/tahun)
 
-    // ─── Pricing — dipakai di priceRange & Product schema ───────────────────────
+    // ─── Pricing - dipakai di priceRange & Product schema ───────────────────────
     'price_range'    => 'Rp 500.000 - Rp 50.000.000',
     'price_low'      => '500000',    // Product AggregateOffer lowPrice (IDR)
     'price_high'     => '50000000',  // Product AggregateOffer highPrice (IDR)

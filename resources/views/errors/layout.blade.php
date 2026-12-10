@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Error') — {{ config('hvm.name', 'HVM Digital') }}</title>
+    <title>@yield('title', 'Error') - {{ config('hvm.name', 'HVM Digital') }}</title>
     <meta name="description" content="@yield('description', 'Terjadi kesalahan pada halaman ini.')">
 
     {{-- Favicon --}}

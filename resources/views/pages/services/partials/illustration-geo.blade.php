@@ -1,4 +1,4 @@
-{{-- GEO / AI — brand colors only --}}
+{{-- GEO / AI - brand colors only --}}
 <style>
 .geo-ring{animation:geoSpin 8s linear infinite;transform-origin:150px 130px}
 .geo-d1{animation:geoBlink 1.2s 0s step-end infinite}

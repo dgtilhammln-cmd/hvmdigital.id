@@ -11,7 +11,7 @@ class SitemapController extends Controller
 {
     /**
      * Force production URL agar sitemap selalu menggunakan domain produksi,
-     * bukan localhost — ini kritis untuk Google Search Console.
+     * bukan localhost - ini kritis untuk Google Search Console.
      */
     private function prodUrl(string $path = ''): string
     {
@@ -87,7 +87,7 @@ class SitemapController extends Controller
             ],
         ];
 
-        // City landing pages — hanya Surabaya & Lamongan yang di-index
+        // City landing pages - hanya Surabaya & Lamongan yang di-index
         $priorityCities = ['surabaya', 'lamongan'];
         foreach ($priorityCities as $cityKey) {
             $cityConfig = $cities[$cityKey] ?? null;
@@ -139,7 +139,7 @@ class SitemapController extends Controller
 # ==========================================
 
 # ------------------------------------------
-# 2. SEO TOOLS — DIIZINKAN CRAWL
+# 2. SEO TOOLS - DIIZINKAN CRAWL
 # ------------------------------------------
 User-agent: SemrushBot
 Allow: /

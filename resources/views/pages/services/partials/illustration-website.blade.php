@@ -1,4 +1,4 @@
-﻿{{-- Website UI mockup — brand colors only --}}
+{{-- Website UI mockup - brand colors only --}}
 <style>
 .ws-float{animation:wsFloat 3s ease-in-out infinite}
 .ws-blink{animation:wsBlink 1s step-end infinite}

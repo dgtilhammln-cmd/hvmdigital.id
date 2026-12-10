@@ -16,6 +16,18 @@ class SettingController extends Controller
         if (!Setting::where('group', 'feeds')->exists()) {
             (new \Database\Seeders\SettingsSeeder())->run();
         }
+
+        // Pastikan setting toggle feeds & Google Maps tersedia di database produksi
+        $requiredSettings = [
+            ['key' => 'instagram_feed_enabled', 'value' => '1', 'group' => 'feeds', 'type' => 'boolean', 'label' => 'Tampilkan Section Instagram Feeds'],
+            ['key' => 'google_maps_url', 'value' => 'https://maps.app.goo.gl/Go9K4eZvAqbxz3iS6', 'group' => 'google', 'type' => 'text', 'label' => 'Link Google Maps Profil Bisnis'],
+            ['key' => 'google_place_id', 'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'Google Place ID (Opsional)'],
+            ['key' => 'google_places_api_key', 'value' => '', 'group' => 'google', 'type' => 'text', 'label' => 'Google Places API Key'],
+        ];
+        foreach ($requiredSettings as $reqSetting) {
+            Setting::firstOrCreate(['key' => $reqSetting['key']], $reqSetting);
+        }
+
         $settings = Setting::orderBy('group')->orderBy('key')->get()->groupBy('group');
         return view('admin.settings.index', compact('settings'));
     }
@@ -26,7 +38,7 @@ class SettingController extends Controller
         $data = $request->except(['_token', '_method']);
 
         foreach ($data as $key => $value) {
-            // Skip file fields here — handled below
+            // Skip file fields here - handled below
             if ($request->hasFile($key)) {
                 continue;
             }
@@ -55,6 +67,7 @@ class SettingController extends Controller
         // Clear settings helper cache (static cache in helpers.php won't clear, but
         // next request will be fresh)
         cache()->forget('settings_all');
+        cache()->increment('google_reviews_cache_ver');
 
         return back()->with('success', 'Pengaturan berhasil disimpan!');
     }

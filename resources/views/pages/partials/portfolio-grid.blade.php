@@ -1,4 +1,4 @@
-{{-- ===== PORTOFOLIO PREMIUM — Instagram Story Format 9:16 ===== --}}
+{{-- ===== PORTOFOLIO PREMIUM - Instagram Story Format 9:16 ===== --}}
 @php
 $portfolios = \App\Models\Portfolio::active()->take(6)->get();
 $cityName = $cityName ?? null; // passed from city landing pages
@@ -39,17 +39,17 @@ $sectionDesc = $cityName
 
                 {{-- Image --}}
                 <img src="{{ asset($p->featured_image_thumb ?: $p->featured_image) }}"
-                     alt="{{ $p->title }} — Portofolio HVM Digital{{ $p->city ? ' '.$p->city : '' }}"
+                     alt="{{ $p->title }} - Portofolio HVM Digital{{ $p->city ? ' '.$p->city : '' }}"
                      title="{{ $p->title }}"
                      class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                      loading="lazy"
                      width="360" height="640"
                      onerror="this.src='{{ asset('images/portfolio/portoweb1.webp') }}'">
 
-                {{-- Gradient — ultra-dark at bottom so text always readable --}}
+                {{-- Gradient - ultra-dark at bottom so text always readable --}}
                 <div class="absolute inset-0" style="background:linear-gradient(to top,rgba(0,0,0,0.95) 0%,rgba(0,0,0,0.6) 40%,rgba(0,0,0,0.1) 70%,transparent 100%);"></div>
 
-                {{-- City badge only — top-left --}}
+                {{-- City badge only - top-left --}}
                 @if($p->city)
                 <div class="absolute top-3 left-3 z-10">
                     <span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] px-2.5 py-1 rounded-full leading-none">
@@ -63,24 +63,24 @@ $sectionDesc = $cityName
 
                 {{-- Bottom content --}}
                 <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
-                    {{-- Client name — always visible --}}
+                    {{-- Client name - always visible --}}
                     @if($p->client)
                     <p class="text-white/90 dark:text-[#9acb03] text-[10px] font-bold uppercase tracking-wider mb-1.5">
                         {{ $p->client }}
                     </p>
                     @endif
-                    {{-- Title — always visible --}}
+                    {{-- Title - always visible --}}
                     <h3 class="font-bold text-white text-sm leading-snug mb-2 line-clamp-2"
                         itemprop="description">
                         {{ $p->title }}
                     </h3>
-                    {{-- Short description — always visible --}}
+                    {{-- Short description - always visible --}}
                     @if($p->description)
                     <p class="text-white/70 text-[11px] font-light leading-relaxed line-clamp-2 mb-3">
                         {{ Str::limit($p->description, 72) }}
                     </p>
                     @endif
-                    {{-- CTA — hover only --}}
+                    {{-- CTA - hover only --}}
                     @if($p->url)
                     <a href="{{ wa_link('Halo HVM Digital, saya tertarik dengan portofolio: '.$p->title) }}"
                        target="_blank" rel="noopener"
@@ -100,7 +100,7 @@ $sectionDesc = $cityName
         {{-- Bottom CTA --}}
         <div class="text-center mt-10">
             <p class="text-black/75 dark:text-gray-500 text-sm mb-4">
-                Lihat lebih banyak hasil kerja kami — <span class="text-black dark:text-[#9acb03] font-semibold">100+ klien</span> telah mempercayai HVM Digital.
+                Lihat lebih banyak hasil kerja kami - <span class="text-black dark:text-[#9acb03] font-semibold">100+ klien</span> telah mempercayai HVM Digital.
             </p>
             <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi website seperti portofolio Anda') }}"
                target="_blank" rel="noopener"

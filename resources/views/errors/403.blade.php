@@ -1,12 +1,12 @@
 @extends('errors.layout')
 
-@section('title', '403 — Akses Ditolak')
+@section('title', '403 - Akses Ditolak')
 @section('description', 'Anda tidak memiliki izin untuk mengakses halaman ini.')
 
 @section('content')
 
 {{-- ===== HERO / MAIN ERROR SECTION ===== --}}
-<section class="relative pt-40 pb-32 min-h-[80vh] flex flex-col justify-center overflow-hidden bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative pt-40 pb-32 min-h-[80vh] flex flex-col justify-center overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-none dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
 
     {{-- Background grid --}}
     <div class="hidden dark:block absolute inset-0 opacity-[0.06]"
@@ -22,11 +22,13 @@
     <div class="relative container mx-auto px-4 lg:px-8 text-center max-w-3xl">
 
         {{-- Breadcrumb --}}
-        <nav class="flex items-center justify-center gap-2 text-black/60 dark:text-white/40 text-xs font-light mb-12" aria-label="Breadcrumb">
+        <div class="mb-12 flex justify-center">
+        <nav class="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-gray-200/90 via-gray-100 to-gray-200/90 border border-gray-300/70 shadow-xs text-black/75 dark:bg-none dark:bg-white/5 dark:border-white/10 dark:text-white/40 text-xs font-medium" aria-label="Breadcrumb">
             <a href="{{ url('/') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <span class="text-black font-medium dark:font-normal dark:text-[#9acb03]">Error 403</span>
         </nav>
+        </div>
 
         {{-- Big number --}}
         <div class="relative mb-6 inline-block select-none">

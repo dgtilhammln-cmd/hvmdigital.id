@@ -23,9 +23,15 @@
         <div class="relative mb-16 max-w-5xl mx-auto group">
             {{-- Pulse effect behind map (dark only) --}}
             <div class="hidden dark:block absolute inset-0 bg-gradient-to-r from-[#075749] to-[#9acb03] opacity-0 group-hover:opacity-20 blur-3xl transition-opacity duration-1000 rounded-full"></div>
+            {{-- Light mode gradient map matching header --}}
+            <div class="dark:hidden w-full aspect-[1028/369] bg-gradient-to-r from-[#009b4b] to-[#7de71e] drop-shadow-md hover:scale-[1.02] transition-transform duration-700"
+                 role="img" aria-label="Peta Layanan HVM Digital"
+                 style="-webkit-mask-image: url('{{ asset('images/maps/mapindonesia.png') }}'); mask-image: url('{{ asset('images/maps/mapindonesia.png') }}'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;">
+            </div>
+            {{-- Dark mode map --}}
             <img src="{{ asset('images/maps/mapindonesia.png') }}"
                  alt="Peta Layanan HVM Digital"
-                 class="w-full h-auto object-contain brightness-0 opacity-85 dark:brightness-100 dark:opacity-100 drop-shadow-sm dark:drop-shadow-[0_0_30px_rgba(154,203,3,0.3)] hover:scale-[1.02] transition-transform duration-700"
+                 class="hidden dark:block w-full h-auto object-contain drop-shadow-[0_0_30px_rgba(154,203,3,0.3)] hover:scale-[1.02] transition-transform duration-700"
                  loading="lazy">
         </div>
 
@@ -60,9 +66,9 @@
                    x-transition:leave="transition ease-in duration-200"
                    x-transition:leave-start="opacity-100 scale-100"
                    x-transition:leave-end="opacity-0 scale-90"
-                   title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} — HVM Digital"
-                   class="group flex items-center gap-2 bg-white dark:bg-gradient-to-br dark:from-white/10 dark:to-white/5 hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:from-[#075749] dark:hover:to-[#9acb03] border border-gray-200 dark:border-white/10 hover:border-transparent dark:hover:border-[#9acb03]/50 text-black hover:text-white dark:text-white text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                    <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03]"></span>
+                   title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} - HVM Digital"
+                   class="group flex items-center gap-2 bg-white dark:bg-transparent dark:bg-gradient-to-br dark:from-white/10 dark:to-white/5 hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:from-[#075749] dark:hover:to-[#9acb03] border border-gray-200 dark:border-white/10 hover:border-transparent dark:hover:border-[#9acb03]/50 text-black hover:text-white dark:text-white text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                    <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03] dark:group-hover:bg-white"></span>
                     {{ $c['name'] }}
                 </a>
                 @elseif(isset($noLinks) && $noLinks)
@@ -73,9 +79,9 @@
                    x-transition:leave="transition ease-in duration-200"
                    x-transition:leave-start="opacity-100 scale-100"
                    x-transition:leave-end="opacity-0 scale-90"
-                   title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} — HVM Digital"
-                   class="group flex items-center gap-2 bg-white dark:bg-gradient-to-br dark:from-white/10 dark:to-white/5 hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:from-[#075749] dark:hover:to-[#9acb03] border border-gray-200 dark:border-white/10 hover:border-transparent dark:hover:border-[#9acb03]/50 text-black hover:text-white dark:text-white text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition-all duration-300 hover:shadow-lg cursor-default">
-                    <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03]"></span>
+                   title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} - HVM Digital"
+                   class="group flex items-center gap-2 bg-white dark:bg-transparent dark:bg-gradient-to-br dark:from-white/10 dark:to-white/5 hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:from-[#075749] dark:hover:to-[#9acb03] border border-gray-200 dark:border-white/10 hover:border-transparent dark:hover:border-[#9acb03]/50 text-black hover:text-white dark:text-white text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition-all duration-300 hover:shadow-lg cursor-default">
+                    <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03] dark:group-hover:bg-white"></span>
                     {{ $c['name'] }}
                 </div>
                 @else
@@ -87,9 +93,9 @@
                    x-transition:leave="transition ease-in duration-200"
                    x-transition:leave-start="opacity-100 scale-100"
                    x-transition:leave-end="opacity-0 scale-90"
-                   title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} — HVM Digital"
-                   class="group flex items-center gap-2 bg-white dark:bg-gradient-to-br dark:from-white/10 dark:to-white/5 hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:from-[#075749] dark:hover:to-[#9acb03] border border-gray-200 dark:border-white/10 hover:border-transparent dark:hover:border-[#9acb03]/50 text-black hover:text-white dark:text-white text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                    <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03]"></span>
+                   title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} - HVM Digital"
+                   class="group flex items-center gap-2 bg-white dark:bg-transparent dark:bg-gradient-to-br dark:from-white/10 dark:to-white/5 hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:from-[#075749] dark:hover:to-[#9acb03] border border-gray-200 dark:border-white/10 hover:border-transparent dark:hover:border-[#9acb03]/50 text-black hover:text-white dark:text-white text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                    <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03] dark:group-hover:bg-white"></span>
                     {{ $c['name'] }}
                 </a>
                 @endif

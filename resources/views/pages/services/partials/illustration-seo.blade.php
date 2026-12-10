@@ -1,4 +1,4 @@
-{{-- SEO Ranking — brand colors only --}}
+{{-- SEO Ranking - brand colors only --}}
 <style>
 .seo-rise{animation:seoRise .8s ease forwards}
 .seo-g1{animation:seoGrow 1.5s .1s ease forwards;transform:scaleY(0);transform-origin:bottom}

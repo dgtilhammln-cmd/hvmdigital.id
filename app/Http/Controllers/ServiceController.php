@@ -21,7 +21,7 @@ class ServiceController extends Controller
         $services = Service::active()->get();
 
         $seo = $this->seo->forPage('services', [
-            'title'       => setting('services_meta_title', 'Layanan HVM Digital — Digital Marketing & IT Solution'),
+            'title'       => setting('services_meta_title', 'Layanan HVM Digital - Digital Marketing & IT Solution'),
             'description' => setting('services_meta_description', 'Layanan lengkap HVM Digital: Pembuatan Website, SEO, Google Ads, Social Media Management, Aplikasi Custom, dan IT Solution untuk bisnis Anda di seluruh Indonesia.'),
             'keywords'    => setting('services_meta_keywords', 'layanan digital marketing, jasa pembuatan website, SEO profesional, Google Ads, aplikasi custom, IT solution indonesia'),
             'schemas'     => [
@@ -147,7 +147,7 @@ class ServiceController extends Controller
 
         $seo = $this->seo->forPage('services.seo', [
             'title'       => 'Jasa Optimasi SEO Halaman 1 | HVM Digital',
-            'description' => 'Jasa SEO Profesional terpercaya seluruh Indonesia — ratusan leads organik per bulan, laporan transparan, White-Hat SEO. Konsultasi gratis hari ini!',
+            'description' => 'Jasa SEO Profesional terpercaya seluruh Indonesia - ratusan leads organik per bulan, laporan transparan, White-Hat SEO. Konsultasi gratis hari ini!',
             'keywords'    => 'jasa optimasi seo, seo halaman 1, jasa seo indonesia, jasa seo b2b, hvm digital',
             'schemas'     => [
                 $this->schema->organization(),

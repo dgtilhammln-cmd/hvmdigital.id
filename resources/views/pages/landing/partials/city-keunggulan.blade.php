@@ -7,7 +7,7 @@
                 Keunggulan Layanan<br>
                 <span class="text-black dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-br dark:from-[#075749] dark:to-[#9acb03]">HVM Digital</span>
             </h2>
-            <p class="text-black/80 dark:text-gray-400 font-light max-w-xl mx-auto">Jasa website &amp; digital marketing yang kami sediakan dirancang untuk benar-benar mengembangkan bisnis Anda — bukan sekadar tampil online.</p>
+            <p class="text-black/80 dark:text-gray-400 font-light max-w-xl mx-auto">Jasa website &amp; digital marketing yang kami sediakan dirancang untuk benar-benar mengembangkan bisnis Anda - bukan sekadar tampil online.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
@@ -17,12 +17,12 @@
                 [
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>',
                     'title' => 'One-Stop Digital Solution',
-                    'desc' => "Tidak hanya website — klien di {$kota} bisa sekaligus dapat layanan SEO, Google Ads, Meta Ads, desain konten, hingga aplikasi custom dari satu tim.",
+                    'desc' => "Tidak hanya website - klien di {$kota} bisa sekaligus dapat layanan SEO, Google Ads, Meta Ads, desain konten, hingga aplikasi custom dari satu tim.",
                 ],
                 [
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>',
                     'title' => 'Website Custom & Kompleks',
-                    'desc' => "Selain company profile dan toko online, kami siap bangun sistem custom untuk bisnis {$kota} Anda — dari ERP, CRM, hingga portal industri.",
+                    'desc' => "Selain company profile dan toko online, kami siap bangun sistem custom untuk bisnis {$kota} Anda - dari ERP, CRM, hingga portal industri.",
                 ],
                 [
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>',
@@ -32,12 +32,12 @@
                 [
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>',
                     'title' => 'Alur Kerja Transparan',
-                    'desc' => "Proses pengerjaan terstruktur dengan milestone yang jelas untuk klien {$kota}. Tidak ada biaya tersembunyi — Anda tahu persis progress setiap saat.",
+                    'desc' => "Proses pengerjaan terstruktur dengan milestone yang jelas untuk klien {$kota}. Tidak ada biaya tersembunyi - Anda tahu persis progress setiap saat.",
                 ],
                 [
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>',
                     'title' => 'Harga Fleksibel & Bisa Diskusi',
-                    'desc' => "Kami memahami kondisi bisnis di {$kota} beragam. Budget belum cocok? Hubungi kami — tidak ada pressure, kami cari solusi sesuai kemampuan Anda.",
+                    'desc' => "Kami memahami kondisi bisnis di {$kota} beragam. Budget belum cocok? Hubungi kami - tidak ada pressure, kami cari solusi sesuai kemampuan Anda.",
                 ],
                 [
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
@@ -47,12 +47,12 @@
                 [
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>',
                     'title' => 'Dipercaya 200+ Klien',
-                    'desc' => "Sejak 2019, HVM Digital telah membantu UMKM, startup, dan perusahaan — termasuk klien dari {$kota} — berkembang digital dengan hasil yang benar-benar terukur.",
+                    'desc' => "Sejak 2019, HVM Digital telah membantu UMKM, startup, dan perusahaan - termasuk klien dari {$kota} - berkembang digital dengan hasil yang benar-benar terukur.",
                 ],
                 [
                     'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.069A1 1 0 0121 8.871V15.13a1 1 0 01-1.447.9L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>',
                     'title' => 'Konsultasi Online & Tatap Muka',
-                    'desc' => "Meski berpusat di Surabaya, kami melayani klien {$kota} via WhatsApp, Zoom, atau Google Meet — atau tatap muka langsung di kantor HVM Digital.",
+                    'desc' => "Meski berpusat di Surabaya, kami melayani klien {$kota} via WhatsApp, Zoom, atau Google Meet - atau tatap muka langsung di kantor HVM Digital.",
                 ],
             ];
             @endphp

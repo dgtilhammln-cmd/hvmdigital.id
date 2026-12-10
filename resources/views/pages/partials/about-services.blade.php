@@ -8,7 +8,7 @@
         <div class="text-center mb-14">
             <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-4">Apa yang Kami Tawarkan</span>
             <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white mb-4">Agensi Digital Marketing & Website</h2>
-            <p class="text-black/80 dark:text-white/50 font-light max-w-xl mx-auto">Solusi digital lengkap dari satu pintu — desain, development, pemasaran, hingga analitik.</p>
+            <p class="text-black/80 dark:text-white/50 font-light max-w-xl mx-auto">Solusi digital lengkap dari satu pintu - desain, development, pemasaran, hingga analitik.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach($services as $service)

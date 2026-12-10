@@ -45,7 +45,7 @@ class LandingPageController extends Controller
 
         $portfolios = Portfolio::active()->take(6)->get();
 
-        // Per-city OG image — prefer DB og_image, then file-based, then default
+        // Per-city OG image - prefer DB og_image, then file-based, then default
         $ogImage = null;
         if ($landing && $landing->og_image) {
             $ogImage = get_image_url($landing->og_image);

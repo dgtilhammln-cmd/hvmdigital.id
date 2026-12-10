@@ -136,7 +136,7 @@
             }
         });
 
-        // Track WA Click — attach to all .wa-btn elements
+        // Track WA Click - attach to all .wa-btn elements
         function trackWaClick(source) {
             fetch('/track/wa-click', {
                 method: 'POST',

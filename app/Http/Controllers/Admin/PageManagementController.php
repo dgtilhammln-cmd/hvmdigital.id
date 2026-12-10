@@ -49,23 +49,23 @@ class PageManagementController extends Controller
             'meta_keywords' => 'digital marketing surabaya, jasa website surabaya, IT solution surabaya, agensi digital surabaya, HVM Digital',
         ],
         'about' => [
-            'meta_title' => 'Tentang Kami — HVM Digital | Harbour Visionary Minds',
+            'meta_title' => 'Tentang Kami - HVM Digital | Harbour Visionary Minds',
             'meta_description' => 'HVM Digital (Harbour Visionary Minds) adalah agensi digital marketing & IT solution berbasis di Surabaya. Kami hadir sebagai pelabuhan bagi id-ide besar bisnis Anda.',
             'meta_keywords' => 'tentang HVM Digital, harbour visionary minds, agensi digital Surabaya, profil perusahaan HVM',
         ],
         'services' => [
-            'meta_title' => 'Layanan HVM Digital — Digital Marketing & IT Solution',
+            'meta_title' => 'Layanan HVM Digital - Digital Marketing & IT Solution',
             'meta_description' => 'Layanan lengkap HVM Digital: Pembuatan Website, SEO, Google Ads, Social Media Management, Aplikasi Custom, dan IT Solution untuk bisnis Anda di seluruh Indonesia.',
             'meta_keywords' => 'layanan digital marketing, jasa pembuatan website, SEO profesional, Google Ads, aplikasi custom, IT solution indonesia',
         ],
         'services.seo' => [
             'meta_title' => 'Jasa Optimasi SEO Halaman 1 | HVM Digital',
-            'meta_description' => 'Jasa SEO Profesional terpercaya seluruh Indonesia — ratusan leads organik per bulan, laporan transparan, White-Hat SEO. Konsultasi gratis hari ini!',
+            'meta_description' => 'Jasa SEO Profesional terpercaya seluruh Indonesia - ratusan leads organik per bulan, laporan transparan, White-Hat SEO. Konsultasi gratis hari ini!',
             'meta_keywords' => 'jasa optimasi seo, seo halaman 1, jasa seo indonesia, jasa seo b2b, hvm digital',
         ],
         'portfolio' => [
-            'meta_title' => 'Portfolio HVM Digital — Karya Nyata Klien Kami',
-            'meta_description' => 'Lihat portofolio website, landing page, dan aplikasi yang telah HVM Digital bangun untuk klien di seluruh Indonesia — dari firma hukum hingga perusahaan engineering.',
+            'meta_title' => 'Portfolio HVM Digital - Karya Nyata Klien Kami',
+            'meta_description' => 'Lihat portofolio website, landing page, dan aplikasi yang telah HVM Digital bangun untuk klien di seluruh Indonesia - dari firma hukum hingga perusahaan engineering.',
             'meta_keywords' => 'portfolio HVM Digital, contoh website profesional, jasa website Surabaya Jakarta, karya digital agency',
         ],
         'articles' => [
@@ -74,7 +74,7 @@ class PageManagementController extends Controller
             'meta_keywords' => 'blog digital marketing, artikel website, tips SEO, insight IT solution, HVM Digital blog',
         ],
         'contact' => [
-            'meta_title' => 'Kontak HVM Digital — Hubungi Kami Sekarang',
+            'meta_title' => 'Kontak HVM Digital - Hubungi Kami Sekarang',
             'meta_description' => 'Hubungi HVM Digital untuk konsultasi gratis. WhatsApp: +62851-7998-2373. Email: bisnis@hvm-digital.id. Kantor Surabaya & Bekasi.',
             'meta_keywords' => 'kontak HVM Digital, hubungi HVM Digital, konsultasi website gratis, WhatsApp HVM Digital',
         ],

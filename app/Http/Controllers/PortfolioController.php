@@ -47,8 +47,8 @@ class PortfolioController extends Controller
                         ->groupBy('city')->pluck('city')->filter()->values();
 
         $seo = $this->seo->forPage('portfolio', [
-            'title'       => setting('portfolio_meta_title', 'Portfolio HVM Digital — Karya Nyata Klien Kami'),
-            'description' => setting('portfolio_meta_description', 'Lihat portofolio website, landing page, dan aplikasi yang telah HVM Digital bangun untuk klien di seluruh Indonesia — dari firma hukum hingga perusahaan engineering.'),
+            'title'       => setting('portfolio_meta_title', 'Portfolio HVM Digital - Karya Nyata Klien Kami'),
+            'description' => setting('portfolio_meta_description', 'Lihat portofolio website, landing page, dan aplikasi yang telah HVM Digital bangun untuk klien di seluruh Indonesia - dari firma hukum hingga perusahaan engineering.'),
             'keywords'    => setting('portfolio_meta_keywords', 'portfolio HVM Digital, contoh website profesional, jasa website Surabaya Jakarta, karya digital agency'),
             'schemas'     => [
                 $this->schema->organization(),

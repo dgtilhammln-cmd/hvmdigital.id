@@ -12,7 +12,7 @@ class ArticleCategorySeeder extends Seeder
     {
         $tree = [
             // ═══════════════════════════════════════════════════════
-            // GROUP 1 — TOPIK KONTEN DIGITAL
+            // GROUP 1 - TOPIK KONTEN DIGITAL
             // ═══════════════════════════════════════════════════════
             [
                 'name'  => 'Digital Marketing',
@@ -94,7 +94,7 @@ class ArticleCategorySeeder extends Seeder
             ],
 
             // ═══════════════════════════════════════════════════════
-            // GROUP 2 — TARGET INDUSTRI / SEGMEN BISNIS
+            // GROUP 2 - TARGET INDUSTRI / SEGMEN BISNIS
             // ═══════════════════════════════════════════════════════
             [
                 'name'  => 'UMKM & Usaha Kecil',

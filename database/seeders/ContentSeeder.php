@@ -14,13 +14,13 @@ class ContentSeeder extends Seeder
     {
         // === SERVICES ===
         $services = [
-            ['name' => 'Jasa Pembuatan Website Profesional', 'icon' => 'monitor', 'short_description' => 'Company profile, toko online, landing page, dan sistem web — responsive, cepat, SEO-ready sejak hari pertama.', 'price_start' => 500000, 'sort_order' => 1],
-            ['name' => 'Search Engine Optimization (SEO)', 'icon' => 'search', 'short_description' => 'Strategi SEO berbasis data untuk membawa bisnis Anda ke halaman 1 Google — organik, terukur, dan berkelanjutan.', 'price_start' => 1500000, 'sort_order' => 2],
-            ['name' => 'Generative Engine Optimization (GEO)', 'icon' => 'ai', 'short_description' => 'Optimalkan visibilitas bisnis di AI — ChatGPT, Google Gemini, Perplexity, dan platform AI generatif lainnya.', 'price_start' => 2000000, 'sort_order' => 3],
+            ['name' => 'Jasa Pembuatan Website Profesional', 'icon' => 'monitor', 'short_description' => 'Company profile, toko online, landing page, dan sistem web - responsive, cepat, SEO-ready sejak hari pertama.', 'price_start' => 500000, 'sort_order' => 1],
+            ['name' => 'Search Engine Optimization (SEO)', 'icon' => 'search', 'short_description' => 'Strategi SEO berbasis data untuk membawa bisnis Anda ke halaman 1 Google - organik, terukur, dan berkelanjutan.', 'price_start' => 1500000, 'sort_order' => 2],
+            ['name' => 'Generative Engine Optimization (GEO)', 'icon' => 'ai', 'short_description' => 'Optimalkan visibilitas bisnis di AI - ChatGPT, Google Gemini, Perplexity, dan platform AI generatif lainnya.', 'price_start' => 2000000, 'sort_order' => 3],
             ['name' => 'Aplikasi Custom & IT Solution', 'icon' => 'smartphone', 'short_description' => 'Aplikasi Android, iOS, ERP, CRM, dan sistem custom yang benar-benar sesuai kebutuhan bisnis Anda.', 'price_start' => 5000000, 'sort_order' => 4],
-            ['name' => 'Desain & Branding Perusahaan', 'icon' => 'palette', 'short_description' => 'Identitas visual yang kuat — logo, brand guideline, konten visual, dan materi pemasaran premium.', 'price_start' => 500000, 'sort_order' => 5],
-            ['name' => 'Content Creator', 'icon' => 'video', 'short_description' => 'Konten engaging dan on-brand untuk Instagram, TikTok, YouTube — dari strategi hingga eksekusi produksi.', 'price_start' => 1500000, 'sort_order' => 6],
-            ['name' => 'Social Media Management', 'icon' => 'share', 'short_description' => 'Pengelolaan akun Instagram, Facebook, TikTok, dan LinkedIn — strategi konten, posting konsisten, engagement aktif.', 'price_start' => 1000000, 'sort_order' => 7],
+            ['name' => 'Desain & Branding Perusahaan', 'icon' => 'palette', 'short_description' => 'Identitas visual yang kuat - logo, brand guideline, konten visual, dan materi pemasaran premium.', 'price_start' => 500000, 'sort_order' => 5],
+            ['name' => 'Content Creator', 'icon' => 'video', 'short_description' => 'Konten engaging dan on-brand untuk Instagram, TikTok, YouTube - dari strategi hingga eksekusi produksi.', 'price_start' => 1500000, 'sort_order' => 6],
+            ['name' => 'Social Media Management', 'icon' => 'share', 'short_description' => 'Pengelolaan akun Instagram, Facebook, TikTok, dan LinkedIn - strategi konten, posting konsisten, engagement aktif.', 'price_start' => 1000000, 'sort_order' => 7],
             ['name' => 'Digital Ads (Google & Meta Ads)', 'icon' => 'trending', 'short_description' => 'Iklan Google Search, Display, YouTube, serta Meta Ads untuk jangkauan dan konversi maksimal.', 'price_start' => 2000000, 'sort_order' => 8],
         ];
 

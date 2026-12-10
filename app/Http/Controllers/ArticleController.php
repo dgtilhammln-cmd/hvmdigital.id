@@ -66,7 +66,7 @@ class ArticleController extends Controller
 
         $seo = $this->seo->forPage('articles', [
             'title'       => $activeCategory
-                ? $activeCategory->meta_title . ' — ' . setting('articles_meta_title', 'Artikel HVM Digital')
+                ? $activeCategory->meta_title . ' - ' . setting('articles_meta_title', 'Artikel HVM Digital')
                 : setting('articles_meta_title', 'Blog & Artikel Digital Marketing | HVM Digital'),
             'description' => $activeCategory?->meta_description
                 ?: setting('articles_meta_description', 'Tips, strategi, dan insight digital marketing, pembuatan website, dan IT solution dari tim HVM Digital.'),

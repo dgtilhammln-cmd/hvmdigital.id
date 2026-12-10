@@ -1,4 +1,4 @@
-{{-- Digital Ads Dashboard — brand colors only --}}
+{{-- Digital Ads Dashboard - brand colors only --}}
 <style>
 .ads-g1{animation:adsGrow 1.5s .1s ease both;transform:scaleY(0);transform-origin:bottom}
 .ads-g2{animation:adsGrow 1.5s .3s ease both;transform:scaleY(0);transform-origin:bottom}

@@ -99,34 +99,42 @@ class SeoService
                 : (setting('favicon') ? get_image_url(setting('favicon')) : (file_exists(public_path('favicon.png')) ? asset('favicon.png') : asset('images/logohvm.png')));
         }
 
+        $title          = $this->stripEmDash((string) ($data['title'] ?? $siteName));
+        $description    = $this->stripEmDash((string) ($data['description'] ?? setting('site_description', 'Agensi Digital Marketing & IT Solution Terpercaya di Indonesia. Dapatkan peningkatan trafik hingga 300% & konversi tinggi untuk bisnis Anda bersama HVM Digital.')));
+        $keywords       = $this->stripEmDash((string) ($data['keywords'] ?? setting('site_keywords', 'digital marketing, jasa website, IT solution, Indonesia')));
+        $ogTitle        = $this->stripEmDash((string) ($data['og_title'] ?? $title));
+        $ogDescription  = $this->stripEmDash((string) ($data['og_description'] ?? $description));
+        $cleanSiteName  = $this->stripEmDash((string) $siteName);
+        $cleanSchemas   = $this->stripEmDashRecursive($data['schemas'] ?? []);
+
         return [
             // Basic Meta
-            'title'       => $data['title'] ?? $siteName,
-            'description' => $data['description'] ?? setting('site_description', 'Agensi Digital Marketing & IT Solution Terpercaya di Indonesia. Dapatkan peningkatan trafik hingga 300% & konversi tinggi untuk bisnis Anda bersama HVM Digital.'),
-            'keywords'    => $data['keywords'] ?? setting('site_keywords', 'digital marketing, jasa website, IT solution, Indonesia'),
+            'title'       => $title,
+            'description' => $description,
+            'keywords'    => $keywords,
             'canonical'   => $data['canonical'] ?? url()->current(),
             'robots'      => $data['robots'] ?? 'index, follow',
-            'author'      => $siteName,
+            'author'      => $cleanSiteName,
             'language'    => 'Indonesian',
 
             // Open Graph
-            'og_title'       => $data['og_title'] ?? $data['title'] ?? $siteName,
-            'og_description' => $data['og_description'] ?? $data['description'] ?? '',
+            'og_title'       => $ogTitle,
+            'og_description' => $ogDescription,
             'og_image'       => $ogImage,
             'og_type'        => $data['og_type'] ?? 'website',
             'og_url'         => $data['og_url'] ?? url()->current(),
-            'og_site_name'   => $siteName,
+            'og_site_name'   => $cleanSiteName,
             'og_locale'      => 'id_ID',
 
             // Twitter Card
             'twitter_card'        => 'summary_large_image',
             'twitter_domain'      => parse_url(config('app.url'), PHP_URL_HOST) ?? 'hvm-digital.id',
-            'twitter_title'       => $data['title'] ?? $siteName,
-            'twitter_description' => $data['description'] ?? '',
+            'twitter_title'       => $title,
+            'twitter_description' => $description,
             'twitter_image'       => $ogImage,
 
             // JSON-LD Schemas
-            'schemas' => $data['schemas'] ?? [],
+            'schemas' => $cleanSchemas,
 
             // Geo Meta
             'geo_region'    => $data['geo_region']    ?? config('hvm.default_geo_region', 'ID'),
@@ -134,6 +142,24 @@ class SeoService
             'geo_position'  => $data['geo_position']  ?? config('hvm.default_position', '-0.7893;113.9213'),
             'icbm'          => $data['icbm']          ?? config('hvm.default_icbm', '-0.7893, 113.9213'),
         ];
+    }
+
+    private function stripEmDash(string $text): string
+    {
+        return str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $text);
+    }
+
+    private function stripEmDashRecursive(mixed $value): mixed
+    {
+        if (is_string($value)) {
+            return $this->stripEmDash($value);
+        }
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                $value[$k] = $this->stripEmDashRecursive($v);
+            }
+        }
+        return $value;
     }
 
 
@@ -207,7 +233,7 @@ class SeoService
         }
 
         // Use og_image if specified, otherwise fallback to featured_image, else default.
-        // Must be absolute URL — WhatsApp/Facebook require full URL for og:image.
+        // Must be absolute URL - WhatsApp/Facebook require full URL for og:image.
         $imagePath = $article->og_image ?: $article->featured_image;
         if ($imagePath) {
             $rawUrl = get_image_url($imagePath);
@@ -225,7 +251,7 @@ class SeoService
             'robots'      => 'index, follow, max-image-preview:large, max-snippet:-1',
             'schemas'     => $schemas,
 
-            // Sinyal waktu publikasi & update — penting untuk freshness ranking
+            // Sinyal waktu publikasi & update - penting untuk freshness ranking
             'article_published_time' => $article->published_at?->toAtomString(),
             'article_modified_time'  => $article->updated_at?->toAtomString(),
             'og_updated_time'        => $article->updated_at?->toAtomString(),

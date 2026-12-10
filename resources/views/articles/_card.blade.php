@@ -1,4 +1,4 @@
-{{-- Reusable article card — brand colors only, no external color palette --}}
+{{-- Reusable article card - brand colors only, no external color palette --}}
 <article class="group bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-400 dark:hover:border-[#9acb03]/40 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
 
     {{-- Thumbnail --}}
@@ -16,7 +16,7 @@
         </div>
         @endif
 
-        {{-- Category badge — brand theme only --}}
+        {{-- Category badge - brand theme only --}}
         @if($article->articleCategory)
         <div class="absolute top-3 left-3 z-10">
             <a href="{{ route('articles', ['kategori' => $article->articleCategory->slug]) }}"

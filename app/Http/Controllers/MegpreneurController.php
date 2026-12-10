@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 class MegpreneurController extends Controller
 {
     /**
-     * GET /megpreneur — Halaman undian publik.
+     * GET /megpreneur - Halaman undian publik.
      */
     public function index()
     {
@@ -19,7 +19,7 @@ class MegpreneurController extends Controller
         // Jika halaman tidak diaktifkan oleh admin, tampilkan coming soon
         $isActive = $session->is_public;
 
-        // Ambil peserta valid (hanya nama usaha + nomor peserta — tanpa data sensitif)
+        // Ambil peserta valid (hanya nama usaha + nomor peserta - tanpa data sensitif)
         $participants = MegpreneurParticipant::valid()
             ->select('id', 'nomor_peserta', 'nama_usaha')
             ->orderBy('id')
@@ -29,7 +29,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * GET /megpreneur/form — Form pendaftaran.
+     * GET /megpreneur/form - Form pendaftaran.
      */
     public function showForm()
     {
@@ -37,7 +37,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * POST /megpreneur/form — Proses pendaftaran.
+     * POST /megpreneur/form - Proses pendaftaran.
      */
     public function submitForm(Request $request)
     {
@@ -94,7 +94,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * GET /megpreneur/sukses — Halaman sukses pendaftaran.
+     * GET /megpreneur/sukses - Halaman sukses pendaftaran.
      */
     public function success()
     {
@@ -107,7 +107,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * GET /megpreneur/api/status — Polling API untuk status undian (publik).
+     * GET /megpreneur/api/status - Polling API untuk status undian (publik).
      *
      * SECURITY: winner_ids TIDAK pernah dikembalikan di endpoint ini.
      * Hanya berisi flag boolean yang dibutuhkan oleh frontend.
@@ -125,7 +125,7 @@ class MegpreneurController extends Controller
     }
 
     /**
-     * GET /megpreneur/api/reveal — Reveal pemenang (hanya setelah diumumkan admin).
+     * GET /megpreneur/api/reveal - Reveal pemenang (hanya setelah diumumkan admin).
      *
      * SECURITY: Endpoint ini hanya aktif setelah status = 'announced'.
      * Dipanggil oleh JS frontend SETELAH animasi selesai.

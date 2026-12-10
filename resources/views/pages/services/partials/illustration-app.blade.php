@@ -1,4 +1,4 @@
-{{-- Mobile App — brand colors only --}}
+{{-- Mobile App - brand colors only --}}
 <style>
 .app-fl{animation:appFloat 3.5s ease-in-out infinite}
 .app-b1{animation:appBar 1.8s 0s ease-in-out infinite}

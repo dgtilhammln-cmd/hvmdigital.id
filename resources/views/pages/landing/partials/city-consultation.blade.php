@@ -4,7 +4,7 @@
         <div class="max-w-6xl mx-auto">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
 
-                {{-- Left — Visual --}}
+                {{-- Left - Visual --}}
                 <div class="relative">
                     {{-- Main card --}}
                     <div class="relative rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]"
@@ -36,7 +36,7 @@
                                             <p class="text-white/80 dark:text-white/40 text-[11px]">WhatsApp · Zoom · Google Meet</p>
                                         </div>
                                     </div>
-                                    <p class="text-white/85 dark:text-white/50 text-xs font-light leading-relaxed">Konsultasi kapan saja, dari mana saja — fleksibel dan efisien.</p>
+                                    <p class="text-white/85 dark:text-white/50 text-xs font-light leading-relaxed">Konsultasi kapan saja, dari mana saja - fleksibel dan efisien.</p>
                                 </div>
                                 {{-- Offline --}}
                                 <div class="bg-white/15 dark:bg-white/8 border border-white/25 dark:border-white/15 rounded-2xl p-5 hover:border-white/40 dark:hover:border-[#9acb03]/40 transition-colors">
@@ -83,7 +83,7 @@
                     <div class="hidden dark:block absolute -bottom-4 -right-4 w-40 h-40 bg-[#9acb03]/10 rounded-full blur-2xl pointer-events-none"></div>
                 </div>
 
-                {{-- Right — Content --}}
+                {{-- Right - Content --}}
                 <div>
                     <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-4">Langkah Pertama</span>
                     <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-5 leading-tight">
@@ -91,7 +91,7 @@
                         <span class="text-black dark:text-[#9acb03]">Tanpa Komitmen, Tanpa Tekanan</span>
                     </h2>
                     <p class="text-black/80 dark:text-gray-400 text-sm font-light leading-relaxed mb-6">
-                        Kami percaya bahwa kolaborasi terbaik dimulai dari pemahaman mendalam. Sesi konsultasi kami bukan sekadar presentasi — ini adalah <strong class="text-black dark:text-[#9acb03] font-semibold">diskusi privat</strong> tentang bisnis Anda: tantangan, target pasar, dan solusi digital yang paling efektif.
+                        Kami percaya bahwa kolaborasi terbaik dimulai dari pemahaman mendalam. Sesi konsultasi kami bukan sekadar presentasi - ini adalah <strong class="text-black dark:text-[#9acb03] font-semibold">diskusi privat</strong> tentang bisnis Anda: tantangan, target pasar, dan solusi digital yang paling efektif.
                     </p>
 
                     <ul class="space-y-3 mb-8">

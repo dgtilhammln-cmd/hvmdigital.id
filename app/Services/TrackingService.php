@@ -22,7 +22,7 @@ class TrackingService
                 'browser'     => $this->detectBrowser($request->userAgent() ?? ''),
             ]);
         } catch (\Throwable) {
-            // Non-blocking — never let tracking crash the app
+            // Non-blocking - never let tracking crash the app
         }
     }
 

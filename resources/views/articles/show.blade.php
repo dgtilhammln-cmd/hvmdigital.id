@@ -3,13 +3,14 @@
 <main>
 
 {{-- HERO --}}
-<section class="relative pt-40 pb-16 overflow-hidden bg-gradient-to-b from-gray-100 via-gray-50 to-white dark:bg-none dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative pt-40 pb-16 overflow-hidden bg-gradient-to-b from-gray-200 via-gray-100 to-white dark:bg-none dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07]" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
 
     <div class="relative container mx-auto px-4 lg:px-8 max-w-4xl text-center">
         {{-- Breadcrumb --}}
-        <nav class="flex items-center justify-center gap-2 text-black/60 dark:text-white/40 text-xs font-light mb-8 flex-wrap" aria-label="Breadcrumb">
+        <div class="mb-8 flex justify-center">
+        <nav class="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-gray-200/90 via-gray-100 to-gray-200/90 border border-gray-300/70 shadow-xs text-black/75 dark:bg-none dark:bg-white/5 dark:border-white/10 dark:text-white/50 text-xs font-medium flex-wrap" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <a href="{{ route('articles') }}" class="hover:text-black dark:hover:text-white transition-colors">Artikel</a>
@@ -25,6 +26,7 @@
                 <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">{{ $article->category }}</span>
             @endif
         </nav>
+        </div>
 
         {{-- Category tag --}}
         @php $catName = $article->articleCategory?->name ?? $article->category; @endphp
@@ -36,10 +38,10 @@
         </a>
         @endif
 
-        <h1 class="text-3xl md:text-5xl font-bold text-black dark:text-white leading-tight mb-6 mx-auto">{{ $article->title }}</h1>
+        <h1 class="text-3xl md:text-5xl font-bold text-black dark:text-white leading-tight mb-6 mx-auto">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->title) }}</h1>
 
         @if($article->excerpt)
-        <p class="text-black/80 dark:text-white/60 text-base md:text-lg font-light leading-relaxed max-w-2xl mb-8 mx-auto">{{ $article->excerpt }}</p>
+        <p class="text-black/80 dark:text-white/60 text-base md:text-lg font-light leading-relaxed max-w-2xl mb-8 mx-auto">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->excerpt) }}</p>
         @endif
 
         {{-- Meta + Share (Premium Glassmorphism Pill) --}}
@@ -123,7 +125,7 @@
                     @endif
 
                     <div class="prose-hvm" id="article-content">
-                        {!! $article->parsed_content ?? Str::markdown($article->content ?? '') !!}
+                        {!! str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->parsed_content ?? Str::markdown($article->content ?? '')) !!}
                     </div>
 
                     {{-- Tags --}}
@@ -145,13 +147,13 @@
                             @foreach($article->faqs as $index => $faq)
                             <details class="group bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-white/10 rounded-2xl overflow-hidden [&_summary::-webkit-details-marker]:hidden">
                                 <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none">
-                                    <h3 class="font-medium text-black dark:text-[#9acb03]">{{ $faq['question'] ?? '' }}</h3>
+                                    <h3 class="font-medium text-black dark:text-[#9acb03]">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $faq['question'] ?? '') }}</h3>
                                     <span class="shrink-0 w-6 h-6 rounded-full bg-gray-100 dark:bg-white/5 flex items-center justify-center text-black dark:text-[#9acb03] group-open:-rotate-180 transition-transform duration-300">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                     </span>
                                 </summary>
                                 <div class="px-5 pb-5 text-black/80 dark:text-gray-300 font-light leading-relaxed text-sm">
-                                    {{ $faq['answer'] ?? '' }}
+                                    {{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $faq['answer'] ?? '') }}
                                 </div>
                             </details>
                             @endforeach
@@ -168,7 +170,7 @@
                         <div>
                             <p class="font-semibold text-black dark:text-white text-sm mb-1">{{ $article->author_name ?: 'Tim HVM Digital' }}</p>
                             <p class="text-black/80 dark:text-gray-400 text-xs font-light leading-relaxed">
-                                Ditulis oleh tim konten HVM Digital — agensi One-Stop Digital Marketing & IT Solution di Surabaya. Telah membantu 200+ bisnis tumbuh secara digital.
+                                Ditulis oleh tim konten HVM Digital - agensi One-Stop Digital Marketing & IT Solution di Surabaya. Telah membantu 200+ bisnis tumbuh secara digital.
                             </p>
                         </div>
                     </div>

@@ -1,4 +1,4 @@
-{{-- ===== MERGED FAQ — Longtext deep Q&A with old city-faq design ===== --}}
+{{-- ===== MERGED FAQ - Longtext deep Q&A with old city-faq design ===== --}}
 {{-- Menggabungkan city-faq dan city-longtext jadi 1 section dengan desain AlpineJS --}}
 @php
 $kota     = $cityConfig['name'];
@@ -11,11 +11,11 @@ $area2    = $cityConfig['nearby'][1] ?? $cityConfig['province'];
 $profileFaqs = config("city-profiles.{$city}.faqs", []);
 $profileObjs = collect($profileFaqs)->map(fn($f) => (object)['question'=>$f['q'],'answer'=>$f['a']]);
 
-// Deep longtext FAQs — unique per city
+// Deep longtext FAQs - unique per city
 $longtextFaqs = collect([
     (object)[
         'question' => "Berapa harga jasa pembuatan website di {$kota}?",
-        'answer'   => "Harga website di {$kota} sangat bervariasi tergantung kebutuhan bisnis Anda. HVM Digital menawarkan paket mulai dari Rp 1 juta untuk landing page sederhana, Rp 5 juta untuk website company profile lengkap, hingga Rp 10 juta lebih untuk toko online dengan fitur penuh. Yang membedakan HVM Digital dari vendor website murah di {$kota} lainnya adalah kualitas desain premium, konten teroptimasi Google, dan support teknis pasca-launch. Semua harga sudah termasuk domain, hosting tahun pertama, dan SSL — tidak ada biaya tersembunyi. Konsultasi awal kami lakukan GRATIS, baik via WhatsApp maupun meeting di {$kota}.",
+        'answer'   => "Harga website di {$kota} sangat bervariasi tergantung kebutuhan bisnis Anda. HVM Digital menawarkan paket mulai dari Rp 1 juta untuk landing page sederhana, Rp 5 juta untuk website company profile lengkap, hingga Rp 10 juta lebih untuk toko online dengan fitur penuh. Yang membedakan HVM Digital dari vendor website murah di {$kota} lainnya adalah kualitas desain premium, konten teroptimasi Google, dan support teknis pasca-launch. Semua harga sudah termasuk domain, hosting tahun pertama, dan SSL - tidak ada biaya tersembunyi. Konsultasi awal kami lakukan GRATIS, baik via WhatsApp maupun meeting di {$kota}.",
     ],
     (object)[
         'question' => "Apa keuntungan membuat website untuk bisnis di {$kota}?",
@@ -23,7 +23,7 @@ $longtextFaqs = collect([
     ],
     (object)[
         'question' => "Apakah website HVM Digital sudah SEO-friendly untuk pencarian di {$kota}?",
-        'answer'   => "Ya — SEO adalah fondasi wajib di setiap project HVM Digital. Setiap website untuk klien {$kota} sudah dilengkapi: meta title dan description spesifik {$kota}, schema markup LocalBusiness dengan GPS akurat, struktur heading H1–H3 yang benar, kecepatan loading di bawah 2 detik, dan sitemap XML otomatis. Ini memastikan Google memahami bahwa bisnis Anda relevan untuk pencarian di {$kota}, {$area1}, {$area2}, dan sekitarnya. Rata-rata klien mulai muncul halaman 1 Google dalam 1–3 bulan.",
+        'answer'   => "Ya - SEO adalah fondasi wajib di setiap project HVM Digital. Setiap website untuk klien {$kota} sudah dilengkapi: meta title dan description spesifik {$kota}, schema markup LocalBusiness dengan GPS akurat, struktur heading H1–H3 yang benar, kecepatan loading di bawah 2 detik, dan sitemap XML otomatis. Ini memastikan Google memahami bahwa bisnis Anda relevan untuk pencarian di {$kota}, {$area1}, {$area2}, dan sekitarnya. Rata-rata klien mulai muncul halaman 1 Google dalam 1–3 bulan.",
     ],
     (object)[
         'question' => "Berapa lama pembuatan website untuk bisnis di {$kota}?",
@@ -31,15 +31,15 @@ $longtextFaqs = collect([
     ],
     (object)[
         'question' => "Bagaimana langkah-langkah pembuatan website di HVM Digital?",
-        'answer'   => "Proses kerja kami untuk klien {$kota}: (1) Konsultasi Gratis via WhatsApp, Zoom, atau tatap muka. (2) Proposal detail dengan harga, timeline, dan scope kerja jelas. (3) Desain mockup sesuai brand Anda — bisa direvisi sebelum development. (4) Development dengan kode bersih, cepat, mobile-friendly. (5) Revisi gratis hingga 3x. (6) Launch dan training kelola konten mandiri. (7) Support teknis 30 hari pasca-launch.",
+        'answer'   => "Proses kerja kami untuk klien {$kota}: (1) Konsultasi Gratis via WhatsApp, Zoom, atau tatap muka. (2) Proposal detail dengan harga, timeline, dan scope kerja jelas. (3) Desain mockup sesuai brand Anda - bisa direvisi sebelum development. (4) Development dengan kode bersih, cepat, mobile-friendly. (5) Revisi gratis hingga 3x. (6) Launch dan training kelola konten mandiri. (7) Support teknis 30 hari pasca-launch.",
     ],
     (object)[
         'question' => "Apakah saya bisa kelola sendiri website yang dibuat HVM Digital?",
-        'answer'   => "Tentu. Website kami dilengkapi CMS yang mudah digunakan tanpa pengetahuan teknis — ubah teks, ganti gambar, tambah produk, dan posting artikel secara mandiri. Kami sediakan video tutorial dan dokumentasi tertulis khusus untuk bisnis {$kota} Anda. Urusan teknis seperti update sistem, backup, dan keamanan server kami tangani otomatis sebagai bagian maintenance.",
+        'answer'   => "Tentu. Website kami dilengkapi CMS yang mudah digunakan tanpa pengetahuan teknis - ubah teks, ganti gambar, tambah produk, dan posting artikel secara mandiri. Kami sediakan video tutorial dan dokumentasi tertulis khusus untuk bisnis {$kota} Anda. Urusan teknis seperti update sistem, backup, dan keamanan server kami tangani otomatis sebagai bagian maintenance.",
     ],
     (object)[
         'question' => "Apakah HVM Digital melayani klien {$kota} secara online?",
-        'answer'   => "Ya! Seluruh proses — konsultasi, desain, revisi, serah terima — dilakukan via WhatsApp, Zoom, dan Google Meet. Klien {$kota} tidak perlu datang ke Surabaya. Kami juga bisa meeting offline di {$kota} untuk project enterprise dengan perjanjian.",
+        'answer'   => "Ya! Seluruh proses - konsultasi, desain, revisi, serah terima - dilakukan via WhatsApp, Zoom, dan Google Meet. Klien {$kota} tidak perlu datang ke Surabaya. Kami juga bisa meeting offline di {$kota} untuk project enterprise dengan perjanjian.",
     ],
 ]);
 
@@ -96,7 +96,7 @@ foreach ($longtextFaqs as $l) {
         <div class="text-center mb-10">
             <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Pertanyaan Umum</span>
             <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">
-                FAQ — Jasa Website {{ $kota }}
+                FAQ - Jasa Website {{ $kota }}
             </h2>
             <p class="text-black/80 dark:text-gray-400 text-sm font-light">
                 Pertanyaan yang paling sering ditanyakan calon klien di {{ $kota }} dan {{ $province }}

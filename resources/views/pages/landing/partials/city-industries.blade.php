@@ -95,7 +95,7 @@
                     {{ $cityConfig['name'] }}</span>
             </h2>
             <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">
-                Dari UMKM hingga korporat — HVM Digital punya solusi website yang tepat untuk setiap jenis bisnis.
+                Dari UMKM hingga korporat - HVM Digital punya solusi website yang tepat untuk setiap jenis bisnis.
             </p>
         </div>
 

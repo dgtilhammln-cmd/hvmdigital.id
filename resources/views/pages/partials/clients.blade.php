@@ -16,11 +16,11 @@ for ($i = 1; $i <= 8; $i++) {
 // Fallback placeholder if no logos set yet
 if (empty($clientLogos)) {
     $clientLogos = [
-        ['logo' => null, 'alt' => 'Klien HVM Digital — Jasa Website Profesional'],
-        ['logo' => null, 'alt' => 'Klien HVM Digital — Digital Marketing'],
-        ['logo' => null, 'alt' => 'Klien HVM Digital — SEO Surabaya'],
-        ['logo' => null, 'alt' => 'Klien HVM Digital — Pembuatan Website'],
-        ['logo' => null, 'alt' => 'Klien HVM Digital — Toko Online'],
+        ['logo' => null, 'alt' => 'Klien HVM Digital - Jasa Website Profesional'],
+        ['logo' => null, 'alt' => 'Klien HVM Digital - Digital Marketing'],
+        ['logo' => null, 'alt' => 'Klien HVM Digital - SEO Surabaya'],
+        ['logo' => null, 'alt' => 'Klien HVM Digital - Pembuatan Website'],
+        ['logo' => null, 'alt' => 'Klien HVM Digital - Toko Online'],
     ];
 }
 @endphp

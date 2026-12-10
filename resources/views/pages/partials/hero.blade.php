@@ -1,4 +1,4 @@
-{{-- Hero Section — Dynamic Slider (Left/Right Layout) --}}
+{{-- Hero Section - Dynamic Slider (Left/Right Layout) --}}
 @php
     // Fallback if no slides exist
     if(!isset($hero_slides) || $hero_slides->isEmpty()) {
@@ -144,7 +144,7 @@
                         @endphp
                         {{-- No shadow mask here as requested ("biar ga kepotong shadow") --}}
                         <img src="{{ $imgSrc }}" 
-                             alt="Tim HVM Digital — Agensi Digital Marketing Surabaya siap membantu bisnis Anda meroket" width="600" height="500" 
+                             alt="Tim HVM Digital - Agensi Digital Marketing Surabaya siap membantu bisnis Anda meroket" width="600" height="500" 
                              class="max-w-full max-h-[340px] md:max-h-[400px] lg:max-h-[420px] xl:max-h-[520px] object-contain object-center pointer-events-none"
                              loading="eager" 
                              fetchpriority="high" 

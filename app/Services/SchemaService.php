@@ -7,7 +7,7 @@ use App\Models\Service;
 use App\Models\Testimonial;
 
 /**
- * SchemaService — JSON-LD Structured Data Generator untuk HVM Digital.
+ * SchemaService - JSON-LD Structured Data Generator untuk HVM Digital.
  *
  * Arsitektur @id anchoring:
  *   - Organization  → @id: https://hvm-digital.id/#organization
@@ -32,7 +32,7 @@ class SchemaService
     // ─── PRIMITIVES ───────────────────────────────────────────────────────────
 
     /**
-     * AggregateRating — digunakan di semua LocalBusiness/Organization schema.
+     * AggregateRating - digunakan di semua LocalBusiness/Organization schema.
      * Data dari config/hvm.php agar cukup ubah di satu tempat.
      * WAJIB: Ulasan harus tampil secara visual di halaman (syarat Google).
      */
@@ -48,7 +48,7 @@ class SchemaService
     }
 
     /**
-     * Individual Reviews — diambil dari Testimonial model (DB).
+     * Individual Reviews - diambil dari Testimonial model (DB).
      * Google mewajibkan review tampil secara visual di halaman.
      * Ambil max 5 review terbaik (rating 5 bintang) untuk kualitas sinyal.
      *
@@ -150,9 +150,9 @@ class SchemaService
     // ─── ORGANIZATION & BUSINESS ──────────────────────────────────────────────
 
     /**
-     * Organization schema — @id anchored, linked ke HQ.
+     * Organization schema - @id anchored, linked ke HQ.
      * Ditaruh di homepage & semua halaman utama.
-     * CATATAN: Tidak menyebut tahun berdiri — cukup "berpengalaman".
+     * CATATAN: Tidak menyebut tahun berdiri - cukup "berpengalaman".
      */
     public function organization(): array
     {
@@ -229,7 +229,7 @@ class SchemaService
     }
 
     /**
-     * WebSite schema dengan SearchAction — @id anchored.
+     * WebSite schema dengan SearchAction - @id anchored.
      * Memungkinkan Google menampilkan sitelinks searchbox.
      */
     public function website(): array
@@ -256,7 +256,7 @@ class SchemaService
     }
 
     /**
-     * HQ LocalBusiness — @id anchored, dengan reviews dari DB.
+     * HQ LocalBusiness - @id anchored, dengan reviews dari DB.
      */
     public function defaultLocalBusiness($testimonials = null): array
     {
@@ -308,7 +308,7 @@ class SchemaService
     }
 
     /**
-     * Bekasi Branch LocalBusiness — branchOf HQ, @id anchored.
+     * Bekasi Branch LocalBusiness - branchOf HQ, @id anchored.
      */
     public function bekasiBranchLocalBusiness($testimonials = null): array
     {
@@ -359,7 +359,7 @@ class SchemaService
     }
 
     /**
-     * City-specific LocalBusiness — unik per kota, @id anchored, branchOf HQ.
+     * City-specific LocalBusiness - unik per kota, @id anchored, branchOf HQ.
      *
      * Keunikan per kota diambil dari config/city-profiles.php:
      *   - description  → tagline + industri dominan kota
@@ -400,14 +400,14 @@ class SchemaService
         $industries = $profile['industries'] ?? ['Bisnis & UMKM', 'Digital Marketing', 'E-Commerce'];
 
         // Deskripsi unik: tagline + value proposition spesifik kota
-        // Tidak menyebut tahun — cukup "berpengalaman"
+        // Tidak menyebut tahun - cukup "berpengalaman"
         $industryList = implode(', ', array_slice($industries, 0, 3));
-        $description  = "HVM Digital — jasa pembuatan website & digital marketing berpengalaman untuk bisnis di {$city}. "
+        $description  = "HVM Digital - jasa pembuatan website & digital marketing berpengalaman untuk bisnis di {$city}. "
             . "Spesialis melayani sektor {$industryList} di {$city} dan sekitarnya. "
             . "{$tagline}.";
 
         // Slogan unik per kota untuk signal differensiasi
-        $slogan = "Website profesional & digital marketing terpercaya untuk bisnis {$city} — {$tagline}";
+        $slogan = "Website profesional & digital marketing terpercaya untuk bisnis {$city} - {$tagline}";
 
         // ── areaServed ────────────────────────────────────────────────────────
         $areaRaw    = array_merge(
@@ -433,7 +433,7 @@ class SchemaService
                 'itemOffered' => [
                     '@type'       => 'Service',
                     'name'        => "Jasa SEO {$city}",
-                    'description' => "Optimasi halaman 1 Google untuk keyword bisnis {$city} — targetkan pelanggan lokal secara organik.",
+                    'description' => "Optimasi halaman 1 Google untuk keyword bisnis {$city} - targetkan pelanggan lokal secara organik.",
                 ],
             ],
             [
@@ -451,7 +451,7 @@ class SchemaService
             '@type'          => ['LocalBusiness', 'ProfessionalService'],
             '@id'            => $cityId,
             'branchOf'       => ['@id' => self::HQ_ID],
-            'name'           => "HVM Digital — Jasa Website & Digital Marketing {$city}",
+            'name'           => "HVM Digital - Jasa Website & Digital Marketing {$city}",
             'description'    => $description,
             'slogan'         => $slogan,
             'image'          => asset("images/cities/{$cityKey}.webp"),
@@ -505,7 +505,7 @@ class SchemaService
     // ─── SERVICE / PRODUCT ────────────────────────────────────────────────────
 
     /**
-     * Service schema — diperkuat dengan provider @id, areaServed, dan offers.
+     * Service schema - diperkuat dengan provider @id, areaServed, dan offers.
      */
     public function service(Service $service): array
     {
@@ -530,7 +530,7 @@ class SchemaService
     }
 
     /**
-     * SEO Service schema khusus — lebih detail.
+     * SEO Service schema khusus - lebih detail.
      */
     public function seoService(): array
     {
@@ -550,7 +550,7 @@ class SchemaService
     // ─── ARTICLE ──────────────────────────────────────────────────────────────
 
     /**
-     * Article schema — @id linked, publisher → ORG_ID, isPartOf → SITE_ID.
+     * Article schema - @id linked, publisher → ORG_ID, isPartOf → SITE_ID.
      * Diperkuat dengan thumbnailUrl, inLanguage, speakable.
      */
     public function article(Article $article): array
