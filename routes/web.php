@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\OrderController;
 // ========================================
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/tentang-kami', [PageController::class, 'about'])->name('about');
+Route::get('/penulis/tim-hvm-digital', [PageController::class, 'author'])->name('author.hvm');
 Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
 
 // Rute Rahasia untuk Preview Error Page (tanpa masuk sitemap)
@@ -259,8 +260,11 @@ Route::get('/layanan/{service:slug}', [ServiceController::class, 'show'])->name(
 // Portfolio
 Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio');
 
-// Artikel / Blog
+// Artikel / Blog & RSS Feed
+Route::get('/feed.xml', [ArticleController::class, 'feed'])->name('articles.feed');
 Route::get('/artikel', [ArticleController::class, 'index'])->name('articles');
+Route::get('/artikel/kategori/{category:slug}', [ArticleController::class, 'category'])->name('articles.category');
+Route::post('/artikel/{article:slug}/view', [ArticleController::class, 'incrementView'])->name('articles.view');
 Route::get('/artikel/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
 
 // Internship & Karir

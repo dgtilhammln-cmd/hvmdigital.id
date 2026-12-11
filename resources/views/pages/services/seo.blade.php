@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('content')
 
-<main class="bg-white dark:bg-[#061009] min-h-screen">
+<div class="bg-white dark:bg-[#061009] min-h-screen">
 
 {{-- ═══════════════════════════════════════════════════════════════
      1. HERO SECTION
@@ -455,6 +455,6 @@
     </div>
 </section>
 
-</main>
+</div>
 
 @endsection

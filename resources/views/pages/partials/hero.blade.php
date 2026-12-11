@@ -46,7 +46,7 @@
     
     <div class="relative z-10 w-full">
         
-        <div class="relative w-full min-h-[590px] sm:min-h-[620px] md:min-h-[410px] lg:h-[425px] xl:h-[460px] flex items-center overflow-hidden">
+        <div class="relative w-full min-h-[475px] sm:min-h-[420px] md:min-h-[410px] lg:h-[425px] xl:h-[460px] flex items-center overflow-hidden">
             @foreach($hero_slides as $index => $slide)
                 <div class="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-between gap-8 py-4 md:py-6"
                      x-show="currentSlide === {{ $index }}"
@@ -58,7 +58,7 @@
                      x-transition:leave-end="-translate-x-full">
                     
                     {{-- Text Content (Left Side) --}}
-                    <div class="w-full md:w-1/2 text-left flex flex-col justify-center h-full pt-6 md:pt-0">
+                    <div class="w-full md:w-1/2 text-left flex flex-col justify-start md:justify-center h-full pt-1 md:pt-0 pb-8 md:pb-0">
                         
                         {{-- Headline --}}
                         @if($index === 0)
@@ -143,8 +143,8 @@
                         </div>
                     </div>
 
-                    {{-- Image Content (Right Side) --}}
-                    <div class="w-full md:w-1/2 relative flex items-center justify-center md:justify-end mt-4 md:mt-0">
+                    {{-- Image Content (Right Side - Hidden on Mobile so hero ends cleanly at 100+ bisnis bergabung) --}}
+                    <div class="hidden md:flex md:w-1/2 relative items-center justify-end mt-4 md:mt-0">
                         @php
                             $imgSrc = $slide->image ? get_image_url($slide->image) : 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80';
                             $heroRating = number_format((float) ($googleReviewsSummary['rating'] ?? config('hvm.rating_value', 5.0)), 1);

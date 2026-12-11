@@ -66,14 +66,21 @@
                             </div>
                         </div>
 
-                        {{-- Floating user avatars --}}
+                        {{-- Floating user avatars (matching Hero Home) --}}
+                        @php
+                            $consultSlide = \App\Models\HeroSlide::where('is_active', true)->orderBy('order')->first();
+                            $consultAvatars = [
+                                ($consultSlide && $consultSlide->avatar_1) ? get_image_url($consultSlide->avatar_1) : 'https://i.pravatar.cc/100?img=1',
+                                ($consultSlide && $consultSlide->avatar_2) ? get_image_url($consultSlide->avatar_2) : 'https://i.pravatar.cc/100?img=2',
+                                ($consultSlide && $consultSlide->avatar_3) ? get_image_url($consultSlide->avatar_3) : 'https://i.pravatar.cc/100?img=3',
+                            ];
+                        @endphp
                         <div class="absolute top-5 right-5 flex -space-x-2">
-                            @foreach(['bg-white/25 dark:bg-[#075749]','bg-white/25 dark:bg-[#0a6d58]','bg-white/25 dark:bg-[#9acb03]'] as $bg)
-                            <div class="w-8 h-8 rounded-full {{ $bg }} border-2 border-white dark:border-[#053d33] flex items-center justify-center">
-                                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
-                            </div>
+                            @foreach($consultAvatars as $avatarUrl)
+                            <img src="{{ $avatarUrl }}" alt="Klien HVM Digital" width="32" height="32" loading="lazy"
+                                 class="w-8 h-8 rounded-full border-2 border-white dark:border-[#053d33] object-cover bg-gray-200">
                             @endforeach
-                            <div class="w-8 h-8 rounded-full bg-white/20 dark:bg-[#9acb03]/20 border-2 border-white dark:border-[#053d33] flex items-center justify-center">
+                            <div class="w-8 h-8 rounded-full bg-white/25 dark:bg-[#9acb03]/20 border-2 border-white dark:border-[#053d33] flex items-center justify-center backdrop-blur-xs">
                                 <span class="text-white dark:text-[#9acb03] text-[9px] font-bold">100+</span>
                             </div>
                         </div>

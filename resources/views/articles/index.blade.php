@@ -1,11 +1,7 @@
 @extends('layouts.app')
 @section('content')
 
-<main>
-
-{{-- ═══════════════════════════════════════════════════════════════
-     HERO - matches services page style exactly
-════════════════════════════════════════════════════════════════════ --}}
+{{-- HERO - matches services page style exactly --}}
 <section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07]" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
@@ -20,7 +16,7 @@
                 <a href="{{ route('articles') }}" class="hover:text-black dark:hover:text-white transition-colors">Artikel</a>
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 @if($activeCategory->parent)
-                    <a href="{{ route('articles', ['kategori' => $activeCategory->parent->slug]) }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $activeCategory->parent->name }}</a>
+                    <a href="{{ route('articles.category', $activeCategory->parent->slug) }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $activeCategory->parent->name }}</a>
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 @endif
                 <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">{{ $activeCategory->name }}</span>
@@ -134,7 +130,7 @@
                                 class="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50 dark:hover:bg-[#9acb03]/5 transition-all">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-1 h-5 rounded-full shrink-0 {{ $isParentActive ? 'bg-black dark:bg-[#9acb03]' : 'bg-gray-300 dark:bg-[#9acb03]/20' }}"></span>
-                                <a href="{{ route('articles', array_filter(['kategori'=>$parent->slug,'q'=>$search,'sort'=>$sort!='newest'?$sort:null])) }}"
+                                <a href="{{ route('articles.category', array_merge(['category' => $parent->slug], array_filter(['q'=>$search,'sort'=>$sort!='newest'?$sort:null]))) }}"
                                    class="text-sm truncate {{ $isParentActive ? 'font-semibold text-black dark:text-[#9acb03]' : 'font-medium text-black dark:text-white dark:hover:text-[#9acb03]' }} transition-colors"
                                    onclick="event.stopPropagation()">
                                     {{ $parent->name }}
@@ -157,7 +153,7 @@
                              class="{{ $isParentActive ? '' : 'hidden' }} border-t border-gray-100 dark:border-white/5">
                             @foreach($parent->children->sortBy('sort_order') as $child)
                             @php $isChildActive = $activeCategory && $activeCategory->id === $child->id; @endphp
-                            <a href="{{ route('articles', array_filter(['kategori'=>$child->slug,'q'=>$search,'sort'=>$sort!='newest'?$sort:null])) }}"
+                            <a href="{{ route('articles.category', array_merge(['category' => $child->slug], array_filter(['q'=>$search,'sort'=>$sort!='newest'?$sort:null]))) }}"
                                class="flex items-center justify-between pl-10 pr-5 py-2.5 text-sm transition-all {{ $isChildActive ? 'text-black dark:text-[#9acb03] font-semibold bg-gray-100 dark:bg-[#9acb03]/10' : 'text-black/75 dark:text-gray-400 font-light hover:text-black dark:hover:text-[#9acb03]' }}">
                                 <span class="flex items-center gap-2 truncate">
                                     <svg class="w-3 h-3 shrink-0 {{ $isChildActive ? 'text-black dark:text-[#9acb03]' : 'text-gray-400 dark:text-gray-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -217,8 +213,9 @@
                             @if($featured->featured_image)
                             <img src="{{ get_image_url($featured->featured_image) }}"
                                  alt="{{ $featured->title }}"
+                                 width="640" height="360"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                                 loading="eager">
+                                 loading="eager" fetchpriority="high" decoding="async">
                             @else
                             <div class="w-full h-full min-h-[200px] flex items-center justify-center bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                                 <svg class="w-16 h-16 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
@@ -301,8 +298,6 @@
         </div>
     </div>
 </section>
-
-</main>
 
 @push('scripts')
 <script>

@@ -1,6 +1,5 @@
 @extends('layouts.app')
 @section('content')
-<main>
 
 {{-- HERO --}}
 <section class="relative pt-40 pb-16 overflow-hidden bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
@@ -8,7 +7,7 @@
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
 
     <div class="relative container mx-auto px-4 lg:px-8 max-w-4xl text-center">
-        {{-- Breadcrumb --}}
+        {{-- Breadcrumb (Identik dengan BreadcrumbList JSON-LD) --}}
         <nav class="flex items-center justify-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-8 flex-wrap" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -16,20 +15,22 @@
             @if($article->articleCategory)
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 @if($article->articleCategory->parent)
-                    <a href="{{ route('articles', ['kategori' => $article->articleCategory->parent->slug]) }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $article->articleCategory->parent->name }}</a>
+                    <a href="{{ route('articles.category', $article->articleCategory->parent->slug) }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $article->articleCategory->parent->name }}</a>
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 @endif
-                <a href="{{ route('articles', ['kategori' => $article->articleCategory->slug]) }}" class="text-black dark:text-[#9acb03] font-medium dark:font-normal">{{ $article->articleCategory->name }}</a>
+                <a href="{{ route('articles.category', $article->articleCategory->slug) }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $article->articleCategory->name }}</a>
             @elseif($article->category)
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">{{ $article->category }}</span>
+                <span class="hover:text-black dark:hover:text-white transition-colors">{{ $article->category }}</span>
             @endif
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <span class="text-black dark:text-[#9acb03] font-medium truncate max-w-[200px] sm:max-w-xs">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->title) }}</span>
         </nav>
 
         {{-- Category tag --}}
         @php $catName = $article->articleCategory?->name ?? $article->category; @endphp
         @if($catName)
-        <a href="{{ route('articles', ['kategori' => $article->articleCategory?->slug ?? '']) }}"
+        <a href="{{ $article->articleCategory ? route('articles.category', $article->articleCategory->slug) : route('articles') }}"
            class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-1.5 rounded-full mb-6 transition-opacity hover:opacity-80 mx-auto bg-white text-black border border-gray-300 dark:bg-[#9acb03]/15 dark:text-[#9acb03] dark:border-[#9acb03]/25">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
             {{ $catName }}
@@ -43,19 +44,32 @@
         @endif
 
         {{-- Meta + Share (Premium Glassmorphism Pill) --}}
-        <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-10 flex-wrap px-6 md:px-8 py-4 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl md:rounded-full mt-10 backdrop-blur-md mx-auto shadow-md dark:shadow-xl">
+        @php
+            $isEdited = $article->updated_at && $article->published_at && $article->updated_at->gt($article->published_at->copy()->addMinutes(5));
+        @endphp
+        <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 flex-wrap px-6 md:px-8 py-4 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl md:rounded-full mt-10 backdrop-blur-md mx-auto shadow-md dark:shadow-xl">
             <div class="flex flex-wrap items-center justify-center gap-4 md:gap-5 text-black/80 dark:text-white/60 text-xs md:text-sm font-medium">
+                <a href="{{ route('author.hvm') }}" class="flex items-center gap-1.5 hover:text-[#009b4b] dark:hover:text-[#9acb03] transition-colors" title="Penulis">
+                    <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    {{ $article->author_name ?: 'Tim HVM Digital' }}
+                </a>
                 <span class="flex items-center gap-1.5" title="Tanggal Publikasi">
                     <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    {{ $article->published_at?->translatedFormat('d F Y') }}
+                    <time datetime="{{ $article->published_at?->toIso8601String() }}">{{ $article->published_at?->translatedFormat('d F Y') }}</time>
                 </span>
+                @if($isEdited)
+                <span class="flex items-center gap-1.5 text-black/70 dark:text-[#9acb03]" title="Tanggal Pembaruan Konten">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Diperbarui: <time datetime="{{ $article->updated_at->toIso8601String() }}">{{ $article->updated_at->translatedFormat('d F Y') }}</time>
+                </span>
+                @endif
                 <span class="flex items-center gap-1.5" title="Estimasi Waktu Baca">
                     <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     {{ $article->reading_time ?? 3 }} min read
                 </span>
                 <span class="flex items-center gap-1.5" title="Jumlah Tayangan">
                     <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                    {{ number_format($article->views) }} views
+                    <span id="article-views-count">{{ number_format($article->views) }}</span> views
                 </span>
             </div>
             
@@ -66,8 +80,8 @@
                 <span class="text-black/70 dark:text-white/40 text-xs font-semibold uppercase tracking-wider hidden sm:block mr-2">Bagikan:</span>
                 <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank" rel="noopener noreferrer"
                    class="w-10 h-10 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110"
-                   title="Share ke WhatsApp">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                   title="Share ke WhatsApp" aria-label="Share ke WhatsApp">
+                    <svg class="w-5 h-5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                 </a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u={{ $eu }}" target="_blank" rel="noopener noreferrer"
                    class="w-10 h-10 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110" title="Share ke Facebook">
@@ -87,8 +101,8 @@
 {{-- CONTENT --}}
 <section class="py-16 bg-white dark:bg-[#0a1510]">
     <div class="container mx-auto px-4 lg:px-8">
-        <div class="max-w-4xl mx-auto">
-            <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-12">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-10 xl:gap-12">
 
                 {{-- Article body --}}
                 <div>
@@ -97,33 +111,45 @@
                     <div class="rounded-2xl overflow-hidden mb-8 shadow-md aspect-video bg-card dark:bg-card-dark border border-theme">
                         <img src="{{ get_image_url($article->featured_image) }}"
                              alt="{{ $article->title }}"
-                             width="1920" height="1080"
+                             width="1200" height="675"
+                             sizes="(max-width: 1024px) 100vw, 768px"
                              class="w-full h-full object-cover"
-                             loading="eager">
+                             loading="eager" fetchpriority="high" decoding="async">
                     </div>
                     @endif
 
-                    {{-- TOC Box (Server-Side Rendered) --}}
+                    {{-- TOC Box (Server-Side Rendered, Collapsible Tutup/Buka) --}}
                     @if(isset($article->toc) && count($article->toc) > 0)
-                    <div id="toc-container" class="rounded-2xl p-6 mb-8 border border-gray-200 dark:border-white/5 bg-gray-50 dark:bg-[#0d1f15]">
-                        <p class="text-black dark:text-white text-sm font-semibold tracking-widest uppercase mb-4 flex items-center gap-2">
-                            <svg class="w-5 h-5 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
-                            Daftar Isi
-                        </p>
-                        <ul class="space-y-2.5 text-[15px] font-medium">
-                            @foreach($article->toc as $item)
-                                <li style="margin-left: {{ ($item['level'] - 2) * 1.5 }}rem;">
-                                    <a href="#{{ $item['id'] }}" class="text-black/80 dark:text-gray-400 hover:text-black dark:hover:text-lime-light transition-colors block py-0.5">
-                                        {{ $item['title'] }}
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
+                    <div id="toc-container" x-data="{ openToc: true }" class="rounded-2xl p-5 sm:p-6 mb-8 border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#0d1f15]">
+                        <button type="button"
+                                @click="openToc = !openToc"
+                                :aria-expanded="openToc.toString()"
+                                class="w-full flex items-center justify-between gap-3 text-left cursor-pointer select-none">
+                            <span class="text-black dark:text-white text-sm font-semibold tracking-widest uppercase flex items-center gap-2">
+                                <svg class="w-5 h-5 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                                Daftar Isi
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-black/65 dark:text-[#9acb03]">
+                                <span x-text="openToc ? 'Tutup' : 'Buka'">Tutup</span>
+                                <svg class="w-4 h-4 transition-transform duration-300" :class="openToc ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </span>
+                        </button>
+                        <div x-show="openToc" x-collapse>
+                            <ul class="space-y-2.5 text-[15px] font-medium pt-4 mt-4 border-t border-gray-200/80 dark:border-white/10">
+                                @foreach($article->toc as $item)
+                                    <li style="margin-left: {{ ($item['level'] - 2) * 1.5 }}rem;">
+                                        <a href="#{{ $item['id'] }}" class="text-black/80 dark:text-gray-400 hover:text-black dark:hover:text-[#9acb03] transition-colors block py-0.5">
+                                            {{ $item['title'] }}
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
                     @endif
 
                     <div class="prose-hvm" id="article-content">
-                        {!! str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->parsed_content ?? Str::markdown($article->content ?? '')) !!}
+                        {!! $article->parsed_content ?? Str::markdown($article->content ?? '') !!}
                     </div>
 
                     {{-- Tags --}}
@@ -163,23 +189,25 @@
                     @php
                         $faviconUrl = setting('favicon') ? get_image_url(setting('favicon')) : asset('favicon.ico');
                     @endphp
-                    <div class="mt-12 p-6 rounded-2xl bg-gray-50 dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/10 flex gap-4 items-start">
-                        <img src="{{ $faviconUrl }}" alt="Logo HVM" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-gray-200 dark:border-[#9acb03]/10">
+                    <a href="{{ route('author.hvm') }}"
+                       class="mt-12 p-6 rounded-2xl bg-gray-50 dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-300 dark:hover:border-[#9acb03]/30 flex gap-4 items-start transition-colors">
+                        <img src="{{ $faviconUrl }}" alt="Logo HVM Digital" width="48" height="48" loading="lazy" decoding="async"
+                             class="w-12 h-12 rounded-xl object-cover shrink-0 border border-gray-200 dark:border-[#9acb03]/10">
                         <div>
                             <p class="font-semibold text-black dark:text-white text-sm mb-1">{{ $article->author_name ?: 'Tim HVM Digital' }}</p>
                             <p class="text-black/80 dark:text-gray-400 text-xs font-light leading-relaxed">
-                                Ditulis oleh tim konten HVM Digital - agensi One-Stop Digital Marketing & IT Solution di Surabaya. Telah membantu 200+ bisnis tumbuh secara digital.
+                                Ditulis oleh tim editorial &amp; praktisi HVM Digital - agensi One-Stop Digital Marketing &amp; IT Solution di Surabaya &amp; Bekasi. Lihat profil lengkap &amp; artikel lainnya &rarr;
                             </p>
                         </div>
-                    </div>
+                    </a>
 
                     {{-- Share bottom --}}
                     <div class="mt-8 p-5 rounded-2xl bg-gray-50 dark:bg-[#0d1f15] border border-gray-200 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <p class="text-sm font-light text-black/80 dark:text-gray-400">Artikel ini bermanfaat? Bagikan ke rekan Anda!</p>
                         <div class="flex gap-2">
-                            <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank"
+                            <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank" rel="noopener noreferrer"
                                class="inline-flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-full border border-gray-300 text-black hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white hover:border-transparent dark:border-[#075749]/20 dark:text-[#9acb03] dark:hover:bg-none dark:hover:bg-[#9acb03] dark:hover:text-[#053d33] transition-all">
-                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                                <svg class="w-3.5 h-3.5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                                 Bagikan WhatsApp
                             </a>
                         </div>
@@ -188,18 +216,35 @@
 
                 {{-- Sidebar --}}
                 <aside class="space-y-6">
-                    {{-- CTA Box --}}
-                    <div class="rounded-2xl p-6 text-center bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#053d33] dark:to-[#075749]">
-                        <div class="w-10 h-10 rounded-xl bg-white/20 dark:bg-[#9acb03]/20 flex items-center justify-center mx-auto mb-3">
-                            <svg class="w-5 h-5 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    {{-- CTA Box 4:3 Landscape (Digital Marketing Pengusaha Indonesia) --}}
+                    <div class="relative overflow-hidden rounded-2xl aspect-[4/3] w-full max-w-md mx-auto lg:max-w-none p-5 sm:p-6 flex flex-col justify-between bg-gradient-to-br from-[#009b4b] via-[#1aa843] to-[#7de71e] dark:from-[#053d33] dark:via-[#075749] dark:to-[#0d6f56] shadow-[0_16px_40px_rgba(0,155,75,0.25)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.45)] border border-white/25 dark:border-[#9acb03]/20 text-left">
+                        <div class="hidden dark:block absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#9acb03]/15 blur-2xl pointer-events-none"></div>
+                        <div class="relative z-10 flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white dark:text-[#9acb03] text-[10px] font-bold tracking-widest uppercase">
+                                <span class="w-1.5 h-1.5 rounded-full bg-white dark:bg-[#9acb03] animate-pulse"></span>
+                                Scale Up Bisnis Anda
+                            </span>
+                            <div class="w-8 h-8 rounded-xl bg-white/20 dark:bg-[#9acb03]/20 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                            </div>
                         </div>
-                        <p class="text-white dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-2">Konsultasi Gratis</p>
-                        <p class="text-white font-semibold text-sm leading-snug mb-4">Siap menerapkan strategi ini untuk bisnis Anda?</p>
-                        <a href="{{ wa_link('Halo HVM Digital, saya baru membaca artikel "'.$article->title.'" dan ingin konsultasi') }}"
-                           target="_blank" rel="noopener"
-                           class="block w-full text-center bg-white text-black dark:text-[#053d33] dark:bg-gradient-to-br dark:from-[#9acb03] dark:to-[#b8e832] font-semibold text-sm py-3 rounded-xl hover:scale-105 transition-transform shadow-md">
-                            Chat Sekarang
-                        </a>
+                        <div class="relative z-10 my-auto py-1">
+                            <p class="text-white font-bold text-base sm:text-lg leading-snug mb-1.5">
+                                Saatnya Bisnis Anda Banjir Order &amp; Naik Kelas!
+                            </p>
+                            <p class="text-white/90 dark:text-white/80 text-xs font-light leading-relaxed line-clamp-2">
+                                Eksekusi Website, SEO &amp; Iklan Digital bareng partner agensi tepercaya pengusaha Indonesia.
+                            </p>
+                        </div>
+                        <div class="relative z-10">
+                            <a href="{{ wa_link('Halo HVM Digital, saya pengusaha yang baru membaca artikel "'.$article->title.'" dan ingin konsultasi scale up bisnis') }}"
+                               target="_blank" rel="noopener"
+                               onclick="trackWaClick('article-sidebar-cta')"
+                               class="group flex items-center justify-between w-full bg-white text-black dark:text-[#053d33] dark:bg-gradient-to-r dark:from-[#9acb03] dark:to-[#b8e832] font-bold text-xs sm:text-sm px-4 py-2.5 sm:py-3 rounded-xl hover:scale-[1.02] transition-all shadow-md">
+                                <span>Konsultasi Gratis Sekarang</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            </a>
+                        </div>
                     </div>
 
                     {{-- Related --}}
@@ -217,6 +262,8 @@
                                     @if($rel->featured_image)
                                     <img src="{{ get_image_url($rel->featured_image_thumb ?? $rel->featured_image) }}"
                                          alt="{{ $rel->title }}"
+                                         width="64" height="64"
+                                         loading="lazy" decoding="async"
                                          class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                     @else
                                     <div class="w-full h-full bg-brand-gradient"></div>
@@ -237,7 +284,8 @@
     </div>
 </section>
 
-</main>
+{{-- SECTION LAYANAN HVM DIGITAL (Identik dengan Home sebelum Footer) --}}
+@include('pages.partials.about-services')
 
 @push('scripts')
 <script>
@@ -250,6 +298,24 @@ function copyArticleLink() {
     });
 }
 
+document.addEventListener('DOMContentLoaded', function () {
+    const tokenEl = document.querySelector('meta[name="csrf-token"]');
+    const viewsEl = document.getElementById('article-views-count');
+    if (!tokenEl || !viewsEl) return;
+    setTimeout(function () {
+        fetch('{{ route('articles.view', $article->slug) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': tokenEl.content
+            }
+        }).then(r => r.ok ? r.json() : null).then(data => {
+            if (data && typeof data.views === 'number') {
+                viewsEl.textContent = new Intl.NumberFormat().format(data.views);
+            }
+        }).catch(() => {});
+    }, 1500);
+});
 </script>
 @endpush
 

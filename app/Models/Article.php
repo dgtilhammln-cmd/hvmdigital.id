@@ -67,6 +67,7 @@ class Article extends Model
 
     public function incrementViews(): void
     {
-        $this->increment('views');
+        // Never mutate updated_at (dateModified) when recording page views
+        static::withoutTimestamps(fn () => $this->increment('views'));
     }
 }

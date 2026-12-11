@@ -1,8 +1,6 @@
 @extends('layouts.app')
 @section('content')
 
-<main>
-
 {{-- ═══════════════════════════════════════════════════════════════
      HERO - matches articles page style exactly
 ════════════════════════════════════════════════════════════════════ --}}
@@ -108,7 +106,5 @@
         </div>
     </div>
 </section>
-
-</main>
 
 @endsection

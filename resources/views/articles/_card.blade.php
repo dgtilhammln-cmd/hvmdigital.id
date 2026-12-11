@@ -1,38 +1,40 @@
 {{-- Reusable article card - brand colors only, no external color palette --}}
 <article class="group bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-400 dark:hover:border-[#9acb03]/40 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
 
-    {{-- Thumbnail --}}
-    <a href="{{ route('articles.show', $article->slug) }}" class="block aspect-video overflow-hidden relative shrink-0">
-        @if($article->featured_image)
-        <img src="{{ get_image_url($article->featured_image_thumb ?? $article->featured_image) }}"
-             alt="{{ $article->title }}"
-             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-             loading="lazy">
-        @else
-        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#0a6d58]">
-            <svg class="w-10 h-10 text-white/30 dark:text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-            </svg>
-        </div>
-        @endif
+    {{-- Thumbnail (Sibling links — NEVER nest <a> inside <a>) --}}
+    <div class="aspect-video overflow-hidden relative shrink-0">
+        <a href="{{ route('articles.show', $article->slug) }}" class="block w-full h-full">
+            @if($article->featured_image)
+            <img src="{{ get_image_url($article->featured_image_thumb ?? $article->featured_image) }}"
+                 alt="{{ $article->title }}"
+                 width="640" height="360"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                 loading="lazy" decoding="async">
+            @else
+            <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#0a6d58]">
+                <svg class="w-10 h-10 text-white/30 dark:text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                </svg>
+            </div>
+            @endif
+        </a>
 
         {{-- Category badge - brand theme only --}}
         @if($article->articleCategory)
         <div class="absolute top-3 left-3 z-10">
-            <a href="{{ route('articles', ['kategori' => $article->articleCategory->slug]) }}"
-               onclick="event.stopPropagation()"
-               class="text-[10px] font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm transition-opacity hover:opacity-90 bg-white/95 text-black border border-gray-200 dark:bg-[#053d33]/85 dark:text-[#9acb03] dark:border-[#9acb03]/30">
+            <a href="{{ route('articles.category', $article->articleCategory->slug) }}"
+               class="inline-block text-[10px] font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm transition-opacity hover:opacity-90 bg-white/95 text-black border border-gray-200 dark:bg-[#053d33]/85 dark:text-[#9acb03] dark:border-[#9acb03]/30 shadow-xs">
                 {{ $article->articleCategory->name }}
             </a>
         </div>
         @elseif($article->category)
         <div class="absolute top-3 left-3 z-10">
-            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm bg-white/95 text-black border border-gray-200 dark:bg-[#053d33]/85 dark:text-[#9acb03] dark:border-[#9acb03]/30">
+            <span class="inline-block text-[10px] font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm bg-white/95 text-black border border-gray-200 dark:bg-[#053d33]/85 dark:text-[#9acb03] dark:border-[#9acb03]/30 shadow-xs">
                 {{ $article->category }}
             </span>
         </div>
         @endif
-    </a>
+    </div>
 
     {{-- Content --}}
     <div class="p-5 flex flex-col flex-1">

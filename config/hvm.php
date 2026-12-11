@@ -28,14 +28,14 @@ return [
     'address_surabaya' => 'Jl. Rungkut Lor VII Dalam, Rungkut, Surabaya, Jawa Timur',
     'address_bekasi'   => 'Sentra Bisnis Kota Harapan Indah Blok SS No 11, Bekasi',
 
-    'lat_surabaya' => -7.2575,
-    'lng_surabaya' => 112.7521,
+    'lat_surabaya' => -7.3195,
+    'lng_surabaya' => 112.7667,
 
     'default_og_image'   => 'images/og-default.webp',
     'default_geo_region' => 'ID-JI',
     'default_placename'  => 'Surabaya',
-    'default_position'   => '-7.2575;112.7521',
-    'default_icbm'       => '-7.2575, 112.7521',
+    'default_position'   => '-7.3195;112.7667',
+    'default_icbm'       => '-7.3195, 112.7667',
 
     // ─── AggregateRating - sumber tunggal untuk semua JSON-LD schema ───────────
     // Logika angka aman:

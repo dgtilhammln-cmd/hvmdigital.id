@@ -114,7 +114,24 @@ class SitemapController extends Controller
             ];
         }
 
-        // Articles
+        // Articles & Clean Category Archives + Author Page
+        $urls[] = [
+            'loc'        => $this->prodUrl('/penulis/tim-hvm-digital'),
+            'lastmod'    => $lastArticle ? $lastArticle->updated_at->toAtomString() : $siteLastMod,
+            'priority'   => '0.6',
+            'changefreq' => 'monthly',
+        ];
+
+        $categories = \App\Models\ArticleCategory::active()->get();
+        foreach ($categories as $cat) {
+            $urls[] = [
+                'loc'        => $this->prodUrl('/artikel/kategori/' . $cat->slug),
+                'lastmod'    => $cat->updated_at ? $cat->updated_at->toAtomString() : $siteLastMod,
+                'priority'   => '0.7',
+                'changefreq' => 'weekly',
+            ];
+        }
+
         foreach ($articles as $article) {
             $urls[] = [
                 'loc'        => $this->prodUrl('/artikel/' . $article->slug),

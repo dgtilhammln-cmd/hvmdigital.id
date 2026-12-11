@@ -41,12 +41,11 @@ class LandingPageController extends Controller
             }
         }
 
-        $testimonials = Testimonial::active()
-            ->where(fn($q) => $q->where('city_key', $city)->orWhereNull('city_key'))
-            ->get();
+        // Tampilkan seluruh testimoni general & Google Reviews tanpa filter per kota
+        $testimonials = Testimonial::active()->get();
         $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
 
-        $portfolios = Portfolio::active()->take(6)->get();
+        $portfolios = Portfolio::active()->get();
 
         // Per-city OG image - prefer DB og_image, then file-based, then default
         $ogImage = null;

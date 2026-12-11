@@ -56,10 +56,10 @@
                             <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 w-full">
                                 @foreach($clientLogos as $c)
                                     <div
-                                        class="flex items-center justify-center h-10 px-2 opacity-80 hover:opacity-100 transition-all duration-300">
+                                        class="flex items-center justify-center h-11 px-2 opacity-100 hover:scale-105 transition-transform duration-300">
                                         <img src="{{ get_image_url($c['logo']) }}" alt="{{ $c['alt'] }}"
-                                            class="h-8 sm:h-9 w-auto max-w-[125px] object-contain filter grayscale hover:grayscale-0 transition-all duration-300"
-                                            loading="lazy" width="125" height="36">
+                                            class="h-9 sm:h-10 w-auto max-w-[130px] object-contain"
+                                            loading="lazy" width="130" height="40">
                                     </div>
                                 @endforeach
                             </div>
@@ -74,20 +74,20 @@
                         <div class="text-center pb-3.5 mb-4 border-b border-gray-200/80 dark:border-white/10">
                             <span
                                 class="inline-block text-[11px] font-bold tracking-widest uppercase text-black dark:text-[#9acb03]">
-                                Diliput &amp; Oleh
+                                Telah Diliput
                             </span>
                         </div>
 
                         <div class="flex-1 flex items-center justify-center">
-                            <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 w-full">
+                            <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-5 w-full">
                                 @foreach($mentions as $mention)
                                     <a href="{{ $mention['link'] }}" target="{{ $mention['link'] !== '#' ? '_blank' : '_self' }}"
                                         rel="{{ $mention['link'] !== '#' ? 'noopener noreferrer' : '' }}"
-                                        class="flex items-center justify-center h-10 px-2 opacity-85 hover:opacity-100 hover:scale-105 transition-all duration-300"
+                                        class="flex items-center justify-center h-16 sm:h-20 px-3 opacity-95 hover:opacity-100 hover:scale-105 transition-all duration-300"
                                         title="{{ $mention['alt'] }}">
                                         <img src="{{ get_image_url($mention['logo']) }}" alt="{{ $mention['alt'] }}"
-                                            class="h-8 sm:h-9 w-auto max-w-[125px] object-contain" loading="lazy" width="125"
-                                            height="36">
+                                            class="h-14 sm:h-16 md:h-20 w-auto max-w-[190px] sm:max-w-[230px] object-contain" loading="lazy" width="220"
+                                            height="80">
                                     </a>
                                 @endforeach
                             </div>

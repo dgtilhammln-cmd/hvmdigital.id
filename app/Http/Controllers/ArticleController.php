@@ -6,7 +6,10 @@ use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Services\SeoService;
 use App\Services\SchemaService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
@@ -18,7 +21,21 @@ class ArticleController extends Controller
 
     public function index(Request $request): View
     {
-        // Load all parent categories with children for the filter panel
+        $categorySlug = $request->get('kategori');
+        $activeCategory = $categorySlug
+            ? ArticleCategory::where('slug', $categorySlug)->first()
+            : null;
+
+        return $this->renderIndex($request, $activeCategory);
+    }
+
+    public function category(ArticleCategory $category, Request $request): View
+    {
+        return $this->renderIndex($request, $category);
+    }
+
+    private function renderIndex(Request $request, ?ArticleCategory $activeCategory): View
+    {
         $parentCategories = ArticleCategory::with(['children' => fn($q) => $q->active()->ordered()])
             ->active()
             ->parents()
@@ -28,7 +45,6 @@ class ArticleController extends Controller
 
         $query = Article::published()->with('articleCategory.parent');
 
-        // ─── Search ───────────────────────────────────────────────
         $search = $request->get('q');
         if ($search) {
             $query->where(fn($q) =>
@@ -38,23 +54,15 @@ class ArticleController extends Controller
             );
         }
 
-        // ─── Category filter ──────────────────────────────────────
-        $activeCategory = null;
-        $categorySlug   = $request->get('kategori');
-        if ($categorySlug) {
-            $activeCategory = ArticleCategory::where('slug', $categorySlug)->first();
-            if ($activeCategory) {
-                // If parent: include all children too
-                if ($activeCategory->isParent()) {
-                    $childIds = $activeCategory->children()->pluck('id')->push($activeCategory->id);
-                    $query->whereIn('article_category_id', $childIds);
-                } else {
-                    $query->where('article_category_id', $activeCategory->id);
-                }
+        if ($activeCategory) {
+            if ($activeCategory->isParent()) {
+                $childIds = $activeCategory->children()->pluck('id')->push($activeCategory->id);
+                $query->whereIn('article_category_id', $childIds);
+            } else {
+                $query->where('article_category_id', $activeCategory->id);
             }
         }
 
-        // ─── Sort ─────────────────────────────────────────────────
         $sort = $request->get('sort', 'newest');
         match ($sort) {
             'popular' => $query->orderBy('views', 'desc'),
@@ -64,14 +72,21 @@ class ArticleController extends Controller
 
         $articles = $query->paginate(9)->withQueryString();
 
+        $canonical = $activeCategory
+            ? route('articles.category', $activeCategory->slug)
+            : route('articles');
+
         $seo = $this->seo->forPage('articles', [
             'title'       => $activeCategory
-                ? $activeCategory->meta_title . ' - ' . setting('articles_meta_title', 'Artikel HVM Digital')
+                ? ($activeCategory->meta_title ?: $activeCategory->name) . ' - ' . setting('articles_meta_title', 'Artikel HVM Digital')
                 : setting('articles_meta_title', 'Blog & Artikel Digital Marketing | HVM Digital'),
             'description' => $activeCategory?->meta_description
                 ?: setting('articles_meta_description', 'Tips, strategi, dan insight digital marketing, pembuatan website, dan IT solution dari tim HVM Digital.'),
-            'keywords'    => setting('articles_meta_keywords', 'blog digital marketing, artikel website, tips SEO, insight IT solution, HVM Digital blog'),
-            'schemas'     => [$this->schema->organization()],
+            'canonical'   => $canonical,
+            'schemas'     => [
+                $this->schema->organization(),
+                $this->schema->website(),
+            ],
         ]);
 
         return view('articles.index', compact(
@@ -86,7 +101,6 @@ class ArticleController extends Controller
             abort(404);
         }
 
-        $article->incrementViews();
         $article->load('articleCategory.parent');
 
         $related = Article::published()
@@ -102,7 +116,6 @@ class ArticleController extends Controller
             ->take(3)
             ->get();
 
-        // Fallback: if no related in same category, get latest articles
         if ($related->isEmpty()) {
             $related = Article::published()
                 ->where('id', '!=', $article->id)
@@ -111,67 +124,249 @@ class ArticleController extends Controller
                 ->get();
         }
 
+        // Normalize FAQs (domain & email consistency + em-dash)
+        if ($article->faqs && is_array($article->faqs)) {
+            $article->faqs = collect($article->faqs)->map(function ($faq) {
+                return [
+                    'question' => $this->normalizeArticleText((string) ($faq['question'] ?? '')),
+                    'answer'   => $this->normalizeArticleText((string) ($faq['answer'] ?? '')),
+                ];
+            })->all();
+        }
+
         $seo = $this->seo->forArticle($article);
 
-        // 1. Reading Time & Word Count
-        $parsedHtml = \Illuminate\Support\Str::markdown($article->content ?? '');
+        // 1. Parse Markdown & sanitize WYSIWYG/entity glitches BEFORE TOC
+        $parsedHtml = Str::markdown($article->content ?? '');
+        $parsedHtml = $this->sanitizeArticleHtml($parsedHtml);
+
         $wordCount = str_word_count(strip_tags($parsedHtml));
-        $article->reading_time = max(1, ceil($wordCount / 200));
-        $article->word_count = $wordCount;
+        $article->reading_time = max(1, (int) ceil($wordCount / 200));
+        $article->word_count   = $wordCount;
 
         // 2. Server-Side TOC Parser & Heading ID injection
         $toc = [];
         $index = 0;
-        $parsedHtml = preg_replace_callback('/<(h[23])>(.*?)<\/\1>/s', function ($matches) use (&$toc, &$index) {
-            $tag = $matches[1];
-            $text = $matches[2];
-            $id = \Illuminate\Support\Str::slug(strip_tags($text)) ?: 'heading-' . $index;
+        $parsedHtml = preg_replace_callback('/<(h[23])\b([^>]*)>(.*?)<\/\1>/is', function ($matches) use (&$toc, &$index) {
+            $tag   = strtolower($matches[1]);
+            $attrs = $matches[2];
+            $inner = $matches[3];
+            $plainTitle = trim(strip_tags($inner));
+            if ($plainTitle === '') {
+                return '';
+            }
+
+            if (preg_match('/\bid=(["\'])([^"\']+)\1/i', $attrs, $idMatch)) {
+                $id = $idMatch[2];
+            } else {
+                $id = Str::slug($plainTitle) ?: 'heading-' . $index;
+                $attrs = rtrim($attrs) . ' id="' . e($id) . '"';
+            }
+
             $toc[] = [
                 'level' => (int) substr($tag, 1),
-                'title' => strip_tags($text),
+                'title' => $plainTitle,
                 'id'    => $id,
             ];
             $index++;
-            return "<{$tag} id=\"{$id}\">{$text}</{$tag}>";
+            return "<{$tag}{$attrs}>{$inner}</{$tag}>";
         }, $parsedHtml);
 
-        // 3. Auto-inject Internal Link (Baca Juga) & AEO Key Takeaways
+        // 3. AEO Key Takeaways (Ringkasan TL;DR — bukan duplikat TOC)
+        $keyTakeawaysHtml = $this->buildKeyTakeawaysBox($article, $parsedHtml);
+
+        // 4. Clean Baca Juga internal link card
+        $bacaJugaHtml = '';
         if ($related->isNotEmpty()) {
             $bacaJuga = $related->first();
-            $bacaJugaHtml = '<div class="my-8 p-5 bg-card dark:bg-card-dark border-l-4 border-lime shadow-sm rounded-r-xl"><span class="font-bold text-lime-dark dark:text-lime">Baca Juga:</span> <a href="'.route('articles.show', $bacaJuga->slug).'" class="font-semibold text-fg hover:text-lime transition-colors underline decoration-lime/30 underline-offset-4">'.$bacaJuga->title.'</a></div>';
-            
-            // Generate AEO Key Takeaways (Poin Penting) from TOC
-            $keyTakeawaysHtml = '';
-            if (count($toc) >= 2) {
-                $takeaways = collect($toc)->filter(fn($item) => $item['level'] === 2)->take(5)->map(fn($item) => '<li><a href="#' . $item['id'] . '" class="hover:text-lime transition-colors">' . $item['title'] . '</a></li>')->implode('');
-                if (!empty($takeaways)) {
-                    $keyTakeawaysHtml = '<div class="my-8 p-6 bg-[#f0fdf4] dark:bg-[#0d1f15] border border-lime/20 shadow-md rounded-2xl"><h3 class="font-bold text-lg text-lime-dark dark:text-lime mb-3 flex items-center gap-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> Poin Penting (Key Takeaways)</h3><ul class="list-disc list-inside space-y-2 text-fg/80 dark:text-gray-300">' . $takeaways . '</ul></div>';
-                }
-            }
-
-            $paragraphs = explode('</p>', $parsedHtml);
-            
-            // Insert Key Takeaways before the very first paragraph
-            if (!empty($keyTakeawaysHtml) && count($paragraphs) > 1) {
-                array_splice($paragraphs, 0, 0, $keyTakeawaysHtml);
-            }
-            
-            // Insert Baca Juga after the 3rd paragraph (or at the end if fewer)
-            if (count($paragraphs) > 3) {
-                array_splice($paragraphs, 3, 0, $bacaJugaHtml);
-            } else {
-                $paragraphs[] = $bacaJugaHtml;
-            }
-            
-            $parsedHtml = implode('</p>', $paragraphs);
+            $bacaJugaHtml = '<div class="my-8 p-5 bg-gray-50 dark:bg-[#0d1f15] border-l-4 border-[#009b4b] dark:border-[#9acb03] shadow-sm rounded-r-xl"><span class="font-bold text-black dark:text-[#9acb03]">Baca Juga:</span> <a href="' . e(route('articles.show', $bacaJuga->slug)) . '" class="font-semibold text-black dark:text-white hover:underline underline-offset-4">' . e($this->normalizeArticleText($bacaJuga->title)) . '</a></div>';
         }
-        
-        // 4. SEO Core Web Vitals: Auto-inject loading="lazy" to all images
+
+        // Inject Key Takeaways before first paragraph safely (no orphan </p>)
+        if ($keyTakeawaysHtml !== '') {
+            if (preg_match('/<p\b/i', $parsedHtml)) {
+                $parsedHtml = preg_replace('/<p\b/i', $keyTakeawaysHtml . '<p', $parsedHtml, 1);
+            } else {
+                $parsedHtml = $keyTakeawaysHtml . $parsedHtml;
+            }
+        }
+
+        // Inject Baca Juga cleanly after 3rd complete </p>
+        if ($bacaJugaHtml !== '') {
+            if (preg_match_all('/<\/p>/i', $parsedHtml, $pMatches, PREG_OFFSET_CAPTURE) && count($pMatches[0]) >= 3) {
+                $thirdClose = $pMatches[0][2];
+                $insertPos  = $thirdClose[1] + strlen($thirdClose[0]);
+                $parsedHtml = substr_replace($parsedHtml, "\n" . $bacaJugaHtml, $insertPos, 0);
+            } else {
+                $parsedHtml .= "\n" . $bacaJugaHtml;
+            }
+        }
+
+        // 5. Final HTML cleanup & Core Web Vitals lazy loading on inline images
+        $parsedHtml = $this->cleanupHtmlTags($parsedHtml);
         $parsedHtml = preg_replace('/<img(?![^>]*loading=)/i', '<img loading="lazy"', $parsedHtml);
+        $parsedHtml = preg_replace('/<img(?![^>]*decoding=)/i', '<img decoding="async"', $parsedHtml);
 
         $article->parsed_content = $parsedHtml;
         $article->toc = $toc;
+        $services = \App\Models\Service::active()->take(6)->get();
 
-        return view('articles.show', compact('seo', 'article', 'related'));
+        return view('articles.show', compact('seo', 'article', 'related', 'services'));
+    }
+
+    public function incrementView(Article $article): JsonResponse
+    {
+        if ($article->status !== 'published') {
+            return response()->json(['views' => 0], 404);
+        }
+
+        $article->incrementViews();
+        $article->refresh();
+
+        return response()->json(['views' => (int) $article->views]);
+    }
+
+    public function feed(): Response
+    {
+        $articles = Article::published()->with('articleCategory')->latest()->take(20)->get();
+        $siteUrl  = 'https://hvm-digital.id';
+        $siteName = setting('site_name', 'HVM Digital');
+        $siteDesc = setting('site_description', 'Agensi Digital Marketing & IT Solution Terpercaya di Indonesia.');
+
+        $itemsXml = $articles->map(function ($article) {
+            $link = route('articles.show', $article->slug);
+            $desc = e($this->normalizeArticleText(strip_tags((string) ($article->meta_description ?: $article->excerpt))));
+            $title = e($this->normalizeArticleText($article->title));
+            $pubDate = ($article->published_at ?? $article->created_at)?->toRssString() ?? now()->toRssString();
+            $cat = e($article->articleCategory?->name ?? $article->category ?? 'Digital Marketing');
+
+            return <<<XML
+    <item>
+      <title>{$title}</title>
+      <link>{$link}</link>
+      <guid isPermaLink="true">{$link}</guid>
+      <description>{$desc}</description>
+      <category>{$cat}</category>
+      <pubDate>{$pubDate}</pubDate>
+    </item>
+XML;
+        })->implode("\n");
+
+        $lastBuild = ($articles->first()?->published_at ?? now())->toRssString();
+        $feedUrl   = route('articles.feed');
+        $safeName  = e($siteName);
+        $safeDesc  = e($siteDesc);
+
+        $xml = <<<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{$safeName} - Artikel &amp; Insight</title>
+    <link>{$siteUrl}/artikel</link>
+    <description>{$safeDesc}</description>
+    <language>id-ID</language>
+    <lastBuildDate>{$lastBuild}</lastBuildDate>
+    <atom:link href="{$feedUrl}" rel="self" type="application/rss+xml" />
+{$itemsXml}
+  </channel>
+</rss>
+XML;
+
+        return response($xml, 200)->header('Content-Type', 'application/rss+xml; charset=utf-8');
+    }
+
+    private function normalizeArticleText(string $text): string
+    {
+        $text = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $text);
+        $text = preg_replace('#https?://(?:www\.)?hvmdigital\.id#i', 'https://hvm-digital.id', $text);
+        $text = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', $text);
+        return $text;
+    }
+
+    private function sanitizeArticleHtml(string $html): string
+    {
+        // Fix broken markdown links accidentally stored inside HTML href attributes: href="[#id](https://...)"
+        $html = preg_replace('/href=(["\'])\[[^\]]+\]\(([^)"\']+)\)\1/i', 'href="$2"', $html);
+
+        // Clean domain & email inconsistencies without modifying social handles like @hvmdigital.id
+        $html = $this->normalizeArticleText($html);
+
+        // Strip empty <h1> tags (e.g. <h1><br></h1>) & demote any in-body <h1> to <h2>
+        $html = preg_replace('/<h1\b[^>]*>(?:\s|<br\s*\/?>|&nbsp;)*<\/h1>/i', '', $html);
+        $html = preg_replace('/<(\/?)h1\b([^>]*)>/i', '<$1h2$2>', $html);
+
+        return $this->cleanupHtmlTags($html);
+    }
+
+    private function cleanupHtmlTags(string $html): string
+    {
+        // Remove empty paragraphs and orphan closing </p> after block elements
+        $html = preg_replace('/<p\b[^>]*>(?:\s|<br\s*\/?>|&nbsp;)*<\/p>/i', '', $html);
+        $html = preg_replace('/(<\/(?:div|section|blockquote|ul|ol|table|h[1-6])>)\s*<\/p>/i', '$1', $html);
+        $html = preg_replace('/<p\b[^>]*>\s*(<(?:div|section|blockquote|ul|ol|table|h[1-6])\b)/i', '$1', $html);
+        return $html;
+    }
+
+    private function buildKeyTakeawaysBox(Article $article, string $parsedHtml): string
+    {
+        $bullets = [];
+
+        if (!empty($article->excerpt)) {
+            $cleanExcerpt = trim($this->normalizeArticleText(strip_tags($article->excerpt)));
+            if ($cleanExcerpt !== '') {
+                $bullets[] = Str::limit($cleanExcerpt, 190);
+            }
+        }
+
+        // Extract concise lead sentences after H2 headings as factual takeaways (not TOC link duplicates)
+        if (preg_match_all('/<h2\b[^>]*>.*?<\/h2>\s*<p\b[^>]*>(.*?)<\/p>/is', $parsedHtml, $secMatches)) {
+            foreach ($secMatches[1] as $rawParagraph) {
+                if (count($bullets) >= 4) {
+                    break;
+                }
+                $plain = trim(preg_replace('/\s+/', ' ', strip_tags($rawParagraph)));
+                if (mb_strlen($plain) < 40) {
+                    continue;
+                }
+                // Take the first sentence cleanly
+                if (preg_match('/^(.{35,190}?[.!?])(?:\s|$)/u', $plain, $sentMatch)) {
+                    $bullets[] = $sentMatch[1];
+                } else {
+                    $bullets[] = Str::limit($plain, 170);
+                }
+            }
+        }
+
+        // Supplement from FAQ answers if fewer than 2 bullets were found
+        if (count($bullets) < 2 && !empty($article->faqs) && is_array($article->faqs)) {
+            foreach ($article->faqs as $faq) {
+                if (count($bullets) >= 4) {
+                    break;
+                }
+                $ans = trim((string) ($faq['answer'] ?? ''));
+                if ($ans !== '') {
+                    $bullets[] = Str::limit($ans, 175);
+                }
+            }
+        }
+
+        $bullets = array_values(array_unique(array_filter($bullets)));
+        if (count($bullets) < 2) {
+            return '';
+        }
+
+        $itemsHtml = collect($bullets)
+            ->map(fn ($b) => '<li>' . e($b) . '</li>')
+            ->implode('');
+
+        return '<div id="key-takeaways" class="my-8 p-6 bg-gradient-to-br from-gray-50 to-white dark:bg-none dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/20 shadow-sm rounded-2xl">'
+            . '<h2 class="font-bold text-base sm:text-lg text-black dark:text-[#9acb03] mb-3 mt-0 flex items-center gap-2">'
+            . '<svg class="w-5 h-5 shrink-0 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>'
+            . '<span>Ringkasan Utama (Key Takeaways)</span>'
+            . '</h2>'
+            . '<ul class="list-disc list-inside space-y-2 text-sm text-black/80 dark:text-gray-300 leading-relaxed mb-0">'
+            . $itemsHtml
+            . '</ul>'
+            . '</div>';
     }
 }

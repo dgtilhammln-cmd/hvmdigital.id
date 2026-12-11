@@ -103,13 +103,12 @@ class SchemaService
             ],
             'image'         => self::LOGO_URL,
             'url'           => url()->current(),
-            'aggregateRating' => $this->aggregateRating(),
             'offers'        => [
                 '@type'         => 'AggregateOffer',
                 'priceCurrency' => 'IDR',
                 'lowPrice'      => config('hvm.price_low', '500000'),
                 'highPrice'     => config('hvm.price_high', '50000000'),
-                'offerCount'    => config('hvm.review_count', '39'),
+                'offerCount'    => '8',
                 'availability'  => 'https://schema.org/InStock',
                 'validFrom'     => '2026-01-01',
                 'seller'        => [
@@ -125,7 +124,7 @@ class SchemaService
      * WebPage schema dengan @id, isPartOf (→ WebSite), breadcrumb.
      * Menghubungkan halaman ke graph utama via @id anchoring.
      */
-    public function webPage(string $url, string $name, string $description, array $breadcrumbItems = []): array
+    public function webPage(string $url, string $name, string $description, array $breadcrumbItems = [], ?string $dateModified = null): array
     {
         $schema = [
             '@context'    => 'https://schema.org',
@@ -137,8 +136,11 @@ class SchemaService
             'isPartOf'    => ['@id' => self::SITE_ID],
             'about'       => ['@id' => self::ORG_ID],
             'inLanguage'  => 'id-ID',
-            'dateModified' => now()->toIso8601String(),
         ];
+
+        if ($dateModified) {
+            $schema['dateModified'] = $dateModified;
+        }
 
         if (!empty($breadcrumbItems)) {
             $schema['breadcrumb'] = $this->breadcrumb($breadcrumbItems);
@@ -150,15 +152,13 @@ class SchemaService
     // ─── ORGANIZATION & BUSINESS ──────────────────────────────────────────────
 
     /**
-     * Organization schema - @id anchored, linked ke HQ.
-     * Ditaruh di homepage & semua halaman utama.
-     * CATATAN: Tidak menyebut tahun berdiri - cukup "berpengalaman".
+     * Organization schema - @id anchored, single authoritative entity.
      */
     public function organization(): array
     {
         return [
             '@context'      => 'https://schema.org',
-            '@type'         => ['Organization', 'LocalBusiness', 'ProfessionalService'],
+            '@type'         => 'Organization',
             '@id'           => self::ORG_ID,
             'name'          => 'HVM Digital',
             'alternateName' => 'HVM Digital - Digital & IT Solution',
@@ -172,22 +172,11 @@ class SchemaService
             ],
             'image'       => self::LOGO_URL,
             'description' => 'Agensi Digital Marketing & IT Solution berpengalaman, spesialis pembuatan website profesional, SEO, Google Ads, dan aplikasi custom untuk bisnis di seluruh Indonesia.',
-            'telephone'   => '+62851-7998-2373',
-            'email'       => 'bisnis@hvm-digital.id',
-            'priceRange'  => config('hvm.price_range', 'Rp 500.000 - Rp 50.000.000'),
-            'currenciesAccepted' => 'IDR',
-            'paymentAccepted'    => 'Cash, Transfer Bank',
-            'openingHours'       => 'Mo,Tu,We,Th,Fr,Sa 08:00-21:00',
-            'openingHoursSpecification' => [
-                '@type'     => 'OpeningHoursSpecification',
-                'dayOfWeek' => ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-                'opens'     => '08:00',
-                'closes'    => '21:00',
-            ],
-            'hasMap'      => 'https://www.google.com/maps/search/?api=1&query=HVM+Digital+Surabaya+Jl.+Rungkut+Lor+VII+Dalam',
+            'telephone'   => '+6285179982373',
+            'email'       => config('hvm.email', 'bisnis@hvm-digital.id'),
             'contactPoint' => [
                 '@type'             => 'ContactPoint',
-                'telephone'         => '+62851-7998-2373',
+                'telephone'         => '+6285179982373',
                 'contactType'       => 'customer service',
                 'availableLanguage' => 'Indonesian',
                 'areaServed'        => 'ID',
@@ -201,16 +190,12 @@ class SchemaService
                 'postalCode'      => '60293',
                 'addressCountry'  => 'ID',
             ],
-            'geo' => [
-                '@type'     => 'GeoCoordinates',
-                'latitude'  => -7.3195,
-                'longitude' => 112.7667,
-            ],
-            'aggregateRating' => $this->aggregateRating(),
             'sameAs' => [
                 'https://www.instagram.com/hvmdigital.id',
                 'https://www.tiktok.com/@hvmdigital.id',
                 'https://www.linkedin.com/company/hvm-digital-id',
+                'https://www.threads.net/@hvmdigital',
+                'https://x.com/hvmdigital',
             ],
             'knowsAbout' => [
                 'Search Engine Optimization (SEO)',
@@ -268,8 +253,8 @@ class SchemaService
             'name'           => 'HVM Digital',
             'image'          => self::LOGO_URL,
             'url'            => self::BASE_URL,
-            'telephone'      => '+62851-7998-2373',
-            'email'          => 'bisnis@hvm-digital.id',
+            'telephone'      => '+6285179982373',
+            'email'          => config('hvm.email', 'bisnis@hvm-digital.id'),
             'priceRange'     => config('hvm.price_range', 'Rp 500.000 - Rp 50.000.000'),
             'currenciesAccepted' => 'IDR',
             'paymentAccepted'    => 'Cash, Transfer Bank',
@@ -288,7 +273,6 @@ class SchemaService
                 'latitude'  => -7.3195,
                 'longitude' => 112.7667,
             ],
-            'aggregateRating' => $this->aggregateRating(),
             'areaServed'     => ['Surabaya', 'Sidoarjo', 'Gresik', 'Jawa Timur', 'Indonesia'],
             'openingHoursSpecification' => [
                 '@type'     => 'OpeningHoursSpecification',
@@ -297,12 +281,6 @@ class SchemaService
                 'closes'    => '21:00',
             ],
         ];
-
-        // Tambahkan individual reviews jika ada data
-        $reviewList = $this->reviews($testimonials);
-        if (!empty($reviewList)) {
-            $schema['review'] = $reviewList;
-        }
 
         return $schema;
     }
@@ -320,8 +298,8 @@ class SchemaService
             'name'       => 'HVM Digital - Bekasi',
             'image'      => self::LOGO_URL,
             'url'        => self::BASE_URL,
-            'telephone'  => '+62851-7998-2373',
-            'email'      => 'bisnis@hvm-digital.id',
+            'telephone'  => '+6285179982373',
+            'email'      => config('hvm.email', 'bisnis@hvm-digital.id'),
             'priceRange' => config('hvm.price_range', 'Rp 500.000 - Rp 50.000.000'),
             'currenciesAccepted' => 'IDR',
             'paymentAccepted'    => 'Cash, Transfer Bank',
@@ -340,7 +318,6 @@ class SchemaService
                 'latitude'  => -6.1822,
                 'longitude' => 106.9792,
             ],
-            'aggregateRating' => $this->aggregateRating(),
             'areaServed'      => ['Bekasi', 'Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Jawa Barat'],
             'openingHoursSpecification' => [
                 '@type'     => 'OpeningHoursSpecification',
@@ -349,11 +326,6 @@ class SchemaService
                 'closes'    => '21:00',
             ],
         ];
-
-        $reviewList = $this->reviews($testimonials);
-        if (!empty($reviewList)) {
-            $schema['review'] = $reviewList;
-        }
 
         return $schema;
     }
@@ -456,12 +428,11 @@ class SchemaService
             'slogan'         => $slogan,
             'image'          => asset("images/cities/{$cityKey}.webp"),
             'url'            => url()->current(),
-            'telephone'      => '+62851-7998-2373',
-            'email'          => 'bisnis@hvm-digital.id',
+            'telephone'      => '+6285179982373',
+            'email'          => config('hvm.email', 'bisnis@hvm-digital.id'),
             'priceRange'     => config('hvm.price_range', 'Rp 500.000 - Rp 50.000.000'),
             'currenciesAccepted' => 'IDR',
             'paymentAccepted'    => 'Cash, Transfer Bank',
-            'aggregateRating'    => $this->aggregateRating(),
             'address' => [
                 '@type'           => 'PostalAddress',
                 'streetAddress'   => 'Jl. Rungkut Lor VII Dalam',
@@ -493,12 +464,6 @@ class SchemaService
             ],
         ];
 
-        // Tambahkan individual reviews jika ada
-        $reviewList = $this->reviews($testimonials);
-        if (!empty($reviewList)) {
-            $schema['review'] = $reviewList;
-        }
-
         return $schema;
     }
 
@@ -525,7 +490,6 @@ class SchemaService
                 'availability'  => 'https://schema.org/InStock',
                 'seller'        => ['@id' => self::ORG_ID],
             ],
-            'aggregateRating' => $this->aggregateRating(),
         ];
     }
 
@@ -543,29 +507,86 @@ class SchemaService
             'provider'    => ['@id' => self::ORG_ID],
             'areaServed'  => ['@type' => 'Country', 'name' => 'Indonesia'],
             'description' => 'Optimasi SEO B2B untuk bisnis dan perusahaan agar mendominasi halaman 1 Google dengan trafik organik tertarget dan konversi tinggi.',
-            'aggregateRating' => $this->aggregateRating(),
         ];
     }
 
     // ─── ARTICLE ──────────────────────────────────────────────────────────────
 
     /**
-     * Article schema - @id linked, publisher → ORG_ID, isPartOf → SITE_ID.
-     * Diperkuat dengan thumbnailUrl, inLanguage, speakable.
+     * Article schema - @id linked, publisher → ORG_ID, isPartOf → SITE_ID, mainEntityOfPage → WebPage.
+     * Menambahkan entitas about/mentions untuk GEO AI discovery dan menyelaraskan author & dateModified.
      */
     public function article(Article $article): array
     {
-        $bodyText  = strip_tags(\Illuminate\Support\Str::markdown($article->content ?? ''));
-        $wordCount = str_word_count($bodyText);
-        $catName   = $article->articleCategory?->name ?? $article->category ?? 'Digital Marketing';
-        $articleUrl = route('articles.show', $article->slug);
+        $rawContent = $article->content ?? '';
+        $bodyText   = strip_tags(\Illuminate\Support\Str::markdown($rawContent));
+        $wordCount  = str_word_count($bodyText);
+        $catName    = $article->articleCategory?->name ?? $article->category ?? 'Digital Marketing';
+        $articleUrl = rtrim(route('articles.show', $article->slug), '/');
 
         $imagePath = $article->og_image ?: $article->featured_image;
         $imageUrl  = $imagePath
-            ? (str_starts_with($imagePath, 'http') ? $imagePath : asset('storage/' . $imagePath))
-            : asset('images/logohvm.png');
+            ? (str_starts_with($imagePath, 'http') ? $imagePath : url(get_image_url($imagePath)))
+            : url(asset('images/logohvm.png'));
 
-        return [
+        $authorName = $article->author_name ?: 'Tim HVM Digital';
+        $authorSchema = [
+            '@type' => $article->author_name ? 'Person' : 'Organization',
+            '@id'   => self::BASE_URL . '/penulis/tim-hvm-digital#author',
+            'name'  => $authorName,
+            'url'   => route('author.hvm'),
+            'sameAs' => [
+                'https://www.instagram.com/hvmdigital.id',
+                'https://www.tiktok.com/@hvmdigital.id',
+                'https://www.linkedin.com/company/hvm-digital-id',
+                'https://www.threads.net/@hvmdigital',
+                'https://x.com/hvmdigital',
+            ],
+        ];
+        if ($article->author_name) {
+            $authorSchema['worksFor'] = ['@id' => self::ORG_ID];
+        }
+
+        // Dynamic entity detection (about / mentions) for profile / topical articles
+        $aboutEntities = [
+            [
+                '@type' => 'Thing',
+                'name'  => $catName,
+            ],
+        ];
+        $mentions = [];
+
+        if (preg_match_all('#https?://(?:www\.)?(?:instagram\.com|tiktok\.com|youtube\.com|linkedin\.com/in|threads\.net|x\.com)/[^\s"\'<>)]+#i', $rawContent, $socialMatches)) {
+            $externalProfiles = collect($socialMatches[0])
+                ->map(fn ($u) => rtrim($u, '/.,;'))
+                ->reject(fn ($u) => str_contains(strtolower($u), 'hvmdigital') || str_contains(strtolower($u), 'hvm-digital'))
+                ->unique()
+                ->values()
+                ->all();
+
+            if (!empty($externalProfiles)) {
+                $subjectName = null;
+                if (preg_match('/^(?:profil|biodata|siapa|mengenal|kisah|fakta)\s+(?:dan\s+)?(?:biodata\s+)?([A-Z][a-zA-Z\.\'\- ]{2,40})/u', trim((string) $article->title), $nameMatch)) {
+                    $subjectName = trim(preg_split('/[:|\-–—]|dan\s+Fakta|Terlengkap|Lengkap/u', $nameMatch[1])[0]);
+                }
+                if ($subjectName) {
+                    $personNode = [
+                        '@type'  => 'Person',
+                        'name'   => $subjectName,
+                        'sameAs' => $externalProfiles,
+                    ];
+                    $aboutEntities[] = $personNode;
+                    $mentions[]      = $personNode;
+                }
+            }
+        }
+
+        $datePublished = $article->published_at?->toIso8601String();
+        $dateModified  = ($article->updated_at && $article->published_at && $article->updated_at->gt($article->published_at))
+            ? $article->updated_at->toIso8601String()
+            : $datePublished;
+
+        $schema = [
             '@context'         => 'https://schema.org',
             '@type'            => 'Article',
             '@id'              => $articleUrl . '/#article',
@@ -581,18 +602,7 @@ class SchemaService
                 'height' => '630',
             ],
             'thumbnailUrl'     => $imageUrl,
-            'author' => [
-                '@type'    => 'Person',
-                '@id'      => self::BASE_URL . '/#author-ilham',
-                'name'     => 'Ilham Maulana',
-                'url'      => url('/about'),
-                'jobTitle' => 'CEO & SEO Specialist',
-                'worksFor' => ['@id' => self::ORG_ID],
-                'sameAs'   => [
-                    'https://www.linkedin.com/in/ilham-maulana',
-                    'https://www.instagram.com/hvmdigital.id',
-                ],
-            ],
+            'author'           => $authorSchema,
             'publisher' => [
                 '@type' => 'Organization',
                 '@id'   => self::ORG_ID,
@@ -604,17 +614,23 @@ class SchemaService
                     'height' => '60',
                 ],
             ],
-            'datePublished'    => $article->published_at?->toIso8601String(),
-            'dateModified'     => $article->updated_at->toIso8601String(),
+            'datePublished'    => $datePublished,
+            'dateModified'     => $dateModified,
             'wordCount'        => $wordCount,
-            'articleBody'      => mb_substr($bodyText, 0, 3000), // limit agar tidak bloat
             'articleSection'   => $catName,
+            'about'            => count($aboutEntities) === 1 ? $aboutEntities[0] : $aboutEntities,
             'mainEntityOfPage' => ['@id' => $articleUrl . '/#webpage'],
             'speakable'        => [
                 '@type'       => 'SpeakableSpecification',
-                'cssSelector' => ['h1', '#article-content'],
+                'cssSelector' => ['h1', '#key-takeaways', '#article-content'],
             ],
         ];
+
+        if (!empty($mentions)) {
+            $schema['mentions'] = $mentions;
+        }
+
+        return $schema;
     }
 
     // ─── HELPERS ──────────────────────────────────────────────────────────────

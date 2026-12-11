@@ -37,16 +37,44 @@ class PageController extends Controller
         return view('pages.about', compact('seo', 'testimonials'));
     }
 
+    public function author(): View
+    {
+        $articles = \App\Models\Article::published()->with('articleCategory')->latest()->take(9)->get();
+        $authorUrl = route('author.hvm');
+
+        $seo = $this->seo->generate([
+            'title'       => 'Tim Editorial HVM Digital - Penulis & Strategist Digital Marketing',
+            'description' => 'Profil resmi Tim Editorial HVM Digital - praktisi SEO, web development, dan digital marketing berbasis di Surabaya dan Bekasi.',
+            'canonical'   => $authorUrl,
+            'schemas'     => [
+                $this->schema->organization(),
+                $this->schema->website(),
+                $this->schema->webPage(
+                    $authorUrl,
+                    'Tim Editorial HVM Digital',
+                    'Profil resmi Tim Editorial HVM Digital - praktisi SEO, web development, dan digital marketing.',
+                    [
+                        ['name' => 'Beranda', 'url' => url('/')],
+                        ['name' => 'Artikel', 'url' => route('articles')],
+                        ['name' => 'Tim HVM Digital', 'url' => $authorUrl],
+                    ]
+                ),
+            ],
+        ]);
+
+        return view('pages.author', compact('seo', 'articles'));
+    }
+
     public function contact(): View
     {
         $seo = $this->seo->forPage('contact', [
             'title'       => setting('contact_meta_title', 'Kontak HVM Digital - Hubungi Kami Sekarang'),
-            'description' => setting('contact_meta_description', 'Hubungi HVM Digital untuk konsultasi gratis. WhatsApp: +62851-7998-2373. Email: bisnis@hvm-digital.id. Kantor Surabaya & Bekasi.'),
-            'keywords'    => setting('contact_meta_keywords', 'kontak HVM Digital, hubungi HVM Digital, konsultasi website gratis, WhatsApp HVM Digital'),
+            'description' => setting('contact_meta_description', 'Hubungi HVM Digital untuk konsultasi gratis. WhatsApp: +6285179982373. Email: bisnis@hvm-digital.id. Kantor Surabaya & Bekasi.'),
             'schemas'     => [
                 $this->schema->organization(),
+                $this->schema->defaultLocalBusiness(),
                 $this->schema->breadcrumb([
-                    ['name' => 'Home', 'url' => url('/')],
+                    ['name' => 'Beranda', 'url' => url('/')],
                     ['name' => 'Kontak', 'url' => route('contact')],
                 ]),
             ],

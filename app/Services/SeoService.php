@@ -118,13 +118,15 @@ class SeoService
             'language'    => 'Indonesian',
 
             // Open Graph
-            'og_title'       => $ogTitle,
-            'og_description' => $ogDescription,
-            'og_image'       => $ogImage,
-            'og_type'        => $data['og_type'] ?? 'website',
-            'og_url'         => $data['og_url'] ?? url()->current(),
-            'og_site_name'   => $cleanSiteName,
-            'og_locale'      => 'id_ID',
+            'og_title'        => $ogTitle,
+            'og_description'  => $ogDescription,
+            'og_image'        => $ogImage,
+            'og_image_width'  => $data['og_image_width'] ?? '1200',
+            'og_image_height' => $data['og_image_height'] ?? '630',
+            'og_type'         => $data['og_type'] ?? 'website',
+            'og_url'          => $data['og_url'] ?? url()->current(),
+            'og_site_name'    => $cleanSiteName,
+            'og_locale'       => 'id_ID',
 
             // Twitter Card
             'twitter_card'        => 'summary_large_image',
@@ -136,11 +138,17 @@ class SeoService
             // JSON-LD Schemas
             'schemas' => $cleanSchemas,
 
-            // Geo Meta
-            'geo_region'    => $data['geo_region']    ?? config('hvm.default_geo_region', 'ID'),
-            'geo_placename' => $data['geo_placename'] ?? config('hvm.default_placename', 'Indonesia'),
-            'geo_position'  => $data['geo_position']  ?? config('hvm.default_position', '-0.7893;113.9213'),
-            'icbm'          => $data['icbm']          ?? config('hvm.default_icbm', '-0.7893, 113.9213'),
+            // Article Dates (if provided)
+            'og_updated_time'        => $data['og_updated_time'] ?? null,
+            'article_published_time' => $data['article_published_time'] ?? null,
+            'article_modified_time'  => $data['article_modified_time'] ?? null,
+
+            // Geo Meta (only on local / business pages, omitted on articles)
+            'include_geo_meta' => $data['include_geo_meta'] ?? false,
+            'geo_region'       => $data['geo_region']    ?? config('hvm.default_geo_region', 'ID-JI'),
+            'geo_placename'    => $data['geo_placename'] ?? config('hvm.default_placename', 'Surabaya'),
+            'geo_position'     => $data['geo_position']  ?? config('hvm.default_position', '-7.3195;112.7667'),
+            'icbm'             => $data['icbm']          ?? config('hvm.default_icbm', '-7.3195, 112.7667'),
         ];
     }
 
@@ -207,25 +215,57 @@ class SeoService
             'geo_placename' => $cityConfig['name'],
             'geo_position'  => ($cityConfig['lat'] ?? 0) . ';' . ($cityConfig['lng'] ?? 0),
             'icbm'          => ($cityConfig['lat'] ?? 0) . ', ' . ($cityConfig['lng'] ?? 0),
-            'schemas'       => $schemas,
-            'robots'        => $robots,
+            'schemas'          => $schemas,
+            'robots'           => $robots,
+            'include_geo_meta' => true,
         ]);
     }
 
     /**
-     * Build SEO for an article page.
+     * Build SEO for an article page (aligned entities, breadcrumbs, and timestamps).
      */
     public function forArticle(\App\Models\Article $article): array
     {
+        $articleUrl = rtrim(route('articles.show', $article->slug), '/');
+        $title      = $article->meta_title ?: $article->title;
+        $desc       = $article->meta_description ?: $article->excerpt;
+
+        // Build breadcrumb identical to visible article breadcrumb
+        $breadcrumbItems = [
+            ['name' => 'Beranda', 'url' => url('/')],
+            ['name' => 'Artikel', 'url' => route('articles')],
+        ];
+        if ($article->articleCategory) {
+            if ($article->articleCategory->parent) {
+                $breadcrumbItems[] = [
+                    'name' => $article->articleCategory->parent->name,
+                    'url'  => route('articles.category', $article->articleCategory->parent->slug),
+                ];
+            }
+            $breadcrumbItems[] = [
+                'name' => $article->articleCategory->name,
+                'url'  => route('articles.category', $article->articleCategory->slug),
+            ];
+        } elseif ($article->category) {
+            $breadcrumbItems[] = [
+                'name' => $article->category,
+                'url'  => route('articles'),
+            ];
+        }
+        $breadcrumbItems[] = [
+            'name' => $article->title,
+            'url'  => $articleUrl,
+        ];
+
+        $dateModified = ($article->updated_at && $article->published_at && $article->updated_at->gt($article->published_at))
+            ? $article->updated_at->toIso8601String()
+            : $article->published_at?->toIso8601String();
+
         $schemas = [
             $this->schema->organization(),
-            $this->schema->defaultLocalBusiness(),
+            $this->schema->website(),
+            $this->schema->webPage($articleUrl, $title, $desc, $breadcrumbItems, $dateModified),
             $this->schema->article($article),
-            $this->schema->breadcrumb([
-                ['name' => 'Home', 'url' => url('/')],
-                ['name' => 'Artikel', 'url' => route('articles')],
-                ['name' => $article->title, 'url' => url()->current()],
-            ]),
         ];
 
         if ($article->faqs && is_array($article->faqs) && count($article->faqs) > 0) {
@@ -233,7 +273,6 @@ class SeoService
         }
 
         // Use og_image if specified, otherwise fallback to featured_image, else default.
-        // Must be absolute URL - WhatsApp/Facebook require full URL for og:image.
         $imagePath = $article->og_image ?: $article->featured_image;
         if ($imagePath) {
             $rawUrl = get_image_url($imagePath);
@@ -243,18 +282,20 @@ class SeoService
         }
 
         return $this->generate([
-            'title'       => $article->meta_title ?: $article->title,
-            'description' => $article->meta_description ?: $article->excerpt,
-            'keywords'    => $article->meta_keywords,
-            'og_type'     => 'article',
-            'og_image'    => $ogImage,
-            'robots'      => 'index, follow, max-image-preview:large, max-snippet:-1',
-            'schemas'     => $schemas,
+            'title'           => $title,
+            'description'     => $desc,
+            'og_type'         => 'article',
+            'og_image'        => $ogImage,
+            'og_image_width'  => '1200',
+            'og_image_height' => '630',
+            'robots'          => 'index, follow, max-image-preview:large, max-snippet:-1',
+            'schemas'         => $schemas,
+            'include_geo_meta' => false,
 
-            // Sinyal waktu publikasi & update - penting untuk freshness ranking
+            // Sinyal waktu publikasi & update - hanya berubah jika artikel benar-benar diedit
             'article_published_time' => $article->published_at?->toAtomString(),
-            'article_modified_time'  => $article->updated_at?->toAtomString(),
-            'og_updated_time'        => $article->updated_at?->toAtomString(),
+            'article_modified_time'  => $dateModified,
+            'og_updated_time'        => $dateModified,
         ]);
     }
 
@@ -284,7 +325,9 @@ class SeoService
             $baseSchemas[] = $this->schema->faq($faqs->toArray());
         }
 
-        return $this->generate(array_merge($override, [
+        return $this->generate(array_merge([
+            'include_geo_meta' => in_array($pageKey, ['home', 'contact', 'services', 'services.seo'], true),
+        ], $override, [
             'title'       => $title,
             'description' => $description,
             'keywords'    => $keywords,
