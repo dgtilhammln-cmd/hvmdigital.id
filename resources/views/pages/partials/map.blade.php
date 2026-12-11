@@ -65,9 +65,9 @@
         <div class="max-w-6xl mx-auto rounded-3xl bg-white dark:bg-[#0d1f15] border border-gray-200/90 dark:border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.06)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] p-5 sm:p-7 md:p-8">
 
             {{-- Toolbar: Region Filter Tabs + Search Input --}}
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 mb-6 border-b border-gray-200/80 dark:border-white/10">
-                {{-- Horizontally scrollable tabs on mobile --}}
-                <div class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 pb-6 mb-6 border-b border-gray-200/80 dark:border-white/10">
+                {{-- Wrapped responsive tabs (zero horizontal scrollbar at any zoom) --}}
+                <div class="flex flex-wrap items-center gap-2">
                     @php
                         $regionTabs = [
                             ['id' => 'all',    'label' => 'Semua Wilayah',    'count' => $counts['all']],
@@ -80,11 +80,11 @@
                     <button type="button"
                             @click="tab = '{{ $rTab['id'] }}'; showAllMobile = true"
                             :class="tab === '{{ $rTab['id'] }}'
-                                ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#0a1f12] font-semibold shadow-md border-transparent'
+                                ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold shadow-md border-transparent'
                                 : 'bg-gray-100 text-black hover:bg-gray-200 border-gray-200 dark:bg-white/5 dark:text-white/75 dark:hover:bg-white/10 dark:border-white/10'"
-                            class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm border transition-all duration-200 cursor-pointer">
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs border transition-all duration-200 cursor-pointer">
                         <span>{{ $rTab['label'] }}</span>
-                        <span :class="tab === '{{ $rTab['id'] }}' ? 'bg-white/25 text-white dark:bg-[#0a1f12]/20 dark:text-[#0a1f12]' : 'bg-white text-black/70 dark:bg-white/10 dark:text-white/60'"
+                        <span :class="tab === '{{ $rTab['id'] }}' ? 'bg-white/25 text-white' : 'bg-white text-black/70 dark:bg-white/10 dark:text-white/60'"
                               class="px-2 py-0.5 rounded-full text-[10px] font-bold leading-none">
                             {{ $rTab['count'] }}
                         </span>
@@ -93,7 +93,7 @@
                 </div>
 
                 {{-- City Search --}}
-                <div class="relative w-full lg:w-64 shrink-0">
+                <div class="relative w-full lg:w-56 shrink-0">
                     <svg class="w-4 h-4 text-gray-400 dark:text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
