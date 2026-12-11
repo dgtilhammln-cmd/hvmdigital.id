@@ -281,8 +281,8 @@
                         </div>
                     </div>
 
-                    {{-- Kolom Tengah: Grid 3 Kolom Item Layanan --}}
-                    <div class="col-span-6 flex flex-col justify-between">
+                    {{-- Kolom Kanan: Grid Item Layanan (lega tanpa card promo samping) --}}
+                    <div class="col-span-9 flex flex-col justify-between">
                         @foreach($headerGroupedServices as $catKey => $group)
                             @if($group['items']->count() > 0)
                             <div x-show="layananCat === '{{ $catKey }}'" class="flex-1 flex flex-col justify-between">
@@ -298,7 +298,7 @@
                                         </a>
                                     </div>
 
-                                    <div class="grid grid-cols-2 xl:grid-cols-3 gap-x-3 gap-y-1.5">
+                                    <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2.5">
                                         @foreach($group['items'] as $svc)
                                         <a href="{{ route('services.show', $svc) }}"
                                            @click="layananOpen = false"
@@ -332,75 +332,6 @@
                                 </div>
                             </div>
                             @endif
-                        @endforeach
-                    </div>
-
-                    {{-- Kolom Kanan: Spotlight Card (mirip Hostinger Hub Card) --}}
-                    <div class="col-span-3 flex">
-                        @php
-                            $spotlights = [
-                                'digital-marketing' => [
-                                    'badge'   => 'DIGITAL GROWTH HUB',
-                                    'title'   => 'Scale Up Penjualan Bisnis Anda',
-                                    'desc'    => 'Kombinasikan Google Ads, Meta Ads, TikTok, dan CRO dalam satu strategi pertumbuhan berbasis ROI.',
-                                    'cta'     => 'Eksplor Digital Marketing',
-                                    'url'     => route('services') . '#digital-marketing',
-                                    'icon'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>',
-                                ],
-                                'ai-otomasi' => [
-                                    'badge'   => 'AI & OTOMASI HUB',
-                                    'title'   => 'Otomatiskan Operasional 24/7',
-                                    'desc'    => 'Dari AI Chatbot WhatsApp, Workflow RPA, ERP/CRM, hingga integrasi OpenAI API tanpa ribet.',
-                                    'cta'     => 'Eksplor AI & Otomasi',
-                                    'url'     => route('services') . '#ai-otomasi',
-                                    'icon'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>',
-                                ],
-                                'core-website-seo' => [
-                                    'badge'   => 'WEB & SEO AUTHORITY',
-                                    'title'   => 'Dominasi Google & AI Search',
-                                    'desc'    => 'Bangun website berkonversi tinggi sekaligus peringkat halaman 1 Google & rekomendasi AI (GEO).',
-                                    'cta'     => 'Eksplor Website & SEO',
-                                    'url'     => route('services') . '#core-website-seo',
-                                    'icon'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9"/>',
-                                ],
-                            ];
-                        @endphp
-                        @foreach($spotlights as $spKey => $sp)
-                        <div x-show="layananCat === '{{ $spKey }}'"
-                             class="w-full rounded-2xl p-5 flex flex-col justify-between bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#0b2718] dark:to-[#041009] text-white border border-white/20 dark:border-[#9acb03]/25 shadow-lg relative overflow-hidden">
-                            <div class="flex items-center justify-between gap-2 relative z-10">
-                                <span class="text-[10px] font-bold tracking-widest uppercase text-white/90 dark:text-[#9acb03]">
-                                    {{ $sp['badge'] }}
-                                </span>
-                                <a href="{{ $sp['url'] }}" @click="layananOpen = false" class="text-white/80 hover:text-white transition-colors" aria-label="{{ $sp['cta'] }}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H8M17 7v9"/></svg>
-                                </a>
-                            </div>
-
-                            <div class="my-5 flex items-center justify-center relative z-10">
-                                <div class="relative w-24 h-24 rounded-3xl border border-white/25 dark:border-[#9acb03]/25 flex items-center justify-center bg-white/10 dark:bg-white/5 backdrop-blur-sm">
-                                    <div class="w-14 h-14 rounded-2xl bg-white/20 dark:bg-[#11311f] border border-white/30 dark:border-[#9acb03]/40 flex items-center justify-center shadow-inner">
-                                        <svg class="w-7 h-7 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            {!! $sp['icon'] !!}
-                                        </svg>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="relative z-10 space-y-3">
-                                <h4 class="text-base font-bold leading-snug text-white">
-                                    {{ $sp['title'] }}
-                                </h4>
-                                <p class="text-xs text-white/85 dark:text-white/65 font-light leading-relaxed">
-                                    {{ $sp['desc'] }}
-                                </p>
-                                <a href="{{ $sp['url'] }}"
-                                   @click="layananOpen = false"
-                                   class="mt-2 w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white text-black dark:text-[#053d33] font-bold text-xs shadow-md hover:bg-gray-100 dark:hover:bg-[#9acb03] transition-colors">
-                                    {{ $sp['cta'] }}
-                                </a>
-                            </div>
-                        </div>
                         @endforeach
                     </div>
 
