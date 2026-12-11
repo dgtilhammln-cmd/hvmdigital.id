@@ -33,6 +33,13 @@ class Service extends Model
         return 'slug';
     }
 
+    public function resolveRouteBinding($value, $field = null)
+    {
+        \App\Services\ServiceCatalog::ensureSynced();
+
+        return parent::resolveRouteBinding($value, $field);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true)->orderBy('sort_order');

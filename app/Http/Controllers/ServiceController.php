@@ -7,6 +7,7 @@ use App\Models\Faq;
 use App\Models\Portfolio;
 use App\Services\SeoService;
 use App\Services\SchemaService;
+use App\Services\ServiceCatalog;
 use Illuminate\View\View;
 
 class ServiceController extends Controller
@@ -18,32 +19,51 @@ class ServiceController extends Controller
 
     public function index(): View
     {
-        $services = Service::active()->get();
+        ServiceCatalog::ensureSynced();
+
+        $services        = Service::active()->get();
+        $groupedServices = ServiceCatalog::groupServices($services);
+        $breadcrumbItems = [
+            ['name' => 'Home', 'url' => url('/')],
+            ['name' => 'Layanan', 'url' => route('services')],
+        ];
+
+        $metaTitle = setting('services_meta_title', 'Layanan Digital Marketing, AI & Otomasi, Website | HVM Digital');
+        $metaDesc  = setting('services_meta_description', 'Layanan lengkap HVM Digital di Indonesia: Digital Marketing (Google Ads, Meta Ads, TikTok, LinkedIn, CRO, KOL), AI & Otomasi (Chatbot, ERP/CRM, POS, RPA, OpenAI API, WhatsApp Marketing), Website & SEO.');
 
         $seo = $this->seo->forPage('services', [
-            'title'       => setting('services_meta_title', 'Layanan HVM Digital - Digital Marketing & IT Solution'),
-            'description' => setting('services_meta_description', 'Layanan lengkap HVM Digital: Pembuatan Website, SEO, Google Ads, Social Media Management, Aplikasi Custom, dan IT Solution untuk bisnis Anda di seluruh Indonesia.'),
-            'keywords'    => setting('services_meta_keywords', 'layanan digital marketing, jasa pembuatan website, SEO profesional, Google Ads, aplikasi custom, IT solution indonesia'),
-            'schemas'     => [
+            'title'            => $metaTitle,
+            'description'      => $metaDesc,
+            'include_geo_meta' => true,
+            'og_image_width'   => 1200,
+            'og_image_height'  => 630,
+            'schemas'          => [
+                $this->schema->website(),
                 $this->schema->organization(),
-                $this->schema->breadcrumb([
-                    ['name' => 'Home', 'url' => url('/')],
-                    ['name' => 'Layanan', 'url' => route('services')],
-                ]),
+                $this->schema->webPage(url()->current(), $metaTitle, $metaDesc, $breadcrumbItems),
+                $this->schema->breadcrumb($breadcrumbItems),
             ],
         ]);
 
-        return view('pages.services.index', compact('seo', 'services'));
+        return view('pages.services.index', compact('seo', 'services', 'groupedServices'));
     }
 
     public function show(Service $service): View
     {
+        ServiceCatalog::ensureSynced();
+
         if (!$service->is_active) abort(404);
 
-        // Cek FAQ dari database berdasarkan kategori slug layanan. Jika kosong, gunakan FAQ spesifik dinamis.
+        $catalogEntry   = ServiceCatalog::findBySlug($service->slug);
+        $categoryKey    = ServiceCatalog::categoryForSlug($service->slug);
+        $parentCategory = ServiceCatalog::categories()[$categoryKey] ?? null;
+
+        // Cek FAQ dari database berdasarkan kategori slug layanan. Jika kosong, gunakan katalog atau FAQ dinamis.
         $dbFaqs = Faq::where('category', $service->slug)->active()->get();
         if ($dbFaqs->count() > 0) {
             $faqs = $dbFaqs;
+        } elseif (!empty($catalogEntry['faqs'])) {
+            $faqs = collect($catalogEntry['faqs'])->map(fn($item) => (object) $item);
         } else {
             $dynamicFaqs = match ($service->slug) {
                 'jasa-pembuatan-website-profesional', 'jasa-pembuatan-website', 'pembuatan-website' => [
@@ -112,27 +132,70 @@ class ServiceController extends Controller
         }
 
         $ogImage = $service->og_image ? get_image_url($service->og_image) : null;
+        $metaTitle = $service->meta_title ?: "{$service->name} Profesional Indonesia | HVM Digital";
+        $metaDesc  = $service->meta_description ?: ($service->short_description ?: "Layanan {$service->name} terbaik dari HVM Digital untuk meningkatkan performa bisnis Anda di seluruh Indonesia.");
+
+        $breadcrumbItems = [
+            ['name' => 'Home', 'url' => url('/')],
+            ['name' => 'Layanan', 'url' => route('services')],
+            ['name' => $service->name, 'url' => url()->current()],
+        ];
 
         $seo = $this->seo->generate([
-            'title'       => $service->meta_title ?: "{$service->name} Profesional | HVM Digital",
-            'description' => $service->meta_description ?: "Layanan {$service->name} terbaik dari HVM Digital untuk meningkatkan performa bisnis Anda di seluruh Indonesia.",
-            'keywords'    => $service->meta_keywords ?: "jasa {$service->name}, {$service->name} profesional, hvm digital indonesia",
-            'og_image'    => $ogImage,
-            'schemas'     => [
+            'title'            => $metaTitle,
+            'description'      => $metaDesc,
+            'og_image'         => $ogImage,
+            'og_image_width'   => 1200,
+            'og_image_height'  => 630,
+            'include_geo_meta' => true,
+            'schemas'          => [
+                $this->schema->website(),
                 $this->schema->organization(),
+                $this->schema->webPage(
+                    url()->current(),
+                    $metaTitle,
+                    $metaDesc,
+                    $breadcrumbItems,
+                    optional($service->updated_at)->toIso8601String()
+                ),
                 $this->schema->service($service),
                 $this->schema->faq($faqs->toArray()),
-                $this->schema->breadcrumb([
-                    ['name' => 'Home', 'url' => url('/')],
-                    ['name' => 'Layanan', 'url' => route('services')],
-                    ['name' => $service->name, 'url' => url()->current()],
-                ]),
+                $this->schema->breadcrumb($breadcrumbItems),
             ],
         ]);
 
+        $aeoAnswer = $catalogEntry['aeo_answer'] ?? "Layanan {$service->name} HVM Digital dikerjakan oleh tim spesialis berpengalaman dengan strategi berbasis data, laporan transparan, serta dukungan penuh untuk bisnis di seluruh Indonesia.";
+        $deliverables = $catalogEntry['deliverables'] ?? [
+            'Audit kebutuhan & pemetaan strategi sesuai target bisnis',
+            'Eksekusi profesional dengan standar kualitas industri terkini',
+            'Pelaporan progres transparan & evaluasi KPI berkala',
+            'Dukungan konsultasi dan optimasi pasca-implementasi',
+        ];
+        $illustrationCfg = ServiceCatalog::illustrationConfig($service->slug);
+
+        $allActiveServices = Service::active()->get();
+        $siblingServices = $allActiveServices->filter(function ($item) use ($service, $categoryKey) {
+            return $item->slug !== $service->slug
+                && ServiceCatalog::categoryForSlug($item->slug) === $categoryKey;
+        })->take(8);
+
+        if ($siblingServices->count() < 4) {
+            $siblingServices = $allActiveServices->where('slug', '!=', $service->slug)->take(8);
+        }
+
         $portfolios = Portfolio::active()->take(6)->get();
 
-        return view('pages.services.show', compact('seo', 'service', 'faqs', 'portfolios'));
+        return view('pages.services.show', compact(
+            'seo',
+            'service',
+            'faqs',
+            'portfolios',
+            'parentCategory',
+            'aeoAnswer',
+            'deliverables',
+            'illustrationCfg',
+            'siblingServices'
+        ));
     }
 
     public function seoPage(): View

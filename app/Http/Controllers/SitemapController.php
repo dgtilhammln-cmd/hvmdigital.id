@@ -27,6 +27,8 @@ class SitemapController extends Controller
 
     public function index(): Response
     {
+        \App\Services\ServiceCatalog::ensureSynced();
+
         $cities   = config('cities', []);
         $articles = Article::published()->latest()->get();
         $services = \App\Models\Service::active()->get();

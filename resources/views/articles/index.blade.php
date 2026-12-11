@@ -101,11 +101,11 @@
                             <svg class="w-3.5 h-3.5 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4"/></svg>
                             Urutkan
                         </p>
-                        <div class="space-y-1">
+                        <div class="space-y-1.5">
                             @foreach(['newest'=>'Terbaru','popular'=>'Terpopuler','oldest'=>'Terlama'] as $val=>$label)
                             <a href="{{ request()->fullUrlWithQuery(['sort'=>$val]) }}"
-                               class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all {{ $sort===$val ? 'font-semibold text-black bg-gray-100 dark:bg-[#9acb03]/15 dark:text-[#9acb03]' : 'font-light text-black/75 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#9acb03]/5' }}">
-                                <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $sort===$val ? 'bg-black dark:bg-[#9acb03]' : 'bg-gray-300 dark:bg-gray-700' }}"></span>
+                               class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $sort===$val ? 'font-semibold text-white bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] shadow-sm' : 'font-light text-black/75 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#9acb03]/10' }}">
+                                <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $sort===$val ? 'bg-white' : 'bg-gray-300 dark:bg-gray-700' }}"></span>
                                 {{ $label }}
                             </a>
                             @endforeach
@@ -114,39 +114,43 @@
 
                     {{-- All articles --}}
                     <a href="{{ route('articles', array_filter(['q'=>$search,'sort'=>$sort!='newest'?$sort:null])) }}"
-                       class="flex items-center justify-between px-5 py-3.5 rounded-2xl border transition-all {{ !$activeCategory ? 'bg-gray-100 border-gray-300 dark:bg-[#9acb03]/15 dark:border-[#9acb03]/40' : 'bg-white dark:bg-[#0d1f15] border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-400 dark:hover:border-[#9acb03]/30' }}">
-                        <span class="flex items-center gap-2.5 text-sm {{ !$activeCategory ? 'font-semibold text-black dark:text-[#9acb03]' : 'font-light text-black/80 dark:text-gray-400' }}">
+                       class="flex items-center justify-between px-5 py-3.5 rounded-2xl border transition-all {{ !$activeCategory ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] border-transparent text-white shadow-md' : 'bg-white dark:bg-[#0d1f15] border-gray-200 dark:border-[#9acb03]/10 hover:border-[#009b4b]/50 dark:hover:border-[#9acb03]/30' }}">
+                        <span class="flex items-center gap-2.5 text-sm {{ !$activeCategory ? 'font-semibold text-white' : 'font-light text-black/80 dark:text-gray-400' }}">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                             Semua Artikel
                         </span>
-                        <span class="text-xs {{ !$activeCategory ? 'text-black dark:text-[#9acb03] font-semibold' : 'text-black/60 dark:text-gray-400' }}">{{ $articles->total() }}</span>
+                        <span class="text-xs {{ !$activeCategory ? 'text-white font-semibold' : 'text-black/60 dark:text-gray-400' }}">{{ $articles->total() }}</span>
                     </a>
 
-                    {{-- Category tree - brand colors only --}}
+                    {{-- Category tree - brand header gradient on active --}}
                     @foreach($parentCategories as $parent)
-                    @php $isParentActive = $activeCategory && ($activeCategory->id === $parent->id || $activeCategory->parent_id === $parent->id); @endphp
-                    <div class="bg-white dark:bg-[#0d1f15] rounded-2xl border {{ $isParentActive ? 'border-gray-400 dark:border-[#9acb03]/30' : 'border-gray-200 dark:border-[#9acb03]/10' }} overflow-hidden shadow-sm transition-all">
-                        <button onclick="toggleCat('cat-{{ $parent->id }}')"
-                                class="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50 dark:hover:bg-[#9acb03]/5 transition-all">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-1 h-5 rounded-full shrink-0 {{ $isParentActive ? 'bg-black dark:bg-[#9acb03]' : 'bg-gray-300 dark:bg-[#9acb03]/20' }}"></span>
+                    @php
+                        $isExactParent = $activeCategory && $activeCategory->id === $parent->id;
+                        $isParentActive = $activeCategory && ($activeCategory->id === $parent->id || $activeCategory->parent_id === $parent->id);
+                    @endphp
+                    <div class="bg-white dark:bg-[#0d1f15] rounded-2xl border {{ $isParentActive ? 'border-[#009b4b]/60 dark:border-[#9acb03]/40' : 'border-gray-200 dark:border-[#9acb03]/10' }} overflow-hidden shadow-sm transition-all">
+                        <div class="w-full flex items-center justify-between px-5 py-3.5 transition-all {{ $isExactParent ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white' : 'hover:bg-gray-50 dark:hover:bg-[#9acb03]/5' }}">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-1 h-5 rounded-full shrink-0 {{ $isExactParent ? 'bg-white' : ($isParentActive ? 'bg-[#009b4b] dark:bg-[#9acb03]' : 'bg-gray-300 dark:bg-[#9acb03]/20') }}"></span>
                                 <a href="{{ route('articles.category', array_merge(['category' => $parent->slug], array_filter(['q'=>$search,'sort'=>$sort!='newest'?$sort:null]))) }}"
-                                   class="text-sm truncate {{ $isParentActive ? 'font-semibold text-black dark:text-[#9acb03]' : 'font-medium text-black dark:text-white dark:hover:text-[#9acb03]' }} transition-colors"
-                                   onclick="event.stopPropagation()">
+                                   class="text-sm truncate {{ $isExactParent ? 'font-semibold text-white' : ($isParentActive ? 'font-semibold text-[#009b4b] dark:text-[#9acb03]' : 'font-medium text-black dark:text-white dark:hover:text-[#9acb03]') }} transition-colors">
                                     {{ $parent->name }}
                                 </a>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0 ml-2">
+                            <button type="button"
+                                    onclick="toggleCat('cat-{{ $parent->id }}')"
+                                    aria-label="Buka subkategori {{ $parent->name }}"
+                                    class="flex items-center gap-2 shrink-0 ml-2 p-1 cursor-pointer">
                                 @if($parent->articles_count > 0)
-                                <span class="text-[10px] font-light {{ $isParentActive ? 'text-black dark:text-[#9acb03]' : 'text-black/60 dark:text-gray-400' }} tabular-nums">{{ $parent->articles_count }}</span>
+                                <span class="text-[10px] font-medium {{ $isExactParent ? 'text-white/95' : ($isParentActive ? 'text-[#009b4b] dark:text-[#9acb03]' : 'text-black/60 dark:text-gray-400') }} tabular-nums">{{ $parent->articles_count }}</span>
                                 @endif
                                 <svg id="arrow-cat-{{ $parent->id }}"
-                                     class="w-3.5 h-3.5 text-black/60 dark:text-gray-400 transition-transform duration-200 {{ $isParentActive ? 'rotate-90' : '' }}"
+                                     class="w-3.5 h-3.5 {{ $isExactParent ? 'text-white' : 'text-black/60 dark:text-gray-400' }} transition-transform duration-200 {{ $isParentActive ? 'rotate-90' : '' }}"
                                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                                 </svg>
-                            </div>
-                        </button>
+                            </button>
+                        </div>
 
                         @if($parent->children->count())
                         <div id="cat-{{ $parent->id }}"
@@ -154,9 +158,9 @@
                             @foreach($parent->children->sortBy('sort_order') as $child)
                             @php $isChildActive = $activeCategory && $activeCategory->id === $child->id; @endphp
                             <a href="{{ route('articles.category', array_merge(['category' => $child->slug], array_filter(['q'=>$search,'sort'=>$sort!='newest'?$sort:null]))) }}"
-                               class="flex items-center justify-between pl-10 pr-5 py-2.5 text-sm transition-all {{ $isChildActive ? 'text-black dark:text-[#9acb03] font-semibold bg-gray-100 dark:bg-[#9acb03]/10' : 'text-black/75 dark:text-gray-400 font-light hover:text-black dark:hover:text-[#9acb03]' }}">
+                               class="flex items-center justify-between pl-10 pr-5 py-2.5 text-sm transition-all {{ $isChildActive ? 'text-white font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]' : 'text-black/75 dark:text-gray-400 font-light hover:bg-gray-50 dark:hover:bg-[#9acb03]/10 hover:text-black dark:hover:text-[#9acb03]' }}">
                                 <span class="flex items-center gap-2 truncate">
-                                    <svg class="w-3 h-3 shrink-0 {{ $isChildActive ? 'text-black dark:text-[#9acb03]' : 'text-gray-400 dark:text-gray-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                    <svg class="w-3 h-3 shrink-0 {{ $isChildActive ? 'text-white' : 'text-gray-400 dark:text-gray-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                     <span class="truncate">{{ $child->name }}</span>
                                 </span>
                             </a>

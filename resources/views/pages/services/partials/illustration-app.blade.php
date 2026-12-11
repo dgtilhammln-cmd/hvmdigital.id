@@ -22,7 +22,7 @@
   <!-- App header -->
   <rect x="90" y="48" width="120" height="38" rx="8" fill="#075749"/>
   <text x="150" y="63" font-size="8" fill="white" text-anchor="middle" font-weight="bold">HVM Dashboard</text>
-  <text x="150" y="77" font-size="7" fill="#9acb03" text-anchor="middle">Selamat datang 👋</text>
+  <text x="150" y="77" font-size="7" fill="#9acb03" text-anchor="middle">Dashboard Aktif</text>
   <!-- KPI Cards -->
   <rect x="95" y="93" width="52" height="42" rx="8" fill="#053d33" stroke="#9acb03" stroke-width=".5" stroke-opacity=".3"/>
   <rect x="153" y="93" width="52" height="42" rx="8" fill="#053d33" stroke="#9acb03" stroke-width=".5" stroke-opacity=".3"/>

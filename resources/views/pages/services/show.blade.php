@@ -2,32 +2,13 @@
 @section('content')
 
 @php
-$ill = [
-'pembuatan-website'                   => ['label'=>'Website Builder',   'anim'=>'website'],
-'jasa-pembuatan-website'              => ['label'=>'Website Builder',   'anim'=>'website'],
-'jasa-pembuatan-website-profesional'  => ['label'=>'Website Builder',   'anim'=>'website'],
-'seo-sem'                             => ['label'=>'SEO & SEM',         'anim'=>'seo'],
-'jasa-optimasi-seo-halaman-1'         => ['label'=>'SEO Ranking',       'anim'=>'seo'],
-'search-engine-optimization-seo'      => ['label'=>'SEO Ranking',       'anim'=>'seo'],
-'jasa-generative-engine-optimization' => ['label'=>'AI Engine',         'anim'=>'geo'],
-'generative-engine-optimization-geo'  => ['label'=>'AI Engine',         'anim'=>'geo'],
-'aplikasi-custom-it-solution'         => ['label'=>'IT Solution',       'anim'=>'app'],
-'jasa-pembuatan-aplikasi-mobile'      => ['label'=>'Mobile App',        'anim'=>'app'],
-'desain-grafis-branding'              => ['label'=>'Brand Design',      'anim'=>'brand'],
-'jasa-desain-branding-perusahaan'     => ['label'=>'Brand Design',      'anim'=>'brand'],
-'desain-branding-perusahaan'          => ['label'=>'Brand Design',      'anim'=>'brand'],
-'content-creator'                     => ['label'=>'Content Studio',    'anim'=>'content'],
-'social-media-management'             => ['label'=>'Social Media',      'anim'=>'social'],
-'digital-advertising'                 => ['label'=>'Digital Ads',       'anim'=>'ads'],
-'jasa-digital-advertising'            => ['label'=>'Digital Ads',       'anim'=>'ads'],
-'digital-ads-google-meta-ads'         => ['label'=>'Digital Ads',       'anim'=>'ads'],
-];
-$cfg = $ill[$service->slug] ?? ['label'=>'HVM Digital','anim'=>'default'];
+$cfg = $illustrationCfg ?? \App\Services\ServiceCatalog::illustrationConfig($service->slug);
 $brandColor = '#9acb03';
+$parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App\Services\ServiceCatalog::categoryForSlug($service->slug)] ?? null);
 @endphp
 
 {{-- HERO --}}
-<section class="relative min-h-[92vh] flex items-center overflow-hidden pt-36 bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative md:min-h-[84vh] flex items-center overflow-hidden pt-32 md:pt-40 pb-14 md:pb-20 bg-gradient-to-br from-gray-200 via-gray-50 to-gray-100 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none"
          style="background-image:linear-gradient(rgba(154,203,3,0.4)1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4)1px,transparent 1px);background-size:48px 48px;"></div>
 
@@ -41,28 +22,32 @@ $brandColor = '#9acb03';
     </div>
 
     {{-- Left content --}}
-    <div class="relative z-10 container mx-auto px-4 lg:px-8 py-14">
-        <div class="md:w-[52%]">
-            <nav class="flex items-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-6" aria-label="Breadcrumb">
+    <div class="relative z-10 container mx-auto px-4 lg:px-8">
+        <div class="md:w-[54%]">
+            <nav class="flex flex-wrap items-center gap-2 text-black/65 dark:text-white/50 text-xs font-light mb-6" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors flex items-center gap-1">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7A1 1 0 003 11h1v6a1 1 0 001 1h4v-4h2v4h4a1 1 0 001-1v-6h1a1 1 0 00.707-1.707l-7-7z"/></svg>
                     Beranda
                 </a>
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 <a href="{{ route('services') }}" class="hover:text-black dark:hover:text-white transition-colors">Layanan</a>
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">{{ $service->name }}</span>
+                @if($parentCat)
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <a href="{{ route('services') }}#{{ $parentCat['key'] }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $parentCat['title'] }}</a>
+                @endif
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <span class="text-black dark:text-[#9acb03] font-medium">{{ $service->name }}</span>
             </nav>
 
-            <div class="inline-flex items-center gap-2 border border-gray-300 bg-white dark:border-[#9acb03]/40 dark:bg-[#9acb03]/10 rounded-full px-4 py-1.5 mb-5">
+            <div class="inline-flex items-center gap-2 border border-gray-300 bg-white dark:border-[#9acb03]/40 dark:bg-[#9acb03]/10 rounded-full px-4 py-1.5 mb-5 shadow-xs">
                 <span class="w-2 h-2 rounded-full animate-pulse bg-[#009b4b] dark:bg-[#9acb03]"></span>
-                <span class="text-xs font-medium text-black dark:text-[#9acb03]">{{ $cfg['label'] }}</span>
+                <span class="text-xs font-medium text-black dark:text-[#9acb03]">{{ $parentCat['title'] ?? $cfg['label'] }}</span>
             </div>
 
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-black dark:text-white leading-[1.1] mb-5">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-black dark:text-white leading-[1.12] mb-5">
                 {{ $service->name }} <span class="text-black dark:text-[#9acb03]">Profesional</span>
             </h1>
-            <p class="text-black/80 dark:text-white/60 text-base md:text-lg font-light leading-relaxed mb-8 max-w-lg">
+            <p class="text-black/80 dark:text-white/75 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-8 max-w-xl">
                 {{ $service->short_description }}
             </p>
             <div class="flex flex-wrap gap-3">
@@ -73,7 +58,7 @@ $brandColor = '#9acb03';
                     Konsultasi Gratis
                 </a>
                 <a href="{{ route('services') }}"
-                   class="w-full sm:w-auto justify-center inline-flex items-center gap-2 border border-gray-300 dark:border-white/25 text-black dark:text-white/80 font-light px-7 py-3.5 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-all text-sm">
+                   class="w-full sm:w-auto justify-center inline-flex items-center gap-2 bg-white/80 dark:bg-white/5 border border-gray-300 dark:border-white/25 text-black dark:text-white font-medium px-7 py-3.5 rounded-full hover:bg-white dark:hover:bg-white/10 transition-all text-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     Semua Layanan
                 </a>
@@ -82,26 +67,67 @@ $brandColor = '#9acb03';
     </div>
 </section>
 
-{{-- DESCRIPTION --}}
-@if($service->description)
-<section class="py-16 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]">
-    <div class="container mx-auto px-4 lg:px-8 max-w-4xl">
-        <div class="bg-white dark:bg-[#0d1f15] rounded-2xl p-8 border border-gray-200 dark:border-[#9acb03]/10 mb-8">
-            <p class="text-black/85 dark:text-gray-300 leading-relaxed text-sm">{!! nl2br(e($service->description)) !!}</p>
+{{-- AEO RINGKASAN + DESCRIPTION + DELIVERABLES --}}
+<section class="py-14 md:py-16 bg-gradient-to-b from-gray-100 via-white to-gray-50 dark:bg-none dark:bg-[#061009]">
+    <div class="container mx-auto px-4 lg:px-8 max-w-4xl space-y-8">
+        @if(!empty($aeoAnswer))
+        <div class="bg-gradient-to-br from-gray-50 to-white dark:bg-none dark:bg-[#0d1f15] rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-[#9acb03]/20 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-black dark:text-[#9acb03]">
+                    <span class="w-2 h-2 rounded-full bg-[#009b4b] dark:bg-[#9acb03]"></span>
+                    Ringkasan Eksekutif Layanan
+                </span>
+                <span class="text-[11px] font-medium px-3 py-1 rounded-full bg-gray-100 dark:bg-white/5 text-black/75 dark:text-white/70 border border-gray-200 dark:border-white/10">
+                    Surabaya, Bekasi &amp; Seluruh Indonesia
+                </span>
+            </div>
+            <p class="text-sm sm:text-base text-black dark:text-gray-200 leading-relaxed font-normal">
+                {{ $aeoAnswer }}
+            </p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            @foreach([['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>','Tim berpengalaman dengan portofolio nyata'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>','Timeline transparan & milestone jelas'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>','Melayani seluruh Indonesia secara online'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>','Support teknis & garansi responsif']] as [$icon,$txt])
-            <div class="flex items-start gap-3.5 bg-white dark:bg-[#0d1f15] rounded-xl p-5 border border-gray-200 dark:border-[#9acb03]/10">
-                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15">
-                    <svg class="w-5 h-5 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $icon !!}</svg>
+        @endif
+
+        @if($service->description)
+        <div class="bg-white dark:bg-[#0d1f15] rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-[#9acb03]/15 shadow-xs">
+            <h2 class="text-xl sm:text-2xl font-bold text-black dark:text-white mb-4">
+                Tentang Layanan {{ $service->name }}
+            </h2>
+            <div class="text-black/85 dark:text-gray-300 leading-relaxed text-sm sm:text-base font-light space-y-3">
+                {!! nl2br(e($service->description)) !!}
+            </div>
+        </div>
+        @endif
+
+        @if(!empty($deliverables))
+        <div class="bg-white dark:bg-[#0d1f15] rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-[#9acb03]/15 shadow-xs">
+            <h2 class="text-xl sm:text-2xl font-bold text-black dark:text-white mb-5">
+                Cakupan Pekerjaan &amp; Hasil Utama
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @foreach($deliverables as $point)
+                <div class="flex items-start gap-3.5 bg-gray-50 dark:bg-[#0a1810] rounded-xl p-4 border border-gray-200/80 dark:border-white/10">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <p class="text-sm text-black dark:text-gray-200 font-normal leading-snug pt-0.5">{{ $point }}</p>
                 </div>
-                <p class="text-sm text-black/85 dark:text-gray-300 font-light leading-snug pt-1.5">{{ $txt }}</p>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            @foreach([['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>','Tim berpengalaman dengan portofolio nyata'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>','Timeline transparan dan milestone jelas'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>','Melayani seluruh Indonesia secara online'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>','Support teknis dan garansi responsif']] as [$icon,$txt])
+            <div class="flex items-start gap-3.5 bg-white dark:bg-[#0d1f15] rounded-xl p-5 border border-gray-200 dark:border-[#9acb03]/10">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $icon !!}</svg>
+                </div>
+                <p class="text-sm text-black dark:text-gray-300 font-light leading-snug pt-1.5">{{ $txt }}</p>
             </div>
             @endforeach
         </div>
     </div>
 </section>
-@endif
 
 {{-- WEBSITE SPECIAL EDUCATION SECTIONS --}}
 @if(in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
@@ -217,10 +243,19 @@ $brandColor = '#9acb03';
 
 {{-- Other services --}}
 <section class="py-14 bg-white dark:bg-[#0a1510]">
-    <div class="container mx-auto px-4 lg:px-8">
-        <p class="text-center text-sm text-black/75 dark:text-gray-500 mb-6 font-light">Layanan lain HVM Digital</p>
+    <div class="container mx-auto px-4 lg:px-8 max-w-5xl">
+        <p class="text-center text-sm text-black/75 dark:text-gray-400 mb-6 font-light">
+            @if(!empty($parentCat))
+                Layanan {{ $parentCat['title'] }} Lainnya dari HVM Digital
+            @else
+                Layanan Lain HVM Digital
+            @endif
+        </p>
         <div class="flex flex-wrap justify-center gap-3">
-            @foreach(\App\Models\Service::active()->where('slug','!=',$service->slug)->take(7)->get() as $o)
+            @php
+                $relatedList = $siblingServices ?? \App\Models\Service::active()->where('slug','!=',$service->slug)->take(8)->get();
+            @endphp
+            @foreach($relatedList as $o)
             <a href="{{ route('services.show',$o) }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gray-100 dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/15 text-black dark:text-[#9acb03] text-sm font-medium hover:border-gray-400 dark:hover:border-[#9acb03]/50 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 {{ $o->name }}

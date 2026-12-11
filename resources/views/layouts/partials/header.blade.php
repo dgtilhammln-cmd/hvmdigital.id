@@ -3,7 +3,7 @@
 <header id="navbar"
     class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-500"
     :class="(isHome && !scrolled) ? 'pt-1 sm:pt-2' : 'pt-3'"
-    x-data="{ mobileMenu: false, scrolled: false, isHome: {{ $isHome ? 'true' : 'false' }} }"
+    x-data="{ mobileMenu: false, scrolled: false, isHome: {{ $isHome ? 'true' : 'false' }}, layananOpen: false, layananCat: 'digital-marketing', layananTimer: null, openLayanan() { clearTimeout(this.layananTimer); this.layananOpen = true; }, closeLayanan() { this.layananTimer = setTimeout(() => { this.layananOpen = false; }, 120); } }"
     x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => scrolled = window.scrollY > 50)">
 
     <div class="max-w-7xl mx-auto relative pointer-events-auto">
@@ -75,18 +75,17 @@
             {{-- Desktop Nav --}}
             <nav class="hidden lg:flex items-center gap-8">
                 @php
-                $headerServices = \App\Models\Service::orderBy('id')->get();
-                $serviceIcons = [
-                    'monitor'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
-                    'search'     => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>',
-                    'ai'         => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>',
-                    'smartphone' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>',
-                    'palette'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>',
-                    'video'      => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>',
-                    'cpu'        => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>',
-                    'share'      => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>',
-                    'trending'   => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>',
-                    'default'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>',
+                \App\Services\ServiceCatalog::ensureSynced();
+                $headerServices = \App\Models\Service::active()->get();
+                $headerGroupedServices = \App\Services\ServiceCatalog::groupServices($headerServices);
+                $serviceIcons = \App\Services\ServiceCatalog::iconPaths();
+                $featuredHeaderSlugs = [
+                    'digital-marketing',
+                    'jasa-google-ads',
+                    'sistem-ai-pengembangan-aplikasi',
+                    'ai-chatbot-customer-service-otomatis',
+                    'jasa-pembuatan-website-profesional',
+                    'search-engine-optimization-seo',
                 ];
                 $navLinks = [
                     ['route'=>'home',      'label'=>'Beranda'],
@@ -97,50 +96,13 @@
                 @endphp
                 
 
-                {{-- Dropdown Layanan --}}
-                <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                {{-- Dropdown Trigger Layanan (Full Mega-Menu controller on header) --}}
+                <div class="relative group" @mouseenter="openLayanan()" @mouseleave="closeLayanan()">
                     <a href="{{ route('services') }}" class="relative text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors flex items-center gap-1 py-2 {{ request()->routeIs('services*') ? 'text-white dark:text-[#9acb03] font-medium' : '' }}">
                         Layanan
-                        <svg class="w-4 h-4 transition-transform duration-300" :class="open ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        <svg class="w-4 h-4 transition-transform duration-300" :class="layananOpen ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('services*') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                     </a>
-                    
-                    {{-- Dropdown Menu Layanan (Compact Mega Menu) --}}
-                    <div x-show="open"
-                         style="display: none;"
-                         x-transition:enter="transition ease-out duration-200"
-                         x-transition:enter-start="opacity-0 translate-y-4"
-                         x-transition:enter-end="opacity-100 translate-y-0"
-                         x-transition:leave="transition ease-in duration-150"
-                         x-transition:leave-start="opacity-100 translate-y-0"
-                         x-transition:leave-end="opacity-0 translate-y-4"
-                         class="absolute top-full left-1/2 -translate-x-1/2 mt-5 w-[480px] lg:w-[560px] bg-white dark:bg-[#0a1f12] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-gray-100 dark:border-white/10 p-4 z-50">
-                         
-                         {{-- Invisible bridge for hover --}}
-                         <div class="absolute -top-5 left-0 right-0 h-5 bg-transparent"></div>
-
-                         <div class="grid grid-cols-2 gap-1.5">
-                             @foreach($headerServices as $svc)
-                             <a href="{{ route('services.show', $svc) }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors group">
-                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-white dark:text-[#9acb03] bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15 dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 transition-all shadow-2xs group-hover:shadow-sm">
-                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                         {!! $serviceIcons[$svc->icon ?? 'default'] ?? $serviceIcons['default'] !!}
-                                     </svg>
-                                 </div>
-                                 <div class="flex-1 min-w-0">
-                                     <h4 class="font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">{{ $svc->name }}</h4>
-                                     <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">{{ $svc->short_description }}</p>
-                                 </div>
-                             </a>
-                             @endforeach
-                         </div>
-                         
-                         {{-- Bottom bar CTA inside dropdown --}}
-                         <div class="mt-3 pt-3 border-t border-gray-100 dark:border-white/10 flex justify-between items-center px-2">
-                            <p class="text-[11px] text-black/75 dark:text-white/50 font-light">Tidak menemukan yang Anda butuhkan?</p>
-                            <a href="{{ wa_link('Halo HVM Digital, saya butuh layanan custom') }}" target="_blank" class="text-black dark:text-[#9acb03] text-[11px] font-semibold hover:underline flex items-center gap-1">Konsultasi Kustom <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></a>
-                         </div>
-                    </div>
                 </div>
 
                 {{-- Dropdown Trigger Aktifitas --}}
@@ -263,6 +225,189 @@
             </div>
         </div>
 
+        {{-- Desktop Mega-Menu Layanan (Hostinger-style 3-column full layout, Light & Dark theme) --}}
+        <div x-show="layananOpen"
+             style="display: none;"
+             @mouseenter="openLayanan()"
+             @mouseleave="closeLayanan()"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 translate-y-2"
+             class="hidden lg:block absolute top-full left-0 right-0 pt-3 z-50">
+            <div class="bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:from-[#07160e] dark:via-[#06120b] dark:to-[#040c07] rounded-3xl shadow-[0_28px_70px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.75)] border border-gray-200 dark:border-white/10 p-5 xl:p-6">
+                <div class="grid grid-cols-12 gap-5 xl:gap-6 items-stretch">
+
+                    {{-- Kolom Kiri: Switcher Induk Kategori --}}
+                    <div class="col-span-3 border-r border-gray-200 dark:border-white/10 pr-4 flex flex-col justify-between">
+                        <div class="space-y-1.5">
+                            @php
+                                $catNavIcons = [
+                                    'digital-marketing' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>',
+                                    'ai-otomasi'        => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>',
+                                    'core-website-seo'  => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/>',
+                                ];
+                            @endphp
+                            @foreach($headerGroupedServices as $catKey => $group)
+                                @if($group['items']->count() > 0)
+                                <button type="button"
+                                        @mouseenter="layananCat = '{{ $catKey }}'"
+                                        @click="layananCat = '{{ $catKey }}'"
+                                        :class="layananCat === '{{ $catKey }}'
+                                            ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#11291b] dark:text-[#9acb03] dark:border-[#9acb03]/30 shadow-sm'
+                                            : 'text-black/80 dark:text-white/70 hover:bg-gray-200/70 dark:hover:bg-white/5 hover:text-black dark:hover:text-white border-transparent'"
+                                        class="w-full flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-xl text-left text-[13px] font-semibold border transition-all duration-200 cursor-pointer">
+                                    <span class="flex items-center gap-2.5 min-w-0">
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            {!! $catNavIcons[$catKey] ?? $catNavIcons['digital-marketing'] !!}
+                                        </svg>
+                                        <span class="truncate">{{ $group['title'] }}</span>
+                                    </span>
+                                    <span class="text-[11px] font-bold opacity-80 shrink-0">{{ $group['items']->count() }}</span>
+                                </button>
+                                @endif
+                            @endforeach
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-gray-200 dark:border-white/10">
+                            <a href="{{ route('services') }}"
+                               @click="layananOpen = false"
+                               class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-black dark:text-[#9acb03] hover:bg-gray-200/70 dark:hover:bg-white/5 transition-colors">
+                                <span>Lihat Semua Layanan</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- Kolom Tengah: Grid 3 Kolom Item Layanan --}}
+                    <div class="col-span-6 flex flex-col justify-between">
+                        @foreach($headerGroupedServices as $catKey => $group)
+                            @if($group['items']->count() > 0)
+                            <div x-show="layananCat === '{{ $catKey }}'" class="flex-1 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 px-2">
+                                        <span class="text-[10px] font-bold tracking-widest uppercase text-black/55 dark:text-white/45">
+                                            {{ $group['eyebrow'] }}
+                                        </span>
+                                        <a href="{{ route('services') }}#{{ $catKey }}"
+                                           @click="layananOpen = false"
+                                           class="text-[11px] font-semibold text-black dark:text-[#9acb03] hover:underline">
+                                            Semua {{ $group['title'] }} &rarr;
+                                        </a>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 xl:grid-cols-3 gap-x-3 gap-y-1.5">
+                                        @foreach($group['items'] as $svc)
+                                        <a href="{{ route('services.show', $svc) }}"
+                                           @click="layananOpen = false"
+                                           class="group/item block p-2 rounded-xl hover:bg-gray-200/70 dark:hover:bg-white/5 transition-colors">
+                                            <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                                                <h4 class="font-bold text-black dark:text-white group-hover/item:text-[#009b4b] dark:group-hover/item:text-[#9acb03] transition-colors text-[12.5px] leading-snug">
+                                                    {{ $svc->name }}
+                                                </h4>
+                                                @if(in_array($svc->slug, $featuredHeaderSlugs))
+                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03]/20 dark:text-[#9acb03]">
+                                                    Unggulan
+                                                </span>
+                                                @endif
+                                            </div>
+                                            <p class="text-[11px] text-black/65 dark:text-white/50 line-clamp-2 font-light leading-snug">
+                                                {{ $svc->short_description }}
+                                            </p>
+                                        </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 pt-3 border-t border-gray-200 dark:border-white/10 flex items-center justify-between px-2">
+                                    <p class="text-[11px] text-black/65 dark:text-white/50 font-light">Butuh strategi kombinasi antar layanan?</p>
+                                    <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan ' . $group['title']) }}"
+                                       target="_blank"
+                                       class="text-black dark:text-[#9acb03] text-[11px] font-semibold hover:underline flex items-center gap-1">
+                                        Konsultasi Kustom
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                    </a>
+                                </div>
+                            </div>
+                            @endif
+                        @endforeach
+                    </div>
+
+                    {{-- Kolom Kanan: Spotlight Card (mirip Hostinger Hub Card) --}}
+                    <div class="col-span-3 flex">
+                        @php
+                            $spotlights = [
+                                'digital-marketing' => [
+                                    'badge'   => 'DIGITAL GROWTH HUB',
+                                    'title'   => 'Scale Up Penjualan Bisnis Anda',
+                                    'desc'    => 'Kombinasikan Google Ads, Meta Ads, TikTok, dan CRO dalam satu strategi pertumbuhan berbasis ROI.',
+                                    'cta'     => 'Eksplor Digital Marketing',
+                                    'url'     => route('services') . '#digital-marketing',
+                                    'icon'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>',
+                                ],
+                                'ai-otomasi' => [
+                                    'badge'   => 'AI & OTOMASI HUB',
+                                    'title'   => 'Otomatiskan Operasional 24/7',
+                                    'desc'    => 'Dari AI Chatbot WhatsApp, Workflow RPA, ERP/CRM, hingga integrasi OpenAI API tanpa ribet.',
+                                    'cta'     => 'Eksplor AI & Otomasi',
+                                    'url'     => route('services') . '#ai-otomasi',
+                                    'icon'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>',
+                                ],
+                                'core-website-seo' => [
+                                    'badge'   => 'WEB & SEO AUTHORITY',
+                                    'title'   => 'Dominasi Google & AI Search',
+                                    'desc'    => 'Bangun website berkonversi tinggi sekaligus peringkat halaman 1 Google & rekomendasi AI (GEO).',
+                                    'cta'     => 'Eksplor Website & SEO',
+                                    'url'     => route('services') . '#core-website-seo',
+                                    'icon'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9"/>',
+                                ],
+                            ];
+                        @endphp
+                        @foreach($spotlights as $spKey => $sp)
+                        <div x-show="layananCat === '{{ $spKey }}'"
+                             class="w-full rounded-2xl p-5 flex flex-col justify-between bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#0b2718] dark:to-[#041009] text-white border border-white/20 dark:border-[#9acb03]/25 shadow-lg relative overflow-hidden">
+                            <div class="flex items-center justify-between gap-2 relative z-10">
+                                <span class="text-[10px] font-bold tracking-widest uppercase text-white/90 dark:text-[#9acb03]">
+                                    {{ $sp['badge'] }}
+                                </span>
+                                <a href="{{ $sp['url'] }}" @click="layananOpen = false" class="text-white/80 hover:text-white transition-colors" aria-label="{{ $sp['cta'] }}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+                                </a>
+                            </div>
+
+                            <div class="my-5 flex items-center justify-center relative z-10">
+                                <div class="relative w-24 h-24 rounded-3xl border border-white/25 dark:border-[#9acb03]/25 flex items-center justify-center bg-white/10 dark:bg-white/5 backdrop-blur-sm">
+                                    <div class="w-14 h-14 rounded-2xl bg-white/20 dark:bg-[#11311f] border border-white/30 dark:border-[#9acb03]/40 flex items-center justify-center shadow-inner">
+                                        <svg class="w-7 h-7 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            {!! $sp['icon'] !!}
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="relative z-10 space-y-3">
+                                <h4 class="text-base font-bold leading-snug text-white">
+                                    {{ $sp['title'] }}
+                                </h4>
+                                <p class="text-xs text-white/85 dark:text-white/65 font-light leading-relaxed">
+                                    {{ $sp['desc'] }}
+                                </p>
+                                <a href="{{ $sp['url'] }}"
+                                   @click="layananOpen = false"
+                                   class="mt-2 w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white text-black dark:text-[#053d33] font-bold text-xs shadow-md hover:bg-gray-100 dark:hover:bg-[#9acb03] transition-colors">
+                                    {{ $sp['cta'] }}
+                                </a>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
         {{-- Mobile Menu --}}
         <div x-show="mobileMenu"
              x-transition:enter="transition ease-out duration-300"
@@ -272,25 +417,40 @@
         <div class="flex flex-col space-y-1">
             
             {{-- Mobile Dropdown Layanan --}}
-            <div x-data="{ openMobile: false }" class="border-b border-white/15 dark:border-white/5">
+            <div x-data="{ openMobile: false, mobileCat: 'digital-marketing' }" class="border-b border-white/15 dark:border-white/5">
                 <button @click="openMobile = !openMobile" class="flex items-center justify-between w-full text-left text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light transition-colors">
                     Layanan
                     <svg class="w-4 h-4 transition-transform duration-300" :class="openMobile ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div x-show="openMobile" x-collapse class="pl-4 pb-2 space-y-2">
-                    <a href="{{ route('services') }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/95 dark:text-white/80 hover:text-white transition-colors group border-b border-white/15 dark:border-white/5 mb-2 pb-3">
-                        <span class="text-sm font-medium">Lihat Semua Layanan</span>
+                <div x-show="openMobile" x-collapse class="pl-2 pb-3 space-y-2 max-h-[58vh] overflow-y-auto pr-1">
+                    <a href="{{ route('services') }}" @click="mobileMenu=false" class="flex items-center justify-between py-2 px-2 text-white/95 dark:text-white/80 hover:text-white transition-colors border-b border-white/15 dark:border-white/5 mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wide">Lihat Semua ({{ $headerServices->count() }})</span>
                         <svg class="w-4 h-4 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
-                    @foreach($headerServices as $svc)
-                    <a href="{{ route('services.show', $svc) }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/90 dark:text-white/60 hover:text-white transition-colors group">
-                        <div class="w-6 h-6 rounded flex items-center justify-center text-white bg-white/20 dark:bg-gradient-to-r dark:from-[#075749]/40 dark:to-[#9acb03]/40 dark:group-hover:from-[#075749] dark:group-hover:to-[#9acb03] transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                {!! $serviceIcons[$svc->icon ?? 'default'] ?? $serviceIcons['default'] !!}
-                            </svg>
+
+                    @foreach($headerGroupedServices as $catKey => $group)
+                        @if($group['items']->count() > 0)
+                        <div class="rounded-xl bg-black/10 dark:bg-white/5 border border-white/10 overflow-hidden">
+                            <button type="button"
+                                    @click="mobileCat = (mobileCat === '{{ $catKey }}' ? '' : '{{ $catKey }}')"
+                                    class="w-full flex items-center justify-between px-3 py-2.5 text-left text-xs font-semibold text-white dark:text-[#9acb03]">
+                                <span>{{ $group['title'] }} ({{ $group['items']->count() }})</span>
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="mobileCat === '{{ $catKey }}' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div x-show="mobileCat === '{{ $catKey }}'" x-collapse class="px-2 pb-2 space-y-1">
+                                @foreach($group['items'] as $svc)
+                                <a href="{{ route('services.show', $svc) }}" @click="mobileMenu=false" class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-white/90 dark:text-white/75 hover:bg-white/10 transition-colors">
+                                    <div class="w-6 h-6 rounded shrink-0 flex items-center justify-center text-white bg-white/15 dark:bg-gradient-to-r dark:from-[#075749]/50 dark:to-[#9acb03]/40">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            {!! $serviceIcons[$svc->icon ?? 'default'] ?? $serviceIcons['default'] !!}
+                                        </svg>
+                                    </div>
+                                    <span class="text-xs font-light leading-snug">{{ $svc->name }}</span>
+                                </a>
+                                @endforeach
+                            </div>
                         </div>
-                        <span class="text-sm font-light">{{ $svc->name }}</span>
-                    </a>
+                        @endif
                     @endforeach
                 </div>
             </div>

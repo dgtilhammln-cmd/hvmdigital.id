@@ -24,10 +24,12 @@ class ContentSeeder extends Seeder
             ['name' => 'Digital Ads (Google & Meta Ads)', 'icon' => 'trending', 'short_description' => 'Iklan Google Search, Display, YouTube, serta Meta Ads untuk jangkauan dan konversi maksimal.', 'price_start' => 2000000, 'sort_order' => 8],
         ];
 
-        Service::truncate();
         foreach ($services as $s) {
             Service::updateOrCreate(['name' => $s['name']], array_merge($s, ['is_active' => true]));
         }
+
+        // Sinkronisasi seluruh layanan Induk Digital Marketing (13) & AI & Otomasi (9)
+        \App\Services\ServiceCatalog::syncToDatabase(true);
 
         // === FAQs ===
         $faqs = [
