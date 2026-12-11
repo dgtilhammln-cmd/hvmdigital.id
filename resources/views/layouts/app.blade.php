@@ -84,6 +84,10 @@
     @stack('head')
 </head>
 <body class="font-montserrat antialiased bg-surface text-fg" x-data="{ mobileMenu: false, scrolled: false }" x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 50)">
+    <a href="#main-content"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#009b4b] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none">
+        Lewati ke konten utama
+    </a>
     {{-- Shared SVG Symbols (Lightweight DOM) --}}
     <svg class="hidden" aria-hidden="true">
         <symbol id="icon-whatsapp" viewBox="0 0 24 24">
@@ -99,7 +103,7 @@
     @include('layouts.partials.header')
 
     {{-- Main Content --}}
-    <main>
+    <main id="main-content" tabindex="-1">
         @yield('content')
     </main>
 

@@ -279,8 +279,11 @@ XML;
     {
         $text = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $text);
         $text = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', $text);
-        $text = preg_replace('/(?<!@)\b(?:www\.)?hvmdigital\.id\b/i', 'hvm-digital.id', $text);
-        return $text;
+        return (string) preg_replace(
+            '/(https?:\/\/(?:www\.)?)hvmdigital\.id\b|(?<![\/@.\w])(?:www\.)?hvmdigital\.id\b/i',
+            '$1hvm-digital.id',
+            $text
+        );
     }
 
     private function sanitizeArticleHtml(string $html): string
@@ -288,22 +291,39 @@ XML;
         // Fix broken markdown links accidentally stored inside HTML href attributes: href="[#id](https://...)"
         $html = preg_replace('/href=(["\'])\[[^\]]+\]\(([^)"\']+)\)\1/i', 'href="$2"', $html);
 
-        // Clean domain & email inconsistencies without modifying social handles like @hvmdigital.id
+        // Clean domain & email inconsistencies without modifying social handles like instagram.com/hvmdigital.id
         $html = $this->normalizeArticleText($html);
 
         // Strip empty <h1> tags (e.g. <h1><br></h1>) & demote any in-body <h1> to <h2>
         $html = preg_replace('/<h1\b[^>]*>(?:\s|<br\s*\/?>|&nbsp;)*<\/h1>/i', '', $html);
         $html = preg_replace('/<(\/?)h1\b([^>]*)>/i', '<$1h2$2>', $html);
 
-        return $this->cleanupHtmlTags($html);
+        $html = $this->cleanupHtmlTags($html);
+
+        // Upgrade standalone paragraph images into semantic <figure>/<figcaption> when alt text exists
+        return (string) preg_replace_callback(
+            '/<p\b[^>]*>\s*(<img\b[^>]*>)\s*<\/p>/i',
+            function (array $m): string {
+                $img = $m[1];
+                $caption = '';
+                if (preg_match('/\balt=(["\'])(.*?)\1/i', $img, $am)) {
+                    $caption = trim(html_entity_decode($am[2], ENT_QUOTES, 'UTF-8'));
+                }
+                if ($caption !== '') {
+                    return '<figure class="my-6">' . $img . '<figcaption class="mt-2 text-center text-xs text-black/60 dark:text-white/50 font-light">' . e($caption) . '</figcaption></figure>';
+                }
+                return '<figure class="my-6">' . $img . '</figure>';
+            },
+            $html
+        );
     }
 
     private function cleanupHtmlTags(string $html): string
     {
         // Remove empty paragraphs and orphan closing </p> after block elements
         $html = preg_replace('/<p\b[^>]*>(?:\s|<br\s*\/?>|&nbsp;)*<\/p>/i', '', $html);
-        $html = preg_replace('/(<\/(?:div|section|blockquote|ul|ol|table|h[1-6])>)\s*<\/p>/i', '$1', $html);
-        $html = preg_replace('/<p\b[^>]*>\s*(<(?:div|section|blockquote|ul|ol|table|h[1-6])\b)/i', '$1', $html);
+        $html = preg_replace('/(<\/(?:div|section|blockquote|figure|ul|ol|table|h[1-6])>)\s*<\/p>/i', '$1', $html);
+        $html = preg_replace('/<p\b[^>]*>\s*(<(?:div|section|blockquote|figure|ul|ol|table|h[1-6])\b)/i', '$1', $html);
         return $html;
     }
 

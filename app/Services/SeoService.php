@@ -156,7 +156,11 @@ class SeoService
     {
         $text = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $text);
         $text = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', $text);
-        return (string) preg_replace('/(?<!@)\b(?:www\.)?hvmdigital\.id\b/i', 'hvm-digital.id', $text);
+        return (string) preg_replace(
+            '/(https?:\/\/(?:www\.)?)hvmdigital\.id\b|(?<![\/@.\w])(?:www\.)?hvmdigital\.id\b/i',
+            '$1hvm-digital.id',
+            $text
+        );
     }
 
     private function stripEmDashRecursive(mixed $value): mixed
@@ -243,7 +247,7 @@ class SeoService
             }
         }
 
-        $desc = $article->meta_description ?: $article->excerpt;
+        $desc = (string) ($article->meta_description ?: $article->excerpt ?: $title);
 
         // Build breadcrumb identical to visible article breadcrumb
         $breadcrumbItems = [
@@ -276,17 +280,21 @@ class SeoService
             ? $article->updated_at->toIso8601String()
             : $article->published_at?->toIso8601String();
 
-        $entities = $this->schema->resolveArticleEntities($article);
+        $entities      = $this->schema->resolveArticleEntities($article);
+        $datePublished = $article->published_at?->toIso8601String();
+        $webPageAbout  = isset($entities['about']['@id'])
+            ? ['@id' => $entities['about']['@id']]
+            : $entities['about'];
 
         $schemas = [
             $this->schema->organization(),
             $this->schema->website(),
-            $this->schema->webPage($articleUrl, $title, $desc, $breadcrumbItems, $dateModified, $entities['about']),
+            $this->schema->webPage($articleUrl, $title, $desc, $breadcrumbItems, $dateModified, $webPageAbout, $datePublished),
             $this->schema->article($article),
         ];
 
         if ($article->faqs && is_array($article->faqs) && count($article->faqs) > 0) {
-            $schemas[] = $this->schema->faq($article->faqs);
+            $schemas[] = $this->schema->faq($article->faqs, "Tanya jawab seputar {$title}");
         }
 
         // Use og_image if specified, otherwise fallback to featured_image, else default.

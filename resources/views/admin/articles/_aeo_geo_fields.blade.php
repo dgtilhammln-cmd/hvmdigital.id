@@ -7,6 +7,7 @@
     $ent = isset($article) && is_array($article->entity_about) ? $article->entity_about : [];
     $entType     = old('entity_about.type', $ent['type'] ?? '');
     $entName     = old('entity_about.name', $ent['name'] ?? '');
+    $entJobTitle = old('entity_about.job_title', $ent['job_title'] ?? '');
     $entAlt      = old('entity_about.alternate_names', isset($ent['alternate_names']) ? implode(', ', (array) $ent['alternate_names']) : '');
     $entSameAs   = old('entity_about.same_as', isset($ent['same_as']) ? implode(', ', (array) $ent['same_as']) : '');
     $entMentions = old('entity_about.mentions', isset($ent['mentions']) ? implode(', ', (array) $ent['mentions']) : '');
@@ -50,10 +51,16 @@
                        placeholder="nadshavv, ndshvv">
             </div>
             <div>
+                <label class="block text-white/70 text-xs font-medium mb-1.5">Profesi / Jabatan Tokoh (opsional)</label>
+                <input type="text" name="entity_about[job_title]" value="{{ $entJobTitle }}"
+                       class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#9acb03]/50"
+                       placeholder="Pengusaha &amp; Content Creator">
+            </div>
+            <div class="md:col-span-2">
                 <label class="block text-white/70 text-xs font-medium mb-1.5">Brand / Organisasi Disebut (mentions, pisah koma)</label>
                 <input type="text" name="entity_about[mentions]" value="{{ $entMentions }}"
                        class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#9acb03]/50"
-                       placeholder="Camille Beauty">
+                       placeholder="Camille Beauty, Beenboo.id">
             </div>
         </div>
 

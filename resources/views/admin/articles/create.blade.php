@@ -220,21 +220,7 @@
 
                 {{-- TAB: SEO --}}
                 <div id="tab-seo" class="tab-pane hidden space-y-6">
-                    <div>
-                        <label class="block text-white/70 text-sm font-medium mb-2">Meta Title</label>
-                        <input type="text" name="meta_title" id="meta-title-input" value="{{ old('meta_title') }}" maxlength="255"
-                               class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all" placeholder="Kosongkan untuk otomatis menggunakan Judul">
-                    </div>
-                    <div>
-                        <label class="block text-white/70 text-sm font-medium mb-2">Meta Description</label>
-                        <textarea name="meta_description" id="meta-desc-input" rows="3" maxlength="320"
-                                  class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all resize-none" placeholder="Kosongkan untuk otomatis menggunakan Excerpt">{{ old('meta_description') }}</textarea>
-                    </div>
-                    <div>
-                        <label class="block text-white/70 text-sm font-medium mb-2">Meta Keywords</label>
-                        <input type="text" name="meta_keywords" value="{{ old('meta_keywords') }}"
-                               class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all" placeholder="keyword1, keyword2, keyword3">
-                    </div>
+                    @include('admin.articles._seo_meta_fields')
                     
                     <div class="pt-4 border-t border-white/5">
                         <label class="block text-white/70 text-sm font-medium mb-4">OG Image (Sosial Media Share)</label>

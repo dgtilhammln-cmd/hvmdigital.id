@@ -124,19 +124,24 @@ class SchemaService
      * WebPage schema dengan @id, isPartOf (→ WebSite), breadcrumb.
      * Menghubungkan halaman ke graph utama via @id anchoring.
      */
-    public function webPage(string $url, string $name, string $description, array $breadcrumbItems = [], ?string $dateModified = null, ?array $about = null): array
+    public function webPage(string $url, string $name, string $description, array $breadcrumbItems = [], ?string $dateModified = null, ?array $about = null, ?string $datePublished = null): array
     {
         $schema = [
-            '@context'    => 'https://schema.org',
-            '@type'       => 'WebPage',
-            '@id'         => rtrim($url, '/') . '/#webpage',
-            'url'         => $url,
-            'name'        => $name,
-            'description' => $description,
-            'isPartOf'    => ['@id' => self::SITE_ID],
-            'about'       => $about ?? ['@id' => self::ORG_ID],
-            'inLanguage'  => 'id-ID',
+            '@context'        => 'https://schema.org',
+            '@type'           => 'WebPage',
+            '@id'             => rtrim($url, '/') . '/#webpage',
+            'url'             => $url,
+            'name'            => $name,
+            'description'     => $description,
+            'isPartOf'        => ['@id' => self::SITE_ID],
+            'about'           => $about ?? ['@id' => self::ORG_ID],
+            'copyrightHolder' => ['@id' => self::ORG_ID],
+            'inLanguage'      => 'id-ID',
         ];
+
+        if ($datePublished) {
+            $schema['datePublished'] = $datePublished;
+        }
 
         if ($dateModified) {
             $schema['dateModified'] = $dateModified;
@@ -513,6 +518,24 @@ class SchemaService
     // ─── ARTICLE ──────────────────────────────────────────────────────────────
 
     /**
+     * Bersihkan prefix editorial dari nama Person (mis. "Mengenal Nadya Shavira" -> "Nadya Shavira").
+     */
+    private function stripPersonTitlePrefixes(string $name): string
+    {
+        $clean = trim($name);
+        $pattern = '/^(?:mengenal(?:\s+lebih\s+dekat)?|siapa\s+itu|siapa|profil(?:\s+lengkap)?|biodata(?:\s+lengkap)?|biografi|kisah(?:\s+sukses)?|fakta(?:\s+menarik)?|tentang|sosok)(?:\s+(?:dan|&)\s+(?:biodata|profil|fakta))?\s+/iu';
+        for ($i = 0; $i < 3; $i++) {
+            $next = trim((string) preg_replace($pattern, '', $clean));
+            if ($next === $clean || $next === '') {
+                break;
+            }
+            $clean = $next;
+        }
+        $clean = trim((string) preg_replace('/\s*[:,|-]\s*(?:Profil|Biodata|Owner|Founder|Pemilik|Terlengkap|Lengkap|Terbaru).*$/iu', '', $clean));
+        return trim((string) preg_replace('/\b(?:Terlengkap|Lengkap|Terbaru|Di|Dan|Pemilik|Owner|Founder)\b.*$/iu', '', $clean));
+    }
+
+    /**
      * Tentukan entitas utama (about) & entitas disebut (mentions) untuk Article dan WebPage.
      */
     public function resolveArticleEntities(Article $article): array
@@ -520,13 +543,47 @@ class SchemaService
         $rawContent = $article->content ?? '';
         $bodyText   = strip_tags(\Illuminate\Support\Str::markdown($rawContent));
         $catName    = $article->articleCategory?->name ?? $article->category ?? 'Digital Marketing';
+        $articleUrl = rtrim(route('articles.show', $article->slug), '/');
+
+        // Kumpulkan semua URL eksternal (sosial media / website non-HVM) untuk pencocokan sameAs entitas
+        $allExternalUrls = [];
+        if (preg_match_all('#https?://(?:www\.)?(?:instagram\.com|tiktok\.com|youtube\.com|linkedin\.com/in|threads\.net|x\.com)/[^\s"\'<>)]+#i', $rawContent, $allUrlMatches)) {
+            $allExternalUrls = collect($allUrlMatches[0])
+                ->map(fn ($u) => rtrim($u, '/.,;'))
+                ->reject(fn ($u) => str_contains(strtolower($u), 'hvmdigital') || str_contains(strtolower($u), 'hvm-digital'))
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        $matchBrandSameAs = function (string $brandName) use ($allExternalUrls): ?string {
+            $normBrand = preg_replace('/[^a-z0-9]/', '', strtolower($brandName));
+            if ($normBrand === '' || strlen($normBrand) < 3) {
+                return null;
+            }
+            foreach ($allExternalUrls as $extUrl) {
+                $path = strtolower((string) parse_url($extUrl, PHP_URL_PATH));
+                $normPath = preg_replace('/[^a-z0-9]/', '', $path);
+                if ($normPath !== '' && (str_contains($normPath, $normBrand) || str_contains($normBrand, $normPath))) {
+                    return $extUrl;
+                }
+            }
+            return null;
+        };
 
         // 1. Prioritas: Entitas manual yang diisi dari Admin CMS
         $manual = is_array($article->entity_about) ? $article->entity_about : [];
         if (!empty($manual['name'])) {
+            $entType   = $manual['type'] ?: 'Person';
+            $cleanName = $entType === 'Person'
+                ? $this->stripPersonTitlePrefixes((string) $manual['name'])
+                : trim((string) $manual['name']);
+            $cleanName = $cleanName !== '' ? $cleanName : trim((string) $manual['name']);
+
             $node = [
-                '@type' => $manual['type'] ?: 'Person',
-                'name'  => trim((string) $manual['name']),
+                '@type' => $entType,
+                '@id'   => $articleUrl . '/#' . (\Illuminate\Support\Str::slug($cleanName) ?: 'subject'),
+                'name'  => $cleanName,
             ];
 
             if (!empty($manual['alternate_names'])) {
@@ -534,6 +591,10 @@ class SchemaService
                 if (!empty($alts)) {
                     $node['alternateName'] = count($alts) === 1 ? $alts[0] : $alts;
                 }
+            }
+
+            if ($entType === 'Person' && !empty($manual['job_title'])) {
+                $node['jobTitle'] = trim((string) $manual['job_title']);
             }
 
             if (!empty($manual['same_as'])) {
@@ -548,7 +609,11 @@ class SchemaService
                 foreach ((array) $manual['mentions'] as $m) {
                     $mName = trim((string) $m);
                     if ($mName !== '') {
-                        $mentions[] = ['@type' => 'Organization', 'name' => $mName];
+                        $mItem = ['@type' => 'Organization', 'name' => $mName];
+                        if ($mSameAs = $matchBrandSameAs($mName)) {
+                            $mItem['sameAs'] = $mSameAs;
+                        }
+                        $mentions[] = $mItem;
                     }
                 }
             }
@@ -558,59 +623,77 @@ class SchemaService
 
         // 2. Fallback Otomatis untuk Artikel Profil / Tokoh
         $combinedText = trim((string) $article->title . "\n" . $bodyText);
-        $externalProfiles = [];
+        $externalProfiles = $allExternalUrls;
         $handleCandidates = [];
 
-        if (preg_match_all('#https?://(?:www\.)?(?:instagram\.com|tiktok\.com|youtube\.com|linkedin\.com/in|threads\.net|x\.com)/[^\s"\'<>)]+#i', $rawContent, $socialMatches)) {
-            $externalProfiles = collect($socialMatches[0])
-                ->map(fn ($u) => rtrim($u, '/.,;'))
-                ->reject(fn ($u) => str_contains(strtolower($u), 'hvmdigital') || str_contains(strtolower($u), 'hvm-digital'))
-                ->unique()
-                ->values()
-                ->all();
-
-            foreach ($externalProfiles as $profileUrl) {
-                if (preg_match('#(?:instagram\.com|tiktok\.com|threads\.net|x\.com)/@?([A-Za-z0-9_.]+)#i', $profileUrl, $hm)) {
-                    $h = ltrim($hm[1], '@');
-                    if ($h !== '' && !in_array(strtolower($h), ['p', 'reel', 'explore', 'stories', 'in'], true)) {
-                        $handleCandidates[] = $h;
-                    }
-                }
-            }
-        }
-
         $subjectName = null;
-        if (preg_match('/(?:profil|biodata|siapa|mengenal|kisah|fakta)(?:\s+lengkap|\s+terlengkap)?(?:\s+(?:dan|&)\s+(?:biodata|profil|fakta))*\s+([A-Z][a-zA-Z.\'\-]+(?:\s+[A-Z][a-zA-Z.\'\-]+){1,3})/u', (string) $article->title, $m1)) {
-            $subjectName = trim($m1[1]);
-        } elseif (preg_match('/^([A-Z][a-zA-Z.\'\-]+(?:\s+[A-Z][a-zA-Z.\'\-]+){1,2})\s*(?:\(([^)]+)\)|:)/u', trim((string) $article->title), $m2)) {
-            $subjectName = trim($m2[1]);
+        if (preg_match('/(?:profil|biodata|siapa(?:\s+itu)?|mengenal|kisah|fakta)(?:\s+lengkap|\s+terlengkap)?(?:\s+(?:dan|&)\s+(?:biodata|profil|fakta))*\s+([A-Z][a-zA-Z.\'\-]+(?:\s+[A-Z][a-zA-Z.\'\-]+){1,3})/iu', (string) $article->title, $m1)) {
+            $subjectName = $this->stripPersonTitlePrefixes(trim($m1[1]));
+        } elseif (preg_match('/^([A-Z][a-zA-Z.\'\-]+(?:\s+[A-Z][a-zA-Z.\'\-]+){1,3})\s*(?:\(([^)]+)\)|:)/u', trim((string) $article->title), $m2)) {
+            $subjectName = $this->stripPersonTitlePrefixes(trim($m2[1]));
             if (!empty($m2[2])) {
                 $handleCandidates[] = ltrim(trim($m2[2]), '@');
             }
         }
 
-        if ($subjectName) {
-            $subjectName = trim(preg_replace('/\b(?:Terlengkap|Lengkap|Terbaru|Di|Dan|Pemilik|Owner|Founder)\b.*$/u', '', $subjectName));
-        }
-
         $mentions = [];
-        if (preg_match_all('/\b(?:owner|founder|co-founder|pendiri|pemilik|ceo|brand|merek|perusahaan)\s+(?:dari\s+|skincare\s+|produk\s+|brand\s+)?([A-Z][A-Za-z0-9&.\-]+(?:\s+[A-Z][A-Za-z0-9&.\-]+){0,2})/u', $combinedText, $orgMatches)) {
+        $mentionNamesSeen = [];
+        $pushMention = function (string $orgName) use (&$mentions, &$mentionNamesSeen, $subjectName, $matchBrandSameAs): void {
             $stopWords = ['HVM Digital', 'Indonesia', 'Jakarta', 'Surabaya', 'Bekasi', 'Instagram', 'TikTok', 'YouTube', 'Google', 'Shopee', 'Tokopedia', 'Profil', 'Biodata', 'Bisnisnya'];
-            $uniqueOrgs = collect($orgMatches[1])
-                ->map(fn ($o) => trim($o, " .,:;\"'"))
-                ->reject(fn ($o) => $o === '' || mb_strlen($o) < 3 || in_array($o, $stopWords, true) || ($subjectName && strcasecmp($o, $subjectName) === 0))
-                ->unique()
-                ->take(3)
-                ->values();
+            $cleanOrg = trim($orgName, " .,:;\"'");
+            if ($cleanOrg === '' || mb_strlen($cleanOrg) < 3 || in_array($cleanOrg, $stopWords, true)) {
+                return;
+            }
+            if ($subjectName && strcasecmp($cleanOrg, $subjectName) === 0) {
+                return;
+            }
+            $key = strtolower($cleanOrg);
+            if (isset($mentionNamesSeen[$key])) {
+                return;
+            }
+            $mentionNamesSeen[$key] = true;
+            $item = ['@type' => 'Organization', 'name' => $cleanOrg];
+            if ($brandUrl = $matchBrandSameAs($cleanOrg)) {
+                $item['sameAs'] = $brandUrl;
+            }
+            $mentions[] = $item;
+        };
 
-            foreach ($uniqueOrgs as $orgName) {
-                $mentions[] = ['@type' => 'Organization', 'name' => $orgName];
+        if (preg_match_all('/\b(?:owner|founder|co-founder|pendiri|pemilik|ceo|brand|merek|bisnis|perusahaan)\s+(?:dari\s+|skincare\s+|produk\s+|brand\s+)?([A-Z][A-Za-z0-9&.\-]+(?:\s+[A-Z][A-Za-z0-9&.\-]+){0,2})/u', $combinedText, $orgMatches)) {
+            foreach (array_slice($orgMatches[1], 0, 5) as $orgCandidate) {
+                $pushMention($orgCandidate);
             }
         }
 
-        if ($subjectName && (!empty($externalProfiles) || preg_match('/\b(?:profil|biodata|siapa)\b/i', (string) $article->title))) {
+        // Tangkap juga domain/brand .id yang disebut eksplisit (misal Beenboo.id)
+        if (preg_match_all('/\b([A-Z][a-zA-Z0-9]+\.(?:id|co\.id))\b/u', $bodyText, $domainBrands)) {
+            foreach ($domainBrands[1] as $db) {
+                if (!str_contains(strtolower($db), 'hvmdigital') && !str_contains(strtolower($db), 'hvm-digital')) {
+                    $pushMention($db);
+                }
+            }
+        }
+        $mentions = array_slice($mentions, 0, 4);
+
+        // Filter sameAs tokoh agar tidak tercampur dengan akun brand pada Organization mentions
+        $brandUrls = collect($mentions)->pluck('sameAs')->filter()->all();
+        $personSameAs = array_values(array_diff($externalProfiles, $brandUrls));
+        $effectiveProfiles = !empty($personSameAs) ? $personSameAs : $externalProfiles;
+        $personalHandles = [];
+        foreach ($effectiveProfiles as $profileUrl) {
+            if (preg_match('#(?:instagram\.com|tiktok\.com|threads\.net|x\.com)/@?([A-Za-z0-9_.]+)#i', $profileUrl, $hm)) {
+                $h = ltrim($hm[1], '@');
+                if ($h !== '' && !in_array(strtolower($h), ['p', 'reel', 'explore', 'stories', 'in'], true)) {
+                    $personalHandles[] = $h;
+                }
+            }
+        }
+        $handleCandidates = array_merge($handleCandidates, $personalHandles);
+
+        if ($subjectName && (!empty($externalProfiles) || preg_match('/\b(?:profil|biodata|siapa|mengenal)\b/i', (string) $article->title))) {
             $personNode = [
                 '@type' => 'Person',
+                '@id'   => $articleUrl . '/#' . (\Illuminate\Support\Str::slug($subjectName) ?: 'person'),
                 'name'  => $subjectName,
             ];
 
@@ -619,8 +702,20 @@ class SchemaService
                 $personNode['alternateName'] = count($altNames) === 1 ? $altNames[0] : $altNames;
             }
 
-            if (!empty($externalProfiles)) {
-                $personNode['sameAs'] = $externalProfiles;
+            // Deteksi profesi ringkas jika tertulis eksplisit di konten (tanpa mengarang)
+            $lowerBody = strtolower($bodyText);
+            $hasEntrepreneur = (bool) preg_match('/\b(pengusaha|pebisnis|founder|owner|pendiri)\b/i', $lowerBody);
+            $hasCreator      = (bool) preg_match('/\b(content creator|kreator konten|selebgram|influencer|tiktoker)\b/i', $lowerBody);
+            if ($hasEntrepreneur && $hasCreator) {
+                $personNode['jobTitle'] = 'Pengusaha & Content Creator';
+            } elseif ($hasEntrepreneur) {
+                $personNode['jobTitle'] = 'Pengusaha';
+            } elseif ($hasCreator) {
+                $personNode['jobTitle'] = 'Content Creator';
+            }
+
+            if (!empty($effectiveProfiles)) {
+                $personNode['sameAs'] = $effectiveProfiles;
             }
 
             return ['about' => $personNode, 'mentions' => $mentions];
@@ -712,18 +807,23 @@ class SchemaService
     /**
      * FAQPage schema.
      */
-    public function faq(array $faqs): array
+    public function faq(array $faqs, ?string $description = null): array
     {
         $clean = function (?string $text): string {
             $text = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], (string) $text);
             $text = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', $text);
-            return (string) preg_replace('/(?<!@)\b(?:www\.)?hvmdigital\.id\b/i', 'hvm-digital.id', $text);
+            return (string) preg_replace(
+                '/(https?:\/\/(?:www\.)?)hvmdigital\.id\b|(?<![\/@.\w])(?:www\.)?hvmdigital\.id\b/i',
+                '$1hvm-digital.id',
+                $text
+            );
         };
 
         return [
-            '@context'   => 'https://schema.org',
-            '@type'      => 'FAQPage',
-            'mainEntity' => collect($faqs)->map(fn($faq) => [
+            '@context'    => 'https://schema.org',
+            '@type'       => 'FAQPage',
+            'description' => $clean($description ?: 'Daftar pertanyaan yang sering diajukan beserta jawaban lengkap.'),
+            'mainEntity'  => collect($faqs)->map(fn($faq) => [
                 '@type'          => 'Question',
                 'name'           => $clean(is_array($faq) ? ($faq['question'] ?? '') : ($faq->question ?? '')),
                 'acceptedAnswer' => [

@@ -22,10 +22,10 @@
         {{-- Header Modal --}}
         <div class="relative bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#053d33] dark:to-[#075749] p-6 text-center">
             <button @click="closePopup()" type="button" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors" aria-label="Tutup">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
             <div class="w-16 h-16 mx-auto bg-white/20 dark:bg-white/10 rounded-2xl flex items-center justify-center mb-3 backdrop-blur-md border border-white/25 dark:border-white/20">
-                <svg class="w-8 h-8 text-white dark:text-[#9acb03]" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                <svg class="w-8 h-8 text-white dark:text-[#9acb03]" aria-hidden="true" fill="currentColor"><use href="#icon-whatsapp"/></svg>
             </div>
             <h3 class="text-xl font-bold text-white mb-1">Mulai Konsultasi</h3>
             <p class="text-white/90 dark:text-white/60 text-sm font-light">Isi form singkat ini untuk terhubung dengan spesialis kami di WhatsApp.</p>
@@ -33,28 +33,28 @@
 
         {{-- Form Body --}}
         <div class="p-6">
-            <form @submit.prevent="submitForm" class="space-y-4">
+            <form id="lead-popup-form" @submit.prevent="submitForm" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
-                    <input type="text" x-model="formData.name" required placeholder="Budi Santoso" 
+                    <label for="lead-popup-name" class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input id="lead-popup-name" name="name" type="text" autocomplete="name" x-model="formData.name" required placeholder="Budi Santoso" 
                            class="w-full bg-gray-50 dark:bg-[#061009] border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-[#009b4b] dark:focus:border-[#9acb03] focus:ring-1 focus:ring-[#009b4b] dark:focus:ring-[#9acb03] transition-all">
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">No. Telepon / WhatsApp <span class="text-red-500">*</span></label>
-                    <input type="tel" x-model="formData.phone" required placeholder="081234567890" 
+                    <label for="lead-popup-phone" class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">No. Telepon / WhatsApp <span class="text-red-500">*</span></label>
+                    <input id="lead-popup-phone" name="phone" type="tel" autocomplete="tel" x-model="formData.phone" required placeholder="081234567890" 
                            class="w-full bg-gray-50 dark:bg-[#061009] border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-[#009b4b] dark:focus:border-[#9acb03] focus:ring-1 focus:ring-[#009b4b] dark:focus:ring-[#9acb03] transition-all">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">Nama Perusahaan/Bisnis <span class="text-red-500">*</span></label>
-                    <input type="text" x-model="formData.company" required placeholder="PT Maju Bersama" 
+                    <label for="lead-popup-company" class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">Nama Perusahaan/Bisnis <span class="text-red-500">*</span></label>
+                    <input id="lead-popup-company" name="company" type="text" autocomplete="organization" x-model="formData.company" required placeholder="PT Maju Bersama" 
                            class="w-full bg-gray-50 dark:bg-[#061009] border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-[#009b4b] dark:focus:border-[#9acb03] focus:ring-1 focus:ring-[#009b4b] dark:focus:ring-[#9acb03] transition-all">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">Kebutuhan Layanan <span class="text-red-500">*</span></label>
-                    <textarea x-model="formData.needs" required placeholder="Saya butuh jasa pembuatan website untuk bisnis saya..." rows="2"
+                    <label for="lead-popup-needs" class="block text-xs font-semibold text-black dark:text-gray-400 mb-1">Kebutuhan Layanan <span class="text-red-500">*</span></label>
+                    <textarea id="lead-popup-needs" name="needs" x-model="formData.needs" required placeholder="Saya butuh jasa pembuatan website untuk bisnis saya..." rows="2"
                               class="w-full bg-gray-50 dark:bg-[#061009] border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-[#009b4b] dark:focus:border-[#9acb03] focus:ring-1 focus:ring-[#009b4b] dark:focus:ring-[#9acb03] transition-all resize-none"></textarea>
                 </div>
 

@@ -6,24 +6,24 @@
     <div class="hidden dark:block absolute inset-0 opacity-[0.07]" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
 
-    <div class="relative container mx-auto px-4 lg:px-8 max-w-4xl text-center">
+    <div class="relative container mx-auto px-4 lg:px-8 max-w-6xl text-center">
         {{-- Breadcrumb (Identik dengan BreadcrumbList JSON-LD) --}}
         <nav class="flex items-center justify-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-8 flex-wrap" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
-            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <svg class="w-3 h-3 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <a href="{{ route('articles') }}" class="hover:text-black dark:hover:text-white transition-colors">Artikel</a>
             @if($article->articleCategory)
-                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <svg class="w-3 h-3 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 @if($article->articleCategory->parent)
                     <a href="{{ route('articles.category', $article->articleCategory->parent->slug) }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $article->articleCategory->parent->name }}</a>
-                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    <svg class="w-3 h-3 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 @endif
                 <a href="{{ route('articles.category', $article->articleCategory->slug) }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $article->articleCategory->name }}</a>
             @elseif($article->category)
-                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <svg class="w-3 h-3 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 <span class="hover:text-black dark:hover:text-white transition-colors">{{ $article->category }}</span>
             @endif
-            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <svg class="w-3 h-3 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <span class="text-black dark:text-[#9acb03] font-medium truncate max-w-[200px] sm:max-w-xs">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->title) }}</span>
         </nav>
 
@@ -32,64 +32,64 @@
         @if($catName)
         <a href="{{ $article->articleCategory ? route('articles.category', $article->articleCategory->slug) : route('articles') }}"
            class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-1.5 rounded-full mb-6 transition-opacity hover:opacity-80 mx-auto bg-white text-black border border-gray-300 dark:bg-[#9acb03]/15 dark:text-[#9acb03] dark:border-[#9acb03]/25">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
             {{ $catName }}
         </a>
         @endif
 
-        <h1 class="text-3xl md:text-5xl font-bold text-black dark:text-white leading-tight mb-6 mx-auto">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->title) }}</h1>
+        <h1 class="text-3xl md:text-5xl font-bold text-black dark:text-white leading-tight mb-6 max-w-4xl mx-auto">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->title) }}</h1>
 
         @if($article->excerpt)
         <p class="text-black/80 dark:text-white/60 text-base md:text-lg font-light leading-relaxed max-w-2xl mb-8 mx-auto">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->excerpt) }}</p>
         @endif
 
-        {{-- Meta + Share (Premium Glassmorphism Pill) --}}
+        {{-- Meta + Share (Single-Line Capsule on Desktop, Clean Wrap on Mobile) --}}
         @php
             $isEdited = $article->updated_at && $article->published_at && $article->updated_at->gt($article->published_at->copy()->addMinutes(5));
         @endphp
-        <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 flex-wrap px-6 md:px-8 py-4 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl md:rounded-full mt-10 backdrop-blur-md mx-auto shadow-md dark:shadow-xl">
-            <div class="flex flex-wrap items-center justify-center gap-4 md:gap-5 text-black/80 dark:text-white/60 text-xs md:text-sm font-medium">
-                <a href="{{ route('author.hvm') }}" class="flex items-center gap-1.5 hover:text-[#009b4b] dark:hover:text-[#9acb03] transition-colors" title="Penulis">
-                    <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    {{ $article->author_name ?: 'Tim HVM Digital' }}
+        <div class="inline-flex flex-col lg:flex-row items-center justify-center gap-3 lg:gap-4 px-5 lg:px-6 py-3 lg:py-2.5 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl lg:rounded-full mt-8 backdrop-blur-md mx-auto shadow-md dark:shadow-xl max-w-full">
+            <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-4 gap-y-2 lg:gap-3.5 text-black/80 dark:text-white/65 text-xs font-medium">
+                <a href="{{ route('author.hvm') }}" class="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-[#009b4b] dark:hover:text-[#9acb03] transition-colors" title="Penulis">
+                    <svg class="w-3.5 h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span>{{ $article->author_name ?: 'Tim HVM Digital' }}</span>
                 </a>
-                <span class="flex items-center gap-1.5" title="Tanggal Publikasi">
-                    <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <time datetime="{{ $article->published_at?->toIso8601String() }}">{{ $article->published_at?->translatedFormat('d F Y') }}</time>
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="Tanggal Publikasi">
+                    <svg class="w-3.5 h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <time datetime="{{ $article->published_at?->toIso8601String() }}">{{ $article->published_at?->translatedFormat('d M Y') }}</time>
                 </span>
                 @if($isEdited)
-                <span class="flex items-center gap-1.5 text-black/70 dark:text-[#9acb03]" title="Tanggal Pembaruan Konten">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    Diperbarui: <time datetime="{{ $article->updated_at->toIso8601String() }}">{{ $article->updated_at->translatedFormat('d F Y') }}</time>
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-black/75 dark:text-[#9acb03]" title="Tanggal Pembaruan Konten">
+                    <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>Diperbarui: <time datetime="{{ $article->updated_at->toIso8601String() }}">{{ $article->updated_at->translatedFormat('d M Y') }}</time></span>
                 </span>
                 @endif
-                <span class="flex items-center gap-1.5" title="Estimasi Waktu Baca">
-                    <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    {{ $article->reading_time ?? 3 }} min read
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="Estimasi Waktu Baca">
+                    <svg class="w-3.5 h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>{{ $article->reading_time ?? 3 }} min read</span>
                 </span>
-                <span class="flex items-center gap-1.5" title="Jumlah Tayangan">
-                    <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                    <span id="article-views-count" aria-label="Jumlah tayangan">-</span> views
+                <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="Jumlah Tayangan">
+                    <svg class="w-3.5 h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    <span><span id="article-views-count" aria-label="Jumlah tayangan">-</span> views</span>
                 </span>
             </div>
             
-            <div class="w-full h-px md:w-px md:h-6 bg-gray-200 dark:bg-white/10 block"></div>
+            <div class="w-full h-px lg:w-px lg:h-5 bg-gray-200 dark:bg-white/10 shrink-0"></div>
 
             @php $eu = urlencode(url()->current()); $et = urlencode($article->title); @endphp
-            <div class="flex items-center gap-3">
-                <span class="text-black/70 dark:text-white/40 text-xs font-semibold uppercase tracking-wider hidden sm:block mr-2">Bagikan:</span>
+            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                <span class="text-black/70 dark:text-white/40 text-[11px] font-semibold uppercase tracking-wider mr-0.5">Bagikan:</span>
                 <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank" rel="noopener noreferrer"
-                   class="w-10 h-10 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110"
+                   class="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110"
                    title="Share ke WhatsApp" aria-label="Share ke WhatsApp">
-                    <svg class="w-5 h-5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                    <svg class="w-4 h-4" aria-hidden="true" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                 </a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u={{ $eu }}" target="_blank" rel="noopener noreferrer"
-                   class="w-10 h-10 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110" title="Share ke Facebook">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                   class="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110" title="Share ke Facebook" aria-label="Share ke Facebook">
+                    <svg class="w-4 h-4" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
                 </a>
-                <button onclick="copyArticleLink()"
-                        class="w-10 h-10 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110" title="Copy link">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <button type="button" onclick="copyArticleLink(this)"
+                        class="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110" title="Salin tautan artikel" aria-label="Salin tautan artikel">
+                    <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                 </button>
             </div>
         </div>
@@ -106,20 +106,26 @@
 
                 {{-- Article body --}}
                 <div>
-                    {{-- FEATURED IMAGE (Moved inside content column, 16:9 ratio + responsive srcset) --}}
+                    {{-- FEATURED IMAGE (Moved inside content column, 16:9 ratio + semantic figure/figcaption + srcset) --}}
                     @if($article->featured_image)
                     @php
                         $heroSrc = get_image_url($article->featured_image);
                         $heroSrcset = image_srcset($article->featured_image, [640, 960, 1200]);
+                        $cleanHeroTitle = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->title);
                     @endphp
-                    <div class="rounded-2xl overflow-hidden mb-8 shadow-md aspect-video bg-card dark:bg-card-dark border border-theme">
-                        <img src="{{ $heroSrc }}"
-                             @if($heroSrcset) srcset="{{ $heroSrcset }}" sizes="(max-width: 1024px) 100vw, 768px" @endif
-                             alt="{{ $article->title }}"
-                             width="1200" height="675"
-                             class="w-full h-full object-cover"
-                             loading="eager" fetchpriority="high" decoding="async">
-                    </div>
+                    <figure class="mb-8">
+                        <div class="rounded-2xl overflow-hidden shadow-md aspect-video bg-card dark:bg-card-dark border border-theme">
+                            <img src="{{ $heroSrc }}"
+                                 @if($heroSrcset) srcset="{{ $heroSrcset }}" sizes="(max-width: 1024px) 100vw, 768px" @endif
+                                 alt="{{ $cleanHeroTitle }}"
+                                 width="1200" height="675"
+                                 class="w-full h-full object-cover"
+                                 loading="eager" fetchpriority="high" decoding="async">
+                        </div>
+                        <figcaption class="mt-2.5 text-center text-xs text-black/60 dark:text-white/50 font-light">
+                            {{ $cleanHeroTitle }}
+                        </figcaption>
+                    </figure>
                     @endif
 
                     {{-- TOC Box (Server-Side Rendered, Collapsible Tutup/Buka) --}}
@@ -130,12 +136,12 @@
                                 :aria-expanded="openToc.toString()"
                                 class="w-full flex items-center justify-between gap-3 text-left cursor-pointer select-none">
                             <span class="text-black dark:text-white text-sm font-semibold tracking-widest uppercase flex items-center gap-2">
-                                <svg class="w-5 h-5 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                                <svg class="w-5 h-5 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
                                 Daftar Isi
                             </span>
                             <span class="inline-flex items-center gap-1.5 text-xs font-medium text-black/65 dark:text-[#9acb03]">
                                 <span x-text="openToc ? 'Tutup' : 'Buka'">Tutup</span>
-                                <svg class="w-4 h-4 transition-transform duration-300" :class="openToc ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                <svg class="w-4 h-4 transition-transform duration-300" :class="openToc ? 'rotate-180' : ''" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </span>
                         </button>
                         <div x-show="openToc" x-collapse>
@@ -177,7 +183,7 @@
                                 <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none">
                                     <h3 class="font-medium text-black dark:text-[#9acb03]">{{ str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $faq['question'] ?? '') }}</h3>
                                     <span class="shrink-0 w-6 h-6 rounded-full bg-gray-100 dark:bg-white/5 flex items-center justify-center text-black dark:text-[#9acb03] group-open:-rotate-180 transition-transform duration-300">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                     </span>
                                 </summary>
                                 <div class="px-5 pb-5 text-black/80 dark:text-gray-300 font-light leading-relaxed text-sm">
@@ -211,7 +217,7 @@
                         <div class="flex gap-2">
                             <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank" rel="noopener noreferrer"
                                class="inline-flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-full border border-gray-300 text-black hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white hover:border-transparent dark:border-[#075749]/20 dark:text-[#9acb03] dark:hover:bg-none dark:hover:bg-[#9acb03] dark:hover:text-[#053d33] transition-all">
-                                <svg class="w-3.5 h-3.5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                                <svg class="w-3.5 h-3.5" aria-hidden="true" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                                 Bagikan WhatsApp
                             </a>
                         </div>
@@ -229,7 +235,7 @@
                                 Scale Up Bisnis Anda
                             </span>
                             <div class="w-8 h-8 rounded-xl bg-white/20 dark:bg-[#9acb03]/20 flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                                <svg class="w-4 h-4 text-white dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                             </div>
                         </div>
                         <div class="relative z-10 my-auto py-1">
@@ -246,7 +252,7 @@
                                onclick="trackWaClick('article-sidebar-cta')"
                                class="group flex items-center justify-between w-full bg-white text-black dark:text-[#053d33] dark:bg-gradient-to-r dark:from-[#9acb03] dark:to-[#b8e832] font-bold text-xs sm:text-sm px-4 py-2.5 sm:py-3 rounded-xl hover:scale-[1.02] transition-all shadow-md">
                                 <span>Konsultasi Gratis Sekarang</span>
-                                <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </a>
                         </div>
                     </div>
@@ -255,7 +261,7 @@
                     @if($related->count())
                     <div class="bg-card dark:bg-card-dark rounded-2xl p-6 border border-theme shadow-sm">
                         <p class="text-fg text-xs font-bold tracking-widest uppercase mb-5 flex items-center gap-2">
-                            <svg class="w-4 h-4 text-black dark:text-lime" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                            <svg class="w-4 h-4 text-black dark:text-lime" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
                             Artikel Terkait
                         </p>
                         <div class="space-y-4">
@@ -274,7 +280,7 @@
                                     @endif
                                 </div>
                                 <div class="min-w-0 pt-0.5">
-                                    <h4 class="text-fg font-medium text-sm leading-snug line-clamp-2 dark:group-hover:text-lime transition-colors duration-300">{{ $rel->title }}</h4>
+                                    <p class="text-fg font-semibold text-sm leading-snug line-clamp-2 dark:group-hover:text-lime transition-colors duration-300">{{ $rel->title }}</p>
                                     <p class="text-muted text-[11px] mt-1.5">{{ $rel->published_at?->translatedFormat('d F Y') }}</p>
                                 </div>
                             </a>
@@ -293,16 +299,44 @@
 
 @push('scripts')
 <script>
-function copyArticleLink() {
+function copyArticleLink(btnEl) {
+    const btn = btnEl || document.querySelector('[aria-label="Salin tautan artikel"]');
     navigator.clipboard.writeText(window.location.href).then(() => {
-        const btn = event.currentTarget;
+        if (!btn) return;
         const orig = btn.innerHTML;
-        btn.innerHTML = '<svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+        btn.innerHTML = '<svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
         setTimeout(() => btn.innerHTML = orig, 2000);
     });
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+    // Progressive WebMCP tool registration (zero external dependency, active only on supporting browsers)
+    try {
+        const modelCtx = document.modelContext || navigator.modelContext;
+        if (modelCtx && typeof modelCtx.registerTool === 'function') {
+            modelCtx.registerTool({
+                name: 'shareArticle',
+                description: 'Salin tautan atau buat URL bagikan WhatsApp untuk artikel ini.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {
+                        channel: { type: 'string', enum: ['clipboard', 'whatsapp'] }
+                    }
+                },
+                execute: async function (args) {
+                    const ch = (args && args.channel) || 'clipboard';
+                    if (ch === 'whatsapp') {
+                        return { shareUrl: 'https://wa.me/?text=' + encodeURIComponent(document.title + ' ' + window.location.href) };
+                    }
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(window.location.href);
+                    }
+                    return { copied: true, url: window.location.href };
+                }
+            });
+        }
+    } catch (e) {}
+
     const viewsEl = document.getElementById('article-views-count');
     if (!viewsEl) return;
     setTimeout(async function () {
