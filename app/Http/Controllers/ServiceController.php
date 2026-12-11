@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Service;
 use App\Models\Faq;
 use App\Models\Portfolio;
+use App\Models\Testimonial;
+use App\Services\GoogleReviewsService;
 use App\Services\SeoService;
 use App\Services\SchemaService;
 use App\Services\ServiceCatalog;
@@ -13,17 +15,20 @@ use Illuminate\View\View;
 class ServiceController extends Controller
 {
     public function __construct(
-        private SeoService    $seo,
-        private SchemaService $schema
+        private SeoService           $seo,
+        private SchemaService        $schema,
+        private GoogleReviewsService $googleReviews
     ) {}
 
     public function index(): View
     {
         ServiceCatalog::ensureSynced();
 
-        $services        = Service::active()->get();
-        $groupedServices = ServiceCatalog::groupServices($services);
-        $breadcrumbItems = [
+        $services             = Service::active()->get();
+        $groupedServices      = ServiceCatalog::groupServices($services);
+        $testimonials         = Testimonial::active()->get();
+        $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
+        $breadcrumbItems      = [
             ['name' => 'Home', 'url' => url('/')],
             ['name' => 'Layanan', 'url' => route('services')],
         ];
@@ -45,7 +50,7 @@ class ServiceController extends Controller
             ],
         ]);
 
-        return view('pages.services.index', compact('seo', 'services', 'groupedServices'));
+        return view('pages.services.index', compact('seo', 'services', 'groupedServices', 'testimonials', 'googleReviewsSummary'));
     }
 
     public function show(Service $service): View
@@ -183,7 +188,14 @@ class ServiceController extends Controller
             $siblingServices = $allActiveServices->where('slug', '!=', $service->slug)->take(8);
         }
 
-        $portfolios = Portfolio::active()->take(6)->get();
+        $portfolios = Portfolio::active()
+            ->with(['services', 'service'])
+            ->forService($service)
+            ->take(8)
+            ->get();
+
+        $testimonials         = Testimonial::active()->get();
+        $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
 
         return view('pages.services.show', compact(
             'seo',
@@ -194,7 +206,9 @@ class ServiceController extends Controller
             'aeoAnswer',
             'deliverables',
             'illustrationCfg',
-            'siblingServices'
+            'siblingServices',
+            'testimonials',
+            'googleReviewsSummary'
         ));
     }
 
@@ -224,8 +238,10 @@ class ServiceController extends Controller
             ],
         ]);
 
-        $faqs = collect($seoFaqsArray)->map(fn($item) => (object)$item);
+        $faqs                 = collect($seoFaqsArray)->map(fn($item) => (object)$item);
+        $testimonials         = Testimonial::active()->get();
+        $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
 
-        return view('pages.services.seo', compact('seo', 'faqs'));
+        return view('pages.services.seo', compact('seo', 'faqs', 'testimonials', 'googleReviewsSummary'));
     }
 }

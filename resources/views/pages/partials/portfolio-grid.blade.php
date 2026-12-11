@@ -1,17 +1,27 @@
 {{-- ===== PORTOFOLIO SHOWCASE - Laptop Mockup Cards (Light & Dark Theme) ===== --}}
 @php
-    $portfolios = \App\Models\Portfolio::where('is_active', true)
-        ->orderBy('sort_order')
-        ->latest('id')
-        ->get();
+    if (!isset($portfolios)) {
+        $portfolios = \App\Models\Portfolio::active()
+            ->with(['services', 'service'])
+            ->forWebsiteLanding()
+            ->latest('id')
+            ->get();
+    }
 
-    $cityName = $cityName ?? null;
-    $sectionTitle = $cityName
-        ? "Portofolio Website di $cityName"
-        : 'Portofolio Terbaru HVM Digital';
-    $sectionDesc = $cityName
-        ? "Hasil nyata website yang telah kami bangun untuk bisnis di $cityName dan seluruh Indonesia."
-        : 'Hasil nyata website profesional yang telah kami bangun untuk klien di seluruh Indonesia.';
+    $cityName    = $cityName ?? null;
+    $serviceName = $serviceName ?? null;
+    $serviceSlug = $serviceSlug ?? null;
+
+    if ($cityName) {
+        $sectionTitle = "Portofolio Website di $cityName";
+        $sectionDesc  = "Hasil nyata website yang telah kami bangun untuk bisnis di $cityName dan seluruh Indonesia.";
+    } elseif ($serviceName) {
+        $sectionTitle = "Portofolio $serviceName";
+        $sectionDesc  = "Hasil nyata proyek $serviceName yang telah kami kerjakan untuk klien di seluruh Indonesia.";
+    } else {
+        $sectionTitle = 'Portofolio Terbaru HVM Digital';
+        $sectionDesc  = 'Hasil nyata proyek digital profesional yang telah kami bangun untuk klien di seluruh Indonesia.';
+    }
 @endphp
 
 @if($portfolios->count())
@@ -38,11 +48,13 @@
                 @php
                     $rawImg = $p->featured_image_thumb ?: $p->featured_image;
                     $imgUrl = $rawImg ? get_image_url($rawImg) : asset('images/portfolio/portoweb1.webp');
-                    $badgeLabel = $p->city ?: ($p->category ?: 'Indonesia');
+                    $linkedService = $p->services->first() ?? $p->service;
+                    $badgeLabel = $p->city ?: ($linkedService?->name ?: ($p->category ?: 'Indonesia'));
                     $cardName = $p->client ?: $p->title;
-                    $visitHref = $p->url
+                    $detailHref = route('portfolio.show', $p);
+                    $liveHref = $p->url
                         ? (str_starts_with($p->url, 'http') ? $p->url : 'https://' . $p->url)
-                        : route('portfolio');
+                        : $detailHref;
                 @endphp
                 <article class="group bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200/90 dark:border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.07)] hover:shadow-[0_20px_45px_rgba(0,155,75,0.18)] dark:shadow-none hover:-translate-y-1 transition-all duration-300 flex flex-col"
                          itemprop="item" itemscope itemtype="https://schema.org/CreativeWork">
@@ -50,7 +62,7 @@
                     <meta itemprop="name" content="{{ $p->title }}">
 
                     {{-- Top White Stage with Laptop Mockup --}}
-                    <div class="bg-white dark:bg-[#11261b] px-5 pt-6 pb-8 flex items-center justify-center">
+                    <a href="{{ $detailHref }}" class="block bg-white dark:bg-[#11261b] px-5 pt-6 pb-8 flex items-center justify-center">
                         <div class="w-full max-w-[230px] mx-auto">
                             {{-- Laptop Screen Lid --}}
                             <div class="bg-zinc-900 rounded-t-xl p-[6px] sm:p-[7px] border border-zinc-700/80 shadow-md relative">
@@ -70,7 +82,7 @@
                                 <div class="w-10 h-1 bg-gray-400/80 dark:bg-zinc-400/60 rounded-b mx-auto"></div>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     {{-- Bottom Info Card --}}
                     <div class="bg-gradient-to-b from-gray-100 to-gray-200/80 dark:bg-none dark:bg-[#09160e] px-5 pb-6 pt-0 flex-1 flex flex-col items-center justify-between text-center relative">
@@ -83,15 +95,13 @@
                         </div>
 
                         <h3 class="font-semibold text-black dark:text-white text-sm sm:text-base mb-4 line-clamp-1" title="{{ $p->title }}" itemprop="description">
-                            {{ $cardName }}
+                            <a href="{{ $detailHref }}" class="hover:underline">{{ $cardName }}</a>
                         </h3>
 
-                        <a href="{{ $visitHref }}"
-                           target="{{ $p->url ? '_blank' : '_self' }}"
-                           rel="{{ $p->url ? 'noopener noreferrer' : '' }}"
+                        <a href="{{ $detailHref }}"
                            class="group/btn w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-full border border-[#009b4b] dark:border-[#9acb03] text-black dark:text-white text-xs sm:text-sm font-medium hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white hover:border-transparent dark:hover:from-[#075749] dark:hover:to-[#9acb03] dark:hover:text-[#053d33] transition-all duration-300">
                             <span class="text-[#009b4b] dark:text-[#9acb03] group-hover/btn:text-white dark:group-hover/btn:text-[#053d33] font-bold transition-colors">&raquo;</span>
-                            <span>Kunjungi</span>
+                            <span>Lihat Detail</span>
                         </a>
                     </div>
                 </article>
@@ -100,7 +110,7 @@
 
         {{-- Bottom Centered Outline Button --}}
         <div class="text-center mt-10">
-            <a href="{{ route('portfolio') }}"
+            <a href="{{ route('portfolio', $serviceSlug ? ['layanan' => $serviceSlug] : []) }}"
                class="inline-flex items-center gap-2 px-7 py-2.5 rounded-full border border-[#009b4b] dark:border-[#9acb03] text-black dark:text-white text-xs sm:text-sm font-semibold hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white hover:border-transparent dark:hover:from-[#075749] dark:hover:to-[#9acb03] dark:hover:text-[#053d33] transition-all duration-300 shadow-xs">
                 <span>Portofolio Selengkapnya</span>
                 <span class="font-bold">&raquo;</span>

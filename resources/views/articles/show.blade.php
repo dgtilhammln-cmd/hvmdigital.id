@@ -69,7 +69,7 @@
                 </span>
                 <span class="flex items-center gap-1.5" title="Jumlah Tayangan">
                     <svg class="w-4 h-4 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                    <span id="article-views-count">{{ number_format($article->views) }}</span> views
+                    <span id="article-views-count" aria-label="Jumlah tayangan">-</span> views
                 </span>
             </div>
             
@@ -106,13 +106,17 @@
 
                 {{-- Article body --}}
                 <div>
-                    {{-- FEATURED IMAGE (Moved inside content column, 16:9 ratio) --}}
+                    {{-- FEATURED IMAGE (Moved inside content column, 16:9 ratio + responsive srcset) --}}
                     @if($article->featured_image)
+                    @php
+                        $heroSrc = get_image_url($article->featured_image);
+                        $heroSrcset = image_srcset($article->featured_image, [640, 960, 1200]);
+                    @endphp
                     <div class="rounded-2xl overflow-hidden mb-8 shadow-md aspect-video bg-card dark:bg-card-dark border border-theme">
-                        <img src="{{ get_image_url($article->featured_image) }}"
+                        <img src="{{ $heroSrc }}"
+                             @if($heroSrcset) srcset="{{ $heroSrcset }}" sizes="(max-width: 1024px) 100vw, 768px" @endif
                              alt="{{ $article->title }}"
                              width="1200" height="675"
-                             sizes="(max-width: 1024px) 100vw, 768px"
                              class="w-full h-full object-cover"
                              loading="eager" fetchpriority="high" decoding="async">
                     </div>
@@ -299,22 +303,28 @@ function copyArticleLink() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    const tokenEl = document.querySelector('meta[name="csrf-token"]');
     const viewsEl = document.getElementById('article-views-count');
-    if (!tokenEl || !viewsEl) return;
-    setTimeout(function () {
-        fetch('{{ route('articles.view', $article->slug) }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': tokenEl.content
-            }
-        }).then(r => r.ok ? r.json() : null).then(data => {
+    if (!viewsEl) return;
+    setTimeout(async function () {
+        try {
+            const csrfToken = window.getHvmCsrfToken
+                ? await window.getHvmCsrfToken()
+                : (document.querySelector('meta[name="csrf-token"]')?.content || '');
+            if (!csrfToken) return;
+            const res = await fetch('{{ route('articles.view', $article->slug) }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
             if (data && typeof data.views === 'number') {
                 viewsEl.textContent = new Intl.NumberFormat().format(data.views);
             }
-        }).catch(() => {});
-    }, 1500);
+        } catch (e) {}
+    }, 1200);
 });
 </script>
 @endpush

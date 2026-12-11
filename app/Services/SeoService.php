@@ -154,7 +154,9 @@ class SeoService
 
     private function stripEmDash(string $text): string
     {
-        return str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $text);
+        $text = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $text);
+        $text = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', $text);
+        return (string) preg_replace('/(?<!@)\b(?:www\.)?hvmdigital\.id\b/i', 'hvm-digital.id', $text);
     }
 
     private function stripEmDashRecursive(mixed $value): mixed
@@ -226,9 +228,22 @@ class SeoService
      */
     public function forArticle(\App\Models\Article $article): array
     {
-        $articleUrl = rtrim(route('articles.show', $article->slug), '/');
-        $title      = $article->meta_title ?: $article->title;
-        $desc       = $article->meta_description ?: $article->excerpt;
+        \App\Models\Article::ensureAeoGeoSchema();
+
+        $articleUrl   = rtrim(route('articles.show', $article->slug), '/');
+        $rawMetaTitle = trim((string) $article->getRawOriginal('meta_title'));
+        $rawHeadline  = $this->stripEmDash((string) $article->title);
+        $title        = $rawMetaTitle !== '' ? $this->stripEmDash($rawMetaTitle) : $rawHeadline;
+
+        // Jika meta title default terlalu panjang (> 65 char), rapikan tanpa memotong kata
+        if ($rawMetaTitle === '' && mb_strlen($title) > 65) {
+            $short = preg_split('/\s[-–—|:]\s|\s+Di\s+/u', $title)[0];
+            if (mb_strlen($short) >= 30 && mb_strlen($short) <= 65) {
+                $title = $short;
+            }
+        }
+
+        $desc = $article->meta_description ?: $article->excerpt;
 
         // Build breadcrumb identical to visible article breadcrumb
         $breadcrumbItems = [
@@ -261,10 +276,12 @@ class SeoService
             ? $article->updated_at->toIso8601String()
             : $article->published_at?->toIso8601String();
 
+        $entities = $this->schema->resolveArticleEntities($article);
+
         $schemas = [
             $this->schema->organization(),
             $this->schema->website(),
-            $this->schema->webPage($articleUrl, $title, $desc, $breadcrumbItems, $dateModified),
+            $this->schema->webPage($articleUrl, $title, $desc, $breadcrumbItems, $dateModified, $entities['about']),
             $this->schema->article($article),
         ];
 
@@ -284,6 +301,7 @@ class SeoService
         return $this->generate([
             'title'           => $title,
             'description'     => $desc,
+            'author'          => $article->author_name ?: setting('site_name', config('hvm.name')),
             'og_type'         => 'article',
             'og_image'        => $ogImage,
             'og_image_width'  => '1200',

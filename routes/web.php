@@ -259,6 +259,8 @@ Route::get('/layanan/{service:slug}', [ServiceController::class, 'show'])->name(
 
 // Portfolio
 Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio');
+Route::get('/portofolio/{portfolio:slug}', [PortfolioController::class, 'show'])->name('portfolio.show');
+Route::get('/portfolio/{portfolio:slug}', fn (\App\Models\Portfolio $portfolio) => redirect()->route('portfolio.show', $portfolio, 301));
 
 // Artikel / Blog & RSS Feed
 Route::get('/feed.xml', [ArticleController::class, 'feed'])->name('articles.feed');
@@ -281,8 +283,9 @@ foreach (config('cities') as $cityKey => $cityData) {
 }
 
 // ========================================
-// TRACKING API (async, non-blocking)
+// TRACKING API & DYNAMIC CSRF (async, non-blocking, cache-friendly)
 // ========================================
+Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store, no-cache'));
 Route::post('/track/visitor',  [TrackingController::class, 'visitor']);
 Route::post('/track/wa-click', [TrackingController::class, 'waClick']);
 Route::post('/track/lead',     [\App\Http\Controllers\LeadController::class, 'store'])->name('track.lead');

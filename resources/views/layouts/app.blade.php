@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="generator" content="Laravel">
 
     {{-- Favicon --}}
@@ -20,10 +19,10 @@
 <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
 <link rel="shortcut icon" href="{{ $faviconUrl }}" type="{{ $faviconType }}">
 
-    {{-- Google Fonts Preconnect & Montserrat (4 core weights for Core Web Vitals) --}}
+    {{-- Google Fonts Preconnect & Non-Blocking Montserrat (4 core weights for Core Web Vitals) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript>
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
     </noscript>
@@ -113,48 +112,83 @@
     {{-- Lead Popup CRM --}}
     @include('layouts.partials.lead-popup')
 
-    {{-- Tracking Script --}}
+    {{-- Tracking Script & Lazy CSRF Fetch (Full-Page Cache Friendly) --}}
     <script>
-        // Auto-track pageview (PAGESPEED OPTIMIZED: Delay & idleCallback execution to unlock main thread)
-        window.addEventListener('load', function () {
-            setTimeout(function() {
+        window.__hvmCsrfToken = null;
+        window.getHvmCsrfToken = async function () {
+            if (window.__hvmCsrfToken) return window.__hvmCsrfToken;
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            if (meta && meta.content) {
+                window.__hvmCsrfToken = meta.content;
+                return window.__hvmCsrfToken;
+            }
+            try {
+                const res = await fetch('/csrf-token', { credentials: 'same-origin' });
+                if (res.ok) {
+                    const data = await res.json();
+                    window.__hvmCsrfToken = data.token || '';
+                }
+            } catch (e) {}
+            return window.__hvmCsrfToken || '';
+        };
+
+        // Auto-track pageview on first interaction or 5.5s fallback (keeps critical path clean)
+        document.addEventListener('DOMContentLoaded', function () {
+            let visitorSent = false;
+            function triggerVisitorTrack() {
+                if (visitorSent) return;
+                visitorSent = true;
+                ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'].forEach(ev => {
+                    window.removeEventListener(ev, triggerVisitorTrack, { passive: true });
+                });
                 if (typeof window.requestIdleCallback === 'function') {
-                    window.requestIdleCallback(sendTrackingData);
+                    window.requestIdleCallback(sendTrackingData, { timeout: 2000 });
                 } else {
                     sendTrackingData();
                 }
-            }, 2000);
+            }
 
-            function sendTrackingData() {
-                fetch('/track/visitor', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({
-                        page_url: window.location.href,
-                        page_title: document.title,
-                        referer: document.referrer
-                    })
-                }).catch(() => {});
+            ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'].forEach(ev => {
+                window.addEventListener(ev, triggerVisitorTrack, { passive: true, once: true });
+            });
+            setTimeout(triggerVisitorTrack, 5500);
+
+            async function sendTrackingData() {
+                try {
+                    const token = await window.getHvmCsrfToken();
+                    await fetch('/track/visitor', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': token
+                        },
+                        body: JSON.stringify({
+                            page_url: window.location.href,
+                            page_title: document.title,
+                            referer: document.referrer
+                        })
+                    });
+                } catch (e) {}
             }
         });
 
         // Track WA Click - attach to all .wa-btn elements
-        function trackWaClick(source) {
-            fetch('/track/wa-click', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: JSON.stringify({
-                    page_url: window.location.href,
-                    page_title: document.title,
-                    source: source || 'unknown'
-                })
-            }).catch(() => {});
+        async function trackWaClick(source) {
+            try {
+                const token = await window.getHvmCsrfToken();
+                await fetch('/track/wa-click', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': token
+                    },
+                    body: JSON.stringify({
+                        page_url: window.location.href,
+                        page_title: document.title,
+                        source: source || 'unknown'
+                    })
+                });
+            } catch (e) {}
         }
     </script>
 

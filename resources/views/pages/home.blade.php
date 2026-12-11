@@ -112,11 +112,11 @@
             <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem;">
                 @foreach($portfolios as $p)
                 <div class="group relative overflow-hidden rounded-2xl bg-gray-100 dark:bg-[#111d16] aspect-[9/16] hover:shadow-xl transition-all">
-                    <a href="{{ route('portfolio') }}#{{ $p->slug ?? $p->id }}" class="absolute inset-0 z-20"><span class="sr-only">{{ $p->title }}</span></a>
+                    <a href="{{ route('portfolio.show', $p) }}" class="absolute inset-0 z-20"><span class="sr-only">{{ $p->title }}</span></a>
                     {{-- Skeleton Background --}}
                     <div class="absolute inset-0 bg-gray-200 dark:bg-[#1a2e1e] animate-pulse z-0"></div>
                     @if($p->featured_image)
-                        <img src="{{ get_image_url($p->featured_image_thumb ?? $p->featured_image) }}" alt="{{ $p->title }}" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500 relative z-10">
+                        <img src="{{ get_image_url($p->featured_image_thumb ?? $p->featured_image) }}" alt="{{ $p->title }}" width="360" height="640" loading="lazy" decoding="async" class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500 relative z-10">
                     @else
                         <div class="w-full h-full flex items-center justify-center relative z-10 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#0a6d58]">
                             <svg class="w-10 h-10 text-white/30 dark:text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -138,11 +138,11 @@
             <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-6 scroll-smooth" style="scrollbar-width: none;">
                 @foreach($portfolios as $p)
                 <div class="group relative overflow-hidden rounded-2xl bg-gray-100 dark:bg-[#111d16] w-[65vw] shrink-0 snap-center aspect-[9/16]">
-                    <a href="{{ route('portfolio') }}#{{ $p->slug ?? $p->id }}" class="absolute inset-0 z-20"><span class="sr-only">{{ $p->title }}</span></a>
+                    <a href="{{ route('portfolio.show', $p) }}" class="absolute inset-0 z-20"><span class="sr-only">{{ $p->title }}</span></a>
                     {{-- Skeleton Background --}}
                     <div class="absolute inset-0 bg-gray-200 dark:bg-[#1a2e1e] animate-pulse z-0"></div>
                     @if($p->featured_image)
-                        <img src="{{ get_image_url($p->featured_image_thumb ?? $p->featured_image) }}" alt="{{ $p->title }}" loading="lazy" class="w-full h-full object-cover object-top relative z-10">
+                        <img src="{{ get_image_url($p->featured_image_thumb ?? $p->featured_image) }}" alt="{{ $p->title }}" width="360" height="640" loading="lazy" decoding="async" class="w-full h-full object-cover object-top relative z-10">
                     @else
                         <div class="w-full h-full flex items-center justify-center relative z-10 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#0a6d58]">
                             <svg class="w-10 h-10 text-white/30 dark:text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -191,7 +191,7 @@
                     {{-- Skeleton Background --}}
                     <div class="absolute inset-0 bg-gray-200 dark:bg-[#1a2e1e] animate-pulse z-0"></div>
                     @if($article->featured_image)
-                        <img src="{{ get_image_url($article->featured_image_thumb ?? $article->featured_image) }}" alt="{{ $article->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 relative z-10">
+                        <img src="{{ get_image_url($article->featured_image_thumb ?? $article->featured_image) }}" alt="{{ $article->title }}" width="480" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 relative z-10">
                     @else
                         <div class="w-full h-full flex items-center justify-center relative z-10 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                             <svg class="w-12 h-12 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>

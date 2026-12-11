@@ -194,6 +194,8 @@
                                   placeholder="Ringkasan singkat artikel...">{{ old('excerpt') }}</textarea>
                     </div>
 
+                    @include('admin.articles._aeo_geo_fields')
+
                     <div class="pt-4 border-t border-white/5">
                         <div class="flex items-center justify-between mb-4">
                             <label class="text-white/70 text-sm font-medium">FAQ (Frequently Asked Questions)</label>

@@ -69,12 +69,64 @@ class ImageService
      */
     public function delete(string $path): void
     {
+        // Delete image, thumbnail, and responsive width variants
         Storage::disk('public')->delete($path);
 
         $dir      = dirname($path);
         $basename = basename($path);
+        $nameOnly = pathinfo($basename, PATHINFO_FILENAME);
         $thumbPath = $dir . '/thumb_' . $basename;
         Storage::disk('public')->delete($thumbPath);
+
+        foreach ([640, 960, 1200] as $w) {
+            Storage::disk('public')->delete("{$dir}/{$nameOnly}-{$w}w.webp");
+        }
+    }
+
+    /**
+     * Hasilkan varian lebar responsif WebP (640w, 960w, 1200w) secara lazy-cached untuk gambar lokal.
+     */
+    public function ensureResponsiveVariants(string $relativePath, array $widths = [640, 960, 1200]): array
+    {
+        $disk = Storage::disk('public');
+        if (!$disk->exists($relativePath)) {
+            return [];
+        }
+
+        $dir      = dirname($relativePath);
+        $prefix   = ($dir === '.' || $dir === '') ? '' : ($dir . '/');
+        $nameOnly = pathinfo($relativePath, PATHINFO_FILENAME);
+
+        $variants = [];
+        try {
+            $sourcePath = $disk->path($relativePath);
+            $sourceImg  = null;
+            $origWidth  = null;
+
+            foreach ($widths as $w) {
+                $variantPath = "{$prefix}{$nameOnly}-{$w}w.webp";
+                if (!$disk->exists($variantPath)) {
+                    if ($sourceImg === null) {
+                        $sourceImg = $this->manager->decodePath($sourcePath);
+                        $origWidth = $sourceImg->width();
+                    }
+                    if ($origWidth > 0 && $w <= $origWidth) {
+                        $resized = $this->manager->decodePath($sourcePath);
+                        $resized->scaleDown(width: $w);
+                        $encoded = $resized->encode(new \Intervention\Image\Encoders\WebpEncoder(quality: 80));
+                        $disk->put($variantPath, (string) $encoded);
+                    }
+                }
+
+                if ($disk->exists($variantPath)) {
+                    $variants[$w] = $disk->url($variantPath);
+                }
+            }
+        } catch (\Throwable $e) {
+            return [];
+        }
+
+        return $variants;
     }
 
     /**

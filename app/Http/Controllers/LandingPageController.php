@@ -45,7 +45,10 @@ class LandingPageController extends Controller
         $testimonials = Testimonial::active()->get();
         $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
 
-        $portfolios = Portfolio::active()->get();
+        $portfolios = Portfolio::active()
+            ->with(['services', 'service'])
+            ->forWebsiteLanding()
+            ->get();
 
         // Per-city OG image - prefer DB og_image, then file-based, then default
         $ogImage = null;

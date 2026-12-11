@@ -132,7 +132,7 @@
                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                  </div>
                                  <div class="flex-1 min-w-0">
-                                     <h4 class="font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Karir</h4>
+                                     <span class="block font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Karir</span>
                                      <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">Bergabung bersama tim inti HVM.</p>
                                  </div>
                              </a>
@@ -141,7 +141,7 @@
                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                                  </div>
                                  <div class="flex-1 min-w-0">
-                                     <h4 class="font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Internship</h4>
+                                     <span class="block font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Internship</span>
                                      <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">Program magang bersertifikat.</p>
                                  </div>
                              </a>
@@ -195,7 +195,7 @@
                          x-transition:leave-end="opacity-0 translate-y-2"
                          class="absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-[#0a1f12] shadow-xl border border-gray-100 dark:border-white/10 overflow-hidden py-2 z-50">
                         <a href="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" target="_blank" onclick="trackWaClick('navbar')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                            <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                             Konsultasi
                         </a>
                         <a href="{{ route('register') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
@@ -285,7 +285,7 @@
                     <div class="col-span-9 flex flex-col justify-between">
                         @foreach($headerGroupedServices as $catKey => $group)
                             @if($group['items']->count() > 0)
-                            <div x-show="layananCat === '{{ $catKey }}'" class="flex-1 flex flex-col justify-between">
+                            <div x-show="layananCat === '{{ $catKey }}'" data-nav-group="{{ $catKey }}" data-nav-title="{{ $group['title'] }}" class="flex-1 flex flex-col justify-between">
                                 <div>
                                     <div class="flex items-center justify-between mb-3 px-2">
                                         <span class="text-[10px] font-bold tracking-widest uppercase text-black/55 dark:text-white/45">
@@ -301,12 +301,11 @@
                                     <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2.5">
                                         @foreach($group['items'] as $svc)
                                         <a href="{{ route('services.show', $svc) }}"
+                                           data-nav-svc="1"
                                            @click="layananOpen = false"
                                            class="group/item block p-2 rounded-xl hover:bg-gray-200/70 dark:hover:bg-white/5 transition-colors">
                                             <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-                                                <h4 class="font-bold text-black dark:text-white group-hover/item:text-[#009b4b] dark:group-hover/item:text-[#9acb03] transition-colors text-[12.5px] leading-snug">
-                                                    {{ $svc->name }}
-                                                </h4>
+                                                <span data-nav-name="1" class="block font-bold text-black dark:text-white group-hover/item:text-[#009b4b] dark:group-hover/item:text-[#9acb03] transition-colors text-[12.5px] leading-snug">{{ $svc->name }}</span>
                                                 @if(in_array($svc->slug, $featuredHeaderSlugs))
                                                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03]/20 dark:text-[#9acb03]">
                                                     Unggulan
@@ -347,9 +346,25 @@
              class="lg:hidden absolute top-full left-0 right-0 mt-2 rounded-3xl bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0a1f12]/95 backdrop-blur-xl border border-white/25 dark:border-white/10 px-5 py-6 shadow-[0_20px_40px_rgba(0,0,0,0.35)]">
         <div class="flex flex-col space-y-1">
             
-            {{-- Mobile Dropdown Layanan --}}
-            <div x-data="{ openMobile: false, mobileCat: 'digital-marketing' }" class="border-b border-white/15 dark:border-white/5">
-                <button @click="openMobile = !openMobile" class="flex items-center justify-between w-full text-left text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light transition-colors">
+            {{-- Mobile Dropdown Layanan (Single DOM hydration from mega-menu nodes, no duplicate links in source HTML) --}}
+            <div x-data="{
+                    openMobile: false,
+                    mobileCat: 'digital-marketing',
+                    mobileGroups: [],
+                    loadMobileGroups() {
+                        if (this.mobileGroups.length) return;
+                        this.mobileGroups = Array.from(document.querySelectorAll('[data-nav-group]')).map(el => ({
+                            key: el.dataset.navGroup,
+                            title: el.dataset.navTitle,
+                            items: Array.from(el.querySelectorAll('a[data-nav-svc]')).map(a => ({
+                                href: a.getAttribute('href'),
+                                name: (a.querySelector('[data-nav-name]')?.textContent || '').trim()
+                            }))
+                        }));
+                    }
+                 }"
+                 class="border-b border-white/15 dark:border-white/5">
+                <button @click="loadMobileGroups(); openMobile = !openMobile" class="flex items-center justify-between w-full text-left text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light transition-colors">
                     Layanan
                     <svg class="w-4 h-4 transition-transform duration-300" :class="openMobile ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
@@ -359,30 +374,24 @@
                         <svg class="w-4 h-4 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
 
-                    @foreach($headerGroupedServices as $catKey => $group)
-                        @if($group['items']->count() > 0)
+                    <template x-for="grp in mobileGroups" :key="grp.key">
                         <div class="rounded-xl bg-black/10 dark:bg-white/5 border border-white/10 overflow-hidden">
                             <button type="button"
-                                    @click="mobileCat = (mobileCat === '{{ $catKey }}' ? '' : '{{ $catKey }}')"
+                                    @click="mobileCat = (mobileCat === grp.key ? '' : grp.key)"
                                     class="w-full flex items-center justify-between px-3 py-2.5 text-left text-xs font-semibold text-white dark:text-[#9acb03]">
-                                <span>{{ $group['title'] }} ({{ $group['items']->count() }})</span>
-                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="mobileCat === '{{ $catKey }}' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                <span x-text="grp.title + ' (' + grp.items.length + ')'"></span>
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="mobileCat === grp.key ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
-                            <div x-show="mobileCat === '{{ $catKey }}'" x-collapse class="px-2 pb-2 space-y-1">
-                                @foreach($group['items'] as $svc)
-                                <a href="{{ route('services.show', $svc) }}" @click="mobileMenu=false" class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-white/90 dark:text-white/75 hover:bg-white/10 transition-colors">
-                                    <div class="w-6 h-6 rounded shrink-0 flex items-center justify-center text-white bg-white/15 dark:bg-gradient-to-r dark:from-[#075749]/50 dark:to-[#9acb03]/40">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            {!! $serviceIcons[$svc->icon ?? 'default'] ?? $serviceIcons['default'] !!}
-                                        </svg>
-                                    </div>
-                                    <span class="text-xs font-light leading-snug">{{ $svc->name }}</span>
-                                </a>
-                                @endforeach
+                            <div x-show="mobileCat === grp.key" class="px-2 pb-2 space-y-1">
+                                <template x-for="svc in grp.items" :key="svc.href">
+                                    <a :href="svc.href" @click="mobileMenu=false" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-white/90 dark:text-white/75 hover:bg-white/10 transition-colors">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white/70 dark:bg-[#9acb03] shrink-0"></span>
+                                        <span class="text-xs font-light leading-snug" x-text="svc.name"></span>
+                                    </a>
+                                </template>
                             </div>
                         </div>
-                        @endif
-                    @endforeach
+                    </template>
                 </div>
             </div>
 
@@ -420,7 +429,7 @@
             </button>
             <div x-show="openMobileActions" x-collapse class="mt-2 bg-black/10 dark:bg-black/30 rounded-xl overflow-hidden border border-white/5">
                 <a href="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" target="_blank" onclick="trackWaClick('mobile-menu')" class="flex items-center gap-3 px-5 py-3 text-sm text-white/80 hover:text-white hover:bg-white/5 border-b border-white/5 transition-colors">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                    <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                     Konsultasi
                 </a>
                 <a href="{{ route('register') }}" class="flex items-center gap-3 px-5 py-3 text-sm text-white/80 hover:text-white hover:bg-white/5 border-b border-white/5 transition-colors">

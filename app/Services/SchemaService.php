@@ -124,7 +124,7 @@ class SchemaService
      * WebPage schema dengan @id, isPartOf (→ WebSite), breadcrumb.
      * Menghubungkan halaman ke graph utama via @id anchoring.
      */
-    public function webPage(string $url, string $name, string $description, array $breadcrumbItems = [], ?string $dateModified = null): array
+    public function webPage(string $url, string $name, string $description, array $breadcrumbItems = [], ?string $dateModified = null, ?array $about = null): array
     {
         $schema = [
             '@context'    => 'https://schema.org',
@@ -134,7 +134,7 @@ class SchemaService
             'name'        => $name,
             'description' => $description,
             'isPartOf'    => ['@id' => self::SITE_ID],
-            'about'       => ['@id' => self::ORG_ID],
+            'about'       => $about ?? ['@id' => self::ORG_ID],
             'inLanguage'  => 'id-ID',
         ];
 
@@ -513,8 +513,130 @@ class SchemaService
     // ─── ARTICLE ──────────────────────────────────────────────────────────────
 
     /**
+     * Tentukan entitas utama (about) & entitas disebut (mentions) untuk Article dan WebPage.
+     */
+    public function resolveArticleEntities(Article $article): array
+    {
+        $rawContent = $article->content ?? '';
+        $bodyText   = strip_tags(\Illuminate\Support\Str::markdown($rawContent));
+        $catName    = $article->articleCategory?->name ?? $article->category ?? 'Digital Marketing';
+
+        // 1. Prioritas: Entitas manual yang diisi dari Admin CMS
+        $manual = is_array($article->entity_about) ? $article->entity_about : [];
+        if (!empty($manual['name'])) {
+            $node = [
+                '@type' => $manual['type'] ?: 'Person',
+                'name'  => trim((string) $manual['name']),
+            ];
+
+            if (!empty($manual['alternate_names'])) {
+                $alts = array_values(array_filter((array) $manual['alternate_names']));
+                if (!empty($alts)) {
+                    $node['alternateName'] = count($alts) === 1 ? $alts[0] : $alts;
+                }
+            }
+
+            if (!empty($manual['same_as'])) {
+                $sameAs = array_values(array_filter((array) $manual['same_as']));
+                if (!empty($sameAs)) {
+                    $node['sameAs'] = $sameAs;
+                }
+            }
+
+            $mentions = [];
+            if (!empty($manual['mentions'])) {
+                foreach ((array) $manual['mentions'] as $m) {
+                    $mName = trim((string) $m);
+                    if ($mName !== '') {
+                        $mentions[] = ['@type' => 'Organization', 'name' => $mName];
+                    }
+                }
+            }
+
+            return ['about' => $node, 'mentions' => $mentions];
+        }
+
+        // 2. Fallback Otomatis untuk Artikel Profil / Tokoh
+        $combinedText = trim((string) $article->title . "\n" . $bodyText);
+        $externalProfiles = [];
+        $handleCandidates = [];
+
+        if (preg_match_all('#https?://(?:www\.)?(?:instagram\.com|tiktok\.com|youtube\.com|linkedin\.com/in|threads\.net|x\.com)/[^\s"\'<>)]+#i', $rawContent, $socialMatches)) {
+            $externalProfiles = collect($socialMatches[0])
+                ->map(fn ($u) => rtrim($u, '/.,;'))
+                ->reject(fn ($u) => str_contains(strtolower($u), 'hvmdigital') || str_contains(strtolower($u), 'hvm-digital'))
+                ->unique()
+                ->values()
+                ->all();
+
+            foreach ($externalProfiles as $profileUrl) {
+                if (preg_match('#(?:instagram\.com|tiktok\.com|threads\.net|x\.com)/@?([A-Za-z0-9_.]+)#i', $profileUrl, $hm)) {
+                    $h = ltrim($hm[1], '@');
+                    if ($h !== '' && !in_array(strtolower($h), ['p', 'reel', 'explore', 'stories', 'in'], true)) {
+                        $handleCandidates[] = $h;
+                    }
+                }
+            }
+        }
+
+        $subjectName = null;
+        if (preg_match('/(?:profil|biodata|siapa|mengenal|kisah|fakta)(?:\s+lengkap|\s+terlengkap)?(?:\s+(?:dan|&)\s+(?:biodata|profil|fakta))*\s+([A-Z][a-zA-Z.\'\-]+(?:\s+[A-Z][a-zA-Z.\'\-]+){1,3})/u', (string) $article->title, $m1)) {
+            $subjectName = trim($m1[1]);
+        } elseif (preg_match('/^([A-Z][a-zA-Z.\'\-]+(?:\s+[A-Z][a-zA-Z.\'\-]+){1,2})\s*(?:\(([^)]+)\)|:)/u', trim((string) $article->title), $m2)) {
+            $subjectName = trim($m2[1]);
+            if (!empty($m2[2])) {
+                $handleCandidates[] = ltrim(trim($m2[2]), '@');
+            }
+        }
+
+        if ($subjectName) {
+            $subjectName = trim(preg_replace('/\b(?:Terlengkap|Lengkap|Terbaru|Di|Dan|Pemilik|Owner|Founder)\b.*$/u', '', $subjectName));
+        }
+
+        $mentions = [];
+        if (preg_match_all('/\b(?:owner|founder|co-founder|pendiri|pemilik|ceo|brand|merek|perusahaan)\s+(?:dari\s+|skincare\s+|produk\s+|brand\s+)?([A-Z][A-Za-z0-9&.\-]+(?:\s+[A-Z][A-Za-z0-9&.\-]+){0,2})/u', $combinedText, $orgMatches)) {
+            $stopWords = ['HVM Digital', 'Indonesia', 'Jakarta', 'Surabaya', 'Bekasi', 'Instagram', 'TikTok', 'YouTube', 'Google', 'Shopee', 'Tokopedia', 'Profil', 'Biodata', 'Bisnisnya'];
+            $uniqueOrgs = collect($orgMatches[1])
+                ->map(fn ($o) => trim($o, " .,:;\"'"))
+                ->reject(fn ($o) => $o === '' || mb_strlen($o) < 3 || in_array($o, $stopWords, true) || ($subjectName && strcasecmp($o, $subjectName) === 0))
+                ->unique()
+                ->take(3)
+                ->values();
+
+            foreach ($uniqueOrgs as $orgName) {
+                $mentions[] = ['@type' => 'Organization', 'name' => $orgName];
+            }
+        }
+
+        if ($subjectName && (!empty($externalProfiles) || preg_match('/\b(?:profil|biodata|siapa)\b/i', (string) $article->title))) {
+            $personNode = [
+                '@type' => 'Person',
+                'name'  => $subjectName,
+            ];
+
+            $altNames = array_values(array_unique(array_filter($handleCandidates)));
+            if (!empty($altNames)) {
+                $personNode['alternateName'] = count($altNames) === 1 ? $altNames[0] : $altNames;
+            }
+
+            if (!empty($externalProfiles)) {
+                $personNode['sameAs'] = $externalProfiles;
+            }
+
+            return ['about' => $personNode, 'mentions' => $mentions];
+        }
+
+        $fallbackAbout = [
+            '@type' => 'Thing',
+            'name'  => $catName,
+        ];
+
+        return ['about' => $fallbackAbout, 'mentions' => $mentions];
+    }
+
+    /**
      * Article schema - @id linked, publisher → ORG_ID, isPartOf → SITE_ID, mainEntityOfPage → WebPage.
-     * Menambahkan entitas about/mentions untuk GEO AI discovery dan menyelaraskan author & dateModified.
+     * Menyelaraskan entitas about/mentions untuk GEO AI discovery dan dedup author/publisher.
      */
     public function article(Article $article): array
     {
@@ -529,58 +651,20 @@ class SchemaService
             ? (str_starts_with($imagePath, 'http') ? $imagePath : url(get_image_url($imagePath)))
             : url(asset('images/logohvm.png'));
 
-        $authorName = $article->author_name ?: 'Tim HVM Digital';
-        $authorSchema = [
-            '@type' => $article->author_name ? 'Person' : 'Organization',
-            '@id'   => self::BASE_URL . '/penulis/tim-hvm-digital#author',
-            'name'  => $authorName,
-            'url'   => route('author.hvm'),
-            'sameAs' => [
-                'https://www.instagram.com/hvmdigital.id',
-                'https://www.tiktok.com/@hvmdigital.id',
-                'https://www.linkedin.com/company/hvm-digital-id',
-                'https://www.threads.net/@hvmdigital',
-                'https://x.com/hvmdigital',
-            ],
-        ];
-        if ($article->author_name) {
-            $authorSchema['worksFor'] = ['@id' => self::ORG_ID];
+        $rawAuthor = trim((string) ($article->author_name ?? ''));
+        if ($rawAuthor !== '' && strcasecmp($rawAuthor, 'Tim HVM Digital') !== 0) {
+            $authorSchema = [
+                '@type'    => 'Person',
+                'name'     => $rawAuthor,
+                'url'      => route('author.hvm'),
+                'worksFor' => ['@id' => self::ORG_ID],
+            ];
+        } else {
+            // Hindari duplikasi entitas #author vs #organization
+            $authorSchema = ['@id' => self::ORG_ID];
         }
 
-        // Dynamic entity detection (about / mentions) for profile / topical articles
-        $aboutEntities = [
-            [
-                '@type' => 'Thing',
-                'name'  => $catName,
-            ],
-        ];
-        $mentions = [];
-
-        if (preg_match_all('#https?://(?:www\.)?(?:instagram\.com|tiktok\.com|youtube\.com|linkedin\.com/in|threads\.net|x\.com)/[^\s"\'<>)]+#i', $rawContent, $socialMatches)) {
-            $externalProfiles = collect($socialMatches[0])
-                ->map(fn ($u) => rtrim($u, '/.,;'))
-                ->reject(fn ($u) => str_contains(strtolower($u), 'hvmdigital') || str_contains(strtolower($u), 'hvm-digital'))
-                ->unique()
-                ->values()
-                ->all();
-
-            if (!empty($externalProfiles)) {
-                $subjectName = null;
-                if (preg_match('/^(?:profil|biodata|siapa|mengenal|kisah|fakta)\s+(?:dan\s+)?(?:biodata\s+)?([A-Z][a-zA-Z\.\'\- ]{2,40})/u', trim((string) $article->title), $nameMatch)) {
-                    $subjectName = trim(preg_split('/[:|\-–—]|dan\s+Fakta|Terlengkap|Lengkap/u', $nameMatch[1])[0]);
-                }
-                if ($subjectName) {
-                    $personNode = [
-                        '@type'  => 'Person',
-                        'name'   => $subjectName,
-                        'sameAs' => $externalProfiles,
-                    ];
-                    $aboutEntities[] = $personNode;
-                    $mentions[]      = $personNode;
-                }
-            }
-        }
-
+        $entities      = $this->resolveArticleEntities($article);
         $datePublished = $article->published_at?->toIso8601String();
         $dateModified  = ($article->updated_at && $article->published_at && $article->updated_at->gt($article->published_at))
             ? $article->updated_at->toIso8601String()
@@ -603,22 +687,12 @@ class SchemaService
             ],
             'thumbnailUrl'     => $imageUrl,
             'author'           => $authorSchema,
-            'publisher' => [
-                '@type' => 'Organization',
-                '@id'   => self::ORG_ID,
-                'name'  => 'HVM Digital',
-                'logo'  => [
-                    '@type'  => 'ImageObject',
-                    'url'    => self::LOGO_URL,
-                    'width'  => '200',
-                    'height' => '60',
-                ],
-            ],
+            'publisher'        => ['@id' => self::ORG_ID],
             'datePublished'    => $datePublished,
             'dateModified'     => $dateModified,
             'wordCount'        => $wordCount,
             'articleSection'   => $catName,
-            'about'            => count($aboutEntities) === 1 ? $aboutEntities[0] : $aboutEntities,
+            'about'            => $entities['about'],
             'mainEntityOfPage' => ['@id' => $articleUrl . '/#webpage'],
             'speakable'        => [
                 '@type'       => 'SpeakableSpecification',
@@ -626,8 +700,8 @@ class SchemaService
             ],
         ];
 
-        if (!empty($mentions)) {
-            $schema['mentions'] = $mentions;
+        if (!empty($entities['mentions'])) {
+            $schema['mentions'] = $entities['mentions'];
         }
 
         return $schema;
@@ -640,15 +714,21 @@ class SchemaService
      */
     public function faq(array $faqs): array
     {
+        $clean = function (?string $text): string {
+            $text = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], (string) $text);
+            $text = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', $text);
+            return (string) preg_replace('/(?<!@)\b(?:www\.)?hvmdigital\.id\b/i', 'hvm-digital.id', $text);
+        };
+
         return [
             '@context'   => 'https://schema.org',
             '@type'      => 'FAQPage',
             'mainEntity' => collect($faqs)->map(fn($faq) => [
                 '@type'          => 'Question',
-                'name'           => is_array($faq) ? $faq['question'] : $faq->question,
+                'name'           => $clean(is_array($faq) ? ($faq['question'] ?? '') : ($faq->question ?? '')),
                 'acceptedAnswer' => [
                     '@type' => 'Answer',
-                    'text'  => is_array($faq) ? $faq['answer'] : $faq->answer,
+                    'text'  => $clean(is_array($faq) ? ($faq['answer'] ?? '') : ($faq->answer ?? '')),
                 ],
             ])->toArray(),
         ];

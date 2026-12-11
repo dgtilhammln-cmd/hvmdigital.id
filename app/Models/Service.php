@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
@@ -38,6 +39,11 @@ class Service extends Model
         \App\Services\ServiceCatalog::ensureSynced();
 
         return parent::resolveRouteBinding($value, $field);
+    }
+
+    public function portfolios(): BelongsToMany
+    {
+        return $this->belongsToMany(Portfolio::class, 'portfolio_service')->withTimestamps();
     }
 
     public function scopeActive($query)

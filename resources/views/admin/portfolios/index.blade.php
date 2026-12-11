@@ -21,7 +21,7 @@
                 <tr>
                     <th class="px-6 py-4 font-medium">Gambar</th>
                     <th class="px-6 py-4 font-medium">Judul</th>
-                    <th class="px-6 py-4 font-medium">Kategori</th>
+                    <th class="px-6 py-4 font-medium">Layanan / Kategori</th>
                     <th class="px-6 py-4 font-medium">Status</th>
                     <th class="px-6 py-4 font-medium text-right">Aksi</th>
                 </tr>
@@ -40,7 +40,19 @@
                         <div class="text-white font-medium">{{ $item->title }}</div>
                         <div class="text-[11px] text-white/40 mt-0.5">{{ $item->client }}</div>
                     </td>
-                    <td class="px-6 py-4">{{ $item->category ?: '-' }}</td>
+                    <td class="px-6 py-4">
+                        @if($item->services->count())
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach($item->services as $svc)
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-[#9acb03]/15 border border-[#9acb03]/25 text-[#9acb03] text-[11px] font-medium">{{ $svc->name }}</span>
+                            @endforeach
+                        </div>
+                        @elseif($item->service)
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-[#9acb03]/15 border border-[#9acb03]/25 text-[#9acb03] text-[11px] font-medium">{{ $item->service->name }}</span>
+                        @else
+                        <span class="text-white/60 text-xs">{{ $item->category ?: '-' }}</span>
+                        @endif
+                    </td>
                     <td class="px-6 py-4">
                         @if($item->is_active)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-green-500/10 border border-green-500/20 text-green-400 text-xs">Aktif</span>

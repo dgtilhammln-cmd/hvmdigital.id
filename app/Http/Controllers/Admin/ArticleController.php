@@ -22,6 +22,8 @@ class ArticleController extends Controller
 
     public function create()
     {
+        Article::ensureAeoGeoSchema();
+
         $categories = ArticleCategory::whereNull('parent_id')
             ->where('is_active', true)
             ->with(['children' => fn($q) => $q->where('is_active', true)->orderBy('sort_order')->orderBy('name')])
@@ -38,25 +40,37 @@ class ArticleController extends Controller
 
     public function store(Request $request)
     {
+        Article::ensureAeoGeoSchema();
+
         $data = $request->validate([
-            'title'               => 'required|string|max:255',
-            'slug'                => 'nullable|string|max:255|unique:articles,slug',
-            'excerpt'             => 'nullable|string',
-            'content'             => 'nullable|string',
-            'category'            => 'nullable|string|max:100',
-            'article_category_id' => 'nullable|exists:article_categories,id',
-            'status'              => 'required|in:draft,published',
-            'meta_title'          => 'nullable|string',
-            'meta_description'    => 'nullable|string',
-            'meta_keywords'       => 'nullable|string',
-            'author_name'         => 'nullable|string|max:100',
-            'featured_image'      => 'nullable|image|max:5120',
-            'og_image'            => 'nullable|image|max:5120',
-            'custom_filename'     => 'nullable|string|max:255',
-            'faqs'                => 'nullable|array',
-            'faqs.*.question'     => 'nullable|string|max:255',
-            'faqs.*.answer'       => 'nullable|string',
+            'title'                        => 'required|string|max:255',
+            'slug'                         => 'nullable|string|max:255|unique:articles,slug',
+            'excerpt'                      => 'nullable|string',
+            'content'                      => 'nullable|string',
+            'category'                     => 'nullable|string|max:100',
+            'article_category_id'          => 'nullable|exists:article_categories,id',
+            'status'                       => 'required|in:draft,published',
+            'meta_title'                   => 'nullable|string',
+            'meta_description'             => 'nullable|string',
+            'meta_keywords'                => 'nullable|string',
+            'author_name'                  => 'nullable|string|max:100',
+            'featured_image'               => 'nullable|image|max:5120',
+            'og_image'                     => 'nullable|image|max:5120',
+            'custom_filename'              => 'nullable|string|max:255',
+            'faqs'                         => 'nullable|array',
+            'faqs.*.question'              => 'nullable|string|max:255',
+            'faqs.*.answer'                => 'nullable|string',
+            'key_takeaways_text'           => 'nullable|string',
+            'entity_about'                 => 'nullable|array',
+            'entity_about.type'            => 'nullable|in:Person,Organization,Thing',
+            'entity_about.name'            => 'nullable|string|max:150',
+            'entity_about.alternate_names' => 'nullable|string|max:255',
+            'entity_about.same_as'         => 'nullable|string|max:1000',
+            'entity_about.mentions'        => 'nullable|string|max:500',
         ]);
+
+        $data = array_merge($data, $this->extractAeoGeoData($request));
+        unset($data['key_takeaways_text']);
 
         $slugName = \Illuminate\Support\Str::slug($request->slug ?: $request->title);
         if ($request->hasFile('featured_image')) {
@@ -87,6 +101,8 @@ class ArticleController extends Controller
 
     public function edit(Article $article)
     {
+        Article::ensureAeoGeoSchema();
+
         $categories = ArticleCategory::whereNull('parent_id')
             ->where('is_active', true)
             ->with(['children' => fn($q) => $q->where('is_active', true)->orderBy('sort_order')->orderBy('name')])
@@ -98,25 +114,37 @@ class ArticleController extends Controller
 
     public function update(Request $request, Article $article)
     {
+        Article::ensureAeoGeoSchema();
+
         $data = $request->validate([
-            'title'               => 'required|string|max:255',
-            'slug'                => 'nullable|string|max:255|unique:articles,slug,' . $article->id,
-            'excerpt'             => 'nullable|string',
-            'content'             => 'nullable|string',
-            'category'            => 'nullable|string|max:100',
-            'article_category_id' => 'nullable|exists:article_categories,id',
-            'status'              => 'required|in:draft,published',
-            'meta_title'          => 'nullable|string',
-            'meta_description'    => 'nullable|string',
-            'meta_keywords'       => 'nullable|string',
-            'author_name'         => 'nullable|string|max:100',
-            'featured_image'      => 'nullable|image|max:5120',
-            'og_image'            => 'nullable|image|max:5120',
-            'custom_filename'     => 'nullable|string|max:255',
-            'faqs'                => 'nullable|array',
-            'faqs.*.question'     => 'nullable|string|max:255',
-            'faqs.*.answer'       => 'nullable|string',
+            'title'                        => 'required|string|max:255',
+            'slug'                         => 'nullable|string|max:255|unique:articles,slug,' . $article->id,
+            'excerpt'                      => 'nullable|string',
+            'content'                      => 'nullable|string',
+            'category'                     => 'nullable|string|max:100',
+            'article_category_id'          => 'nullable|exists:article_categories,id',
+            'status'                       => 'required|in:draft,published',
+            'meta_title'                   => 'nullable|string',
+            'meta_description'             => 'nullable|string',
+            'meta_keywords'                => 'nullable|string',
+            'author_name'                  => 'nullable|string|max:100',
+            'featured_image'               => 'nullable|image|max:5120',
+            'og_image'                     => 'nullable|image|max:5120',
+            'custom_filename'              => 'nullable|string|max:255',
+            'faqs'                         => 'nullable|array',
+            'faqs.*.question'              => 'nullable|string|max:255',
+            'faqs.*.answer'                => 'nullable|string',
+            'key_takeaways_text'           => 'nullable|string',
+            'entity_about'                 => 'nullable|array',
+            'entity_about.type'            => 'nullable|in:Person,Organization,Thing',
+            'entity_about.name'            => 'nullable|string|max:150',
+            'entity_about.alternate_names' => 'nullable|string|max:255',
+            'entity_about.same_as'         => 'nullable|string|max:1000',
+            'entity_about.mentions'        => 'nullable|string|max:500',
         ]);
+
+        $data = array_merge($data, $this->extractAeoGeoData($request));
+        unset($data['key_takeaways_text']);
 
         $slugName = \Illuminate\Support\Str::slug($request->slug ?: $request->title);
         if ($request->hasFile('featured_image')) {
@@ -154,5 +182,39 @@ class ArticleController extends Controller
         if ($article->featured_image) $this->img->delete($article->featured_image);
         $article->delete();
         return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil dihapus!');
+    }
+
+    private function extractAeoGeoData(Request $request): array
+    {
+        $linesRaw = (string) $request->input('key_takeaways_text', '');
+        $takeaways = collect(preg_split('/\r\n|\r|\n/', $linesRaw))
+            ->map(fn ($line) => trim(strip_tags($line)))
+            ->filter()
+            ->take(5)
+            ->values()
+            ->all();
+
+        $rawEnt = $request->input('entity_about', []);
+        $splitCsv = fn ($val) => collect(explode(',', (string) $val))
+            ->map(fn ($v) => trim($v))
+            ->filter()
+            ->values()
+            ->all();
+
+        $entityAbout = null;
+        if (!empty($rawEnt['name']) || !empty($rawEnt['mentions']) || !empty($rawEnt['same_as'])) {
+            $entityAbout = [
+                'type'            => $rawEnt['type'] ?? 'Person',
+                'name'            => trim((string) ($rawEnt['name'] ?? '')),
+                'alternate_names' => $splitCsv($rawEnt['alternate_names'] ?? ''),
+                'same_as'         => $splitCsv($rawEnt['same_as'] ?? ''),
+                'mentions'        => $splitCsv($rawEnt['mentions'] ?? ''),
+            ];
+        }
+
+        return [
+            'key_takeaways' => !empty($takeaways) ? $takeaways : null,
+            'entity_about'  => $entityAbout,
+        ];
     }
 }

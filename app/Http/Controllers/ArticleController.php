@@ -278,8 +278,8 @@ XML;
     private function normalizeArticleText(string $text): string
     {
         $text = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $text);
-        $text = preg_replace('#https?://(?:www\.)?hvmdigital\.id#i', 'https://hvm-digital.id', $text);
         $text = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', $text);
+        $text = preg_replace('/(?<!@)\b(?:www\.)?hvmdigital\.id\b/i', 'hvm-digital.id', $text);
         return $text;
     }
 
@@ -311,41 +311,58 @@ XML;
     {
         $bullets = [];
 
-        if (!empty($article->excerpt)) {
-            $cleanExcerpt = trim($this->normalizeArticleText(strip_tags($article->excerpt)));
-            if ($cleanExcerpt !== '') {
-                $bullets[] = Str::limit($cleanExcerpt, 190);
-            }
-        }
-
-        // Extract concise lead sentences after H2 headings as factual takeaways (not TOC link duplicates)
-        if (preg_match_all('/<h2\b[^>]*>.*?<\/h2>\s*<p\b[^>]*>(.*?)<\/p>/is', $parsedHtml, $secMatches)) {
-            foreach ($secMatches[1] as $rawParagraph) {
-                if (count($bullets) >= 4) {
-                    break;
-                }
-                $plain = trim(preg_replace('/\s+/', ' ', strip_tags($rawParagraph)));
-                if (mb_strlen($plain) < 40) {
-                    continue;
-                }
-                // Take the first sentence cleanly
-                if (preg_match('/^(.{35,190}?[.!?])(?:\s|$)/u', $plain, $sentMatch)) {
-                    $bullets[] = $sentMatch[1];
-                } else {
-                    $bullets[] = Str::limit($plain, 170);
+        // 1. Prioritas: Key Takeaways manual dari Admin CMS (3-5 poin fakta lengkap)
+        if (!empty($article->key_takeaways) && is_array($article->key_takeaways)) {
+            foreach ($article->key_takeaways as $point) {
+                $cleanPoint = trim($this->normalizeArticleText(strip_tags((string) $point)));
+                if ($cleanPoint !== '') {
+                    $bullets[] = $cleanPoint;
                 }
             }
         }
 
-        // Supplement from FAQ answers if fewer than 2 bullets were found
-        if (count($bullets) < 2 && !empty($article->faqs) && is_array($article->faqs)) {
-            foreach ($article->faqs as $faq) {
-                if (count($bullets) >= 4) {
-                    break;
+        // 2. Fallback otomatis: hanya kalimat fakta utuh (tidak pernah terpotong "..." dan tidak berakhiran ":")
+        if (count($bullets) < 2) {
+            if (!empty($article->excerpt)) {
+                $cleanExcerpt = trim($this->normalizeArticleText(strip_tags($article->excerpt)));
+                if ($cleanExcerpt !== '' && !str_ends_with($cleanExcerpt, ':') && mb_strlen($cleanExcerpt) <= 220) {
+                    $bullets[] = $cleanExcerpt;
+                } elseif (preg_match('/^(.{40,210}?[.!?])(?:\s|$)/u', $cleanExcerpt, $exSent)) {
+                    $bullets[] = trim($exSent[1]);
                 }
-                $ans = trim((string) ($faq['answer'] ?? ''));
-                if ($ans !== '') {
-                    $bullets[] = Str::limit($ans, 175);
+            }
+
+            if (preg_match_all('/<h2\b[^>]*>.*?<\/h2>\s*<p\b[^>]*>(.*?)<\/p>/is', $parsedHtml, $secMatches)) {
+                foreach ($secMatches[1] as $rawParagraph) {
+                    if (count($bullets) >= 4) {
+                        break;
+                    }
+                    $plain = trim(preg_replace('/\s+/', ' ', strip_tags($rawParagraph)));
+                    if (mb_strlen($plain) < 40 || str_ends_with($plain, ':')) {
+                        continue;
+                    }
+                    if (preg_match('/^(.{40,220}?[.!?])(?:\s|$)/u', $plain, $sentMatch)) {
+                        $cand = trim($sentMatch[1]);
+                        if (!str_ends_with($cand, ':')) {
+                            $bullets[] = $cand;
+                        }
+                    }
+                }
+            }
+
+            if (count($bullets) < 2 && !empty($article->faqs) && is_array($article->faqs)) {
+                foreach ($article->faqs as $faq) {
+                    if (count($bullets) >= 4) {
+                        break;
+                    }
+                    $ans = trim($this->normalizeArticleText(strip_tags((string) ($faq['answer'] ?? ''))));
+                    if ($ans !== '' && !str_ends_with($ans, ':')) {
+                        if (preg_match('/^(.{40,220}?[.!?])(?:\s|$)/u', $ans, $faqSent)) {
+                            $bullets[] = trim($faqSent[1]);
+                        } elseif (mb_strlen($ans) <= 220) {
+                            $bullets[] = $ans;
+                        }
+                    }
                 }
             }
         }

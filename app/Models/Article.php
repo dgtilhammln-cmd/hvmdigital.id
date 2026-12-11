@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
@@ -14,7 +17,8 @@ class Article extends Model
     protected $fillable = [
         'title', 'slug', 'excerpt', 'content', 'featured_image', 'featured_image_thumb',
         'category', 'article_category_id', 'tags', 'status', 'published_at', 'views',
-        'meta_title', 'meta_description', 'meta_keywords', 'og_image', 'faqs'
+        'meta_title', 'meta_description', 'meta_keywords', 'og_image', 'author_name',
+        'faqs', 'key_takeaways', 'entity_about',
     ];
 
     public function articleCategory(): \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -23,10 +27,44 @@ class Article extends Model
     }
 
     protected $casts = [
-        'tags'         => 'array',
-        'faqs'         => 'array',
-        'published_at' => 'datetime',
+        'tags'          => 'array',
+        'faqs'          => 'array',
+        'key_takeaways' => 'array',
+        'entity_about'  => 'array',
+        'published_at'  => 'datetime',
     ];
+
+    /**
+     * Pastikan kolom key_takeaways & entity_about tersedia otomatis setelah deploy.
+     */
+    public static function ensureAeoGeoSchema(): void
+    {
+        $cacheKey = 'hvm_article_aeo_geo_schema_v1';
+        if (Cache::has($cacheKey)) {
+            return;
+        }
+
+        try {
+            if (!Schema::hasTable('articles')) {
+                return;
+            }
+
+            if (!Schema::hasColumn('articles', 'key_takeaways') || !Schema::hasColumn('articles', 'entity_about')) {
+                Schema::table('articles', function (Blueprint $table) {
+                    if (!Schema::hasColumn('articles', 'key_takeaways')) {
+                        $table->json('key_takeaways')->nullable();
+                    }
+                    if (!Schema::hasColumn('articles', 'entity_about')) {
+                        $table->json('entity_about')->nullable();
+                    }
+                });
+            }
+
+            Cache::put($cacheKey, true, now()->addHours(12));
+        } catch (\Throwable $e) {
+            // Abaikan error sementara saat koneksi database belum siap
+        }
+    }
 
     public function getSlugOptions(): SlugOptions
     {
@@ -57,7 +95,7 @@ class Article extends Model
 
     public function getMetaTitleAttribute($value): string
     {
-        return $value ?: $this->title . ' | HVM Digital';
+        return $value ?: $this->title;
     }
 
     public function getMetaDescriptionAttribute($value): string

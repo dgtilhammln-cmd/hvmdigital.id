@@ -32,12 +32,44 @@ if (!function_exists('hvm')) {
 
 if (!function_exists('wa_link')) {
     /**
-     * Generate WhatsApp chat URL with optional message.
+     * Generate clean crawlable WhatsApp wa.me URL with optional message (no javascript: URI).
      */
-    function wa_link(?string $message = null): string
+    function wa_link(?string $message = null, ?string $phone = null): string
     {
-        $message = addslashes($message ?? '');
-        return "javascript:triggerLeadPopup('{$message}')";
+        $rawPhone = $phone ?: (string) setting('whatsapp_number', '6285179982373');
+        $cleanPhone = preg_replace('/\D+/', '', $rawPhone);
+        if (str_starts_with($cleanPhone, '0')) {
+            $cleanPhone = '62' . substr($cleanPhone, 1);
+        } elseif ($cleanPhone === '') {
+            $cleanPhone = '6285179982373';
+        }
+
+        $baseUrl = 'https://wa.me/' . $cleanPhone;
+        return $message ? ($baseUrl . '?text=' . rawurlencode($message)) : $baseUrl;
+    }
+}
+
+if (!function_exists('image_srcset')) {
+    /**
+     * Build responsive srcset string (640w, 960w, 1200w) for stored local images.
+     */
+    function image_srcset(?string $path, array $widths = [640, 960, 1200]): string
+    {
+        if (empty($path) || str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, 'images/')) {
+            return '';
+        }
+
+        $variants = app(\App\Services\ImageService::class)->ensureResponsiveVariants($path, $widths);
+        if (empty($variants)) {
+            return '';
+        }
+
+        $parts = [];
+        foreach ($variants as $w => $url) {
+            $parts[] = "{$url} {$w}w";
+        }
+
+        return implode(', ', $parts);
     }
 }
 

@@ -161,7 +161,7 @@
                                 }
                                 this.submitting = true;
                                 try {
-                                    const token = document.querySelector('meta[name=csrf-token]')?.content || '';
+                                    const token = window.getHvmCsrfToken ? await window.getHvmCsrfToken() : (document.querySelector('meta[name=csrf-token]')?.content || '');
                                     const res = await fetch('{{ route('track.lead') }}', {
                                         method: 'POST',
                                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },

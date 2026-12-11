@@ -147,16 +147,23 @@
                     <div class="hidden md:flex md:w-1/2 relative items-center justify-end mt-4 md:mt-0">
                         @php
                             $imgSrc = $slide->image ? get_image_url($slide->image) : 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80';
+                            $imgSrcset = $slide->image ? image_srcset($slide->image, [400, 640, 960]) : '';
                             $heroRating = number_format((float) ($googleReviewsSummary['rating'] ?? config('hvm.rating_value', 5.0)), 1);
                             $heroReviewCount = (int) ($googleReviewsSummary['review_count'] ?? config('hvm.review_count', 39));
                             $heroMapsUrl = $googleReviewsSummary['maps_url'] ?? setting('google_maps_url', 'https://maps.app.goo.gl/Go9K4eZvAqbxz3iS6');
                         @endphp
+                        @if($index === 0 && !empty($slide->image))
+                            @push('head')
+                            <link rel="preload" as="image" href="{{ $imgSrc }}" @if($imgSrcset) imagesrcset="{{ $imgSrcset }}" imagesizes="(max-width: 768px) 100vw, 480px" @endif fetchpriority="high">
+                            @endpush
+                        @endif
                         {{-- No shadow mask here as requested ("biar ga kepotong shadow") --}}
-                        <img src="{{ $imgSrc }}" 
+                        <img src="{{ $imgSrc }}"
+                             @if($imgSrcset) srcset="{{ $imgSrcset }}" sizes="(max-width: 1024px) 45vw, 480px" @endif
                              alt="Tim HVM Digital - Agensi Digital Marketing Surabaya siap membantu bisnis Anda meroket" width="600" height="500" 
                              class="max-w-full max-h-[290px] sm:max-h-[340px] md:max-h-[370px] lg:max-h-[400px] xl:max-h-[440px] object-contain object-center pointer-events-none"
-                             loading="eager" 
-                             fetchpriority="high" 
+                             loading="{{ $index === 0 ? 'eager' : 'lazy' }}" 
+                             fetchpriority="{{ $index === 0 ? 'high' : 'low' }}" 
                              decoding="async">
 
                         {{-- Google Reviews Floating Badge --}}

@@ -116,6 +116,17 @@ class SitemapController extends Controller
             ];
         }
 
+        // Dedicated Portfolio Pages
+        $portfolios = \App\Models\Portfolio::active()->get();
+        foreach ($portfolios as $pf) {
+            $urls[] = [
+                'loc'        => $this->prodUrl('/portofolio/' . $pf->slug),
+                'lastmod'    => ($pf->updated_at ?? now())->toAtomString(),
+                'priority'   => '0.75',
+                'changefreq' => 'monthly',
+            ];
+        }
+
         // Articles & Clean Category Archives + Author Page
         $urls[] = [
             'loc'        => $this->prodUrl('/penulis/tim-hvm-digital'),

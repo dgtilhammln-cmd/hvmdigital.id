@@ -1,5 +1,5 @@
 @php
-    $gReviews = $googleReviewsSummary['reviews'] ?? $testimonials ?? collect();
+    $gReviews = $googleReviewsSummary['reviews'] ?? $testimonials ?? \App\Models\Testimonial::active()->get();
     $gRating  = number_format((float) ($googleReviewsSummary['rating'] ?? config('hvm.rating_value', 5.0)), 1);
     $gCount   = (int) ($googleReviewsSummary['review_count'] ?? config('hvm.review_count', 39));
     $gMapsUrl = $googleReviewsSummary['maps_url'] ?? setting('google_maps_url', 'https://maps.app.goo.gl/Go9K4eZvAqbxz3iS6');
@@ -11,10 +11,13 @@
         <div class="flex flex-col lg:flex-row items-center justify-between mb-12 gap-6">
             <div class="text-center lg:text-left">
                 @if(!empty($showSubtitle))
-                <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-3">Apa Kata Mereka</span>
+                <span class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-3">
+                    <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03]/20 dark:text-[#9acb03] text-[10px] font-bold">50+ Perusahaan</span>
+                    <span>Dipercaya Korporat &amp; UMKM</span>
+                </span>
                 @endif
-                <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white">{{ $heading ?? 'Testimoni Klien Kami' }}</h2>
-                <p class="text-black/75 dark:text-gray-400 text-sm font-light mt-2">Dipercaya oleh puluhan klien bisnis dengan rating sempurna di Google Maps</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white">{{ $heading ?? 'Testimoni 50+ Perusahaan & Klien Kami' }}</h2>
+                <p class="text-black/75 dark:text-gray-400 text-sm font-light mt-2">Telah dipercaya oleh 50+ perusahaan, brand, dan pelaku usaha di Indonesia dengan rating {{ $gRating }} di Google Maps</p>
             </div>
 
             <div class="flex flex-col sm:flex-row items-center gap-4">

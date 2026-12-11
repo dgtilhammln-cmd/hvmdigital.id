@@ -29,10 +29,12 @@
                         <input type="text" name="client" value="{{ old('client') }}" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none">
                     </div>
                     <div>
-                        <label class="block text-white/70 text-xs font-medium mb-2">Kategori <span class="text-white/30">(contoh: Web Design, Branding)</span></label>
+                        <label class="block text-white/70 text-xs font-medium mb-2">Kategori Label <span class="text-white/30">(opsional, otomatis terisi jika kosong)</span></label>
                         <input type="text" name="category" value="{{ old('category') }}" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none">
                     </div>
                 </div>
+
+                @include('admin.portfolios._service_picker')
 
                 <div>
                     <label class="block text-white/70 text-xs font-medium mb-2">Deskripsi Proyek</label>
@@ -41,14 +43,27 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-white/70 text-xs font-medium mb-2">URL / Link Proyek</label>
-                        <input type="url" name="url" value="{{ old('url') }}" placeholder="https://" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] transition-all outline-none">
+                        <label class="block text-white/70 text-xs font-medium mb-2">URL / Link Proyek <span class="text-white/30">(mis: https://alfamultiteknindo.co.id)</span></label>
+                        <input type="url" id="portfolio-url-input" name="url" value="{{ old('url') }}" placeholder="https://contohdomain.co.id" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] transition-all outline-none">
                     </div>
                     <div>
                         <label class="block text-white/70 text-xs font-medium mb-2">Kota</label>
                         <input type="text" name="city" value="{{ old('city') }}" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] transition-all outline-none">
                     </div>
                 </div>
+
+                <div class="bg-[#0a1f12] border border-white/10 rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <label class="block text-white/75 text-xs font-medium">Slug Dedicated Page <span class="text-white/35">(mis: portofolio/alfamultiteknindo-co-id)</span></label>
+                        <button type="button" onclick="generateDomainSlug()" class="text-[11px] font-semibold text-[#9acb03] hover:underline cursor-pointer">Generate dari Domain URL</button>
+                    </div>
+                    <div class="flex items-center bg-[#0d1f15] border border-white/10 rounded-xl overflow-hidden focus-within:border-[#9acb03]">
+                        <span class="px-3 py-2.5 text-xs text-white/40 bg-white/5 border-r border-white/10 shrink-0">/portofolio/</span>
+                        <input type="text" id="portfolio-slug-input" name="slug" value="{{ old('slug') }}" placeholder="kosongkan agar otomatis dari domain URL" class="w-full bg-transparent px-3 py-2.5 text-white text-sm outline-none">
+                    </div>
+                </div>
+
+                @include('admin.portfolios._tech_specs_editor')
             </div>
 
             <div class="space-y-6">
@@ -98,4 +113,16 @@
         </div>
     </form>
 </div>
+<script>
+function generateDomainSlug() {
+    const urlVal = (document.getElementById('portfolio-url-input')?.value || '').trim();
+    const slugEl = document.getElementById('portfolio-slug-input');
+    if (!slugEl || !urlVal) return;
+    try {
+        const u = new URL(urlVal.startsWith('http') ? urlVal : 'https://' + urlVal);
+        const host = u.hostname.replace(/^www\./i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (host) slugEl.value = host;
+    } catch (e) {}
+}
+</script>
 @endsection
