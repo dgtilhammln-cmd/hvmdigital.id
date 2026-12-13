@@ -42,10 +42,11 @@
                 </div>
             </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <p class="text-[11px] text-black/55 dark:text-white/45 mb-3 md:hidden">Geser layanan ke samping &rarr;</p>
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-4 px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:overflow-visible">
             @foreach($services as $service)
             <a href="{{ route('services.show', $service->slug) }}"
-               class="group bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0d1f15] rounded-2xl p-8 border border-white/25 dark:border-[#9acb03]/15 hover:border-white/50 dark:hover:border-[#9acb03]/40 shadow-[0_14px_35px_rgba(0,155,75,0.22)] dark:shadow-none hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+               class="group w-[82vw] max-w-[325px] shrink-0 snap-start md:w-auto md:max-w-none bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0d1f15] rounded-2xl p-7 sm:p-8 border border-white/25 dark:border-[#9acb03]/15 hover:border-white/50 dark:hover:border-[#9acb03]/40 shadow-[0_14px_35px_rgba(0,155,75,0.22)] dark:shadow-none hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
                 <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-all duration-300 shadow-md bg-gradient-to-br from-white to-gray-200 dark:from-[#075749] dark:to-[#9acb03] border border-white/80 dark:border-transparent text-black dark:text-white">
                     @switch($service->icon)
                         @case('globe')

@@ -26,9 +26,10 @@
             ['Website Yayasan, Komunitas & Donasi', 'Portal transparansi program sosial, donasi online, pendaftaran member, dan galeri kegiatan.', 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
         ];
         @endphp
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <p class="text-[11px] text-white/85 dark:text-[#9acb03] text-center mb-3 md:hidden">Geser ke samping untuk melihat jenis website lainnya &rarr;</p>
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-4 px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible">
             @foreach($services2 as $svc)
-            <div class="bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15] rounded-2xl p-7 border border-white/60 dark:border-[#9acb03]/10 hover:border-white dark:hover:border-[#9acb03]/40 shadow-lg hover:shadow-2xl hover:-translate-y-0.5 transition-all group">
+            <div class="w-[80vw] max-w-[315px] shrink-0 snap-start md:w-auto md:max-w-none bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15] rounded-2xl p-6 sm:p-7 border border-white/60 dark:border-[#9acb03]/10 hover:border-white dark:hover:border-[#9acb03]/40 shadow-lg hover:shadow-2xl hover:-translate-y-0.5 transition-all group">
                 <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#9acb03]/15">
                     <svg class="w-6 h-6 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $svc[2] }}"/></svg>
                 </div>

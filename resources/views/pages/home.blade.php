@@ -42,8 +42,8 @@
             </a>
         </div>
 
-        {{-- 4 Feeds Grid (Aspect Ratio 4:5 / 3375x4219) --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        {{-- 4 Feeds Grid (Desktop Grid, Mobile Swipe Carousel) --}}
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-4 px-4 scroll-smooth no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 md:gap-8 sm:overflow-visible" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
             @for($i = 1; $i <= 4; $i++)
             @php
                 $img  = setting("feed_{$i}_image");
@@ -52,7 +52,7 @@
                 // Fallback image if not yet uploaded in admin
                 $fallback = asset("images/portfolio/portoweb{$i}.webp");
             @endphp
-            <article class="group relative rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#0d1f15] shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-200 dark:border-[#9acb03]/10" itemprop="item" itemscope itemtype="https://schema.org/CreativeWork" style="aspect-ratio: 4/5;">
+            <article class="group relative w-[72vw] max-w-[285px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#0d1f15] shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-200 dark:border-[#9acb03]/10" itemprop="item" itemscope itemtype="https://schema.org/CreativeWork" style="aspect-ratio: 4/5;">
                 <meta itemprop="position" content="{{ $i }}">
                 <meta itemprop="name" content="{{ $alt }}">
                 <meta itemprop="url" content="{{ $link }}">
@@ -174,24 +174,25 @@
 @if($articles->count())
 <section class="py-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]">
     <div class="container mx-auto px-4 lg:px-8">
-        <div class="flex items-end justify-between mb-12">
+        <div class="flex items-end justify-between mb-10 md:mb-12 gap-4">
             <div>
                 <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-3">Tips &amp; Insight</span>
                 <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white">Artikel Terbaru</h2>
+                <p class="text-[11px] text-black/55 dark:text-white/45 mt-1 md:hidden">Geser ke samping untuk melihat artikel lainnya &rarr;</p>
             </div>
-            <a href="{{ route('articles') }}" class="hidden md:flex items-center gap-1 text-black dark:text-[#9acb03] font-medium border-b-2 border-black dark:border-[#9acb03] pb-1 hover:opacity-80 transition-opacity">
+            <a href="{{ route('articles') }}" class="flex items-center gap-1 text-xs sm:text-sm text-black dark:text-[#9acb03] font-medium border-b-2 border-black dark:border-[#9acb03] pb-1 hover:opacity-80 transition-opacity shrink-0">
                 Semua Artikel
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-4 px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible">
             @foreach($articles as $article)
-            <article class="bg-white dark:bg-[#0d1f15] rounded-3xl overflow-hidden border border-gray-200 dark:border-white/5 flex flex-col group hover:-translate-y-2 transition-all duration-500 shadow-lg hover:shadow-2xl">
+            <article class="w-[82vw] max-w-[335px] shrink-0 snap-start md:w-auto md:max-w-none bg-white dark:bg-[#0d1f15] rounded-3xl overflow-hidden border border-gray-200 dark:border-white/5 flex flex-col group hover:-translate-y-2 transition-all duration-500 shadow-lg hover:shadow-2xl">
                 <div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-[#111d16]">
                     {{-- Skeleton Background --}}
                     <div class="absolute inset-0 bg-gray-200 dark:bg-[#1a2e1e] animate-pulse z-0"></div>
                     @if($article->featured_image)
-                        <img src="{{ get_image_url($article->featured_image_thumb ?? $article->featured_image) }}" alt="{{ $article->title }}" width="480" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 relative z-10">
+                        <img src="{{ get_image_url($article->featured_image_thumb ?? $article->featured_image) }}" alt="{{ $article->featured_image_alt ?: $article->title }}" width="480" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 relative z-10">
                     @else
                         <div class="w-full h-full flex items-center justify-center relative z-10 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                             <svg class="w-12 h-12 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>

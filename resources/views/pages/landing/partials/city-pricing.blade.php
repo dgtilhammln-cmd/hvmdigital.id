@@ -7,7 +7,7 @@
         <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">Paket Harga Website {{ $kota }}</h2>
         <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">Harga sudah termasuk domain, hosting, SSL, dan support. Tidak ada biaya tersembunyi.</p>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 pt-8 pb-4 items-stretch">
+    <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 lg:gap-8 pt-6 md:pt-8 pb-4 items-stretch md:overflow-visible">
 
     @php
         $packages = \App\Models\PricingPackage::orderBy('order')->get();
@@ -19,7 +19,7 @@
             $isPro = $pkg->theme_style === 'professional';
             
             // Base classes
-            $containerClass = "flex-1 min-w-[220px] flex flex-col rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 relative ";
+            $containerClass = "w-[82vw] max-w-[325px] shrink-0 snap-start md:w-auto md:max-w-none md:flex-1 md:min-w-[220px] flex flex-col rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 relative ";
             
             if ($isCustom) {
                 $containerClass .= "border border-transparent dark:border-[#9acb03]/10 bg-gradient-to-b from-[#009b4b] to-[#7de71e] dark:from-[#053d33] dark:to-[#075749]";

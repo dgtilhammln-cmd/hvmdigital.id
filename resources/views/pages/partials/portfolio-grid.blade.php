@@ -41,8 +41,8 @@
             </p>
         </div>
 
-        {{-- 4-Column Responsive Grid --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        {{-- Mobile Swipe Carousel, Desktop 4-Column Grid --}}
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-4 px-4 scroll-smooth no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible"
              itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
             @foreach($portfolios as $i => $p)
                 @php
@@ -56,7 +56,7 @@
                         ? (str_starts_with($p->url, 'http') ? $p->url : 'https://' . $p->url)
                         : $detailHref;
                 @endphp
-                <article class="group bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200/90 dark:border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.07)] hover:shadow-[0_20px_45px_rgba(0,155,75,0.18)] dark:shadow-none hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                <article class="group w-[78vw] max-w-[310px] shrink-0 snap-start sm:w-auto sm:max-w-none bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200/90 dark:border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.07)] hover:shadow-[0_20px_45px_rgba(0,155,75,0.18)] dark:shadow-none hover:-translate-y-1 transition-all duration-300 flex flex-col"
                          itemprop="item" itemscope itemtype="https://schema.org/CreativeWork">
                     <meta itemprop="position" content="{{ $i + 1 }}">
                     <meta itemprop="name" content="{{ $p->title }}">
