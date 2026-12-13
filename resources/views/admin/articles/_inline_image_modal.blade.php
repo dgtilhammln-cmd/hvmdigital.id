@@ -33,10 +33,14 @@
         <div class="p-6 space-y-4">
             <div>
                 <label for="inline-img-file" class="block text-white/80 text-xs font-medium mb-1.5">
-                    Pilih File Gambar (JPG/PNG/WebP, maks 5MB)
+                    Seret &amp; Lepas atau Pilih File Gambar (JPG/PNG/WebP, maks 5MB)
                 </label>
-                <input type="file" id="inline-img-file" accept="image/*"
-                       class="block w-full text-xs text-white/70 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#9acb03] file:text-[#053d33] hover:file:bg-[#8ab702] bg-white/5 border border-white/10 rounded-xl p-1.5 cursor-pointer">
+                <div id="inline-img-dropzone"
+                     onclick="document.getElementById('inline-img-file').click()"
+                     class="border-2 border-dashed border-white/15 bg-white/5 rounded-xl p-4 text-center hover:border-[#9acb03]/60 transition-all cursor-pointer">
+                    <input type="file" id="inline-img-file" accept="image/*" class="hidden">
+                    <p id="inline-img-drop-label" class="text-xs text-white/70">Seret foto ke sini, paste (Ctrl+V), atau klik untuk memilih file</p>
+                </div>
             </div>
 
             <div class="relative flex items-center justify-center">
@@ -305,6 +309,8 @@
         const modal = document.getElementById('inline-image-modal');
         const err   = document.getElementById('inline-img-error');
         document.getElementById('inline-img-file').value = '';
+        const dropLbl = document.getElementById('inline-img-drop-label');
+        if (dropLbl) dropLbl.textContent = 'Seret foto ke sini, paste (Ctrl+V), atau klik untuk memilih file';
         document.getElementById('inline-img-url').value  = opts.url || '';
         document.getElementById('inline-img-alt').value  = opts.alt || '';
         document.getElementById('inline-img-link').value = opts.link || '';
@@ -456,5 +462,46 @@
     document.addEventListener('mouseup', function () {
         isDragging = false;
     });
+
+    // Drag & Drop + Paste di Modal Upload Gambar Body Artikel
+    const inlineDrop = document.getElementById('inline-img-dropzone');
+    const inlineFileInput = document.getElementById('inline-img-file');
+    const inlineDropLabel = document.getElementById('inline-img-drop-label');
+    if (inlineDrop && inlineFileInput) {
+        const assignInlineFile = (f) => {
+            if (!f || !f.type.startsWith('image/')) return;
+            try {
+                const dt = new DataTransfer();
+                dt.items.add(f);
+                inlineFileInput.files = dt.files;
+            } catch (err) {}
+            if (inlineDropLabel) {
+                inlineDropLabel.textContent = 'File dipilih: ' + f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)';
+            }
+        };
+        ['dragenter', 'dragover'].forEach(evt => inlineDrop.addEventListener(evt, e => {
+            e.preventDefault(); e.stopPropagation();
+            inlineDrop.classList.add('border-[#9acb03]', 'bg-[#9acb03]/10');
+        }));
+        ['dragleave', 'dragend'].forEach(evt => inlineDrop.addEventListener(evt, e => {
+            e.preventDefault(); e.stopPropagation();
+            inlineDrop.classList.remove('border-[#9acb03]', 'bg-[#9acb03]/10');
+        }));
+        inlineDrop.addEventListener('drop', e => {
+            e.preventDefault(); e.stopPropagation();
+            inlineDrop.classList.remove('border-[#9acb03]', 'bg-[#9acb03]/10');
+            if (e.dataTransfer?.files?.length) assignInlineFile(e.dataTransfer.files[0]);
+        });
+        inlineFileInput.addEventListener('change', () => {
+            if (inlineFileInput.files?.[0]) assignInlineFile(inlineFileInput.files[0]);
+        });
+        document.getElementById('inline-image-modal')?.addEventListener('paste', e => {
+            const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+            if (item) {
+                const blob = item.getAsFile();
+                if (blob) assignInlineFile(blob);
+            }
+        });
+    }
 })();
 </script>

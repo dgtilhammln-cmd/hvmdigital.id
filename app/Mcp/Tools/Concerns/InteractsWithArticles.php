@@ -308,4 +308,64 @@ trait InteractsWithArticles
             'user_role' => $actor?->role ?? 'admin_token',
         ], $context));
     }
+
+    /**
+     * Siapkan payload atribut kategori yang bersih & konsisten untuk Create/UpdateCategoryTool.
+     *
+     * @return array<string, mixed>
+     */
+    protected function prepareCategoryAttributes(array $validated): array
+    {
+        $attrs = [];
+
+        foreach (['name', 'description', 'meta_title', 'meta_description'] as $textField) {
+            if (array_key_exists($textField, $validated)) {
+                $cleaned = $this->cleanEditorialText($validated[$textField] !== null ? (string) $validated[$textField] : null);
+                $attrs[$textField] = $cleaned !== null ? trim($cleaned) : null;
+            }
+        }
+
+        if (array_key_exists('slug', $validated) && !empty($validated['slug'])) {
+            $attrs['slug'] = Str::slug((string) $validated['slug']);
+        }
+        if (array_key_exists('parent_id', $validated)) {
+            $attrs['parent_id'] = $validated['parent_id'] ?: null;
+        }
+        if (array_key_exists('color', $validated)) {
+            $attrs['color'] = $validated['color'] ? trim((string) $validated['color']) : null;
+        }
+        if (array_key_exists('sort_order', $validated) && $validated['sort_order'] !== null) {
+            $attrs['sort_order'] = (int) $validated['sort_order'];
+        }
+        if (array_key_exists('is_active', $validated) && $validated['is_active'] !== null) {
+            $attrs['is_active'] = (bool) $validated['is_active'];
+        }
+
+        return $attrs;
+    }
+
+    /**
+     * Format ringkasan kategori konsisten untuk response MCP.
+     *
+     * @return array<string, mixed>
+     */
+    protected function formatCategoryPayload(ArticleCategory $category): array
+    {
+        $category->loadMissing('parent');
+
+        return [
+            'id'               => $category->id,
+            'name'             => $category->name,
+            'slug'             => $category->slug,
+            'parent_id'        => $category->parent_id,
+            'parent_name'      => $category->parent?->name,
+            'description'      => $category->description,
+            'meta_title'       => $category->getRawOriginal('meta_title'),
+            'meta_description' => $category->meta_description,
+            'color'            => $category->color,
+            'sort_order'       => (int) ($category->sort_order ?? 0),
+            'is_active'        => (bool) $category->is_active,
+            'url'              => $this->cleanPublicUrl(route('articles.category', $category->slug)),
+        ];
+    }
 }
