@@ -146,8 +146,8 @@
 
                     {{-- Tanggal --}}
                     <td style="white-space:nowrap;">
-                        <span style="font-size:12px;color:#374151;font-weight:500;">{{ $lead->created_at->format('d M Y') }}</span><br>
-                        <span style="font-size:11px;color:#9ca3af;">{{ $lead->created_at->format('H:i') }}</span>
+                        <span style="font-size:12px;color:#374151;font-weight:500;">{{ $lead->created_at->timezone('Asia/Jakarta')->format('d M Y') }}</span><br>
+                        <span style="font-size:11px;color:#9ca3af;">{{ $lead->created_at->timezone('Asia/Jakarta')->format('H:i') }} WIB</span>
                     </td>
 
                     {{-- Nama + Notes preview --}}
@@ -460,12 +460,12 @@
                 'status_label'      => $statuses[$l->status] ?? $l->status,
                 'status_color'      => $l->status_color ?? '#6b7280',
                 'agent'             => $l->assignedAgent?->name ?? 'Unassigned',
-                'created_at'        => $l->created_at?->format('d M Y, H:i'),
-                'followup_at'       => $l->followup_at?->format('d M Y') ?? 'Belum dijadwalkan',
+                'created_at'        => $l->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB',
+                'followup_at'       => $l->followup_at?->timezone('Asia/Jakarta')->format('d M Y') ?? 'Belum dijadwalkan',
                 'source_url'        => $l->source_url ?: '',
                 'platform_display'  => "{$plat} ({$chLabel})",
                 'consent_display'   => ($consentLabelMap[$l->cookie_consent ?? 'unset'] ?? 'Belum Memilih') . ' | ' . ucfirst($l->device_type ?: 'unknown'),
-                'first_visit_at'    => $l->first_visit_at?->timezone(config('app.timezone', 'Asia/Jakarta'))->format('d M Y, H:i') ?? ($l->created_at?->format('d M Y, H:i') ?? '-'),
+                'first_visit_at'    => $l->first_visit_at ? $l->first_visit_at->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB' : ($l->created_at ? $l->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB' : '-'),
                 'utm_display'       => $utmParts ? implode(', ', $utmParts) : ($l->referrer_url ? ('Referrer: ' . $l->referrer_url) : 'Tidak ada tag UTM'),
                 'first_landing_url' => $l->first_landing_url ?: ($l->source_url ?: ''),
                 'tags'              => $l->tags->map(fn ($t) => ['name' => $t->name, 'color' => $t->color])->values()->all(),

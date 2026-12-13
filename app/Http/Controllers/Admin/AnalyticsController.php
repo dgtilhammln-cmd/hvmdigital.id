@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Lead;
 use App\Models\Visitor;
 use App\Models\WaClick;
 use App\Services\TrackingService;
@@ -16,6 +17,7 @@ class AnalyticsController extends Controller
     public function index(Request $request)
     {
         Visitor::ensureSourceTrackingSchema();
+        Lead::ensureAttributionSchema();
 
         $period = $request->get('period', '7_days');
 
@@ -82,7 +84,7 @@ class AnalyticsController extends Controller
                 : ($v->referer ? 'Referer (' . (parse_url($v->referer, PHP_URL_HOST) ?: $v->referer) . ')' : 'AI Pattern');
 
             return [
-                'timestamp'   => $v->created_at?->timezone(config('app.timezone', 'Asia/Jakarta'))->format('d M Y, H:i:s'),
+                'timestamp'   => $v->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i:s') . ' WIB',
                 'relative'    => $v->created_at?->diffForHumans(),
                 'platform'    => $v->resolved_platform,
                 'method'      => $method,
@@ -91,6 +93,47 @@ class AnalyticsController extends Controller
                 'device_type' => $v->device_type ?: '-',
                 'browser'     => $v->browser ?: '-',
                 'ip_address'  => $v->ip_address,
+            ];
+        })->values();
+
+        // Data Cookie Consent & Atribusi First-Touch User (dari Leads masuk pada periode terpilih)
+        $periodLeads = Lead::where('created_at', '>=', $startDate)
+            ->orderByDesc('created_at')
+            ->get();
+
+        $totalPeriodLeads = $periodLeads->count();
+        $consentMeta = [
+            'all'       => ['label' => 'Terima Semua (Analitik & Marketing)', 'color' => '#9acb03'],
+            'custom'    => ['label' => 'Preferensi Kustom', 'color' => '#38bdf8'],
+            'essential' => ['label' => 'Esensial Saja', 'color' => '#f59e0b'],
+            'unset'     => ['label' => 'Belum Memilih / Fallback', 'color' => '#94a3b8'],
+        ];
+        $cookieConsentStats = collect($consentMeta)->map(function ($meta, $key) use ($periodLeads, $totalPeriodLeads) {
+            $count = $periodLeads->filter(fn (Lead $l) => ($l->cookie_consent ?: 'unset') === $key)->count();
+            return [
+                'key'     => $key,
+                'label'   => $meta['label'],
+                'color'   => $meta['color'],
+                'count'   => $count,
+                'percent' => $totalPeriodLeads > 0 ? round(($count / $totalPeriodLeads) * 100, 1) : 0,
+            ];
+        })->values();
+
+        $recentAttributedLeads = $periodLeads->take(10)->map(function (Lead $l) use ($consentMeta) {
+            $consentKey = $l->cookie_consent ?: 'unset';
+            return [
+                'id'            => $l->id,
+                'name'          => $l->name,
+                'company'       => $l->company ?: '-',
+                'consent_key'   => $consentKey,
+                'consent_label' => $consentMeta[$consentKey]['label'] ?? 'Belum Memilih',
+                'consent_color' => $consentMeta[$consentKey]['color'] ?? '#94a3b8',
+                'platform'      => $l->source_platform ?: 'Direct',
+                'channel'       => $l->traffic_channel ?: 'direct',
+                'utm_source'    => $l->utm_source,
+                'landing_url'   => $l->first_landing_url ?: ($l->source_url ?: '-'),
+                'device_type'   => $l->device_type ?: '-',
+                'created_wib'   => $l->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB',
             ];
         })->values();
 
@@ -169,6 +212,7 @@ class AnalyticsController extends Controller
         return view('admin.analytics.index', compact(
             'period', 'totalVisitors', 'uniqueVisitors', 'totalWaClicks', 'conversionRate',
             'aiTotalVisits', 'aiUniqueVisitors', 'aiSharePercent', 'aiPlatformStats', 'aiRecentLogs', 'channelBreakdown',
+            'totalPeriodLeads', 'cookieConsentStats', 'recentAttributedLeads',
             'popularPages', 'waSources', 'chartDates', 'visitorChartData', 'aiChartData', 'waChartData'
         ));
     }

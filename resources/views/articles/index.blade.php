@@ -216,7 +216,7 @@
                         <div class="aspect-video md:aspect-auto overflow-hidden relative">
                             @if($featured->featured_image)
                             <img src="{{ get_image_url($featured->featured_image) }}"
-                                 alt="{{ $featured->title }}"
+                                 alt="{{ $featured->featured_image_alt ?: $featured->title }}"
                                  width="640" height="360"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                                  loading="eager" fetchpriority="high" decoding="async">

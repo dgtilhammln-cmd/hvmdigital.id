@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Concerns;
 use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Services\ImageService;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 trait InteractsWithArticles
@@ -184,6 +185,10 @@ trait InteractsWithArticles
             'article_category_id' => $article->article_category_id,
             'category'            => $article->articleCategory?->name ?? $article->category,
             'author_name'         => $article->author_name,
+            'featured_image'      => $article->featured_image,
+            'featured_image_url'  => $article->featured_image ? $this->cleanPublicUrl(url('storage/' . ltrim($article->featured_image, '/'))) : null,
+            'featured_image_alt'  => $article->featured_image_alt,
+            'og_image_url'        => $article->og_image ? $this->cleanPublicUrl(url('storage/' . ltrim($article->og_image, '/'))) : null,
             'meta_title'          => $article->getRawOriginal('meta_title'),
             'meta_description'    => $article->getRawOriginal('meta_description'),
             'published_at'        => $article->published_at?->toIso8601String(),
@@ -191,5 +196,90 @@ trait InteractsWithArticles
             'preview_url'         => $this->cleanPublicUrl(route('articles.show', $article->slug)),
             'admin_edit_url'      => $this->cleanPublicUrl(route('admin.articles.edit', $article)),
         ];
+    }
+
+    /**
+     * Proses upload/assign thumbnail (featured_image + thumb) dan og_image dari request MCP.
+     *
+     * @return array<string, mixed>
+     */
+    protected function resolveMcpFeaturedAndOgImages(array $validated, string $slugHint): array
+    {
+        $result = [];
+        $imgService = app(ImageService::class);
+
+        $featuredB64  = $validated['featured_image_base64'] ?? null;
+        $featuredUrl  = $validated['featured_image_url'] ?? null;
+        $featuredPath = $validated['featured_image_path'] ?? null;
+
+        if (!empty($featuredB64) || !empty($featuredUrl)) {
+            $altHint = trim((string) ($validated['featured_image_alt'] ?? ''));
+            $customName = $altHint !== '' ? Str::slug($altHint) : $slugHint;
+            $saved = $imgService->uploadFromBase64OrUrl(
+                $featuredB64,
+                $featuredUrl,
+                'articles',
+                1920,
+                80,
+                $customName ?: $slugHint,
+                true
+            );
+            $result['featured_image']       = $saved['path'];
+            $result['featured_image_thumb'] = $saved['thumb_path'];
+        } elseif (!empty($featuredPath)) {
+            $cleanPath = $this->validateSafeArticleStoragePath($featuredPath);
+            $result['featured_image'] = $cleanPath;
+            $dir = dirname($cleanPath);
+            $thumbCandidate = ($dir === '.' ? '' : $dir . '/') . 'thumb_' . basename($cleanPath);
+            $result['featured_image_thumb'] = Storage::disk('public')->exists($thumbCandidate)
+                ? $thumbCandidate
+                : $cleanPath;
+        }
+
+        if (array_key_exists('featured_image_alt', $validated)) {
+            $alt = $this->cleanEditorialText($validated['featured_image_alt']);
+            $result['featured_image_alt'] = ($alt !== null && trim($alt) !== '') ? trim($alt) : null;
+        }
+
+        $ogB64  = $validated['og_image_base64'] ?? null;
+        $ogUrl  = $validated['og_image_url'] ?? null;
+        $ogPath = $validated['og_image_path'] ?? null;
+
+        if (!empty($ogB64) || !empty($ogUrl)) {
+            $savedOg = $imgService->uploadFromBase64OrUrl(
+                $ogB64,
+                $ogUrl,
+                'articles/og',
+                1200,
+                85,
+                $slugHint . '-og',
+                false
+            );
+            $result['og_image'] = $savedOg['path'];
+        } elseif (!empty($ogPath)) {
+            $result['og_image'] = $this->validateSafeArticleStoragePath($ogPath);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Pastikan path relatif storage artikel aman (tidak keluar folder articles/ dan file benar ada).
+     */
+    protected function validateSafeArticleStoragePath(string $path): string
+    {
+        $normalized = ltrim(str_replace('\\', '/', trim($path)), '/');
+        if (str_starts_with($normalized, 'storage/')) {
+            $normalized = substr($normalized, 8);
+        }
+
+        if (str_contains($normalized, '..') || !str_starts_with($normalized, 'articles/')) {
+            throw new \InvalidArgumentException('Path gambar harus berada di dalam direktori articles/.');
+        }
+        if (!Storage::disk('public')->exists($normalized)) {
+            throw new \InvalidArgumentException("File gambar '{$normalized}' tidak ditemukan di storage publik.");
+        }
+
+        return $normalized;
     }
 }

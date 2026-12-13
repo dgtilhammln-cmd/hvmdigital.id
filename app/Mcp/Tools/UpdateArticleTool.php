@@ -52,10 +52,17 @@ class UpdateArticleTool extends Tool
                 'meta_keywords'       => 'nullable|string|max:500',
                 'key_takeaways'       => 'nullable|array|max:5',
                 'key_takeaways.*'     => 'string|max:400',
-                'faqs'                => 'nullable|array|max:12',
-                'faqs.*.question'     => 'required_with:faqs|string|max:255',
-                'faqs.*.answer'       => 'required_with:faqs|string',
-                'entity_about'        => 'nullable|array',
+                'faqs'                  => 'nullable|array|max:12',
+                'faqs.*.question'       => 'required_with:faqs|string|max:255',
+                'faqs.*.answer'         => 'required_with:faqs|string',
+                'entity_about'          => 'nullable|array',
+                'featured_image_base64' => 'nullable|string',
+                'featured_image_url'    => 'nullable|url|max:1000',
+                'featured_image_path'   => 'nullable|string|max:255',
+                'featured_image_alt'    => 'nullable|string|max:255',
+                'og_image_base64'       => 'nullable|string',
+                'og_image_url'          => 'nullable|url|max:1000',
+                'og_image_path'         => 'nullable|string|max:255',
             ]);
         } catch (ValidationException $e) {
             return Response::error('Validasi gagal: ' . collect($e->errors())->flatten()->implode('; '));
@@ -103,7 +110,12 @@ class UpdateArticleTool extends Tool
             }
         }
 
-        $updates = array_merge($updates, $this->resolveCategoryFields($validated, $article));
+        try {
+            $updates = array_merge($updates, $this->resolveCategoryFields($validated, $article));
+            $updates = array_merge($updates, $this->resolveMcpFeaturedAndOgImages($validated, $slugHint));
+        } catch (\Throwable $e) {
+            return Response::error('Gagal memproses gambar thumbnail/OG: ' . $e->getMessage());
+        }
 
         if ($updates === []) {
             return Response::error('Tidak ada field perubahan yang dikirim.');
@@ -182,6 +194,25 @@ class UpdateArticleTool extends Tool
                 'same_as'         => $schema->array()->items($schema->string()),
                 'mentions'        => $schema->array()->items($schema->string()),
             ])->description('Entitas topik utama untuk GEO Schema.'),
+            'featured_image_base64' => $schema->string()
+                ->description('Data gambar base64/data-URI untuk mengganti thumbnail utama artikel.'),
+            'featured_image_url' => $schema->string()
+                ->max(1000)
+                ->description('URL gambar publik HTTP/HTTPS untuk mengganti thumbnail utama artikel.'),
+            'featured_image_path' => $schema->string()
+                ->max(255)
+                ->description('Path storage hasil upload_article_image (purpose=featured).'),
+            'featured_image_alt' => $schema->string()
+                ->max(255)
+                ->description('Alt Text SEO dan keterangan gambar thumbnail utama.'),
+            'og_image_base64' => $schema->string()
+                ->description('Gambar base64 khusus Open Graph social share.'),
+            'og_image_url' => $schema->string()
+                ->max(1000)
+                ->description('URL gambar khusus Open Graph social share.'),
+            'og_image_path' => $schema->string()
+                ->max(255)
+                ->description('Path storage hasil upload_article_image (purpose=og).'),
         ];
     }
 }

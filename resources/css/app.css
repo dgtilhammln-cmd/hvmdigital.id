@@ -170,7 +170,11 @@
 .prose-hvm ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
 .prose-hvm ul ul { list-style: circle; margin-top: 0.4rem; margin-bottom: 0.4rem; }
 .prose-hvm ol ol { list-style: lower-alpha; margin-top: 0.4rem; margin-bottom: 0.4rem; }
+.prose-hvm li[data-list="ordered"] { list-style-type: decimal; }
+.prose-hvm li[data-list="ordered"].ql-indent-1 { list-style-type: lower-alpha; margin-left: 1.5rem; }
+.prose-hvm li[data-list="ordered"].ql-indent-2 { list-style-type: lower-roman; margin-left: 3rem; }
 .prose-hvm li[data-list="bullet"] { list-style-type: disc; }
+.prose-hvm li[data-list="bullet"].ql-indent-1 { list-style-type: circle; margin-left: 1.5rem; }
 .prose-hvm li { color: #000000; font-weight: 300; line-height: 1.8; margin-bottom: 0.5rem; }
 .prose-hvm ol > li::marker,
 .prose-hvm ul > li::marker { color: #009b4b; font-weight: 600; }

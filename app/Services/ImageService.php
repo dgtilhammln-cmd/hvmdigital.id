@@ -231,4 +231,106 @@ class ImageService
             $html
         );
     }
+
+    /**
+     * Simpan gambar dari string Base64/Data-URI atau URL publik (HTTP/HTTPS) sebagai WebP SEO-friendly.
+     *
+     * @return array{path: string, thumb_path: ?string, url: string, thumb_url: ?string, size_kb: float}
+     */
+    public function uploadFromBase64OrUrl(
+        ?string $base64Input = null,
+        ?string $imageUrl = null,
+        string $directory = 'articles/inline',
+        int $maxWidth = 1920,
+        int $quality = 82,
+        ?string $customName = null,
+        bool $withThumb = false
+    ): array {
+        $binary = null;
+
+        if ($base64Input !== null && trim($base64Input) !== '') {
+            $raw = trim($base64Input);
+            if (preg_match('/^data:image\/[a-z0-9+.-]+;base64,(.+)$/is', $raw, $m)) {
+                $raw = $m[1];
+            }
+            $decoded = base64_decode((string) preg_replace('/\s+/', '', $raw), true);
+            if ($decoded === false || strlen($decoded) < 32) {
+                throw new \InvalidArgumentException('Data gambar base64 tidak valid atau rusak.');
+            }
+            if (strlen($decoded) > 6 * 1024 * 1024) {
+                throw new \InvalidArgumentException('Ukuran gambar base64 melebihi batas maksimum 6 MB.');
+            }
+            $binary = $decoded;
+        } elseif ($imageUrl !== null && trim($imageUrl) !== '') {
+            $url = trim($imageUrl);
+            if (!filter_var($url, FILTER_VALIDATE_URL)) {
+                throw new \InvalidArgumentException('Format URL gambar tidak valid.');
+            }
+            $parts = parse_url($url);
+            $scheme = strtolower($parts['scheme'] ?? '');
+            $host = strtolower($parts['host'] ?? '');
+            if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
+                throw new \InvalidArgumentException('URL gambar harus menggunakan protokol HTTP atau HTTPS.');
+            }
+
+            // Cegah akses SSRF ke jaringan lokal / privat
+            $resolvedIps = gethostbynamel($host) ?: [];
+            if (filter_var($host, FILTER_VALIDATE_IP)) {
+                $resolvedIps = [$host];
+            }
+            foreach ($resolvedIps as $ip) {
+                if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                    throw new \InvalidArgumentException('Host URL gambar tidak diizinkan.');
+                }
+            }
+
+            $response = \Illuminate\Support\Facades\Http::timeout(15)
+                ->withHeaders(['User-Agent' => 'HVM-Digital-ImageFetcher/1.0'])
+                ->get($url);
+
+            if (!$response->successful()) {
+                throw new \RuntimeException('Gagal mengunduh gambar dari URL (HTTP ' . $response->status() . ').');
+            }
+            $body = $response->body();
+            if (strlen($body) < 32 || strlen($body) > 6 * 1024 * 1024) {
+                throw new \InvalidArgumentException('Ukuran file gambar dari URL tidak valid atau melebihi 6 MB.');
+            }
+            $binary = $body;
+        } else {
+            throw new \InvalidArgumentException('Wajib menyediakan image_base64 atau image_url.');
+        }
+
+        // Decode & pastikan benar-benar file gambar yang valid
+        $image = $this->manager->decodeBinary($binary);
+        if ($image->width() > $maxWidth) {
+            $image->scaleDown(width: $maxWidth);
+        }
+
+        $safeBase = $customName ? \Illuminate\Support\Str::slug(pathinfo($customName, PATHINFO_FILENAME)) : 'article-image';
+        $safeBase = \Illuminate\Support\Str::limit($safeBase ?: 'article-image', 64, '');
+        $filename = $safeBase . '_' . substr(sha1($binary), 0, 6);
+        $dir = trim($directory, '/');
+        $webpPath = "{$dir}/{$filename}.webp";
+
+        $encoded = $image->encode(new \Intervention\Image\Encoders\WebpEncoder(quality: $quality));
+        Storage::disk('public')->put($webpPath, (string) $encoded);
+
+        $thumbPath = null;
+        $thumbUrl = null;
+        if ($withThumb) {
+            $thumbImg = $this->manager->decodeBinary($binary);
+            $encodedThumb = $thumbImg->scaleDown(width: 400)->encode(new \Intervention\Image\Encoders\WebpEncoder(quality: 75));
+            $thumbPath = "{$dir}/thumb_{$filename}.webp";
+            Storage::disk('public')->put($thumbPath, (string) $encodedThumb);
+            $thumbUrl = '/storage/' . ltrim($thumbPath, '/');
+        }
+
+        return [
+            'path'       => $webpPath,
+            'thumb_path' => $thumbPath,
+            'url'        => '/storage/' . ltrim($webpPath, '/'),
+            'thumb_url'  => $thumbUrl,
+            'size_kb'    => round(strlen((string) $encoded) / 1024, 2),
+        ];
+    }
 }

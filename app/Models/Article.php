@@ -15,7 +15,7 @@ class Article extends Model
     use HasSlug;
 
     protected $fillable = [
-        'title', 'slug', 'excerpt', 'content', 'featured_image', 'featured_image_thumb',
+        'title', 'slug', 'excerpt', 'content', 'featured_image', 'featured_image_thumb', 'featured_image_alt',
         'category', 'article_category_id', 'tags', 'status', 'published_at', 'views',
         'meta_title', 'meta_description', 'meta_keywords', 'og_image', 'author_name',
         'faqs', 'key_takeaways', 'entity_about',
@@ -35,11 +35,11 @@ class Article extends Model
     ];
 
     /**
-     * Pastikan kolom key_takeaways & entity_about tersedia otomatis setelah deploy.
+     * Pastikan kolom key_takeaways, entity_about, dan featured_image_alt tersedia otomatis setelah deploy.
      */
     public static function ensureAeoGeoSchema(): void
     {
-        $cacheKey = 'hvm_article_aeo_geo_schema_v1';
+        $cacheKey = 'hvm_article_aeo_geo_schema_v2';
         if (Cache::has($cacheKey)) {
             return;
         }
@@ -49,13 +49,20 @@ class Article extends Model
                 return;
             }
 
-            if (!Schema::hasColumn('articles', 'key_takeaways') || !Schema::hasColumn('articles', 'entity_about')) {
+            if (
+                !Schema::hasColumn('articles', 'key_takeaways') ||
+                !Schema::hasColumn('articles', 'entity_about') ||
+                !Schema::hasColumn('articles', 'featured_image_alt')
+            ) {
                 Schema::table('articles', function (Blueprint $table) {
                     if (!Schema::hasColumn('articles', 'key_takeaways')) {
                         $table->json('key_takeaways')->nullable();
                     }
                     if (!Schema::hasColumn('articles', 'entity_about')) {
                         $table->json('entity_about')->nullable();
+                    }
+                    if (!Schema::hasColumn('articles', 'featured_image_alt')) {
+                        $table->string('featured_image_alt', 255)->nullable();
                     }
                 });
             }

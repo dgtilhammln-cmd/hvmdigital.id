@@ -143,7 +143,7 @@
                         <td class="py-3 text-center font-semibold text-white">{{ number_format($row['visits']) }}</td>
                         <td class="py-3 text-center text-white/70">{{ number_format($row['unique_visitors']) }}</td>
                         <td class="py-3 text-right text-xs text-white/50 whitespace-nowrap">
-                            {{ $row['last_visit_at'] ? \Carbon\Carbon::parse($row['last_visit_at'])->timezone(config('app.timezone', 'Asia/Jakarta'))->format('d M Y, H:i') : '-' }}
+                            {{ $row['last_visit_at'] ? \Carbon\Carbon::parse($row['last_visit_at'])->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB' : '-' }}
                         </td>
                     </tr>
                     @endforeach
@@ -230,6 +230,89 @@
     @else
     <div class="text-white/30 text-xs font-light py-6 text-center">Belum ada log kunjungan AI Search pada periode terpilih.</div>
     @endif
+</div>
+
+{{-- Data Cookie Consent & Atribusi User --}}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <div class="bg-[#0d1f15] border border-white/5 rounded-2xl p-6">
+        <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+                <h3 class="text-white font-medium">Status Cookie Consent User</h3>
+                <p class="text-white/40 text-xs font-light mt-0.5">Rekap persetujuan cookie dari {{ number_format($totalPeriodLeads ?? 0) }} lead pada periode terpilih.</p>
+            </div>
+        </div>
+        <div class="space-y-3">
+            @foreach(($cookieConsentStats ?? []) as $stat)
+            <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="text-white/80 font-medium">{{ $stat['label'] }}</span>
+                    <span class="text-white font-semibold tabular-nums">{{ number_format($stat['count']) }} <span class="text-white/40 font-normal">({{ $stat['percent'] }}%)</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                    <div class="h-full rounded-full" style="width: {{ min(100, $stat['percent']) }}%; background-color: {{ $stat['color'] }};"></div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+        <div class="mt-5 pt-4 border-t border-white/5">
+            <a href="{{ route('admin.leads.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9acb03] hover:underline">
+                Buka Menu Leads &amp; Detail Cookie &rarr;
+            </a>
+        </div>
+    </div>
+
+    <div class="lg:col-span-2 bg-[#0d1f15] border border-white/5 rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+                <h3 class="text-white font-medium">Log Atribusi &amp; Data Cookie Lead Terbaru</h3>
+                <p class="text-white/40 text-xs font-light mt-0.5">Sumber platform pertama user (cookie 30 hari), perangkat, landing page, dan status consent.</p>
+            </div>
+            <a href="{{ route('admin.leads.export') }}" class="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 transition-colors">
+                Export CSV
+            </a>
+        </div>
+        @if(($recentAttributedLeads ?? collect())->count() > 0)
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-white/5 text-white/40 text-[10px] uppercase tracking-wider">
+                        <th class="py-2.5 pr-3 font-medium">Waktu (WIB)</th>
+                        <th class="py-2.5 pr-3 font-medium">Prospek</th>
+                        <th class="py-2.5 pr-3 font-medium">Asal / Platform</th>
+                        <th class="py-2.5 pr-3 font-medium">Cookie Consent</th>
+                        <th class="py-2.5 font-medium">Landing Pertama</th>
+                    </tr>
+                </thead>
+                <tbody class="text-xs font-light">
+                    @foreach($recentAttributedLeads as $al)
+                    <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                        <td class="py-2.5 pr-3 text-white/75 whitespace-nowrap tabular-nums">{{ $al['created_wib'] }}</td>
+                        <td class="py-2.5 pr-3">
+                            <div class="text-white font-medium">{{ $al['name'] }}</div>
+                            <div class="text-white/40 text-[11px]">{{ $al['company'] }} &middot; {{ ucfirst($al['device_type']) }}</div>
+                        </td>
+                        <td class="py-2.5 pr-3 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-[#9acb03]/15 text-[#9acb03] font-semibold text-[11px]">{{ $al['platform'] }}</span>
+                            @if($al['utm_source'])
+                                <div class="text-[10px] text-white/40 mt-0.5">utm: {{ $al['utm_source'] }}</div>
+                            @endif
+                        </td>
+                        <td class="py-2.5 pr-3 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium" style="color: {{ $al['consent_color'] }};">
+                                <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ $al['consent_color'] }};"></span>
+                                {{ $al['consent_key'] }}
+                            </span>
+                        </td>
+                        <td class="py-2.5 max-w-[220px] truncate text-white/60" title="{{ $al['landing_url'] }}">{{ $al['landing_url'] }}</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @else
+        <div class="text-white/30 text-xs font-light py-8 text-center">Belum ada lead masuk pada periode terpilih.</div>
+        @endif
+    </div>
 </div>
 
 {{-- Tables Section --}}

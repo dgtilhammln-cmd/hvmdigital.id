@@ -135,7 +135,7 @@ class LeadController extends Controller
             ]);
             foreach ($leads as $l) {
                 fputcsv($out, [
-                    $l->created_at->format('d/m/Y H:i'),
+                    $l->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB',
                     $l->name,
                     $l->phone,
                     $l->company ?? '',
@@ -143,7 +143,7 @@ class LeadController extends Controller
                     $l->status_label,
                     $l->assignedAgent?->name ?? '',
                     $l->tags->pluck('name')->join(', '),
-                    $l->followup_at?->format('d/m/Y H:i') ?? '',
+                    $l->followup_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i') ?? '',
                     $l->source_platform ?? 'Direct',
                     $l->traffic_channel ?? 'direct',
                     $l->utm_source ?? '',

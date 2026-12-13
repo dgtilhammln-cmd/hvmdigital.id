@@ -460,7 +460,7 @@ XML;
         return '<div id="key-takeaways" class="my-8 p-6 bg-gradient-to-br from-gray-50 to-white dark:bg-none dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/20 shadow-sm rounded-2xl">'
             . '<h2 class="font-bold text-base sm:text-lg text-black dark:text-[#9acb03] mb-3 mt-0 flex items-center gap-2">'
             . '<svg class="w-5 h-5 shrink-0 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>'
-            . '<span>Ringkasan Utama (Key Takeaways)</span>'
+            . '<span>Ringkasan Utama</span>'
             . '</h2>'
             . '<ul class="list-disc list-inside space-y-2 text-sm text-black/80 dark:text-gray-300 leading-relaxed mb-0">'
             . $itemsHtml

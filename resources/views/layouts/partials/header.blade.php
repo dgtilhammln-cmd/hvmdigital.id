@@ -319,14 +319,17 @@
                                            data-nav-svc="1"
                                            @click="layananOpen = false"
                                            class="group/item block p-2 rounded-xl hover:bg-gray-200/70 dark:hover:bg-white/5 transition-colors">
-                                            <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-                                                <span data-nav-name="1" class="block font-bold text-black dark:text-white group-hover/item:text-[#009b4b] dark:group-hover/item:text-[#9acb03] transition-colors text-[12.5px] leading-snug">{{ $svc->name }}</span>
-                                                @if(in_array($svc->slug, $featuredHeaderSlugs))
-                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03]/20 dark:text-[#9acb03]">
-                                                    Unggulan
+                                            @if(in_array($svc->slug, $featuredHeaderSlugs))
+                                            <div class="mb-1 inline-flex items-center">
+                                                <span title="Rekomendasi" aria-label="Rekomendasi"
+                                                      class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03]/20 dark:text-[#9acb03] shadow-xs">
+                                                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                        <path d="M12 2l2.39 6.62L21 9.27l-5 4.41 1.48 6.82L12 17.07l-5.48 3.43L8 13.68 3 9.27l6.61-.65L12 2z"/>
+                                                    </svg>
                                                 </span>
-                                                @endif
                                             </div>
+                                            @endif
+                                            <span data-nav-name="1" class="block font-bold text-black dark:text-white group-hover/item:text-[#009b4b] dark:group-hover/item:text-[#9acb03] transition-colors text-[12.5px] leading-snug mb-0.5">{{ $svc->name }}</span>
                                             <p class="text-[11px] text-black/65 dark:text-white/50 line-clamp-2 font-light leading-snug">
                                                 {{ $svc->short_description }}
                                             </p>

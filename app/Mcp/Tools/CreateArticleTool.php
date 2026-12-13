@@ -41,10 +41,17 @@ class CreateArticleTool extends Tool
                 'meta_keywords'       => 'nullable|string|max:500',
                 'key_takeaways'       => 'nullable|array|max:5',
                 'key_takeaways.*'     => 'string|max:400',
-                'faqs'                => 'nullable|array|max:12',
-                'faqs.*.question'     => 'required_with:faqs|string|max:255',
-                'faqs.*.answer'       => 'required_with:faqs|string',
-                'entity_about'        => 'nullable|array',
+                'faqs'                  => 'nullable|array|max:12',
+                'faqs.*.question'       => 'required_with:faqs|string|max:255',
+                'faqs.*.answer'         => 'required_with:faqs|string',
+                'entity_about'          => 'nullable|array',
+                'featured_image_base64' => 'nullable|string',
+                'featured_image_url'    => 'nullable|url|max:1000',
+                'featured_image_path'   => 'nullable|string|max:255',
+                'featured_image_alt'    => 'nullable|string|max:255',
+                'og_image_base64'       => 'nullable|string',
+                'og_image_url'          => 'nullable|url|max:1000',
+                'og_image_path'         => 'nullable|string|max:255',
             ]);
         } catch (ValidationException $e) {
             return Response::error('Validasi gagal: ' . collect($e->errors())->flatten()->implode('; '));
@@ -75,7 +82,12 @@ class CreateArticleTool extends Tool
             $payload['published_at'] = now();
         }
 
-        $payload = array_merge($payload, $this->resolveCategoryFields($validated));
+        try {
+            $payload = array_merge($payload, $this->resolveCategoryFields($validated));
+            $payload = array_merge($payload, $this->resolveMcpFeaturedAndOgImages($validated, $slugHint));
+        } catch (\Throwable $e) {
+            return Response::error('Gagal memproses gambar thumbnail/OG: ' . $e->getMessage());
+        }
 
         $article = Article::create($payload);
         $article->refresh();
@@ -149,6 +161,25 @@ class CreateArticleTool extends Tool
                 'same_as'         => $schema->array()->items($schema->string()),
                 'mentions'        => $schema->array()->items($schema->string()),
             ])->description('Opsional entitas topik utama untuk GEO Schema (khusus artikel profil tokoh/brand).'),
+            'featured_image_base64' => $schema->string()
+                ->description('Opsional data gambar base64/data-URI untuk thumbnail utama (otomatis dikonversi WebP + thumb 400px).'),
+            'featured_image_url' => $schema->string()
+                ->max(1000)
+                ->description('Opsional URL gambar publik HTTP/HTTPS untuk thumbnail utama artikel.'),
+            'featured_image_path' => $schema->string()
+                ->max(255)
+                ->description('Opsional path storage hasil tool upload_article_image (purpose=featured), contoh: articles/judul_abc123.webp.'),
+            'featured_image_alt' => $schema->string()
+                ->max(255)
+                ->description('Opsional Alt Text SEO dan keterangan gambar thumbnail utama artikel.'),
+            'og_image_base64' => $schema->string()
+                ->description('Opsional gambar base64 khusus Open Graph social share.'),
+            'og_image_url' => $schema->string()
+                ->max(1000)
+                ->description('Opsional URL gambar khusus Open Graph social share.'),
+            'og_image_path' => $schema->string()
+                ->max(255)
+                ->description('Opsional path storage hasil upload_article_image (purpose=og).'),
         ];
     }
 }

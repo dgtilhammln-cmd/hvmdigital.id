@@ -161,11 +161,20 @@
                         </div>
                     </div>
                     
-                    <div class="pt-4 border-t border-white/5">
-                        <label class="block text-white/70 text-sm font-medium mb-2">Custom Filename (Alt Text)</label>
-                        <input type="text" name="custom_filename" value="{{ old('custom_filename') }}" placeholder="Contoh: distributor-tenaga-surya-terlengkap" 
-                               class="cms-input w-full font-light text-sm px-4 py-3 rounded-xl transition-all">
-                        <p class="text-white/30 text-xs mt-2">Deskripsi gambar untuk SEO dan aksesibilitas. Otomatis men-generate nama file baru saat upload.</p>
+                    <div class="pt-4 border-t border-white/5 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-white/70 text-sm font-medium mb-2">Alt Text Thumbnail (SEO/AEO)</label>
+                            <input type="text" name="featured_image_alt" value="{{ old('featured_image_alt') }}" maxlength="255"
+                                   placeholder="Contoh: Tim digital marketing berdiskusi strategi website bisnis"
+                                   class="cms-input w-full font-light text-sm px-4 py-3 rounded-xl transition-all">
+                            <p class="text-white/30 text-xs mt-2">Deskripsi gambar thumbnail untuk Google Image &amp; aksesibilitas.</p>
+                        </div>
+                        <div>
+                            <label class="block text-white/70 text-sm font-medium mb-2">Custom Filename Thumbnail</label>
+                            <input type="text" name="custom_filename" value="{{ old('custom_filename') }}" placeholder="Contoh: strategi-website-bisnis"
+                                   class="cms-input w-full font-light text-sm px-4 py-3 rounded-xl transition-all">
+                            <p class="text-white/30 text-xs mt-2">Opsional. Otomatis men-generate nama file WebP baru saat upload.</p>
+                        </div>
                     </div>
                 </div>
 

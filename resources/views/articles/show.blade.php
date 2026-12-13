@@ -93,6 +93,23 @@
                 </button>
             </div>
         </div>
+
+        {{-- Google Favorites / Preferred Source Pill (1 Style dengan Meta Capsule di atas) --}}
+        <div class="mt-4 flex justify-center">
+            <a href="https://www.google.com/preferences/favorites?q=hvm-digital.id"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/15 backdrop-blur-md shadow-md dark:shadow-xl text-xs font-medium text-black dark:text-white hover:border-[#009b4b] dark:hover:border-[#9acb03] hover:-translate-y-0.5 transition-all">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                </svg>
+                <span>Jadikan HVM Digital Sumber Pilihan di Google</span>
+                <svg class="w-3.5 h-3.5 text-black/45 dark:text-white/50 group-hover:translate-x-0.5 group-hover:text-[#009b4b] dark:group-hover:text-[#9acb03] transition-all shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
     </div>
 </section>
 
@@ -112,18 +129,19 @@
                         $heroSrc = get_image_url($article->featured_image);
                         $heroSrcset = image_srcset($article->featured_image, [640, 960, 1200]);
                         $cleanHeroTitle = str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->title);
+                        $cleanHeroAlt = trim(str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], (string) ($article->featured_image_alt ?: $cleanHeroTitle)));
                     @endphp
                     <figure class="mb-8">
                         <div class="rounded-2xl overflow-hidden shadow-md aspect-video bg-card dark:bg-card-dark border border-theme">
                             <img src="{{ $heroSrc }}"
                                  @if($heroSrcset) srcset="{{ $heroSrcset }}" sizes="(max-width: 1024px) 100vw, 768px" @endif
-                                 alt="{{ $cleanHeroTitle }}"
+                                 alt="{{ $cleanHeroAlt }}"
                                  width="1200" height="675"
                                  class="w-full h-full object-cover"
                                  loading="eager" fetchpriority="high" decoding="async">
                         </div>
                         <figcaption class="mt-2.5 text-center text-xs text-black/60 dark:text-white/50 font-light">
-                            {{ $cleanHeroTitle }}
+                            {{ $cleanHeroAlt }}
                         </figcaption>
                     </figure>
                     @endif
@@ -145,15 +163,32 @@
                             </span>
                         </button>
                         <div x-show="openToc" x-collapse>
-                            <ul class="space-y-2.5 text-[15px] font-medium pt-4 mt-4 border-t border-gray-200/80 dark:border-white/10">
+                            @php
+                                $tocMainNum = 0;
+                                $tocSubNum = 0;
+                            @endphp
+                            <ol class="list-none space-y-2 text-[15px] font-medium pt-4 mt-4 border-t border-gray-200/80 dark:border-white/10">
                                 @foreach($article->toc as $item)
-                                    <li style="margin-left: {{ ($item['level'] - 2) * 1.5 }}rem;">
-                                        <a href="#{{ $item['id'] }}" class="text-black/80 dark:text-gray-400 hover:text-black dark:hover:text-[#9acb03] transition-colors block py-0.5">
-                                            {{ $item['title'] }}
+                                    @php
+                                        $isSub = ($item['level'] ?? 2) > 2;
+                                        if ($isSub) {
+                                            $tocSubNum++;
+                                            $letterIdx = (($tocSubNum - 1) % 26);
+                                            $tocPrefix = chr(97 + $letterIdx) . '.';
+                                        } else {
+                                            $tocMainNum++;
+                                            $tocSubNum = 0;
+                                            $tocPrefix = $tocMainNum . '.';
+                                        }
+                                    @endphp
+                                    <li style="margin-left: {{ $isSub ? '1.5rem' : '0' }};">
+                                        <a href="#{{ $item['id'] }}" class="flex items-baseline gap-2.5 text-black/85 dark:text-gray-300 hover:text-black dark:hover:text-[#9acb03] transition-colors py-0.5 leading-snug">
+                                            <span class="shrink-0 min-w-[1.4rem] font-semibold text-[#009b4b] dark:text-[#9acb03] tabular-nums">{{ $tocPrefix }}</span>
+                                            <span>{{ $item['title'] }}</span>
                                         </a>
                                     </li>
                                 @endforeach
-                            </ul>
+                            </ol>
                         </div>
                     </div>
                     @endif
@@ -211,15 +246,53 @@
                         </div>
                     </a>
 
-                    {{-- Share bottom --}}
-                    <div class="mt-8 p-5 rounded-2xl bg-gray-50 dark:bg-[#0d1f15] border border-gray-200 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <p class="text-sm font-light text-black/80 dark:text-gray-400">Artikel ini bermanfaat? Bagikan ke rekan Anda!</p>
-                        <div class="flex gap-2">
-                            <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank" rel="noopener noreferrer"
-                               class="inline-flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-full border border-gray-300 text-black hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white hover:border-transparent dark:border-[#075749]/20 dark:text-[#9acb03] dark:hover:bg-none dark:hover:bg-[#9acb03] dark:hover:text-[#053d33] transition-all">
-                                <svg class="w-3.5 h-3.5" aria-hidden="true" fill="currentColor"><use href="#icon-whatsapp"/></svg>
-                                Bagikan WhatsApp
-                            </a>
+                    {{-- Share + Google Favorites Dual Card (Kiri-Kanan Proporsional & Mobile Friendly) --}}
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {{-- Card Kiri: Bagikan Artikel --}}
+                        <div class="h-full p-5 rounded-2xl bg-gray-50 dark:bg-[#0d1f15] border border-gray-200 dark:border-white/10 flex flex-col justify-between gap-4">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#009b4b] dark:text-[#9acb03] mb-1">Bagikan Artikel</p>
+                                <p class="text-sm font-normal text-black/80 dark:text-gray-300 leading-relaxed">
+                                    Artikel ini bermanfaat? Bagikan ke rekan bisnis atau tim Anda sekarang!
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full border border-gray-300 text-black hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white hover:border-transparent dark:border-[#9acb03]/30 dark:text-[#9acb03] dark:hover:bg-none dark:hover:bg-[#9acb03] dark:hover:text-[#053d33] transition-all">
+                                    <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                                    <span>Bagikan WhatsApp</span>
+                                </a>
+                                <button type="button" onclick="copyArticleLink(this)"
+                                        class="inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3.5 py-2.5 rounded-full border border-gray-300 dark:border-white/15 text-black/80 dark:text-gray-300 hover:border-black dark:hover:border-[#9acb03] transition-colors cursor-pointer"
+                                        title="Salin tautan artikel">
+                                    <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                    <span>Salin Link</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- Card Kanan: Jadikan Sumber Pilihan di Google --}}
+                        <div class="h-full p-5 rounded-2xl bg-gray-50 dark:bg-[#0d1f15] border border-gray-200 dark:border-white/10 flex flex-col justify-between gap-4">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#009b4b] dark:text-[#9acb03] mb-1">Google Favorites</p>
+                                <p class="text-sm font-normal text-black/80 dark:text-gray-300 leading-relaxed">
+                                    Dapatkan update artikel &amp; insight strategi digital terbaru HVM Digital di Google Anda.
+                                </p>
+                            </div>
+                            <div class="flex items-center pt-1">
+                                <a href="https://www.google.com/preferences/favorites?q=hvm-digital.id"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full bg-white dark:bg-white/5 border border-gray-300 dark:border-white/15 text-black dark:text-white hover:border-[#009b4b] dark:hover:border-[#9acb03] shadow-xs transition-all">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                                        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                                    </svg>
+                                    <span>Sumber Pilihan di Google</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -271,7 +344,7 @@
                                 <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 shadow-sm">
                                     @if($rel->featured_image)
                                     <img src="{{ get_image_url($rel->featured_image_thumb ?? $rel->featured_image) }}"
-                                         alt="{{ $rel->title }}"
+                                         alt="{{ $rel->featured_image_alt ?: $rel->title }}"
                                          width="64" height="64"
                                          loading="lazy" decoding="async"
                                          class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">

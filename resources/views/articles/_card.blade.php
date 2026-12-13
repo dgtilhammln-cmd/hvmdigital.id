@@ -6,7 +6,7 @@
         <a href="{{ route('articles.show', $article->slug) }}" class="block w-full h-full">
             @if($article->featured_image)
             <img src="{{ get_image_url($article->featured_image_thumb ?? $article->featured_image) }}"
-                 alt="{{ $article->title }}"
+                 alt="{{ $article->featured_image_alt ?: $article->title }}"
                  width="640" height="360"
                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                  loading="lazy" decoding="async">
