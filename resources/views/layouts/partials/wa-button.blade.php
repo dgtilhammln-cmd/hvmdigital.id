@@ -107,6 +107,9 @@
             <span class="wa-pulse-dot"></span>
         </div>
     </button>
+
+    {{-- Optional Stacked Floating Action Below WA Button (e.g. Article Interactive Scroll-to-Top) --}}
+    @yield('floating_bottom')
 </div>
 
 <script>

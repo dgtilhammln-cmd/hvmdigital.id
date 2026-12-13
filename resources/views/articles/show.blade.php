@@ -374,6 +374,43 @@
 {{-- SECTION LAYANAN HVM DIGITAL (Identik dengan Home sebelum Footer) --}}
 @include('pages.partials.about-services')
 
+@section('floating_bottom')
+<div id="hvm-article-scroll-top"
+     style="display:none; opacity:0; transform:translateY(10px); transition:opacity 0.25s ease, transform 0.25s ease;"
+     class="flex items-center gap-2.5">
+    <span id="hvm-scroll-pct-label"
+          class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-black border border-gray-200 dark:bg-[#0d1f15] dark:text-[#9acb03] dark:border-[#9acb03]/25 shadow-lg whitespace-nowrap pointer-events-none">
+        Ke Atas &middot; <span id="hvm-scroll-pct-text" class="ml-1 tabular-nums">0%</span>
+    </span>
+    <button type="button"
+            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+            aria-label="Gulir kembali ke atas"
+            title="Kembali ke atas"
+            class="group relative w-[54px] h-[54px] rounded-full bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.16)] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform cursor-pointer">
+        <svg class="w-[54px] h-[54px] -rotate-90" viewBox="0 0 54 54" aria-hidden="true">
+            <circle cx="27" cy="27" r="23" fill="none" stroke="currentColor" stroke-width="3"
+                    class="text-gray-200 dark:text-white/10"/>
+            <circle id="hvm-scroll-ring" cx="27" cy="27" r="23" fill="none" stroke="url(#hvmScrollGrad)" stroke-width="3.2"
+                    stroke-linecap="round"
+                    stroke-dasharray="144.51"
+                    stroke-dashoffset="144.51"/>
+            <defs>
+                <linearGradient id="hvmScrollGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#009b4b"/>
+                    <stop offset="100%" stop-color="#7de71e"/>
+                </linearGradient>
+            </defs>
+        </svg>
+        <span class="absolute inset-0 flex flex-col items-center justify-center text-black dark:text-[#9acb03]">
+            <svg class="w-4 h-4 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
+            </svg>
+            <span id="hvm-scroll-pct-mini" class="text-[9px] font-bold leading-none tabular-nums sm:hidden">0%</span>
+        </span>
+    </button>
+</div>
+@endsection
+
 @push('scripts')
 <script>
 function copyArticleLink(btnEl) {
@@ -436,6 +473,91 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } catch (e) {}
     }, 1200);
+
+    // 1. Watermark Copy-Paste Isi Konten Artikel (seperti Detik)
+    const articleBodyEl = document.getElementById('article-content');
+    if (articleBodyEl) {
+        articleBodyEl.addEventListener('copy', function (e) {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed) return;
+            const rawSelected = sel.toString().trim();
+            if (rawSelected.length < 40) return;
+
+            const artTitle = {!! json_encode(str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $article->title), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
+            const artUrl   = window.location.href.split('#')[0];
+            const plainAttribution = `\n\nBaca artikel HVM Digital, "${artTitle}" selengkapnya ${artUrl}.`;
+
+            let htmlFragment = '';
+            try {
+                const container = document.createElement('div');
+                for (let i = 0; i < sel.rangeCount; i++) {
+                    container.appendChild(sel.getRangeAt(i).cloneContents());
+                }
+                htmlFragment = container.innerHTML;
+            } catch (err) {
+                htmlFragment = '';
+            }
+
+            if (e.clipboardData) {
+                e.preventDefault();
+                e.clipboardData.setData('text/plain', sel.toString() + plainAttribution);
+                if (htmlFragment !== '') {
+                    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                    const htmlAttribution = `<p style="margin-top:12px;">Baca artikel HVM Digital, &ldquo;<a href="${esc(artUrl)}">${esc(artTitle)}</a>&rdquo; selengkapnya <a href="${esc(artUrl)}">${esc(artUrl)}</a>.</p>`;
+                    e.clipboardData.setData('text/html', htmlFragment + htmlAttribution);
+                }
+            }
+        });
+    }
+
+    // 2. Floating Interactive Scroll-to-Top + Progress Ring (Stacked di bawah tombol Konsultasi Gratis)
+    const scrollWrap = document.getElementById('hvm-article-scroll-top');
+    const scrollRing = document.getElementById('hvm-scroll-ring');
+    const pctText    = document.getElementById('hvm-scroll-pct-text');
+    const pctMini    = document.getElementById('hvm-scroll-pct-mini');
+    if (scrollWrap && scrollRing) {
+        const circumference = 2 * Math.PI * 23;
+        scrollRing.style.strokeDasharray = circumference.toFixed(2);
+        let hideTimer = null;
+
+        const updateScrollWidget = () => {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const pct = Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)));
+
+            scrollRing.style.strokeDashoffset = (circumference * (1 - pct / 100)).toFixed(2);
+            if (pctText) pctText.textContent = pct + '%';
+            if (pctMini) pctMini.textContent = pct + '%';
+
+            if (scrollTop >= 260) {
+                if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+                if (scrollWrap.style.display === 'none') {
+                    scrollWrap.style.display = 'flex';
+                    requestAnimationFrame(() => {
+                        scrollWrap.style.opacity = '1';
+                        scrollWrap.style.transform = 'translateY(0)';
+                    });
+                } else {
+                    scrollWrap.style.opacity = '1';
+                    scrollWrap.style.transform = 'translateY(0)';
+                }
+            } else {
+                scrollWrap.style.opacity = '0';
+                scrollWrap.style.transform = 'translateY(10px)';
+                if (!hideTimer && scrollWrap.style.display !== 'none') {
+                    hideTimer = setTimeout(() => {
+                        if ((window.scrollY || 0) < 260) {
+                            scrollWrap.style.display = 'none';
+                        }
+                        hideTimer = null;
+                    }, 240);
+                }
+            }
+        };
+
+        window.addEventListener('scroll', updateScrollWidget, { passive: true });
+        updateScrollWidget();
+    }
 });
 </script>
 @endpush
