@@ -281,7 +281,7 @@
                 ['route'=>'admin.megpreneur.index',       'label'=>'Megpreneur 2026',  'icon'=>'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z'],
             ];
 
-            if ($role === 'copywriter') {
+            if (in_array($role, ['copywriter', 'magang'])) {
                 $nav = array_filter($nav, function($item) {
                     return in_array($item['route'], ['admin.dashboard', 'admin.articles.index', 'admin.article-categories.index']);
                 });

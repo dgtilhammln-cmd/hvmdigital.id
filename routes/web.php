@@ -344,8 +344,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('admin.auth')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-        // Dapat diakses oleh Admin & Copywriter
-        Route::middleware('admin.role:admin,copywriter')->group(function () {
+        // Dapat diakses oleh Admin, Copywriter, & Magang
+        Route::middleware('admin.role:admin,copywriter,magang')->group(function () {
             Route::post('articles/upload-inline-image', [AdminArticleController::class, 'uploadInlineImage'])
                  ->name('articles.upload-inline-image');
             Route::resource('articles',         AdminArticleController::class);

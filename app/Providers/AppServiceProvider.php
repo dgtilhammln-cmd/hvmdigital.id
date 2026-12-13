@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,5 +29,10 @@ class AppServiceProvider extends ServiceProvider
                 URL::forceRootUrl($appUrl);
             }
         }
+
+        Passport::tokensCan([
+            'mcp:use' => 'Mengelola artikel blog, kategori, dan upload gambar lewat MCP',
+        ]);
+        Passport::authorizationView('mcp.oauth-authorize');
     }
 }

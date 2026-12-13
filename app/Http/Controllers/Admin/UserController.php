@@ -12,7 +12,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::whereIn('role', ['admin', 'copywriter'])->latest()->paginate(15);
+        $users = User::whereIn('role', ['admin', 'copywriter', 'magang'])->latest()->paginate(15);
         return view('admin.users.index', compact('users'));
     }
 
@@ -28,7 +28,7 @@ class UserController extends Controller
             'username' => 'required|string|max:255|unique:users',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6|confirmed',
-            'role' => 'required|in:admin,copywriter',
+            'role' => 'required|in:admin,copywriter,magang',
         ]);
 
         User::create([
@@ -55,7 +55,7 @@ class UserController extends Controller
             'username' => ['required','string','max:255', Rule::unique('users')->ignore($user->id)],
             'email' => ['required','string','email','max:255', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|string|min:6|confirmed',
-            'role' => 'required|in:admin,copywriter',
+            'role' => 'required|in:admin,copywriter,magang',
         ]);
 
         $user->name = $request->name;

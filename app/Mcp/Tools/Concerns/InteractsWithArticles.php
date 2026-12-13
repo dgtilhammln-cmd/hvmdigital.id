@@ -4,7 +4,10 @@ namespace App\Mcp\Tools\Concerns;
 
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use App\Models\User;
 use App\Services\ImageService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -281,5 +284,28 @@ trait InteractsWithArticles
         }
 
         return $normalized;
+    }
+
+    /**
+     * Ambil user yang sedang terautentikasi via OAuth/Guard pada request MCP saat ini.
+     */
+    protected function resolveMcpActor(): ?User
+    {
+        $user = Auth::guard('api')->user() ?: Auth::user();
+        return $user instanceof User ? $user : null;
+    }
+
+    /**
+     * Catat audit aktivitas editorial MCP untuk pelacakan tim & anak magang.
+     */
+    protected function logMcpAction(string $action, array $context = []): void
+    {
+        $actor = $this->resolveMcpActor();
+        Log::info('MCP_EDITORIAL_ACTION', array_merge([
+            'action'    => $action,
+            'user_id'   => $actor?->id,
+            'user_name' => $actor?->name ?? 'System Token',
+            'user_role' => $actor?->role ?? 'admin_token',
+        ], $context));
     }
 }

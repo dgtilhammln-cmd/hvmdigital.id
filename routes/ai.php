@@ -1,9 +1,11 @@
 <?php
 
 use App\Mcp\Servers\BlogServer;
-use Illuminate\Support\Facades\Route;
 use Laravel\Mcp\Facades\Mcp;
 
-Route::middleware('mcp.auth')->group(function (): void {
-    Mcp::web('/mcp', BlogServer::class);
-});
+// Endpoint OAuth 2.1 Discovery & Dynamic Client Registration untuk pop-up login Claude
+Mcp::oauthRoutes();
+
+// Daftarkan middleware mcp.auth SETELAH AddWwwAuthenticateHeader milik laravel/mcp
+// agar response 401 otomatis membawa header WWW-Authenticate resource_metadata
+Mcp::web('/mcp', BlogServer::class)->middleware('mcp.auth');

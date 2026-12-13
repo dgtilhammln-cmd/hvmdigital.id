@@ -15,7 +15,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'track/*',
             'mcp',
             'mcp/*',
+            'oauth/register',
+            'oauth/token',
         ]);
+        $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            if ($request->is('oauth/*') || $request->is('admin/*')) {
+                return route('admin.login');
+            }
+            return route('login');
+        });
         $middleware->alias([
             'admin.auth' => \App\Http\Middleware\AdminAuth::class,
             'admin.role' => \App\Http\Middleware\AdminRoleMiddleware::class,

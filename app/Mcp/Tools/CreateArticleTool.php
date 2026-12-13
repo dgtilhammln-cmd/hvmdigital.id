@@ -57,7 +57,18 @@ class CreateArticleTool extends Tool
             return Response::error('Validasi gagal: ' . collect($e->errors())->flatten()->implode('; '));
         }
 
-        $status = $validated['status'] ?? 'draft';
+        $actor = $this->resolveMcpActor();
+        $isIntern = $actor && $actor->isIntern();
+
+        $requestedStatus = $validated['status'] ?? 'draft';
+        $status = $isIntern ? 'draft' : $requestedStatus;
+        $statusForcedDraft = $isIntern && $requestedStatus === 'published';
+
+        $defaultAuthor = $actor?->name ?: 'Tim HVM Digital';
+        $authorName = $isIntern
+            ? $defaultAuthor
+            : (trim((string) ($validated['author_name'] ?? $defaultAuthor)) ?: $defaultAuthor);
+
         $slugHint = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
         $payload = [
             'title'            => $this->cleanEditorialText($validated['title']),
@@ -65,7 +76,7 @@ class CreateArticleTool extends Tool
             'content'          => $this->sanitizeMcpContent($validated['content'] ?? '', $slugHint),
             'tags'             => $validated['tags'] ?? null,
             'status'           => $status,
-            'author_name'      => trim((string) ($validated['author_name'] ?? 'Tim HVM Digital')) ?: 'Tim HVM Digital',
+            'author_name'      => $authorName,
             'meta_title'       => isset($validated['meta_title']) ? $this->cleanEditorialText($validated['meta_title']) : null,
             'meta_description' => isset($validated['meta_description']) ? $this->cleanEditorialText($validated['meta_description']) : null,
             'meta_keywords'    => isset($validated['meta_keywords']) ? $this->cleanEditorialText($validated['meta_keywords']) : null,
@@ -92,9 +103,19 @@ class CreateArticleTool extends Tool
         $article = Article::create($payload);
         $article->refresh();
 
+        $this->logMcpAction('create_article', [
+            'article_id' => $article->id,
+            'status'     => $article->status,
+            'forced'     => $statusForcedDraft,
+        ]);
+
+        $msg = $statusForcedDraft
+            ? 'Artikel berhasil dibuat sebagai DRAFT (role Magang memerlukan persetujuan Admin untuk publikasi).'
+            : 'Artikel berhasil dibuat.';
+
         return Response::json([
             'success' => true,
-            'message' => 'Artikel berhasil dibuat.',
+            'message' => $msg,
             'article' => $this->formatArticlePayload($article),
         ]);
     }

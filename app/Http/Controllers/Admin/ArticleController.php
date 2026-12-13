@@ -91,6 +91,10 @@ class ArticleController extends Controller
             $data['og_image'] = $result['path'];
         }
 
+        if (session('admin_role') === 'magang') {
+            $data['status'] = 'draft';
+        }
+
         if ($data['status'] === 'published') {
             $data['published_at'] = now();
         }
@@ -172,6 +176,13 @@ class ArticleController extends Controller
             $data['og_image'] = $result['path'];
         }
 
+        if (session('admin_role') === 'magang') {
+            if ($article->status === 'published') {
+                return back()->with('error', 'Akun Magang tidak dapat mengubah artikel yang sudah terbit.');
+            }
+            $data['status'] = 'draft';
+        }
+
         if ($data['status'] === 'published' && !$article->published_at) {
             $data['published_at'] = now();
         }
@@ -206,6 +217,10 @@ class ArticleController extends Controller
 
     public function destroy(Article $article)
     {
+        if (session('admin_role') === 'magang') {
+            return back()->with('error', 'Akun Magang tidak diizinkan menghapus artikel.');
+        }
+
         if ($article->featured_image) $this->img->delete($article->featured_image);
         $article->delete();
         return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil dihapus!');

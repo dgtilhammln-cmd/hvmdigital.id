@@ -84,6 +84,11 @@ class UploadArticleImageTool extends Tool
         }
         $snippet .= '</figure>';
 
+        $this->logMcpAction('upload_article_image', [
+            'purpose' => $purpose,
+            'path'    => $result['path'],
+        ]);
+
         return Response::json([
             'success'      => true,
             'message'      => 'Gambar berhasil diunggah dan dikonversi ke WebP.',

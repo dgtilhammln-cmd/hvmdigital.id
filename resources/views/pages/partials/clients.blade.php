@@ -43,9 +43,19 @@
 
                 {{-- KIRI: KLIEN TERPERCAYA --}}
                 @if($hasClients)
+                    @php
+                        $clientCount = count($clientLogos);
+                        $mobileClientGrid = match (true) {
+                            $clientCount <= 2 => 'grid-cols-2',
+                            $clientCount <= 4 => 'grid-cols-2 sm:grid-cols-4',
+                            $clientCount <= 6 => 'grid-cols-3',
+                            $clientCount <= 8 => 'grid-cols-4',
+                            default           => 'grid-cols-5',
+                        };
+                    @endphp
                     <div
-                        class="h-full flex flex-col justify-between rounded-[2rem] md:rounded-[3rem] px-6 py-5 md:px-10 md:py-7 bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-[#0c2416] border border-white/80 dark:border-white/10 shadow-[0_14px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_14px_35px_rgba(0,0,0,0.45)]">
-                        <div class="text-center pb-3.5 mb-4 border-b border-gray-200/80 dark:border-white/10">
+                        class="h-full flex flex-col justify-between rounded-[2rem] md:rounded-[3rem] px-4 py-4 sm:px-6 sm:py-5 md:px-10 md:py-7 bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-[#0c2416] border border-white/80 dark:border-white/10 shadow-[0_14px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_14px_35px_rgba(0,0,0,0.45)]">
+                        <div class="text-center pb-2.5 mb-3 sm:pb-3.5 sm:mb-4 border-b border-gray-200/80 dark:border-white/10">
                             <span
                                 class="inline-block text-[11px] font-bold tracking-widest uppercase text-black dark:text-[#9acb03]">
                                 Dipercayai Oleh
@@ -53,13 +63,13 @@
                         </div>
 
                         <div class="flex-1 flex items-center justify-center">
-                            <div class="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 w-full">
+                            <div class="grid {{ $mobileClientGrid }} gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-7 sm:gap-y-4 w-full place-items-center">
                                 @foreach($clientLogos as $c)
                                     <div
-                                        class="flex items-center justify-center h-11 px-2 opacity-100 hover:scale-105 transition-transform duration-300">
+                                        class="flex items-center justify-center h-9 sm:h-11 w-full sm:w-auto px-0.5 sm:px-2 opacity-100 hover:scale-105 transition-transform duration-300">
                                         <img src="{{ get_image_url($c['logo']) }}" alt="{{ $c['alt'] }}"
-                                            class="h-9 sm:h-10 w-auto max-w-[130px] object-contain"
-                                            loading="lazy" width="130" height="40">
+                                             class="max-h-8 sm:max-h-10 sm:h-10 w-auto max-w-full sm:max-w-[130px] object-contain"
+                                             loading="lazy" width="130" height="40">
                                     </div>
                                 @endforeach
                             </div>

@@ -35,6 +35,8 @@
                             <span class="badge-blue">Admin (Full Access)</span>
                         @elseif($u->role === 'copywriter')
                             <span class="badge-green">Copywriter</span>
+                        @elseif($u->role === 'magang')
+                            <span class="badge-gray" style="background:#fef3c7;color:#92400e;">Magang (Draft Only)</span>
                         @else
                             <span class="badge-gray">{{ $u->role }}</span>
                         @endif

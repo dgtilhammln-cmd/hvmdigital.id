@@ -22,7 +22,8 @@
             <label class="form-label">Role Akses</label>
             <select name="role" class="form-select" required>
                 <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin (Akses Penuh)</option>
-                <option value="copywriter" {{ old('role') == 'copywriter' ? 'selected' : '' }}>Copywriter (Hanya Artikel & Blog)</option>
+                <option value="copywriter" {{ old('role') == 'copywriter' ? 'selected' : '' }}>Copywriter (Artikel &amp; Blog)</option>
+                <option value="magang" {{ old('role') == 'magang' ? 'selected' : '' }}>Magang / Intern (Hanya Draft Artikel &amp; MCP)</option>
             </select>
         </div>
         <div style="margin-bottom:16px;">

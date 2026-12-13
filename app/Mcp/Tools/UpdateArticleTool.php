@@ -34,6 +34,12 @@ class UpdateArticleTool extends Tool
             return Response::error("Artikel dengan ID {$id} tidak ditemukan.");
         }
 
+        $actor = $this->resolveMcpActor();
+        $isIntern = $actor && $actor->isIntern();
+        if ($isIntern && $article->status === 'published') {
+            return Response::error('Akses ditolak: akun Magang tidak diizinkan mengubah artikel yang sudah berstatus published.');
+        }
+
         try {
             $validated = $request->validate([
                 'id'                  => 'required|integer|min:1',
@@ -83,8 +89,12 @@ class UpdateArticleTool extends Tool
             $updates['slug'] = Str::slug($validated['slug']);
         }
 
-        if (array_key_exists('author_name', $validated)) {
-            $updates['author_name'] = trim((string) $validated['author_name']) ?: 'Tim HVM Digital';
+        if ($isIntern && ($validated['status'] ?? null) === 'published') {
+            return Response::error('Akses ditolak: akun Magang hanya dapat menyimpan artikel sebagai draft. Minta Admin/Copywriter untuk menerbitkan.');
+        }
+
+        if (array_key_exists('author_name', $validated) && !$isIntern) {
+            $updates['author_name'] = trim((string) $validated['author_name']) ?: ($actor?->name ?: 'Tim HVM Digital');
         }
 
         if (array_key_exists('tags', $validated)) {
@@ -123,6 +133,11 @@ class UpdateArticleTool extends Tool
 
         $article->update($updates);
         $article->refresh();
+
+        $this->logMcpAction('update_article', [
+            'article_id' => $article->id,
+            'status'     => $article->status,
+        ]);
 
         return Response::json([
             'success' => true,

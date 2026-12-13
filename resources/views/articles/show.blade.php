@@ -47,30 +47,34 @@
         @php
             $isEdited = $article->updated_at && $article->published_at && $article->updated_at->gt($article->published_at->copy()->addMinutes(5));
         @endphp
-        <div class="inline-flex flex-col lg:flex-row items-center justify-center gap-3 lg:gap-4 px-5 lg:px-6 py-3 lg:py-2.5 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl lg:rounded-full mt-8 backdrop-blur-md mx-auto shadow-md dark:shadow-xl max-w-full">
-            <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-4 gap-y-2 lg:gap-3.5 text-black/80 dark:text-white/65 text-xs font-medium">
-                <a href="{{ route('author.hvm') }}" class="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-[#009b4b] dark:hover:text-[#9acb03] transition-colors" title="Penulis">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    <span>{{ $article->author_name ?: 'Tim HVM Digital' }}</span>
-                </a>
-                <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="Tanggal Publikasi">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <time datetime="{{ $article->published_at?->toIso8601String() }}">{{ $article->published_at?->translatedFormat('d M Y') }}</time>
-                </span>
-                @if($isEdited)
-                <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-black/75 dark:text-[#9acb03]" title="Tanggal Pembaruan Konten">
-                    <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    <span>Diperbarui: <time datetime="{{ $article->updated_at->toIso8601String() }}">{{ $article->updated_at->translatedFormat('d M Y') }}</time></span>
-                </span>
-                @endif
-                <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="Estimasi Waktu Baca">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>{{ $article->reading_time ?? 3 }} min read</span>
-                </span>
-                <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="Jumlah Tayangan">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                    <span><span id="article-views-count" aria-label="Jumlah tayangan">-</span> views</span>
-                </span>
+        <div class="inline-flex flex-col lg:flex-row items-center justify-center gap-2.5 lg:gap-4 px-4 sm:px-5 lg:px-6 py-2.5 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl lg:rounded-full mt-8 backdrop-blur-md mx-auto shadow-md dark:shadow-xl max-w-full">
+            <div class="flex flex-col lg:flex-row items-center justify-center gap-y-1.5 lg:gap-y-0 lg:gap-x-3.5 text-black/80 dark:text-white/65 text-[11px] sm:text-xs font-medium">
+                <div class="flex items-center justify-center flex-wrap sm:flex-nowrap gap-x-2.5 sm:gap-x-3.5 gap-y-1">
+                    <a href="{{ route('author.hvm') }}" class="inline-flex items-center gap-1 whitespace-nowrap hover:text-[#009b4b] dark:hover:text-[#9acb03] transition-colors" title="Penulis">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <span>{{ $article->author_name ?: 'Tim HVM Digital' }}</span>
+                    </a>
+                    <span class="inline-flex items-center gap-1 whitespace-nowrap" title="Tanggal Publikasi">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <time datetime="{{ $article->published_at?->toIso8601String() }}">{{ $article->published_at?->translatedFormat('d M Y') }}</time>
+                    </span>
+                    <span class="inline-flex items-center gap-1 whitespace-nowrap" title="Estimasi Waktu Baca">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>{{ $article->reading_time ?? 3 }} min read</span>
+                    </span>
+                </div>
+                <div class="flex items-center justify-center flex-nowrap gap-x-3 sm:gap-x-3.5">
+                    @if($isEdited)
+                    <span class="inline-flex items-center gap-1 whitespace-nowrap text-black/75 dark:text-[#9acb03]" title="Tanggal Pembaruan Konten">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Diperbarui: <time datetime="{{ $article->updated_at->toIso8601String() }}">{{ $article->updated_at->translatedFormat('d M Y') }}</time></span>
+                    </span>
+                    @endif
+                    <span class="inline-flex items-center gap-1 whitespace-nowrap" title="Jumlah Tayangan">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-black dark:text-[#9acb03]" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        <span><span id="article-views-count" aria-label="Jumlah tayangan">-</span> views</span>
+                    </span>
+                </div>
             </div>
             
             <div class="w-full h-px lg:w-px lg:h-5 bg-gray-200 dark:bg-white/10 shrink-0"></div>

@@ -126,10 +126,18 @@ if [ -d ".git" ]; then
   fi
 fi
 
-if [ ! -d "`$APP_DIR/vendor/laravel/mcp" ] && command -v composer >/dev/null 2>&1; then
+if { [ ! -d "`$APP_DIR/vendor/laravel/mcp" ] || [ ! -d "`$APP_DIR/vendor/laravel/passport" ]; } && command -v composer >/dev/null 2>&1; then
   echo "Menginstall dependency Composer terbaru..."
   "`$PHP_BIN" "`$(which composer)" install --no-dev --optimize-autoloader
 fi
+
+if [ ! -f "`$APP_DIR/storage/oauth-private.key" ]; then
+  echo "Membuat Passport OAuth encryption keys..."
+  "`$PHP_BIN" artisan passport:keys --no-interaction
+  chmod 600 "`$APP_DIR/storage/oauth-private.key" "`$APP_DIR/storage/oauth-public.key" 2>/dev/null || true
+fi
+
+"`$PHP_BIN" artisan migrate --force --no-interaction
 
 "`$PHP_BIN" artisan config:clear
 "`$PHP_BIN" artisan cache:clear

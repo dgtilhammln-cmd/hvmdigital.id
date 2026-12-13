@@ -34,6 +34,8 @@ class PublicCacheHeaders
             str_starts_with($path, 'api') ||
             str_starts_with($path, 'track') ||
             str_starts_with($path, 'mcp') ||
+            str_starts_with($path, 'oauth') ||
+            str_starts_with($path, '.well-known') ||
             $request->expectsJson()
         ) {
             return $response;
