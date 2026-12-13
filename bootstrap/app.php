@@ -29,11 +29,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.role' => \App\Http\Middleware\AdminRoleMiddleware::class,
             'mcp.auth'   => \App\Http\Middleware\McpBearerAuth::class,
         ]);
-        // Cache-Control headers untuk halaman publik (SEO indexing fix)
+        // OAuth multi-tab session bag + Cache-Control headers
         $middleware->web(append: [
+            \App\Http\Middleware\OAuthSessionBag::class,
             \App\Http\Middleware\PublicCacheHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Laravel\Passport\Exceptions\InvalidAuthTokenException $e, \Illuminate\Http\Request $request) {
+            return redirect()->route('admin.login')
+                ->with('error', 'Sesi otorisasi OAuth telah kedaluwarsa atau dibuka di tab lain. Silakan klik Connect ulang dari Claude/Gemini.');
+        });
     })->create();

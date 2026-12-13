@@ -16,6 +16,8 @@ return [
 
     'allowed_origins' => [
         'https://claude.ai',
+        'https://gemini.google.com',
+        'https://vertexaisearch.cloud.google.com',
         'https://hvm-digital.id',
     ],
 

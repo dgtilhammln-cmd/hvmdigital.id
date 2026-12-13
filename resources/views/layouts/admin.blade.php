@@ -262,30 +262,32 @@
             <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.2);padding:10px 6px 6px;">Navigasi</div>
             @php
             $role = session('admin_role', 'admin');
+            $allowedPages = $adminAllowedPages
+                ?? session('admin_allowed_pages')
+                ?? \App\Models\User::defaultPagesForRole($role);
+
             $nav = [
-                ['route'=>'admin.dashboard',              'label'=>'Dashboard',        'icon'=>'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-                ['route'=>'admin.analytics.index',        'label'=>'Analytics',         'icon'=>'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
-                ['route'=>'admin.leads.index',            'label'=>'Leads CRM',         'icon'=>'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
-                ['route'=>'admin.users.index',            'label'=>'Akses Admin',       'icon'=>'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z'],
-                ['route'=>'admin.articles.index',         'label'=>'Artikel',          'icon'=>'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z'],
-                ['route'=>'admin.article-categories.index','label'=>'Kategori Artikel','icon'=>'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z'],
-                ['route'=>'admin.services.index',         'label'=>'Layanan',          'icon'=>'M13 10V3L4 14h7v7l9-11h-7z'],
-                ['route'=>'admin.portfolios.index',       'label'=>'Portfolio',         'icon'=>'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
-                ['route'=>'admin.testimonials.index',     'label'=>'Testimoni',         'icon'=>'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
-                ['route'=>'admin.pricing_packages.index', 'label'=>'Paket Harga',       'icon'=>'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-                ['route'=>'admin.faqs.index',             'label'=>'FAQ',              'icon'=>'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-                ['route'=>'admin.page-management.index',    'label'=>'Page Management',    'icon'=>'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-                ['route'=>'admin.hero-slides.index',      'label'=>'Hero Slider',      'icon'=>'M4 6h16M4 12h16M4 18h16'],
-                ['route'=>'admin.internships.index',      'label'=>'Internships',      'icon'=>'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
-                ['route'=>'admin.careers.index',          'label'=>'Karir',            'icon'=>'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
-                ['route'=>'admin.megpreneur.index',       'label'=>'Megpreneur 2026',  'icon'=>'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z'],
+                ['perm'=>'dashboard',          'route'=>'admin.dashboard',              'label'=>'Dashboard',          'icon'=>'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+                ['perm'=>'analytics',          'route'=>'admin.analytics.index',        'label'=>'Analytics',          'icon'=>'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
+                ['perm'=>'leads',              'route'=>'admin.leads.index',            'label'=>'Leads CRM',          'icon'=>'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
+                ['perm'=>'users',              'route'=>'admin.users.index',            'label'=>'Akses Admin',        'icon'=>'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z'],
+                ['perm'=>'articles',           'route'=>'admin.articles.index',         'label'=>'Artikel',            'icon'=>'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z'],
+                ['perm'=>'article-categories', 'route'=>'admin.article-categories.index','label'=>'Kategori Artikel',  'icon'=>'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z'],
+                ['perm'=>'services',           'route'=>'admin.services.index',         'label'=>'Layanan',            'icon'=>'M13 10V3L4 14h7v7l9-11h-7z'],
+                ['perm'=>'portfolios',         'route'=>'admin.portfolios.index',       'label'=>'Portfolio',          'icon'=>'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
+                ['perm'=>'testimonials',       'route'=>'admin.testimonials.index',     'label'=>'Testimoni',          'icon'=>'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
+                ['perm'=>'pricing_packages',   'route'=>'admin.pricing_packages.index', 'label'=>'Paket Harga',        'icon'=>'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
+                ['perm'=>'faqs',               'route'=>'admin.faqs.index',             'label'=>'FAQ',                'icon'=>'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
+                ['perm'=>'page-management',    'route'=>'admin.page-management.index',  'label'=>'Page Management',    'icon'=>'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+                ['perm'=>'landing-pages',      'route'=>'admin.landing-pages.index',    'label'=>'Landing Kota',       'icon'=>'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z'],
+                ['perm'=>'seo',                'route'=>'admin.seo.index',              'label'=>'SEO Settings',       'icon'=>'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
+                ['perm'=>'hero-slides',        'route'=>'admin.hero-slides.index',      'label'=>'Hero Slider',        'icon'=>'M4 6h16M4 12h16M4 18h16'],
+                ['perm'=>'internships',        'route'=>'admin.internships.index',      'label'=>'Internships',        'icon'=>'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
+                ['perm'=>'careers',            'route'=>'admin.careers.index',          'label'=>'Karir',              'icon'=>'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
+                ['perm'=>'megpreneur',         'route'=>'admin.megpreneur.index',       'label'=>'Megpreneur 2026',    'icon'=>'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z'],
             ];
 
-            if (in_array($role, ['copywriter', 'magang'])) {
-                $nav = array_filter($nav, function($item) {
-                    return in_array($item['route'], ['admin.dashboard', 'admin.articles.index', 'admin.article-categories.index']);
-                });
-            }
+            $nav = array_filter($nav, fn ($item) => in_array($item['perm'], $allowedPages, true));
             @endphp
             @foreach($nav as $item)
             @php $active = request()->routeIs($item['route']) || request()->routeIs(str_replace('.index','',$item['route']).'*'); @endphp
@@ -296,25 +298,29 @@
             @endforeach
 
             {{-- SELF SERVICE --}}
-            @if(session('admin_role', 'admin') === 'admin')
+            @if(in_array('accounts', $allowedPages, true) || in_array('orders', $allowedPages, true))
             <div style="margin-top:12px;border-top:1px solid rgba(255,255,255,0.05);padding-top:12px;">
                 <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.2);padding:0 6px 6px;">Self Service</div>
                 @php
                   $accountsActive = request()->routeIs('admin.accounts*');
                   $ordersActive   = request()->routeIs('admin.orders*');
                 @endphp
+                @if(in_array('accounts', $allowedPages, true))
                 <a href="{{ route('admin.accounts.index') }}" class="nav-item {{ $accountsActive ? 'active' : '' }}">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     Data Akun
                 </a>
+                @endif
+                @if(in_array('orders', $allowedPages, true))
                 <a href="{{ route('admin.orders.index') }}" class="nav-item {{ $ordersActive ? 'active' : '' }}">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
                     Riwayat Order
                 </a>
+                @endif
             </div>
             @endif
 
-            @if(session('admin_role', 'admin') === 'admin')
+            @if(in_array('settings', $allowedPages, true))
             <div style="margin-top:12px;border-top:1px solid rgba(255,255,255,0.05);padding-top:12px;">
                 <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.2);padding:0 6px 6px;">Sistem</div>
                 @php $settingActive = request()->routeIs('admin.settings*'); @endphp
@@ -332,7 +338,7 @@
                 <div style="width:32px;height:32px;background:linear-gradient(135deg,#9acb03,#075749);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0;">{{ strtoupper(substr(session('admin_name','A'),0,1)) }}</div>
                 <div>
                     <div style="color:#fff;font-size:12px;font-weight:500;">{{ session('admin_name','Admin') }}</div>
-                    <div style="color:rgba(255,255,255,0.3);font-size:10px;">Administrator</div>
+                    <div style="color:rgba(255,255,255,0.35);font-size:10px;text-transform:capitalize;">{{ session('admin_role', 'admin') }}</div>
                 </div>
             </div>
             <form method="POST" action="{{ route('admin.logout') }}">

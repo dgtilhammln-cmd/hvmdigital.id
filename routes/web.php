@@ -353,8 +353,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
                  ->parameters(['article-categories' => 'articleCategory']);
         });
 
-        // Hanya dapat diakses oleh Admin
-        Route::middleware('admin.role:admin')->group(function () {
+        // Halaman admin lainnya dikontrol penuh per-user lewat checklist allowed_pages (anti-bypass di AdminAuth)
+        Route::middleware('admin.role:admin,copywriter,magang')->group(function () {
             // Settings (custom, not full resource)
             Route::get('/settings',  [SettingController::class, 'index'])->name('settings.index');
             Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');

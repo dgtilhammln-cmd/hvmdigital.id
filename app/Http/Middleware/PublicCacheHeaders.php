@@ -38,6 +38,10 @@ class PublicCacheHeaders
             str_starts_with($path, '.well-known') ||
             $request->expectsJson()
         ) {
+            if (str_starts_with($path, 'oauth') || str_starts_with($path, 'admin')) {
+                $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+                $response->headers->set('Pragma', 'no-cache');
+            }
             return $response;
         }
 

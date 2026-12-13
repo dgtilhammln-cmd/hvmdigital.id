@@ -21,6 +21,7 @@
                     <th>USERNAME</th>
                     <th>EMAIL</th>
                     <th>ROLE</th>
+                    <th>IZIN HALAMAN</th>
                     <th style="width:120px;text-align:right;">AKSI</th>
                 </tr>
             </thead>
@@ -39,6 +40,20 @@
                             <span class="badge-gray" style="background:#fef3c7;color:#92400e;">Magang (Draft Only)</span>
                         @else
                             <span class="badge-gray">{{ $u->role }}</span>
+                        @endif
+                    </td>
+                    <td style="font-size:12px;color:#4b5563;">
+                        @php
+                            $pages = $u->resolvedAllowedPages();
+                            $totalCatalog = count(\App\Models\User::adminPermissionCatalog());
+                            $catalog = \App\Models\User::adminPermissionCatalog();
+                        @endphp
+                        @if(count($pages) >= $totalCatalog)
+                            <span class="badge-blue">Semua Halaman ({{ $totalCatalog }})</span>
+                        @elseif(count($pages) > 0)
+                            <span class="badge-gray">{{ count($pages) }} halaman: {{ collect($pages)->take(3)->map(fn($k) => $catalog[$k]['label'] ?? $k)->join(', ') }}{{ count($pages) > 3 ? '...' : '' }}</span>
+                        @else
+                            <span class="badge-gray">Belum ada izin</span>
                         @endif
                     </td>
                     <td style="text-align:right;">
