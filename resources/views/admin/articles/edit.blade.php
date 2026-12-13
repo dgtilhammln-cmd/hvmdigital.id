@@ -302,6 +302,7 @@
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+@include('admin.articles._inline_image_modal')
 <script>
 // Tab Logic
 function switchTab(tabId) {
@@ -326,15 +327,24 @@ function initEditor() {
         theme: 'snow',
         placeholder: 'Ketik isi artikel dengan profesional di sini...',
         modules: {
-            toolbar: [
-                [{ 'header': [1, 2, 3, false] }],
-                ['bold', 'italic', 'underline', 'strike'],
-                ['blockquote', 'code-block'],
-                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-                [{ 'align': [] }],
-                ['link', 'image', 'video'],
-                ['clean']
-            ],
+            toolbar: {
+                container: [
+                    [{ 'header': [1, 2, 3, false] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    ['blockquote', 'code-block'],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    [{ 'align': [] }],
+                    ['link', 'image', 'video'],
+                    ['clean']
+                ],
+                handlers: {
+                    image: function () {
+                        if (typeof window.openInlineImageModal === 'function') {
+                            window.openInlineImageModal();
+                        }
+                    }
+                }
+            },
             keyboard: {
                 bindings: {
                     link: {

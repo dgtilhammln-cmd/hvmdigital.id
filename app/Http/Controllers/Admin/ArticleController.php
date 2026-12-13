@@ -74,6 +74,9 @@ class ArticleController extends Controller
         unset($data['key_takeaways_text']);
 
         $slugName = \Illuminate\Support\Str::slug($request->slug ?: $request->title);
+        if (!empty($data['content'])) {
+            $data['content'] = $this->img->extractInlineDataImages((string) $data['content'], $slugName);
+        }
         if ($request->hasFile('featured_image')) {
             $customName = $request->input('custom_filename') ? \Illuminate\Support\Str::slug($request->input('custom_filename')) : $slugName;
             $result = $this->img->uploadAndConvert($request->file('featured_image'), 'articles', 1920, 80, $customName);
@@ -149,6 +152,9 @@ class ArticleController extends Controller
         unset($data['key_takeaways_text']);
 
         $slugName = \Illuminate\Support\Str::slug($request->slug ?: $request->title);
+        if (!empty($data['content'])) {
+            $data['content'] = $this->img->extractInlineDataImages((string) $data['content'], $slugName);
+        }
         if ($request->hasFile('featured_image')) {
             if ($article->featured_image) $this->img->delete($article->featured_image);
             $customName = $request->input('custom_filename') ? \Illuminate\Support\Str::slug($request->input('custom_filename')) : $slugName;
@@ -177,6 +183,23 @@ class ArticleController extends Controller
 
         $article->update($data);
         return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil diperbarui!');
+    }
+
+    public function uploadInlineImage(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|max:5120',
+            'alt'   => 'nullable|string|max:255',
+            'title' => 'nullable|string|max:255',
+        ]);
+
+        $nameHint = trim((string) ($request->input('alt') ?: $request->input('title') ?: 'artikel-gambar'));
+        $slugName = \Illuminate\Support\Str::slug($nameHint) ?: 'artikel-gambar';
+        $result = $this->img->uploadAndConvert($request->file('image'), 'articles/inline', 1200, 85, $slugName);
+
+        return response()->json([
+            'url' => '/storage/' . ltrim($result['path'], '/'),
+        ]);
     }
 
     public function destroy(Article $article)

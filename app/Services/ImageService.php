@@ -180,4 +180,55 @@ class ImageService
             'url'  => Storage::disk('public')->url($path),
         ];
     }
+
+    /**
+     * Ekstrak gambar base64 (data:image/...) di dalam konten HTML menjadi file WebP asli di storage/public.
+     */
+    public function extractInlineDataImages(string $html, string $slugHint = 'article'): string
+    {
+        if (!str_contains($html, 'data:image/')) {
+            return $html;
+        }
+
+        $safePrefix = \Illuminate\Support\Str::slug($slugHint) ?: 'article';
+        $safePrefix = \Illuminate\Support\Str::limit($safePrefix, 48, '');
+        $disk = Storage::disk('public');
+
+        return (string) preg_replace_callback(
+            '/\bsrc=(["\'])(data:image\/(png|jpe?g|webp|gif);base64,([^"\']+))\1/i',
+            function (array $matches) use ($safePrefix, $disk): string {
+                $quote   = $matches[1];
+                $dataUri = $matches[2];
+                $extRaw  = strtolower($matches[3]);
+                $b64Data = preg_replace('/\s+/', '', $matches[4]);
+                $hash    = substr(sha1((string) $b64Data), 0, 10);
+
+                $webpPath = "articles/inline/{$safePrefix}-{$hash}.webp";
+                if (!$disk->exists($webpPath)) {
+                    try {
+                        $image = $this->manager->decodeDataUri($dataUri);
+                        if ($image->width() > 1200) {
+                            $image->scaleDown(width: 1200);
+                        }
+                        $encoded = $image->encode(new \Intervention\Image\Encoders\WebpEncoder(quality: 85));
+                        $disk->put($webpPath, (string) $encoded);
+                    } catch (\Throwable $e) {
+                        $rawBinary = base64_decode((string) $b64Data, true);
+                        if ($rawBinary === false || strlen($rawBinary) < 32) {
+                            return $matches[0];
+                        }
+                        $fallbackExt = $extRaw === 'jpeg' ? 'jpg' : $extRaw;
+                        $fallbackPath = "articles/inline/{$safePrefix}-{$hash}.{$fallbackExt}";
+                        if (!$disk->exists($fallbackPath)) {
+                            $disk->put($fallbackPath, $rawBinary);
+                        }
+                        return 'src=' . $quote . '/storage/' . ltrim($fallbackPath, '/') . $quote;
+                    }
+                }
+
+                return 'src=' . $quote . '/storage/' . ltrim($webpPath, '/') . $quote;
+            },
+            $html
+        );
+    }
 }

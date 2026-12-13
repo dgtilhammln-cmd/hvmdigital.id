@@ -1,0 +1,460 @@
+{{-- Modal & Toolbar Interaktif Gambar Body Artikel (Resize, Gambar Sejajar Samping, Alt Text & Link Opsional) --}}
+<style>
+.ql-editor img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+}
+.ql-editor img.hvm-img-selected {
+    outline: 2px solid #009b4b;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(154, 203, 3, 0.25);
+}
+</style>
+
+{{-- Modal Upload / Edit Gambar --}}
+<div id="inline-image-modal"
+     class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+     role="dialog" aria-modal="true" aria-labelledby="inline-img-modal-title">
+    <div class="w-full max-w-lg rounded-2xl bg-[#0d1f15] border border-white/15 shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+            <div>
+                <h3 id="inline-img-modal-title" class="text-white font-semibold text-base">Sisipkan Gambar Artikel</h3>
+                <p class="text-white/50 text-xs mt-0.5">Gambar otomatis dikonversi ke WebP dan dapat diatur ukurannya.</p>
+            </div>
+            <button type="button" onclick="closeInlineImageModal()" aria-label="Tutup modal gambar"
+                    class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/70 hover:text-white flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="p-6 space-y-4">
+            <div>
+                <label for="inline-img-file" class="block text-white/80 text-xs font-medium mb-1.5">
+                    Pilih File Gambar (JPG/PNG/WebP, maks 5MB)
+                </label>
+                <input type="file" id="inline-img-file" accept="image/*"
+                       class="block w-full text-xs text-white/70 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#9acb03] file:text-[#053d33] hover:file:bg-[#8ab702] bg-white/5 border border-white/10 rounded-xl p-1.5 cursor-pointer">
+            </div>
+
+            <div class="relative flex items-center justify-center">
+                <div class="border-t border-white/10 w-full"></div>
+                <span class="px-3 text-[11px] uppercase tracking-wider text-white/40 bg-[#0d1f15]">atau URL</span>
+                <div class="border-t border-white/10 w-full"></div>
+            </div>
+
+            <div>
+                <label for="inline-img-url" class="block text-white/80 text-xs font-medium mb-1.5">
+                    URL Gambar Langsung (opsional jika sudah upload file di atas)
+                </label>
+                <input type="url" id="inline-img-url" placeholder="https://hvm-digital.id/storage/..."
+                       class="w-full bg-white/5 border border-white/10 text-white text-sm font-light px-4 py-2.5 rounded-xl focus:outline-none focus:border-[#9acb03]/60">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="inline-img-width" class="block text-white/80 text-xs font-medium mb-1.5">
+                        Ukuran / Posisi Awal
+                    </label>
+                    <select id="inline-img-width"
+                            class="cms-input w-full text-xs font-light px-3 py-2.5 rounded-xl">
+                        <option value="100%">100% (Lebar Penuh)</option>
+                        <option value="75%">75% (Besar)</option>
+                        <option value="48%">48% (Bisa 2 Gambar Sejajar)</option>
+                        <option value="32%">32% (Bisa 3 Gambar Sejajar)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="inline-img-link" class="block text-white/80 text-xs font-medium mb-1.5">
+                        Link Klik Gambar (Opsional)
+                    </label>
+                    <input type="url" id="inline-img-link"
+                           placeholder="https://hvm-digital.id/kontak"
+                           class="w-full bg-white/5 border border-white/10 text-white text-xs font-light px-3 py-2.5 rounded-xl focus:outline-none focus:border-[#9acb03]/60">
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <label for="inline-img-alt" class="block text-white/80 text-xs font-medium">
+                        Alt Text (SEO &amp; Caption Gambar) <span class="text-red-400">*</span>
+                    </label>
+                    <button type="button" onclick="fillInlineAltFromTitle()"
+                            class="text-[11px] text-[#9acb03] hover:underline">
+                        Ambil dari Judul Artikel
+                    </button>
+                </div>
+                <input type="text" id="inline-img-alt" maxlength="255"
+                       placeholder="Contoh: Banner Konsultasi Pembuatan Website HVM Digital"
+                       class="w-full bg-white/5 border border-white/10 text-white text-sm font-light px-4 py-2.5 rounded-xl focus:outline-none focus:border-[#9acb03]/60">
+            </div>
+
+            <p id="inline-img-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3.5 py-2"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/10 bg-black/20">
+            <button type="button" onclick="closeInlineImageModal()"
+                    class="px-4 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white bg-white/5 hover:bg-white/10 transition-colors">
+                Batal
+            </button>
+            <button type="button" id="inline-img-submit-btn" onclick="submitInlineImageModal()"
+                    class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#9acb03] hover:bg-[#89b502] text-[#053d33] transition-colors shadow-md">
+                Sisipkan Gambar
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- Toolbar Interaktif & Drag Handle saat Mengklik Gambar di Dalam Editor --}}
+<div id="hvm-img-toolbar"
+     class="fixed z-[9998] hidden flex-wrap items-center gap-1.5 bg-[#0d1f15] text-white border border-white/20 rounded-xl px-3 py-2 shadow-2xl text-xs">
+    <div class="flex items-center gap-1">
+        <button type="button" onclick="resizeSelectedQuillImg('25%')" class="px-2 py-1 rounded bg-white/10 hover:bg-[#9acb03] hover:text-[#053d33] font-semibold transition-colors">25%</button>
+        <button type="button" onclick="resizeSelectedQuillImg('32%')" class="px-2 py-1 rounded bg-white/10 hover:bg-[#9acb03] hover:text-[#053d33] font-semibold transition-colors">32%</button>
+        <button type="button" onclick="resizeSelectedQuillImg('48%')" class="px-2 py-1 rounded bg-white/10 hover:bg-[#9acb03] hover:text-[#053d33] font-semibold transition-colors">48%</button>
+        <button type="button" onclick="resizeSelectedQuillImg('75%')" class="px-2 py-1 rounded bg-white/10 hover:bg-[#9acb03] hover:text-[#053d33] font-semibold transition-colors">75%</button>
+        <button type="button" onclick="resizeSelectedQuillImg('100%')" class="px-2 py-1 rounded bg-white/10 hover:bg-[#9acb03] hover:text-[#053d33] font-semibold transition-colors">100%</button>
+    </div>
+    <div class="flex items-center gap-1.5 border-l border-white/15 pl-2">
+        <input type="range" id="hvm-img-range" min="20" max="100" value="100"
+               oninput="resizeSelectedQuillImg(this.value + '%')"
+               class="w-20 accent-[#9acb03] cursor-pointer" title="Geser ukuran gambar">
+        <span id="hvm-img-pct" class="tabular-nums text-[#9acb03] font-semibold w-9 text-right">100%</span>
+    </div>
+    <div class="flex items-center gap-1 border-l border-white/15 pl-2">
+        <button type="button" onclick="addImageBesideSelected()"
+                class="px-2.5 py-1 rounded bg-[#9acb03] hover:bg-[#8ab702] text-[#053d33] font-bold transition-colors"
+                title="Perkecil bila perlu dan upload gambar lagi tepat di sampingnya">
+            + Gambar Sampingnya
+        </button>
+        <button type="button" onclick="editSelectedQuillImg()"
+                class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white transition-colors">
+            Alt/Link
+        </button>
+        <button type="button" onclick="deleteSelectedQuillImg()"
+                class="px-2 py-1 rounded bg-red-500/20 hover:bg-red-500/40 text-red-300 transition-colors">
+            Hapus
+        </button>
+    </div>
+</div>
+
+<div id="hvm-img-drag-handle"
+     title="Tarik untuk memperbesar / memperkecil gambar"
+     class="fixed z-[9998] hidden w-4 h-4 rounded-sm bg-[#9acb03] border-2 border-[#053d33] shadow-lg cursor-nwse-resize"></div>
+
+<script>
+(function () {
+    // 1. Custom Quill Image Blot yang menjaga src, alt, style (width & inline-block layout)
+    if (typeof Quill !== 'undefined') {
+        const BaseImage = Quill.import('formats/image');
+        class HvmImageBlot extends BaseImage {
+            static create(value) {
+                const src = typeof value === 'string' ? value : (value && value.url ? value.url : '');
+                const node = super.create(src);
+                node.setAttribute('loading', 'lazy');
+                if (value && typeof value === 'object') {
+                    if (value.alt) node.setAttribute('alt', value.alt);
+                    if (value.style) node.setAttribute('style', value.style);
+                }
+                return node;
+            }
+            static value(node) {
+                const src   = node.getAttribute('src');
+                const alt   = node.getAttribute('alt');
+                const style = node.getAttribute('style');
+                if (!alt && !style) return src;
+                const obj = { url: src };
+                if (alt) obj.alt = alt;
+                if (style) obj.style = style;
+                return obj;
+            }
+            static formats(node) {
+                const formats = {};
+                if (node.hasAttribute('alt')) formats.alt = node.getAttribute('alt');
+                if (node.hasAttribute('style')) formats.style = node.getAttribute('style');
+                return formats;
+            }
+            format(name, value) {
+                if (name === 'alt' || name === 'style') {
+                    if (value) {
+                        this.domNode.setAttribute(name, value);
+                    } else {
+                        this.domNode.removeAttribute(name);
+                    }
+                } else {
+                    super.format(name, value);
+                }
+            }
+        }
+        Quill.register(HvmImageBlot, true);
+    }
+
+    let savedRange = null;
+    let modalMode  = 'insert'; // 'insert' | 'edit'
+    let activeImg  = null;
+
+    function buildWidthStyle(widthVal) {
+        const pct = parseInt(String(widthVal), 10) || 100;
+        if (pct >= 98) {
+            return 'width: 100%;';
+        }
+        return `width: ${pct}%; display: inline-block; vertical-align: top; margin-right: 8px;`;
+    }
+
+    function getImgPct(imgEl) {
+        const m = (imgEl.getAttribute('style') || '').match(/width\s*:\s*(\d+)/i);
+        if (m) return Math.min(100, Math.max(20, parseInt(m[1], 10)));
+        const editorW = imgEl.closest('.ql-editor')?.clientWidth || 700;
+        return Math.min(100, Math.max(20, Math.round((imgEl.clientWidth / editorW) * 100)));
+    }
+
+    function positionOverlay() {
+        const toolbar = document.getElementById('hvm-img-toolbar');
+        const handle  = document.getElementById('hvm-img-drag-handle');
+        if (!activeImg || !document.body.contains(activeImg)) {
+            toolbar.classList.add('hidden');
+            toolbar.classList.remove('flex');
+            handle.classList.add('hidden');
+            return;
+        }
+        const r = activeImg.getBoundingClientRect();
+        toolbar.classList.remove('hidden');
+        toolbar.classList.add('flex');
+        const topPos = Math.max(8, r.top - toolbar.offsetHeight - 8);
+        const leftPos = Math.max(8, Math.min(window.innerWidth - toolbar.offsetWidth - 8, r.left));
+        toolbar.style.top  = topPos + 'px';
+        toolbar.style.left = leftPos + 'px';
+
+        handle.classList.remove('hidden');
+        handle.style.top  = (r.bottom - 8) + 'px';
+        handle.style.left = (r.right - 8) + 'px';
+
+        const pct = getImgPct(activeImg);
+        document.getElementById('hvm-img-range').value = pct;
+        document.getElementById('hvm-img-pct').textContent = pct + '%';
+    }
+
+    function clearImgSelection() {
+        document.querySelectorAll('.ql-editor img.hvm-img-selected').forEach(el => el.classList.remove('hvm-img-selected'));
+        activeImg = null;
+        document.getElementById('hvm-img-toolbar').classList.add('hidden');
+        document.getElementById('hvm-img-toolbar').classList.remove('flex');
+        document.getElementById('hvm-img-drag-handle').classList.add('hidden');
+    }
+
+    window.resizeSelectedQuillImg = function (widthVal) {
+        if (!activeImg || typeof quill === 'undefined') return;
+        const pct = Math.min(100, Math.max(20, parseInt(String(widthVal), 10) || 100));
+        const styleStr = buildWidthStyle(pct + '%');
+        activeImg.setAttribute('style', styleStr);
+        const blot = Quill.find(activeImg);
+        if (blot) {
+            const idx = quill.getIndex(blot);
+            quill.formatText(idx, 1, 'style', styleStr, 'user');
+        }
+        positionOverlay();
+    };
+
+    window.addImageBesideSelected = function () {
+        if (!activeImg || typeof quill === 'undefined') return;
+        if (getImgPct(activeImg) > 49) {
+            resizeSelectedQuillImg('48%');
+        }
+        const blot = Quill.find(activeImg);
+        if (blot) {
+            const idx = quill.getIndex(blot);
+            savedRange = { index: idx + 1, length: 0 };
+        }
+        openInlineImageModal({ defaultWidth: '48%' });
+    };
+
+    window.editSelectedQuillImg = function () {
+        if (!activeImg || typeof quill === 'undefined') return;
+        const blot = Quill.find(activeImg);
+        if (blot) {
+            savedRange = { index: quill.getIndex(blot), length: 1 };
+        }
+        const linkEl = activeImg.closest('a');
+        openInlineImageModal({
+            mode: 'edit',
+            url: activeImg.getAttribute('src') || '',
+            alt: activeImg.getAttribute('alt') || '',
+            link: linkEl ? (linkEl.getAttribute('href') || '') : '',
+            defaultWidth: getImgPct(activeImg) + '%'
+        });
+    };
+
+    window.deleteSelectedQuillImg = function () {
+        if (!activeImg || typeof quill === 'undefined') return;
+        const blot = Quill.find(activeImg);
+        if (blot) {
+            const idx = quill.getIndex(blot);
+            quill.deleteText(idx, 1, 'user');
+        }
+        clearImgSelection();
+    };
+
+    window.openInlineImageModal = function (opts) {
+        opts = opts || {};
+        modalMode = opts.mode || 'insert';
+        if (modalMode === 'insert' && typeof quill !== 'undefined' && !opts.defaultWidth) {
+            savedRange = quill.getSelection(true);
+        }
+        const modal = document.getElementById('inline-image-modal');
+        const err   = document.getElementById('inline-img-error');
+        document.getElementById('inline-img-file').value = '';
+        document.getElementById('inline-img-url').value  = opts.url || '';
+        document.getElementById('inline-img-alt').value  = opts.alt || '';
+        document.getElementById('inline-img-link').value = opts.link || '';
+
+        const widthSel = document.getElementById('inline-img-width');
+        const targetW  = opts.defaultWidth || '100%';
+        if ([...widthSel.options].some(o => o.value === targetW)) {
+            widthSel.value = targetW;
+        } else {
+            widthSel.value = parseInt(targetW, 10) <= 50 ? '48%' : '100%';
+        }
+
+        document.getElementById('inline-img-modal-title').textContent = modalMode === 'edit' ? 'Edit Gambar Artikel' : 'Sisipkan Gambar Artikel';
+        err.classList.add('hidden');
+        err.textContent = '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('inline-img-alt').focus();
+    };
+
+    window.closeInlineImageModal = function () {
+        const modal = document.getElementById('inline-image-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    };
+
+    window.fillInlineAltFromTitle = function () {
+        const titleVal = (document.getElementById('title-input')?.value || '').trim();
+        if (titleVal) {
+            document.getElementById('inline-img-alt').value = titleVal;
+        }
+    };
+
+    window.submitInlineImageModal = async function () {
+        const fileInput = document.getElementById('inline-img-file');
+        const urlInput  = document.getElementById('inline-img-url');
+        const altInput  = document.getElementById('inline-img-alt');
+        const linkInput = document.getElementById('inline-img-link');
+        const widthSel  = document.getElementById('inline-img-width');
+        const errBox    = document.getElementById('inline-img-error');
+        const submitBtn = document.getElementById('inline-img-submit-btn');
+
+        const showError = (msg) => {
+            errBox.textContent = msg;
+            errBox.classList.remove('hidden');
+        };
+        errBox.classList.add('hidden');
+
+        const file    = fileInput.files && fileInput.files[0];
+        let imageUrl  = urlInput.value.trim();
+        const altText = altInput.value.trim();
+        const linkUrl = linkInput.value.trim();
+        const styleVal = buildWidthStyle(widthSel.value || '100%');
+
+        if (!file && !imageUrl) {
+            return showError('Pilih file gambar dari komputer atau masukkan URL gambar.');
+        }
+        if (!altText) {
+            return showError('Alt text wajib diisi untuk SEO dan aksesibilitas.');
+        }
+        if (linkUrl && !/^(https?:\/\/|\/)/i.test(linkUrl)) {
+            return showError('Link tujuan harus diawali https://, http://, atau /.');
+        }
+
+        try {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mengunggah...';
+
+            if (file) {
+                const fd = new FormData();
+                fd.append('image', file);
+                fd.append('alt', altText);
+                fd.append('title', document.getElementById('title-input')?.value || '');
+
+                const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                const res = await fetch('{{ route("admin.articles.upload-inline-image") }}', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: fd
+                });
+                const json = await res.json();
+                if (!res.ok || !json.url) {
+                    throw new Error(json.message || 'Gagal mengunggah gambar ke server.');
+                }
+                imageUrl = json.url;
+            }
+
+            if (typeof quill !== 'undefined') {
+                if (modalMode === 'edit' && savedRange && savedRange.length === 1) {
+                    quill.deleteText(savedRange.index, 1, 'user');
+                }
+                const idx = savedRange ? savedRange.index : quill.getLength();
+                quill.insertEmbed(idx, 'image', { url: imageUrl, alt: altText, style: styleVal }, 'user');
+                quill.formatText(idx, 1, 'link', linkUrl ? linkUrl : false, 'user');
+                quill.setSelection(idx + 1, 0);
+            }
+
+            clearImgSelection();
+            closeInlineImageModal();
+        } catch (e) {
+            showError(e.message || 'Terjadi kesalahan saat menyisipkan gambar.');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sisipkan Gambar';
+        }
+    };
+
+    // Event listener klik gambar di editor + drag resize interaktif
+    document.addEventListener('click', function (e) {
+        const img = e.target.closest('.ql-editor img');
+        if (img) {
+            e.preventDefault();
+            clearImgSelection();
+            activeImg = img;
+            activeImg.classList.add('hvm-img-selected');
+            positionOverlay();
+            return;
+        }
+        if (!e.target.closest('#hvm-img-toolbar') && !e.target.closest('#hvm-img-drag-handle') && !e.target.closest('#inline-image-modal')) {
+            clearImgSelection();
+        }
+    });
+
+    window.addEventListener('scroll', positionOverlay, true);
+    window.addEventListener('resize', positionOverlay);
+
+    // Drag corner handle untuk resize interaktif dengan mouse
+    const dragHandle = document.getElementById('hvm-img-drag-handle');
+    let isDragging = false;
+    let startX = 0;
+    let startW = 0;
+
+    dragHandle.addEventListener('mousedown', function (e) {
+        if (!activeImg) return;
+        e.preventDefault();
+        isDragging = true;
+        startX = e.clientX;
+        startW = activeImg.getBoundingClientRect().width;
+    });
+
+    document.addEventListener('mousemove', function (e) {
+        if (!isDragging || !activeImg) return;
+        const editorW = activeImg.closest('.ql-editor')?.clientWidth || 700;
+        const nextPx = Math.max(80, Math.min(editorW, startW + (e.clientX - startX)));
+        const pct = Math.min(100, Math.max(20, Math.round((nextPx / editorW) * 100)));
+        resizeSelectedQuillImg(pct + '%');
+    });
+
+    document.addEventListener('mouseup', function () {
+        isDragging = false;
+    });
+})();
+</script>

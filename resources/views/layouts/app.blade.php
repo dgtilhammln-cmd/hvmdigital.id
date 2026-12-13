@@ -155,10 +155,11 @@
             ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'].forEach(ev => {
                 window.addEventListener(ev, triggerVisitorTrack, { passive: true, once: true });
             });
-            setTimeout(triggerVisitorTrack, 5500);
+            setTimeout(triggerVisitorTrack, 1800);
 
             async function sendTrackingData() {
                 try {
+                    const params = new URLSearchParams(window.location.search);
                     const token = await window.getHvmCsrfToken();
                     await fetch('/track/visitor', {
                         method: 'POST',
@@ -169,7 +170,10 @@
                         body: JSON.stringify({
                             page_url: window.location.href,
                             page_title: document.title,
-                            referer: document.referrer
+                            referer: document.referrer || '',
+                            utm_source: params.get('utm_source') || params.get('ref') || '',
+                            utm_medium: params.get('utm_medium') || '',
+                            utm_campaign: params.get('utm_campaign') || ''
                         })
                     });
                 } catch (e) {}

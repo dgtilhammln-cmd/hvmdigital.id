@@ -260,7 +260,7 @@
                                     <span class="text-xs font-extrabold text-black dark:text-[#9acb03]">5.0 ★</span>
                                 </div>
                                 <p class="text-xs text-black/70 dark:text-gray-400 font-light">
-                                    39+ Ulasan Klien Terverifikasi &bull; Kunjungi Kantor Surabaya via Maps
+                                    Ulasan Klien Terverifikasi &bull; Kunjungi Kantor Surabaya via Maps
                                 </p>
                             </div>
                         </div>

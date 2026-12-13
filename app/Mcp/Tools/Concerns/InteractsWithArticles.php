@@ -4,10 +4,35 @@ namespace App\Mcp\Tools\Concerns;
 
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use App\Services\ImageService;
 use Illuminate\Support\Str;
 
 trait InteractsWithArticles
 {
+    /**
+     * Bersihkan konten HTML/Markdown artikel MCP sekaligus mengekstrak gambar base64 ke storage.
+     */
+    protected function sanitizeMcpContent(?string $content, string $slugHint = 'article'): ?string
+    {
+        if ($content === null) {
+            return null;
+        }
+
+        $clean = (string) $this->cleanEditorialText($content);
+        if (str_contains($clean, 'data:image/')) {
+            $clean = app(ImageService::class)->extractInlineDataImages($clean, $slugHint);
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Pastikan URL hasil route() tidak mengandung segmen /public yang tidak diinginkan.
+     */
+    protected function cleanPublicUrl(string $url): string
+    {
+        return (string) preg_replace('#^(https?://[^/]+)/public(?=/|$)#i', '$1', $url);
+    }
     /**
      * Normalisasi em-dash dan domain lama agar konsisten dengan aturan SEO/GEO HVM Digital.
      */
@@ -163,8 +188,8 @@ trait InteractsWithArticles
             'meta_description'    => $article->getRawOriginal('meta_description'),
             'published_at'        => $article->published_at?->toIso8601String(),
             'updated_at'          => $article->updated_at?->toIso8601String(),
-            'preview_url'         => route('articles.show', $article->slug),
-            'admin_edit_url'      => route('admin.articles.edit', $article),
+            'preview_url'         => $this->cleanPublicUrl(route('articles.show', $article->slug)),
+            'admin_edit_url'      => $this->cleanPublicUrl(route('admin.articles.edit', $article)),
         ];
     }
 }

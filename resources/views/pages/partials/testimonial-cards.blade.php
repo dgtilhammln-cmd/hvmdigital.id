@@ -1,7 +1,6 @@
 @php
     $gReviews = $googleReviewsSummary['reviews'] ?? $testimonials ?? \App\Models\Testimonial::active()->get();
     $gRating  = number_format((float) ($googleReviewsSummary['rating'] ?? config('hvm.rating_value', 5.0)), 1);
-    $gCount   = (int) ($googleReviewsSummary['review_count'] ?? config('hvm.review_count', 39));
     $gMapsUrl = $googleReviewsSummary['maps_url'] ?? setting('google_maps_url', 'https://maps.app.goo.gl/Go9K4eZvAqbxz3iS6');
     $gIsLive  = (bool) ($googleReviewsSummary['is_live'] ?? false);
 @endphp
@@ -50,7 +49,6 @@
                                 <svg class="w-4 h-4 text-[#FBBC05]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 @endfor
                             </div>
-                            <span class="text-xs text-black/70 dark:text-gray-400 font-light">({{ number_format($gCount) }} ulasan)</span>
                         </div>
                     </div>
 

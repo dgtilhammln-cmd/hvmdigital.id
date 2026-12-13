@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use App\Services\ImageService;
 use App\Services\SeoService;
 use App\Services\SchemaService;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,8 @@ class ArticleController extends Controller
 {
     public function __construct(
         private SeoService    $seo,
-        private SchemaService $schema
+        private SchemaService $schema,
+        private ImageService  $img
     ) {}
 
     public function index(Request $request): View
@@ -136,9 +138,19 @@ class ArticleController extends Controller
 
         $seo = $this->seo->forArticle($article);
 
-        // 1. Parse Markdown & sanitize WYSIWYG/entity glitches BEFORE TOC
-        $parsedHtml = Str::markdown($article->content ?? '');
-        $parsedHtml = $this->sanitizeArticleHtml($parsedHtml);
+        // 1. Konversi gambar inline base64 (jika ada) ke file storage asli agar aman & ringan, lalu parse Markdown + sanitasi
+        $rawContent = (string) ($article->content ?? '');
+        if (str_contains($rawContent, 'data:image/')) {
+            $cleanedContent = $this->img->extractInlineDataImages($rawContent, $article->slug);
+            if ($cleanedContent !== $rawContent) {
+                $article->content = $cleanedContent;
+                $article->updateQuietly(['content' => $cleanedContent]);
+                $rawContent = $cleanedContent;
+            }
+        }
+
+        $parsedHtml = Str::markdown($rawContent);
+        $parsedHtml = $this->sanitizeArticleHtml($parsedHtml, (string) $article->title);
 
         $wordCount = str_word_count(strip_tags($parsedHtml));
         $article->reading_time = max(1, (int) ceil($wordCount / 200));
@@ -286,7 +298,7 @@ XML;
         );
     }
 
-    private function sanitizeArticleHtml(string $html): string
+    private function sanitizeArticleHtml(string $html, string $fallbackAlt = 'Ilustrasi Artikel HVM Digital'): string
     {
         // Fix broken markdown links accidentally stored inside HTML href attributes: href="[#id](https://...)"
         $html = preg_replace('/href=(["\'])\[[^\]]+\]\(([^)"\']+)\)\1/i', 'href="$2"', $html);
@@ -298,21 +310,70 @@ XML;
         $html = preg_replace('/<h1\b[^>]*>(?:\s|<br\s*\/?>|&nbsp;)*<\/h1>/i', '', $html);
         $html = preg_replace('/<(\/?)h1\b([^>]*)>/i', '<$1h2$2>', $html);
 
+        // Pastikan setiap <img> di body memiliki atribut alt deskriptif (fallback judul artikel jika kosong)
+        $safeFallbackAlt = e(trim((string) $this->normalizeArticleText($fallbackAlt)) ?: 'Ilustrasi Artikel HVM Digital');
+        $html = (string) preg_replace_callback('/<img\b([^>]*)>/i', function (array $m) use ($safeFallbackAlt): string {
+            $attrs = $m[1];
+            if (preg_match('/\balt=(["\'])(.*?)\1/i', $attrs, $am)) {
+                if (trim(html_entity_decode($am[2], ENT_QUOTES, 'UTF-8')) !== '') {
+                    return '<img' . $attrs . '>';
+                }
+                $attrs = preg_replace('/\balt=(["\'])(.*?)\1/i', ' alt="' . $safeFallbackAlt . '"', $attrs, 1);
+                return '<img' . $attrs . '>';
+            }
+            return '<img' . rtrim($attrs) . ' alt="' . $safeFallbackAlt . '">';
+        }, $html);
+
         $html = $this->cleanupHtmlTags($html);
 
-        // Upgrade standalone paragraph images into semantic <figure>/<figcaption> when alt text exists
+        // Upgrade standalone paragraph images (tunggal atau sejajar samping) ke <figure>/<figcaption> semantik
         return (string) preg_replace_callback(
-            '/<p\b[^>]*>\s*(<img\b[^>]*>)\s*<\/p>/i',
+            '/<p\b[^>]*>\s*((?:(?:<a\b[^>]*>\s*)?<img\b[^>]*>(?:\s*<\/a>)?(?:\s|&nbsp;|<br\s*\/?>)*)+)<\/p>/i',
             function (array $m): string {
-                $img = $m[1];
-                $caption = '';
-                if (preg_match('/\balt=(["\'])(.*?)\1/i', $img, $am)) {
-                    $caption = trim(html_entity_decode($am[2], ENT_QUOTES, 'UTF-8'));
+                $block = $m[1];
+                if (!preg_match_all('/(?:<a\b[^>]*>\s*)?<img\b[^>]*>(?:\s*<\/a>)?/i', $block, $itemMatches)) {
+                    return $m[0];
                 }
-                if ($caption !== '') {
-                    return '<figure class="my-6">' . $img . '<figcaption class="mt-2 text-center text-xs text-black/60 dark:text-white/50 font-light">' . e($caption) . '</figcaption></figure>';
+
+                $items = $itemMatches[0];
+                $buildFigure = function (string $itemHtml, bool $inRow): string {
+                    $caption = '';
+                    if (preg_match('/<img\b[^>]*\balt=(["\'])(.*?)\1/i', $itemHtml, $am)) {
+                        $caption = trim(html_entity_decode($am[2], ENT_QUOTES, 'UTF-8'));
+                    }
+
+                    $widthCss = '';
+                    if (preg_match('/\bstyle=(["\'])[^"\']*\bwidth\s*:\s*([0-9]+(?:\.[0-9]+)?%)/i', $itemHtml, $wm)) {
+                        $widthCss = $wm[2];
+                    } elseif (preg_match('/\bwidth=(["\'])([0-9]+(?:\.[0-9]+)?%)\1/i', $itemHtml, $wm)) {
+                        $widthCss = $wm[2];
+                    }
+
+                    // Bersihkan inline float/width agar grid responsif di mobile tidak pecah
+                    $cleanItem = $itemHtml;
+                    if ($inRow) {
+                        $cleanItem = (string) preg_replace('/\s*\bstyle=(["\'])[^"\']*\1/i', '', $cleanItem);
+                        $cleanItem = (string) preg_replace('/\s*\bwidth=(["\'])[0-9.]+%\1/i', '', $cleanItem);
+                    }
+
+                    $figAttr = $inRow
+                        ? ($widthCss !== '' ? ' style="--img-w: ' . e($widthCss) . ';"' : '')
+                        : ' class="my-6"';
+
+                    $fig = '<figure' . $figAttr . '>' . $cleanItem;
+                    if ($caption !== '') {
+                        $fig .= '<figcaption class="mt-2 text-center text-xs text-black/60 dark:text-white/50 font-light">' . e($caption) . '</figcaption>';
+                    }
+                    $fig .= '</figure>';
+                    return $fig;
+                };
+
+                if (count($items) === 1) {
+                    return $buildFigure($items[0], false);
                 }
-                return '<figure class="my-6">' . $img . '</figure>';
+
+                $figures = array_map(fn (string $it) => $buildFigure($it, true), $items);
+                return '<div class="hvm-img-row">' . implode('', $figures) . '</div>';
             },
             $html
         );

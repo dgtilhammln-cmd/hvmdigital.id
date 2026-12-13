@@ -62,10 +62,13 @@ class UpdateArticleTool extends Tool
         }
 
         $updates = [];
+        $slugHint = !empty($validated['slug']) ? Str::slug($validated['slug']) : ($article->slug ?: Str::slug($validated['title'] ?? $article->title));
         $textFields = ['title', 'excerpt', 'content', 'meta_title', 'meta_description', 'meta_keywords'];
         foreach ($textFields as $field) {
             if (array_key_exists($field, $validated)) {
-                $updates[$field] = $this->cleanEditorialText($validated[$field]);
+                $updates[$field] = $field === 'content'
+                    ? $this->sanitizeMcpContent($validated[$field], $slugHint)
+                    : $this->cleanEditorialText($validated[$field]);
             }
         }
 

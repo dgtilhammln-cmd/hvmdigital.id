@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list_articles')]
-#[Description('Mengambil daftar 1 hingga 20 artikel terbaru dari database HVM Digital (ID, judul, slug, status, kategori, tanggal, URL), atau mengambil detail 1 artikel berdasarkan article_id.')]
+#[Description('Mengambil daftar 1 hingga 100 artikel dari database HVM Digital lengkap dengan pagination, status, judul, slug, meta_title, meta_keywords, dan kategori untuk cek duplikasi atau kanibalisasi keyword, atau mengambil detail 1 artikel berdasarkan article_id.')]
 #[IsReadOnly]
 class ListArticlesTool extends Tool
 {
@@ -27,7 +27,8 @@ class ListArticlesTool extends Tool
         try {
             $validated = $request->validate([
                 'article_id'          => 'nullable|integer|min:1',
-                'limit'               => 'nullable|integer|min:1|max:20',
+                'limit'               => 'nullable|integer|min:1|max:100',
+                'page'                => 'nullable|integer|min:1',
                 'status'              => 'nullable|in:all,draft,published',
                 'article_category_id' => 'nullable|integer|exists:article_categories,id',
                 'search'              => 'nullable|string|max:120',
@@ -55,7 +56,8 @@ class ListArticlesTool extends Tool
             ]);
         }
 
-        $limit = (int) ($validated['limit'] ?? 15);
+        $limit  = (int) ($validated['limit'] ?? 20);
+        $page   = (int) ($validated['page'] ?? 1);
         $status = $validated['status'] ?? 'all';
 
         $query = Article::with('articleCategory')
@@ -74,11 +76,17 @@ class ListArticlesTool extends Tool
             $term = trim((string) $validated['search']);
             $query->where(function ($q) use ($term): void {
                 $q->where('title', 'like', "%{$term}%")
-                  ->orWhere('slug', 'like', "%{$term}%");
+                  ->orWhere('slug', 'like', "%{$term}%")
+                  ->orWhere('meta_title', 'like', "%{$term}%")
+                  ->orWhere('meta_keywords', 'like', "%{$term}%");
             });
         }
 
-        $articles = $query->take($limit)->get()->map(function (Article $article): array {
+        $totalMatching = (clone $query)->count();
+        $lastPage = max(1, (int) ceil($totalMatching / $limit));
+        $offset = ($page - 1) * $limit;
+
+        $articles = $query->skip($offset)->take($limit)->get()->map(function (Article $article): array {
             return [
                 'id'                  => $article->id,
                 'title'               => $article->title,
@@ -86,16 +94,25 @@ class ListArticlesTool extends Tool
                 'status'              => $article->status,
                 'article_category_id' => $article->article_category_id,
                 'category'            => $article->articleCategory?->name ?? $article->category,
-                'excerpt_preview'     => Str::limit(strip_tags((string) $article->excerpt), 140),
+                'meta_title'          => $article->getRawOriginal('meta_title'),
+                'meta_keywords'       => $article->meta_keywords,
+                'excerpt_preview'     => Str::limit(strip_tags((string) $article->excerpt), 120),
                 'published_at'        => $article->published_at?->toIso8601String(),
                 'created_at'          => $article->created_at?->toIso8601String(),
-                'preview_url'         => route('articles.show', $article->slug),
+                'preview_url'         => $this->cleanPublicUrl(route('articles.show', $article->slug)),
             ];
         })->values()->all();
 
         return Response::json([
-            'total'    => count($articles),
-            'articles' => $articles,
+            'total_returned' => count($articles),
+            'pagination'     => [
+                'page'           => $page,
+                'per_page'       => $limit,
+                'total_matching' => $totalMatching,
+                'last_page'      => $lastPage,
+                'has_more'       => $page < $lastPage,
+            ],
+            'articles'       => $articles,
         ]);
     }
 
@@ -110,9 +127,13 @@ class ListArticlesTool extends Tool
                 ->description('Opsional: isi dengan ID artikel tertentu untuk membaca detail lengkap termasuk content, faqs, key_takeaways, dan entity_about.'),
             'limit' => $schema->integer()
                 ->min(1)
-                ->max(20)
-                ->default(15)
-                ->description('Jumlah artikel terbaru yang ditampilkan (1-20, default 15).'),
+                ->max(100)
+                ->default(20)
+                ->description('Jumlah artikel per halaman (1-100, default 20). Gunakan 50-100 untuk memindai duplikasi/kanibalisasi keyword.'),
+            'page' => $schema->integer()
+                ->min(1)
+                ->default(1)
+                ->description('Nomor halaman untuk memindai seluruh arsip artikel jika has_more bernilai true.'),
             'status' => $schema->string()
                 ->enum(['all', 'draft', 'published'])
                 ->default('all')
@@ -122,7 +143,7 @@ class ListArticlesTool extends Tool
                 ->description('Opsional: filter berdasarkan ID kategori artikel.'),
             'search' => $schema->string()
                 ->max(120)
-                ->description('Opsional: cari artikel berdasarkan kata kunci judul atau slug.'),
+                ->description('Opsional: cari artikel berdasarkan kata kunci pada judul, slug, meta_title, maupun meta_keywords.'),
         ];
     }
 }

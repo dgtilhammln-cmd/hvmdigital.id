@@ -29,7 +29,7 @@
 </div>
 
 {{-- KPI Cards --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-5 mb-6">
     {{-- Total Visitors --}}
     <div class="bg-[#0d1f15] border border-white/5 rounded-2xl p-5 hover:border-[#9acb03]/30 transition-all relative overflow-hidden">
         <div class="absolute -top-6 -right-6 w-24 h-24 bg-blue-500/10 rounded-full blur-xl pointer-events-none"></div>
@@ -52,6 +52,19 @@
         </div>
         <div class="text-3xl font-bold text-white mb-1 relative z-10">{{ number_format($uniqueVisitors) }}</div>
         <div class="text-white/40 text-xs font-light relative z-10">Pengunjung Unik (IP)</div>
+    </div>
+
+    {{-- AI Search Visitors --}}
+    <div class="bg-[#0d1f15] border border-cyan-400/20 rounded-2xl p-5 hover:border-cyan-400/45 transition-all relative overflow-hidden col-span-2 lg:col-span-1">
+        <div class="absolute -top-6 -right-6 w-24 h-24 bg-cyan-400/15 rounded-full blur-xl pointer-events-none"></div>
+        <div class="flex items-start justify-between mb-4 relative z-10">
+            <span class="p-2 bg-cyan-400/15 rounded-xl text-cyan-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300">{{ $aiSharePercent }}%</span>
+        </div>
+        <div class="text-3xl font-bold text-cyan-300 mb-1 relative z-10">{{ number_format($aiTotalVisits) }}</div>
+        <div class="text-white/50 text-xs font-light relative z-10">Kunjungan AI Search ({{ number_format($aiUniqueVisitors) }} unik)</div>
     </div>
 
     {{-- WA Clicks --}}
@@ -88,6 +101,135 @@
     <div class="relative h-80 w-full">
         <canvas id="analyticsChart"></canvas>
     </div>
+</div>
+
+{{-- AI Search & Channel Attribution Section --}}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    {{-- AI Platform Breakdown (ChatGPT, Perplexity, Claude, Gemini, dll) --}}
+    <div class="bg-[#0d1f15] border border-cyan-400/15 rounded-2xl p-6">
+        <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+                <h3 class="text-white font-medium flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                    Nominal Kunjungan AI Search
+                </h3>
+                <p class="text-white/40 text-xs font-light mt-0.5">Deteksi via UTM (`utm_source`, `ref`) &amp; HTTP Referer platform AI.</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cyan-400/15 text-cyan-300">
+                {{ number_format($aiTotalVisits) }} kunjungan
+            </span>
+        </div>
+
+        @if($aiPlatformStats->count() > 0)
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-white/5 text-white/40 text-[10px] uppercase tracking-wider">
+                        <th class="py-3 font-medium">Platform AI</th>
+                        <th class="py-3 font-medium text-center">Nominal</th>
+                        <th class="py-3 font-medium text-center">Unik</th>
+                        <th class="py-3 font-medium text-right">Kunjungan Terakhir</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm font-light">
+                    @foreach($aiPlatformStats as $row)
+                    <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                        <td class="py-3 pr-3">
+                            <span class="inline-flex items-center gap-2 font-medium text-cyan-300">
+                                {{ $row['platform'] }}
+                            </span>
+                            <span class="text-[11px] text-white/35 ml-1">({{ $row['share'] }}%)</span>
+                        </td>
+                        <td class="py-3 text-center font-semibold text-white">{{ number_format($row['visits']) }}</td>
+                        <td class="py-3 text-center text-white/70">{{ number_format($row['unique_visitors']) }}</td>
+                        <td class="py-3 text-right text-xs text-white/50 whitespace-nowrap">
+                            {{ $row['last_visit_at'] ? \Carbon\Carbon::parse($row['last_visit_at'])->timezone(config('app.timezone', 'Asia/Jakarta'))->format('d M Y, H:i') : '-' }}
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @else
+        <div class="text-white/35 text-sm font-light text-center py-8 border border-dashed border-white/10 rounded-xl">
+            Belum ada kunjungan tercatat dari ChatGPT / AI Search di periode ini.
+        </div>
+        @endif
+    </div>
+
+    {{-- Channel Breakdown --}}
+    <div class="bg-[#0d1f15] border border-white/5 rounded-2xl p-6">
+        <div class="mb-4">
+            <h3 class="text-white font-medium">Distribusi Sumber Trafik</h3>
+            <p class="text-white/40 text-xs font-light mt-0.5">Perbandingan AI Search vs Organic Search, Sosial Media, Referral &amp; Direct.</p>
+        </div>
+        <div class="space-y-3.5">
+            @foreach($channelBreakdown as $ch)
+            <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-white/80 font-medium">{{ $ch['label'] }}</span>
+                    <span class="text-white font-semibold tabular-nums">{{ number_format($ch['visits']) }} <span class="text-white/40 font-normal">({{ $ch['percent'] }}%)</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-500" style="width: {{ min(100, $ch['percent']) }}%; background-color: {{ $ch['color'] }};"></div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+
+{{-- Log Riwayat Kunjungan AI (Timestamp Akurat) --}}
+<div class="bg-[#0d1f15] border border-white/5 rounded-2xl p-6 mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+            <h3 class="text-white font-medium">Riwayat Kunjungan dari AI Search (Timestamp Real-Time)</h3>
+            <p class="text-white/40 text-xs font-light mt-0.5">Menampilkan 30 kunjungan AI terbaru beserta waktu tepat, platform asal, metode deteksi UTM/Referer, dan halaman tujuan.</p>
+        </div>
+    </div>
+
+    @if($aiRecentLogs->count() > 0)
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-white/5 text-white/40 text-[10px] uppercase tracking-wider">
+                    <th class="py-3 font-medium">Timestamp</th>
+                    <th class="py-3 font-medium">Platform AI</th>
+                    <th class="py-3 font-medium">Sinyal Deteksi</th>
+                    <th class="py-3 font-medium">Halaman Tujuan</th>
+                    <th class="py-3 font-medium text-right">Perangkat</th>
+                </tr>
+            </thead>
+            <tbody class="text-xs font-light">
+                @foreach($aiRecentLogs as $log)
+                <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                    <td class="py-3 pr-4 whitespace-nowrap">
+                        <div class="text-white font-medium tabular-nums">{{ $log['timestamp'] }}</div>
+                        <div class="text-white/35 text-[11px]">{{ $log['relative'] }}</div>
+                    </td>
+                    <td class="py-3 pr-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-cyan-400/15 text-cyan-300 font-semibold text-[11px]">
+                            {{ $log['platform'] }}
+                        </span>
+                    </td>
+                    <td class="py-3 pr-4 text-white/60 max-w-[200px] truncate" title="{{ $log['method'] }}">
+                        {{ $log['method'] }}
+                    </td>
+                    <td class="py-3 pr-4 max-w-[280px]">
+                        <div class="text-white/85 truncate font-normal" title="{{ $log['page_title'] }}">{{ $log['page_title'] }}</div>
+                        <div class="text-white/35 truncate" title="{{ $log['page_url'] }}">{{ $log['page_url'] }}</div>
+                    </td>
+                    <td class="py-3 text-right text-white/55 whitespace-nowrap capitalize">
+                        {{ $log['device_type'] }} &middot; {{ $log['browser'] }}
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    @else
+    <div class="text-white/30 text-xs font-light py-6 text-center">Belum ada log kunjungan AI Search pada periode terpilih.</div>
+    @endif
 </div>
 
 {{-- Tables Section --}}
@@ -185,6 +327,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     borderWidth: 2,
                     pointBackgroundColor: '#0d1f15',
                     pointBorderColor: '#3b82f6',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4
+                },
+                {
+                    label: 'Kunjungan AI Search',
+                    data: {!! json_encode($aiChartData) !!},
+                    borderColor: '#22d3ee',
+                    backgroundColor: 'rgba(34, 211, 238, 0.12)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#0d1f15',
+                    pointBorderColor: '#22d3ee',
                     pointBorderWidth: 2,
                     pointRadius: 4,
                     pointHoverRadius: 6,

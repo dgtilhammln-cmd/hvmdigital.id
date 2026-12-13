@@ -3,7 +3,20 @@
 <header id="navbar"
     class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-500"
     :class="(isHome && !scrolled) ? 'pt-1 sm:pt-2' : 'pt-3'"
-    x-data="{ mobileMenu: false, scrolled: false, isHome: {{ $isHome ? 'true' : 'false' }}, layananOpen: false, layananCat: 'digital-marketing', layananTimer: null, openLayanan() { clearTimeout(this.layananTimer); this.layananOpen = true; }, closeLayanan() { this.layananTimer = setTimeout(() => { this.layananOpen = false; }, 120); } }"
+    x-data="{
+        mobileMenu: false,
+        scrolled: false,
+        isHome: {{ $isHome ? 'true' : 'false' }},
+        layananOpen: false,
+        layananCat: 'digital-marketing',
+        layananTimer: null,
+        aktifitasOpen: false,
+        aktifitasTimer: null,
+        openLayanan() { clearTimeout(this.layananTimer); clearTimeout(this.aktifitasTimer); this.aktifitasOpen = false; this.layananOpen = true; },
+        closeLayanan() { this.layananTimer = setTimeout(() => { this.layananOpen = false; }, 140); },
+        openAktifitas() { clearTimeout(this.aktifitasTimer); clearTimeout(this.layananTimer); this.layananOpen = false; this.aktifitasOpen = true; },
+        closeAktifitas() { this.aktifitasTimer = setTimeout(() => { this.aktifitasOpen = false; }, 140); }
+    }"
     x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => scrolled = window.scrollY > 50)">
 
     <div class="max-w-7xl mx-auto relative pointer-events-auto">
@@ -106,22 +119,24 @@
                 </div>
 
                 {{-- Dropdown Trigger Aktifitas --}}
-                <div x-data="{ openAktifitas: false }" @mouseenter="openAktifitas = true" @mouseleave="openAktifitas = false" class="relative group">
-                    <button class="flex items-center gap-1 text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors py-2">
+                <div @mouseenter="openAktifitas()" @mouseleave="closeAktifitas()" class="relative group">
+                    <button type="button" :aria-expanded="aktifitasOpen.toString()" class="flex items-center gap-1 text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors py-2">
                         Aktifitas
-                        <svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        <svg class="w-4 h-4 transition-transform duration-300" :class="aktifitasOpen ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('career*') || request()->routeIs('internship*') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                     </button>
                     
-                    {{-- Dropdown Menu Aktifitas (Compact Single Column) --}}
-                    <div x-show="openAktifitas"
+                    {{-- Dropdown Menu Aktifitas (Smooth Slide-Down In / Slide-Up Out) --}}
+                    <div x-show="aktifitasOpen"
                          style="display: none;"
-                         x-transition:enter="transition ease-out duration-200"
-                         x-transition:enter-start="opacity-0 translate-y-4"
-                         x-transition:enter-end="opacity-100 translate-y-0"
-                         x-transition:leave="transition ease-in duration-150"
-                         x-transition:leave-start="opacity-100 translate-y-0"
-                         x-transition:leave-end="opacity-0 translate-y-4"
+                         @mouseenter="openAktifitas()"
+                         @mouseleave="closeAktifitas()"
+                         x-transition:enter="transition-all ease-[cubic-bezier(0.16,1,0.3,1)] duration-300 origin-top"
+                         x-transition:enter-start="opacity-0 -translate-y-3 scale-95"
+                         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                         x-transition:leave="transition-all ease-in duration-200 origin-top"
+                         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                         x-transition:leave-end="opacity-0 -translate-y-3 scale-95"
                          class="absolute top-full left-1/2 -translate-x-1/2 mt-5 w-[260px] lg:w-[280px] bg-white dark:bg-[#0a1f12] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-gray-100 dark:border-white/10 p-3 z-50">
                          
                          <div class="absolute -top-5 left-0 right-0 h-5 bg-transparent"></div>
@@ -225,17 +240,17 @@
             </div>
         </div>
 
-        {{-- Desktop Mega-Menu Layanan (Hostinger-style 3-column full layout, Light & Dark theme) --}}
+        {{-- Desktop Mega-Menu Layanan (Hostinger-style 3-column full layout, Smooth Slide-Down In / Slide-Up Out) --}}
         <div x-show="layananOpen"
              style="display: none;"
              @mouseenter="openLayanan()"
              @mouseleave="closeLayanan()"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 translate-y-0"
-             x-transition:leave-end="opacity-0 translate-y-2"
+             x-transition:enter="transition-all ease-[cubic-bezier(0.16,1,0.3,1)] duration-300 origin-top"
+             x-transition:enter-start="opacity-0 -translate-y-4 scale-[0.98]"
+             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+             x-transition:leave="transition-all ease-in duration-200 origin-top"
+             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+             x-transition:leave-end="opacity-0 -translate-y-4 scale-[0.98]"
              class="hidden lg:block absolute top-full left-0 right-0 pt-3 z-50">
             <div class="bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:from-[#07160e] dark:via-[#06120b] dark:to-[#040c07] rounded-3xl shadow-[0_28px_70px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.75)] border border-gray-200 dark:border-white/10 p-5 xl:p-6">
                 <div class="grid grid-cols-12 gap-5 xl:gap-6 items-stretch">

@@ -248,8 +248,8 @@
                     @elseif($group === 'google')
                     <div class="space-y-6 relative z-10">
                         <div class="bg-white/5 border border-white/10 rounded-xl p-5 text-xs text-white/60 leading-relaxed space-y-1.5">
-                            <p class="text-[#9acb03] font-semibold uppercase tracking-wider">Google Maps Live Reviews (5.0 &middot; 39+ Ulasan)</p>
-                            <p>&bull; Isi <strong class="text-white">SerpApi Key</strong> untuk menarik <strong>seluruh 39+ ulasan beserta foto profil, jumlah kontribusi, dan balasan pemilik</strong> langsung dari Google Maps secara live (cache 15 menit).</p>
+                            <p class="text-[#9acb03] font-semibold uppercase tracking-wider">Google Maps Live Reviews (5.0)</p>
+                            <p>&bull; Isi <strong class="text-white">SerpApi Key</strong> untuk menarik <strong>seluruh ulasan beserta foto profil, jumlah kontribusi, dan balasan pemilik</strong> langsung dari Google Maps secara live (cache 15 menit).</p>
                             <p>&bull; Atau isi <strong class="text-white">Google Places API Key</strong> untuk menarik rating, total ulasan, dan top 5 ulasan resmi Google beserta profil pengulas.</p>
                         </div>
                         <div class="grid grid-cols-1 gap-5">

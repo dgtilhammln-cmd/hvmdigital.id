@@ -51,10 +51,11 @@ class CreateArticleTool extends Tool
         }
 
         $status = $validated['status'] ?? 'draft';
+        $slugHint = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
         $payload = [
             'title'            => $this->cleanEditorialText($validated['title']),
             'excerpt'          => $this->cleanEditorialText($validated['excerpt'] ?? null),
-            'content'          => $this->cleanEditorialText($validated['content'] ?? ''),
+            'content'          => $this->sanitizeMcpContent($validated['content'] ?? '', $slugHint),
             'tags'             => $validated['tags'] ?? null,
             'status'           => $status,
             'author_name'      => trim((string) ($validated['author_name'] ?? 'Tim HVM Digital')) ?: 'Tim HVM Digital',

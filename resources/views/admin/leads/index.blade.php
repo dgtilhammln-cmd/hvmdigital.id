@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 @section('title', 'Leads CRM')
 @section('page-title', 'Leads CRM')
 @section('page-subtitle', 'Kelola prospek, status, follow-up, dan assign agent.')
@@ -170,9 +170,14 @@
                     {{-- Perusahaan --}}
                     <td style="font-size:12px;color:#374151;">{{ $lead->company ?? '—' }}</td>
 
-                    {{-- Kebutuhan --}}
-                    <td style="font-size:12px;color:#4b5563;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ $lead->needs }}">
-                        {{ $lead->needs }}
+                    {{-- Kebutuhan (klik untuk lihat detail penuh) --}}
+                    <td style="font-size:12px;color:#4b5563;max-width:170px;">
+                        <button type="button" onclick="openLeadDetailModal({{ $lead->id }})"
+                                style="background:none;border:none;padding:0;text-align:left;cursor:pointer;width:100%;color:inherit;"
+                                title="Klik untuk melihat detail kebutuhan lengkap">
+                            <span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $lead->needs }}</span>
+                            <span style="font-size:10px;color:#059669;font-weight:600;">Lihat penuh &rarr;</span>
+                        </button>
                     </td>
 
                     {{-- Status (inline editable) --}}
@@ -245,7 +250,12 @@
 
                     {{-- Aksi --}}
                     <td>
-                        <button onclick="openNotesModal({{ $lead->id }}, '{{ addslashes($lead->name) }}', `{{ addslashes($lead->notes ?? '') }}`)"
+                        <button type="button" onclick="openLeadDetailModal({{ $lead->id }})"
+                                style="display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 8px;font-size:11px;background:#059669;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-bottom:5px;width:100%;font-weight:600;">
+                            <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            Detail
+                        </button>
+                        <button type="button" onclick="openNotesModal({{ $lead->id }})"
                                 style="display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 8px;font-size:11px;background:#6366f1;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-bottom:5px;width:100%;font-weight:500;">
                             <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             Catatan
@@ -274,6 +284,84 @@
     <div style="margin-top:20px;">{{ $leads->links() }}</div>
 </div>
 
+{{-- Lead Detail Modal --}}
+<div id="lead-detail-modal" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;border-radius:18px;width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.28);overflow:hidden;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid #f3f4f6;background:#f9fafb;">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <h3 id="detail-lead-name" style="font-size:17px;font-weight:700;margin:0;color:#111827;"></h3>
+                    <span id="detail-lead-status" style="font-size:11px;font-weight:600;padding:2px 10px;border-radius:9999px;"></span>
+                </div>
+                <div id="detail-lead-date" style="font-size:12px;color:#6b7280;margin-top:4px;"></div>
+            </div>
+            <button type="button" onclick="closeLeadDetailModal()" aria-label="Tutup detail lead"
+                    style="width:32px;height:32px;border-radius:9999px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div style="padding:22px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                <div style="padding:10px 12px;border:1px solid #f3f4f6;border-radius:10px;background:#fafafa;">
+                    <div style="font-size:10px;text-transform:uppercase;color:#9ca3af;font-weight:600;letter-spacing:.04em;">Perusahaan / Bisnis</div>
+                    <div id="detail-lead-company" style="font-size:13px;color:#111827;font-weight:600;margin-top:3px;word-break:break-word;"></div>
+                </div>
+                <div style="padding:10px 12px;border:1px solid #f3f4f6;border-radius:10px;background:#fafafa;">
+                    <div style="font-size:10px;text-transform:uppercase;color:#9ca3af;font-weight:600;letter-spacing:.04em;">No. WhatsApp</div>
+                    <div style="margin-top:3px;">
+                        <a id="detail-lead-wa-link" href="#" target="_blank" rel="noopener" style="font-size:13px;color:#059669;font-weight:600;text-decoration:none;"></a>
+                    </div>
+                </div>
+                <div style="padding:10px 12px;border:1px solid #f3f4f6;border-radius:10px;background:#fafafa;">
+                    <div style="font-size:10px;text-transform:uppercase;color:#9ca3af;font-weight:600;letter-spacing:.04em;">Agent &amp; Follow-up</div>
+                    <div id="detail-lead-agent" style="font-size:13px;color:#111827;font-weight:500;margin-top:3px;"></div>
+                    <div id="detail-lead-followup" style="font-size:11px;color:#6b7280;margin-top:2px;"></div>
+                </div>
+                <div style="padding:10px 12px;border:1px solid #f3f4f6;border-radius:10px;background:#fafafa;">
+                    <div style="font-size:10px;text-transform:uppercase;color:#9ca3af;font-weight:600;letter-spacing:.04em;">Halaman Sumber</div>
+                    <div style="margin-top:3px;word-break:break-all;">
+                        <a id="detail-lead-source" href="#" target="_blank" rel="noopener" style="font-size:12px;color:#2563eb;text-decoration:underline;"></a>
+                        <span id="detail-lead-source-empty" style="font-size:12px;color:#9ca3af;display:none;">Tidak tercatat</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="detail-lead-tags-wrap" style="display:none;">
+                <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:600;letter-spacing:.04em;margin-bottom:6px;">Tags</div>
+                <div id="detail-lead-tags" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+
+            <div>
+                <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:700;letter-spacing:.04em;margin-bottom:6px;">Kebutuhan Lengkap</div>
+                <div id="detail-lead-needs" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;font-size:13.5px;color:#1f2937;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow-y:auto;"></div>
+            </div>
+
+            <div>
+                <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:700;letter-spacing:.04em;margin-bottom:6px;">Catatan Internal Tim</div>
+                <div id="detail-lead-notes" style="background:#eef2ff;border:1px solid #e0e7ff;border-radius:12px;padding:12px 14px;font-size:13px;color:#312e81;line-height:1.6;white-space:pre-wrap;word-break:break-word;"></div>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 24px;border-top:1px solid #f3f4f6;background:#f9fafb;">
+            <div style="display:flex;gap:8px;">
+                <button type="button" id="detail-edit-notes-btn"
+                        style="padding:8px 14px;background:#6366f1;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;">
+                    Edit Catatan
+                </button>
+                <a id="detail-wa-cta" href="#" target="_blank" rel="noopener"
+                   style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;font-size:12px;font-weight:600;">
+                    Chat WhatsApp
+                </a>
+            </div>
+            <button type="button" onclick="closeLeadDetailModal()"
+                    style="padding:8px 18px;border:1px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:#374151;">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
 {{-- Notes Modal --}}
 <div id="notes-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;">
     <div style="background:#fff;border-radius:16px;padding:28px;width:90%;max-width:500px;box-shadow:0 20px 60px rgba(0,0,0,.25);">
@@ -296,8 +384,32 @@
     </div>
 </div>
 
+@php
+    $leadsModalPayload = $leads->getCollection()->mapWithKeys(function ($l) use ($statuses) {
+        return [
+            $l->id => [
+                'id'           => $l->id,
+                'name'         => $l->name,
+                'phone'        => $l->phone,
+                'wa_digits'    => preg_replace('/[^0-9]/', '', (string) $l->phone),
+                'company'      => $l->company ?: '-',
+                'needs'        => $l->needs ?: '-',
+                'notes'        => $l->notes ?: '',
+                'status_label' => $statuses[$l->status] ?? $l->status,
+                'status_color' => $l->status_color ?? '#6b7280',
+                'agent'        => $l->assignedAgent?->name ?? 'Unassigned',
+                'created_at'   => $l->created_at?->format('d M Y, H:i'),
+                'followup_at'  => $l->followup_at?->format('d M Y') ?? 'Belum dijadwalkan',
+                'source_url'   => $l->source_url ?: '',
+                'tags'         => $l->tags->map(fn ($t) => ['name' => $t->name, 'color' => $t->color])->values()->all(),
+            ],
+        ];
+    });
+@endphp
+
 <script>
 const csrfToken = '{{ csrf_token() }}';
+const leadsDataMap = @json($leadsModalPayload);
 let currentLeadId = null;
 
 // Status update inline
@@ -350,11 +462,78 @@ function removeTag(leadId, tagId, el) {
     }).then(r => r.json()).then(d => { if (d.success) el.remove(); });
 }
 
+// Lead detail modal
+function openLeadDetailModal(leadId) {
+    const item = leadsDataMap[leadId];
+    if (!item) return;
+
+    document.getElementById('detail-lead-name').textContent = item.name;
+    document.getElementById('detail-lead-date').textContent = 'Masuk: ' + (item.created_at || '-');
+
+    const statusBadge = document.getElementById('detail-lead-status');
+    statusBadge.textContent = item.status_label;
+    statusBadge.style.color = item.status_color;
+    statusBadge.style.background = item.status_color + '1a';
+    statusBadge.style.border = '1px solid ' + item.status_color + '4d';
+
+    document.getElementById('detail-lead-company').textContent = item.company;
+
+    const waUrl = item.wa_digits ? ('https://wa.me/' + item.wa_digits) : '#';
+    const waLink = document.getElementById('detail-lead-wa-link');
+    waLink.href = waUrl;
+    waLink.textContent = item.phone;
+    document.getElementById('detail-wa-cta').href = waUrl;
+
+    document.getElementById('detail-lead-agent').textContent = 'Agent: ' + item.agent;
+    document.getElementById('detail-lead-followup').textContent = 'Follow-up: ' + item.followup_at;
+
+    const srcLink = document.getElementById('detail-lead-source');
+    const srcEmpty = document.getElementById('detail-lead-source-empty');
+    if (item.source_url) {
+        srcLink.href = item.source_url;
+        srcLink.textContent = item.source_url;
+        srcLink.style.display = 'inline';
+        srcEmpty.style.display = 'none';
+    } else {
+        srcLink.style.display = 'none';
+        srcEmpty.style.display = 'inline';
+    }
+
+    const tagsWrap = document.getElementById('detail-lead-tags-wrap');
+    const tagsEl = document.getElementById('detail-lead-tags');
+    tagsEl.innerHTML = '';
+    if (item.tags && item.tags.length > 0) {
+        tagsWrap.style.display = 'block';
+        item.tags.forEach(t => {
+            const span = document.createElement('span');
+            span.textContent = t.name;
+            span.style.cssText = `background:${t.color}20;color:${t.color};border:1px solid ${t.color}50;padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:600;`;
+            tagsEl.appendChild(span);
+        });
+    } else {
+        tagsWrap.style.display = 'none';
+    }
+
+    document.getElementById('detail-lead-needs').textContent = item.needs;
+    document.getElementById('detail-lead-notes').textContent = item.notes || 'Belum ada catatan internal.';
+    document.getElementById('detail-edit-notes-btn').onclick = function () {
+        closeLeadDetailModal();
+        openNotesModal(item.id);
+    };
+
+    document.getElementById('lead-detail-modal').style.display = 'flex';
+}
+
+function closeLeadDetailModal() {
+    document.getElementById('lead-detail-modal').style.display = 'none';
+}
+
 // Notes modal
-function openNotesModal(leadId, leadName, notes) {
+function openNotesModal(leadId) {
+    const item = leadsDataMap[leadId];
     currentLeadId = leadId;
-    document.getElementById('notes-modal-title').textContent = 'Catatan untuk: ' + leadName;
-    document.getElementById('notes-textarea').value = notes;
+    document.getElementById('notes-modal-title').textContent = 'Catatan untuk: ' + (item ? item.name : '');
+    document.getElementById('notes-textarea').value = item ? (item.notes || '') : '';
     document.getElementById('notes-modal').style.display = 'flex';
 }
 
@@ -377,9 +556,18 @@ function patchLead(url, data, cb) {
     .catch(e => console.error(e));
 }
 
-// Close modal on backdrop
+// Close modals on backdrop or Escape
+document.getElementById('lead-detail-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeLeadDetailModal();
+});
 document.getElementById('notes-modal').addEventListener('click', function(e) {
     if (e.target === this) this.style.display = 'none';
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeLeadDetailModal();
+        document.getElementById('notes-modal').style.display = 'none';
+    }
 });
 </script>
 @endsection
