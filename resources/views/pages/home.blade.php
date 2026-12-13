@@ -43,7 +43,7 @@
         </div>
 
         {{-- 4 Feeds Grid (Desktop Grid, Mobile Swipe Carousel) --}}
-        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-4 px-4 scroll-smooth no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 md:gap-8 sm:overflow-visible" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pt-2 pb-6 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar sm:mx-0 sm:px-0 sm:scroll-px-0 sm:py-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 md:gap-8 sm:overflow-visible" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
             @for($i = 1; $i <= 4; $i++)
             @php
                 $img  = setting("feed_{$i}_image");
@@ -178,14 +178,14 @@
             <div>
                 <span class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-3">Tips &amp; Insight</span>
                 <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white">Artikel Terbaru</h2>
-                <p class="text-[11px] text-black/55 dark:text-white/45 mt-1 md:hidden">Geser ke samping untuk melihat artikel lainnya &rarr;</p>
+                <p class="text-[11px] text-black/55 dark:text-white/45 mt-1 md:hidden">Geser ke samping untuk artikel lainnya&nbsp;&rarr;</p>
             </div>
             <a href="{{ route('articles') }}" class="flex items-center gap-1 text-xs sm:text-sm text-black dark:text-[#9acb03] font-medium border-b-2 border-black dark:border-[#9acb03] pb-1 hover:opacity-80 transition-opacity shrink-0">
                 Semua Artikel
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
         </div>
-        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-4 px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible">
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pt-2 pb-6 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:scroll-px-0 md:py-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible">
             @foreach($articles as $article)
             <article class="w-[82vw] max-w-[335px] shrink-0 snap-start md:w-auto md:max-w-none bg-white dark:bg-[#0d1f15] rounded-3xl overflow-hidden border border-gray-200 dark:border-white/5 flex flex-col group hover:-translate-y-2 transition-all duration-500 shadow-lg hover:shadow-2xl">
                 <div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-[#111d16]">

@@ -7,7 +7,7 @@
         <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">Paket Harga Website {{ $kota }}</h2>
         <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">Harga sudah termasuk domain, hosting, SSL, dan support. Tidak ada biaya tersembunyi.</p>
     </div>
-    <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 lg:gap-8 pt-6 md:pt-8 pb-4 items-stretch md:overflow-visible">
+    <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:scroll-px-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 lg:gap-8 pt-6 md:pt-8 pb-6 items-stretch md:overflow-visible">
 
     @php
         $packages = \App\Models\PricingPackage::orderBy('order')->get();

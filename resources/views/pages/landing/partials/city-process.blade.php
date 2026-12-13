@@ -13,7 +13,7 @@
             ['num'=>'04','icon'=>'M15 11a3 3 0 11-6 0 3 3 0 016 0zm6 0c0 7-7 13-9 13S3 18 3 11a9 9 0 0118 0z','title'=>'Launch & Support','desc'=>'Website live! Support teknis 30 hari pasca peluncuran dan panduan pengelolaan konten.'],
         ];
         @endphp
-        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-4 px-4 scroll-smooth no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:overflow-visible">
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pt-2 pb-6 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar sm:mx-0 sm:px-0 sm:scroll-px-0 sm:py-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:overflow-visible">
             @foreach($steps as $i => $step)
             <div class="relative w-[78vw] max-w-[300px] shrink-0 snap-start sm:w-auto sm:max-w-none bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-white/5 border border-white/60 dark:border-white/10 rounded-2xl p-6 sm:p-7 shadow-lg hover:shadow-2xl dark:hover:bg-white/10 dark:hover:border-[#9acb03]/30 transition-all group">
                 {{-- Connector line --}}
