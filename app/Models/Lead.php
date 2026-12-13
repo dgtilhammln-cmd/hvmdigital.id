@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class Lead extends Model
 {
@@ -11,6 +14,9 @@ class Lead extends Model
 
     protected $fillable = [
         'name', 'phone', 'company', 'needs', 'source_url',
+        'traffic_channel', 'source_platform', 'first_landing_url',
+        'utm_source', 'utm_medium', 'utm_campaign', 'referrer_url',
+        'first_visit_at', 'device_type', 'cookie_consent',
         'status', 'notes',
         'assigned_to',
         'followup_at', 'last_contacted_at',
@@ -19,7 +25,69 @@ class Lead extends Model
     protected $casts = [
         'followup_at'       => 'datetime',
         'last_contacted_at' => 'datetime',
+        'first_visit_at'    => 'datetime',
     ];
+
+    /**
+     * Pastikan kolom atribusi sumber prospek tersedia otomatis setelah deploy.
+     */
+    public static function ensureAttributionSchema(): void
+    {
+        $cacheKey = 'hvm_lead_attribution_schema_v1';
+        if (Cache::has($cacheKey)) {
+            return;
+        }
+
+        try {
+            if (!Schema::hasTable('leads')) {
+                return;
+            }
+
+            $missing = !Schema::hasColumn('leads', 'traffic_channel')
+                || !Schema::hasColumn('leads', 'source_platform')
+                || !Schema::hasColumn('leads', 'first_landing_url')
+                || !Schema::hasColumn('leads', 'cookie_consent');
+
+            if ($missing) {
+                Schema::table('leads', function (Blueprint $table) {
+                    if (!Schema::hasColumn('leads', 'traffic_channel')) {
+                        $table->string('traffic_channel', 32)->nullable()->index();
+                    }
+                    if (!Schema::hasColumn('leads', 'source_platform')) {
+                        $table->string('source_platform', 64)->nullable()->index();
+                    }
+                    if (!Schema::hasColumn('leads', 'first_landing_url')) {
+                        $table->string('first_landing_url', 1000)->nullable();
+                    }
+                    if (!Schema::hasColumn('leads', 'utm_source')) {
+                        $table->string('utm_source', 120)->nullable();
+                    }
+                    if (!Schema::hasColumn('leads', 'utm_medium')) {
+                        $table->string('utm_medium', 120)->nullable();
+                    }
+                    if (!Schema::hasColumn('leads', 'utm_campaign')) {
+                        $table->string('utm_campaign', 120)->nullable();
+                    }
+                    if (!Schema::hasColumn('leads', 'referrer_url')) {
+                        $table->string('referrer_url', 1000)->nullable();
+                    }
+                    if (!Schema::hasColumn('leads', 'first_visit_at')) {
+                        $table->timestamp('first_visit_at')->nullable();
+                    }
+                    if (!Schema::hasColumn('leads', 'device_type')) {
+                        $table->string('device_type', 20)->nullable();
+                    }
+                    if (!Schema::hasColumn('leads', 'cookie_consent')) {
+                        $table->string('cookie_consent', 32)->nullable();
+                    }
+                });
+            }
+
+            Cache::put($cacheKey, true, now()->addHours(12));
+        } catch (\Throwable) {
+            // Abaikan error sementara saat koneksi database belum siap
+        }
+    }
 
     // Status labels & colors
     public static array $statusLabels = [

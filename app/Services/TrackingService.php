@@ -93,16 +93,74 @@ class TrackingService
     public function recordWaClick(Request $request): void
     {
         try {
+            WaClick::ensureAttributionSchema();
+            $attr = $this->resolveAttributionFromRequest($request);
+
             WaClick::create([
-                'page_url'   => $request->input('page_url', ''),
-                'page_title' => $request->input('page_title'),
-                'ip_address' => $request->ip(),
-                'source'     => $request->input('source', 'unknown'),
-                'city'       => $request->input('city'),
+                'page_url'        => mb_substr((string) $request->input('page_url', ''), 0, 255),
+                'page_title'      => $request->input('page_title'),
+                'ip_address'      => $request->ip(),
+                'source'          => $request->input('source', 'unknown'),
+                'city'            => $request->input('city'),
+                'traffic_channel' => $attr['traffic_channel'],
+                'source_platform' => $attr['source_platform'],
+                'utm_source'      => $attr['utm_source'],
             ]);
         } catch (\Throwable) {
             // Non-blocking
         }
+    }
+
+    /**
+     * Gabungkan payload atribusi first-touch cookie dengan sinyal URL/Referer request saat ini.
+     *
+     * @return array<string, mixed>
+     */
+    public function resolveAttributionFromRequest(Request $request): array
+    {
+        $pageUrl   = (string) ($request->input('page_url') ?: $request->input('source_url', ''));
+        $firstUrl  = trim((string) $request->input('first_landing_url', '')) ?: $pageUrl;
+        $referer   = trim((string) ($request->input('referrer_url') ?: $request->input('referer') ?: $request->headers->get('referer', '')));
+        $utmSource = trim((string) $request->input('utm_source', '')) ?: null;
+        $utmMedium = trim((string) $request->input('utm_medium', '')) ?: null;
+        $utmCamp   = trim((string) $request->input('utm_campaign', '')) ?: null;
+
+        if ($utmSource === null || $utmMedium === null || $utmCamp === null) {
+            $parsed = $this->extractUtmParams($firstUrl ?: $pageUrl, $request);
+            $utmSource = $utmSource ?? $parsed['utm_source'];
+            $utmMedium = $utmMedium ?? $parsed['utm_medium'];
+            $utmCamp   = $utmCamp ?? $parsed['utm_campaign'];
+        }
+
+        $classified = $this->classifyTrafficSource($firstUrl ?: $pageUrl, $referer, $utmSource, $utmMedium);
+
+        $firstVisitAt = null;
+        $rawTs = $request->input('first_visit_at');
+        if (is_string($rawTs) && trim($rawTs) !== '') {
+            try {
+                $firstVisitAt = \Carbon\Carbon::parse($rawTs);
+            } catch (\Throwable) {
+                $firstVisitAt = null;
+            }
+        }
+
+        $consent = trim((string) $request->input('cookie_consent', ''));
+        if (!in_array($consent, ['all', 'analytics', 'essential', 'unset'], true)) {
+            $consent = 'unset';
+        }
+
+        return [
+            'traffic_channel'   => $classified['channel'],
+            'source_platform'   => $classified['platform'],
+            'first_landing_url' => $firstUrl !== '' ? mb_substr($firstUrl, 0, 1000) : null,
+            'utm_source'        => $utmSource ? mb_substr($utmSource, 0, 120) : null,
+            'utm_medium'        => $utmMedium ? mb_substr($utmMedium, 0, 120) : null,
+            'utm_campaign'      => $utmCamp ? mb_substr($utmCamp, 0, 120) : null,
+            'referrer_url'      => $referer !== '' ? mb_substr($referer, 0, 1000) : null,
+            'first_visit_at'    => $firstVisitAt ?? now(),
+            'device_type'       => $this->detectDevice((string) ($request->userAgent() ?? '')),
+            'cookie_consent'    => $consent,
+        ];
     }
 
     /**

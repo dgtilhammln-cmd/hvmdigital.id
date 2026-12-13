@@ -13,6 +13,8 @@ class LeadController extends Controller
 {
     public function index(Request $request)
     {
+        Lead::ensureAttributionSchema();
+
         $query = Lead::with(['assignedAgent', 'tags'])->latest();
 
         // Filter by status
@@ -107,6 +109,7 @@ class LeadController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
+        Lead::ensureAttributionSchema();
         $query = Lead::with(['assignedAgent', 'tags'])->latest();
 
         if ($request->filled('status')) {
@@ -125,7 +128,11 @@ class LeadController extends Controller
             $out = fopen('php://output', 'w');
             // BOM for Excel UTF-8
             fputs($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Tanggal', 'Nama', 'No WA', 'Perusahaan', 'Kebutuhan', 'Status', 'Agent', 'Tags', 'Followup At', 'Sumber URL', 'Catatan']);
+            fputcsv($out, [
+                'Tanggal', 'Nama', 'No WA', 'Perusahaan', 'Kebutuhan', 'Status', 'Agent', 'Tags',
+                'Followup At', 'Sumber Platform', 'Kanal Trafik', 'UTM Source', 'Cookie Consent',
+                'Perangkat', 'Landing Pertama', 'Sumber URL', 'Catatan',
+            ]);
             foreach ($leads as $l) {
                 fputcsv($out, [
                     $l->created_at->format('d/m/Y H:i'),
@@ -137,6 +144,12 @@ class LeadController extends Controller
                     $l->assignedAgent?->name ?? '',
                     $l->tags->pluck('name')->join(', '),
                     $l->followup_at?->format('d/m/Y H:i') ?? '',
+                    $l->source_platform ?? 'Direct',
+                    $l->traffic_channel ?? 'direct',
+                    $l->utm_source ?? '',
+                    $l->cookie_consent ?? 'unset',
+                    $l->device_type ?? '',
+                    $l->first_landing_url ?? '',
                     $l->source_url ?? '',
                     $l->notes ?? '',
                 ]);

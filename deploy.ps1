@@ -48,17 +48,25 @@ Write-Host "`n[3/5] Push ke GitHub (origin/main)..." -ForegroundColor Cyan
 & git push origin main
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# 3. Upload public/build ke Hostinger lalu perbaiki permission, pull git & clear cache
+# 3. Upload public/build terkompresi (anti-disconnect) ke Hostinger lalu pull git, sync vendor & clear cache
 $SshTarget = "u664715641@46.202.186.86"
 $SshPort = 65002
 $localHead = (& git rev-parse HEAD).Trim()
 
 if (Test-Path ".\public\build") {
-    Write-Host "`n[4/5] Mengunggah public/build ke Hostinger..." -ForegroundColor Cyan
-    & scp -P $SshPort -r ".\public\build" "${SshTarget}:domains/hvm-digital.id/public_html/public"
+    Write-Host "`n[4/5] Mengemas & mengunggah public/build ke Hostinger..." -ForegroundColor Cyan
+    $tmpBuildTar = Join-Path $env:TEMP "hvm-build-$(Get-Date -Format 'yyyyMMddHHmmss').tar.gz"
+    & tar -czf $tmpBuildTar -C public build
     if ($LASTEXITCODE -ne 0) {
-        Write-Warning "Upload SCP public/build ke domains/hvm-digital.id/public_html/public gagal."
+        Write-Warning "Gagal membuat arsip build."
         exit $LASTEXITCODE
+    }
+    & scp -P $SshPort $tmpBuildTar "${SshTarget}:domains/hvm-digital.id/public_html/public/build.tar.gz"
+    $scpExit = $LASTEXITCODE
+    Remove-Item -Path $tmpBuildTar -Force -ErrorAction SilentlyContinue
+    if ($scpExit -ne 0) {
+        Write-Warning "Upload SCP build.tar.gz ke Hostinger gagal."
+        exit $scpExit
     }
 }
 
@@ -79,6 +87,20 @@ fi
 
 echo "APP_DIR=`$APP_DIR"
 cd "`$APP_DIR" || exit 1
+
+PHP_BIN="php"
+for cand in /opt/alt/php83/usr/bin/php /opt/alt/php84/usr/bin/php /usr/bin/php83 /usr/local/bin/php83; do
+  if [ -x "`$cand" ]; then
+    PHP_BIN="`$cand"
+    break
+  fi
+done
+echo "PHP_BIN=`$PHP_BIN"
+
+if [ -f "`$APP_DIR/public/build.tar.gz" ]; then
+  tar -xzf "`$APP_DIR/public/build.tar.gz" -C "`$APP_DIR/public"
+  rm -f "`$APP_DIR/public/build.tar.gz"
+fi
 
 if [ -f "`$APP_DIR/public/build/build/manifest.json" ]; then
   cp -rf "`$APP_DIR/public/build/build/"* "`$APP_DIR/public/build/"
@@ -104,10 +126,15 @@ if [ -d ".git" ]; then
   fi
 fi
 
-php artisan config:clear
-php artisan cache:clear
-php artisan view:clear
-php artisan route:clear
+if [ ! -d "`$APP_DIR/vendor/laravel/mcp" ] && command -v composer >/dev/null 2>&1; then
+  echo "Menginstall dependency Composer terbaru..."
+  "`$PHP_BIN" "`$(which composer)" install --no-dev --optimize-autoloader
+fi
+
+"`$PHP_BIN" artisan config:clear
+"`$PHP_BIN" artisan cache:clear
+"`$PHP_BIN" artisan view:clear
+"`$PHP_BIN" artisan route:clear
 "@ -replace "`r", ""
 
 $remoteB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($remoteScript))

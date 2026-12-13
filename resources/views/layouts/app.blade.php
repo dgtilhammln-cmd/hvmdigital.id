@@ -27,35 +27,66 @@
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
     </noscript>
 
-    {{-- Google Tag Manager & Meta Pixel (PAGESPEED OPTIMIZED: Delayed Script Injection / Lazy Loading Tracking) --}}
+    {{-- Google Tag Manager & Meta Pixel (Consent Mode v2 + Lazy Loading Tracking) --}}
     @php $gtmId = setting('gtm_id'); $pixelId = setting('meta_pixel_id'); @endphp
     @if($gtmId || $pixelId)
     <link rel="preconnect" href="https://www.googletagmanager.com">
     <link rel="preconnect" href="https://connect.facebook.net">
     <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){window.dataLayer.push(arguments);}
+        (function(){
+            var st = null;
+            try {
+                var m = document.cookie.match(/(?:^|; )hvm_cookie_consent=([^;]*)/);
+                st = m ? JSON.parse(decodeURIComponent(m[1])) : JSON.parse(localStorage.getItem('hvm_cookie_consent') || 'null');
+            } catch (e) {}
+            gtag('consent', 'default', {
+                analytics_storage: (st && st.analytics) ? 'granted' : 'denied',
+                ad_storage: (st && st.marketing) ? 'granted' : 'denied',
+                ad_user_data: (st && st.marketing) ? 'granted' : 'denied',
+                ad_personalization: (st && st.marketing) ? 'granted' : 'denied'
+            });
+        })();
+
         document.addEventListener('DOMContentLoaded', function() {
             let trackingLoaded = false;
-            function initTracking() {
-                if (trackingLoaded) return;
-                trackingLoaded = true;
- 
-                // --- Google Tag Manager ---
-                @if($gtmId)
-                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $gtmId }}');
-                @endif
+            let pixelLoaded = false;
 
-                // --- Meta Pixel ---
+            function initPixel() {
+                if (pixelLoaded) return;
+                const st = window.HvmCookies ? window.HvmCookies.getConsent() : null;
+                if (!st || !st.marketing) return;
+                pixelLoaded = true;
                 @if($pixelId)
                 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
                 fbq('init','{{ $pixelId }}');
                 fbq('track','PageView');
                 @endif
+            }
+
+            function initTracking() {
+                if (trackingLoaded) return;
+                trackingLoaded = true;
+ 
+                // --- Google Tag Manager (mengikuti Google Consent Mode v2) ---
+                @if($gtmId)
+                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $gtmId }}');
+                @endif
+
+                initPixel();
 
                 // Clean up event listeners
                 ['scroll','mousemove','touchstart','keydown'].forEach(event => {
                     window.removeEventListener(event, initTracking, { passive: true });
                 });
             }
+
+            window.addEventListener('hvm-cookie-consent-updated', function(ev) {
+                if (ev.detail && ev.detail.marketing) {
+                    initPixel();
+                }
+            });
 
             // Trigger tracking on first user interaction or after 3.5 seconds fallback
             ['scroll','mousemove','touchstart','keydown'].forEach(event => {
@@ -64,9 +95,6 @@
             setTimeout(initTracking, 3500);
         });
     </script>
-    @if($pixelId)
-    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ $pixelId }}&ev=PageView&noscript=1"/></noscript>
-    @endif
     @endif
     
     {{-- Theme: default light; apply .dark only if explicitly chosen --}}
@@ -116,6 +144,9 @@
     {{-- Lead Popup CRM --}}
     @include('layouts.partials.lead-popup')
 
+    {{-- Cookie Consent Banner & Attribution --}}
+    @include('layouts.partials.cookie-banner')
+
     {{-- Tracking Script & Lazy CSRF Fetch (Full-Page Cache Friendly) --}}
     <script>
         window.__hvmCsrfToken = null;
@@ -159,6 +190,7 @@
 
             async function sendTrackingData() {
                 try {
+                    const attr = window.getHvmLeadAttribution ? window.getHvmLeadAttribution() : {};
                     const params = new URLSearchParams(window.location.search);
                     const token = await window.getHvmCsrfToken();
                     await fetch('/track/visitor', {
@@ -170,10 +202,11 @@
                         body: JSON.stringify({
                             page_url: window.location.href,
                             page_title: document.title,
-                            referer: document.referrer || '',
-                            utm_source: params.get('utm_source') || params.get('ref') || '',
-                            utm_medium: params.get('utm_medium') || '',
-                            utm_campaign: params.get('utm_campaign') || ''
+                            referer: document.referrer || attr.referrer_url || '',
+                            utm_source: params.get('utm_source') || params.get('ref') || attr.utm_source || '',
+                            utm_medium: params.get('utm_medium') || attr.utm_medium || '',
+                            utm_campaign: params.get('utm_campaign') || attr.utm_campaign || '',
+                            cookie_consent: attr.cookie_consent || 'unset'
                         })
                     });
                 } catch (e) {}
@@ -183,6 +216,7 @@
         // Track WA Click - attach to all .wa-btn elements
         async function trackWaClick(source) {
             try {
+                const attr = window.getHvmLeadAttribution ? window.getHvmLeadAttribution() : {};
                 const token = await window.getHvmCsrfToken();
                 await fetch('/track/wa-click', {
                     method: 'POST',
@@ -193,7 +227,13 @@
                     body: JSON.stringify({
                         page_url: window.location.href,
                         page_title: document.title,
-                        source: source || 'unknown'
+                        source: source || 'unknown',
+                        first_landing_url: attr.first_landing_url || '',
+                        referrer_url: attr.referrer_url || document.referrer || '',
+                        utm_source: attr.utm_source || '',
+                        utm_medium: attr.utm_medium || '',
+                        utm_campaign: attr.utm_campaign || '',
+                        cookie_consent: attr.cookie_consent || 'unset'
                     })
                 });
             } catch (e) {}

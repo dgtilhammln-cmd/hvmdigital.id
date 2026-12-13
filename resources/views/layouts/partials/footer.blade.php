@@ -154,11 +154,15 @@
                 &copy; {{ date('Y') }} <span class="text-white dark:text-white/50 font-medium">HVM Digital</span>. Hak Cipta Dilindungi.
                 &nbsp;|&nbsp; <span class="text-white dark:text-[#9acb03]/70 font-medium">#MeroketWithHVM</span>
             </p>
-            <div class="flex items-center gap-5">
-                @foreach([['home', 'Beranda'], ['services', 'Layanan'], ['portfolio', 'Portfolio'], ['contact', 'Kontak']] as [$r, $l])
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+                @foreach([['home', 'Beranda'], ['services', 'Layanan'], ['portfolio', 'Portfolio'], ['contact', 'Kontak'], ['privacy', 'Privasi']] as [$r, $l])
                     <a href="{{ route($r) }}"
                         class="text-white/85 dark:text-white/30 hover:text-white dark:hover:text-[#9acb03] text-xs font-light transition-colors">{{ $l }}</a>
                 @endforeach
+                <button type="button" onclick="window.openHvmCookieSettings && window.openHvmCookieSettings()"
+                        class="text-white/85 dark:text-white/30 hover:text-white dark:hover:text-[#9acb03] text-xs font-light transition-colors cursor-pointer">
+                    Pengaturan Cookie
+                </button>
             </div>
         </div>
     </div>

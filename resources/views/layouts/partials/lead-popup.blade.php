@@ -112,7 +112,19 @@
                 this.error = false;
 
                 try {
+                    const attr = window.getHvmLeadAttribution ? window.getHvmLeadAttribution() : {};
                     const csrfToken = window.getHvmCsrfToken ? await window.getHvmCsrfToken() : '';
+                    const payload = Object.assign({}, this.formData, {
+                        source_url: window.location.href,
+                        page_url: window.location.href,
+                        cookie_consent: attr.cookie_consent || 'unset',
+                        first_landing_url: attr.first_landing_url || '',
+                        referrer_url: attr.referrer_url || '',
+                        utm_source: attr.utm_source || '',
+                        utm_medium: attr.utm_medium || '',
+                        utm_campaign: attr.utm_campaign || '',
+                        first_visit_at: attr.first_visit_at || ''
+                    });
                     const response = await fetch('{{ route("track.lead") }}', {
                         method: 'POST',
                         headers: {
@@ -120,11 +132,12 @@
                             'X-CSRF-TOKEN': csrfToken,
                             'Accept': 'application/json'
                         },
-                        body: JSON.stringify(this.formData)
+                        body: JSON.stringify(payload)
                     });
                     const data = await response.json();
                     this.isLoading = false;
                     if (data.status === 'success') {
+                        try { sessionStorage.setItem('hvm_lead_submitted', '1'); } catch (e) {}
                         this.closePopup();
                         window.open(data.redirect_url, '_blank');
                     } else {

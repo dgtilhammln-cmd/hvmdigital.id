@@ -18,6 +18,8 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+build.tar.gz
+*.tar.gz
 /storage/*.key
 /storage/pail
 /vendor

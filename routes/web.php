@@ -35,6 +35,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/tentang-kami', [PageController::class, 'about'])->name('about');
 Route::get('/penulis/tim-hvm-digital', [PageController::class, 'author'])->name('author.hvm');
 Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
+Route::get('/kebijakan-privasi', [PageController::class, 'privacy'])->name('privacy');
 
 // Rute Rahasia untuk Preview Error Page (tanpa masuk sitemap)
 Route::get('/preview-error-secret/{code}', function($code) {

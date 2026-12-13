@@ -82,4 +82,28 @@ class PageController extends Controller
 
         return view('pages.contact', compact('seo'));
     }
+
+    public function privacy(): View
+    {
+        $url = route('privacy');
+        $seo = $this->seo->generate([
+            'title'       => 'Kebijakan Privasi & Cookie - HVM Digital',
+            'description' => 'Kebijakan privasi, penggunaan cookie analitik & atribusi, serta perlindungan data pengguna sesuai UU PDP di HVM Digital.',
+            'canonical'   => $url,
+            'schemas'     => [
+                $this->schema->organization(),
+                $this->schema->webPage(
+                    $url,
+                    'Kebijakan Privasi & Cookie - HVM Digital',
+                    'Kebijakan privasi dan penggunaan cookie di HVM Digital.',
+                    [
+                        ['name' => 'Beranda', 'url' => url('/')],
+                        ['name' => 'Kebijakan Privasi', 'url' => $url],
+                    ]
+                ),
+            ],
+        ]);
+
+        return view('pages.privacy', compact('seo'));
+    }
 }

@@ -168,7 +168,7 @@
                     </td>
 
                     {{-- Perusahaan --}}
-                    <td style="font-size:12px;color:#374151;">{{ $lead->company ?? '—' }}</td>
+                    <td style="font-size:12px;color:#374151;">{{ $lead->company ?? '-' }}</td>
 
                     {{-- Kebutuhan (klik untuk lihat detail penuh) --}}
                     <td style="font-size:12px;color:#4b5563;max-width:170px;">
@@ -194,7 +194,7 @@
                     <td>
                         <select class="agent-select" data-lead="{{ $lead->id }}" data-url="{{ route('admin.leads.update', $lead) }}"
                                 style="font-size:11px;padding:5px 6px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;width:100%;color:#374151;">
-                            <option value="">— Unassigned</option>
+                            <option value="">- Unassigned</option>
                             @foreach($agents as $agent)
                                 <option value="{{ $agent->id }}" {{ $lead->assigned_to == $agent->id ? 'selected' : '' }}>{{ $agent->name }}</option>
                             @endforeach
@@ -235,16 +235,30 @@
                                style="font-size:11px;padding:4px 6px;border:1px solid #e5e7eb;border-radius:6px;width:100%;cursor:pointer;box-sizing:border-box;color:#374151;">
                     </td>
 
-                    {{-- Sumber --}}
-                    <td style="font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    {{-- Sumber & Asal Trafik --}}
+                    <td style="font-size:11px;max-width:150px;">
+                        @php
+                            $srcPlat = $lead->source_platform ?: 'Direct';
+                            $srcCh   = $lead->traffic_channel ?: 'direct';
+                            $badgeBg = match($srcCh) {
+                                'ai_search'      => '#ecfeff;color:#0e7490;border:1px solid #a5f3fc',
+                                'organic_search' => '#f0fdf4;color:#15803d;border:1px solid #bbf7d0',
+                                'social'         => '#faf5ff;color:#7e22ce;border:1px solid #e9d5ff',
+                                'referral'       => '#fffbeb;color:#b45309;border:1px solid #fde68a',
+                                default          => '#f3f4f6;color:#4b5563;border:1px solid #e5e7eb',
+                            };
+                        @endphp
+                        <span style="display:inline-block;padding:2px 7px;border-radius:9999px;font-size:10px;font-weight:700;margin-bottom:3px;{{ $badgeBg }}">
+                            {{ $srcPlat }}
+                        </span>
                         @if($lead->source_url)
-                            <a href="{{ $lead->source_url }}" target="_blank"
-                               style="color:#2563eb;text-decoration:none;display:inline-flex;align-items:center;gap:3px;" title="{{ $lead->source_url }}">
-                                <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                {{ str_replace(['http://','https://','hvm-digital.id'], '', $lead->source_url) ?: '/' }}
-                            </a>
-                        @else
-                            <span style="color:#d1d5db;">—</span>
+                            <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                <a href="{{ $lead->source_url }}" target="_blank"
+                                   style="color:#2563eb;text-decoration:none;display:inline-flex;align-items:center;gap:3px;" title="{{ $lead->source_url }}">
+                                    <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    {{ str_replace(['http://','https://','hvm-digital.id'], '', $lead->source_url) ?: '/' }}
+                                </a>
+                            </div>
                         @endif
                     </td>
 
@@ -333,6 +347,33 @@
             </div>
 
             <div>
+                <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:700;letter-spacing:.04em;margin-bottom:6px;">Asal Kedatangan &amp; Data Cookie User</div>
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;font-size:12px;">
+                    <div>
+                        <span style="display:block;font-size:10px;color:#64748b;text-transform:uppercase;font-weight:600;">Platform &amp; Kanal</span>
+                        <span id="detail-lead-platform" style="font-weight:700;color:#0f172a;display:inline-block;margin-top:2px;"></span>
+                    </div>
+                    <div>
+                        <span style="display:block;font-size:10px;color:#64748b;text-transform:uppercase;font-weight:600;">Izin Cookie &amp; Perangkat</span>
+                        <span id="detail-lead-consent" style="font-weight:600;color:#0f172a;display:inline-block;margin-top:2px;"></span>
+                    </div>
+                    <div>
+                        <span style="display:block;font-size:10px;color:#64748b;text-transform:uppercase;font-weight:600;">Waktu Masuk Pertama</span>
+                        <span id="detail-lead-first-visit" style="color:#334155;display:inline-block;margin-top:2px;"></span>
+                    </div>
+                    <div>
+                        <span style="display:block;font-size:10px;color:#64748b;text-transform:uppercase;font-weight:600;">Tag UTM / Kampanye</span>
+                        <span id="detail-lead-utm" style="color:#334155;display:inline-block;margin-top:2px;word-break:break-word;"></span>
+                    </div>
+                    <div style="grid-column:1 / -1;">
+                        <span style="display:block;font-size:10px;color:#64748b;text-transform:uppercase;font-weight:600;">Halaman Pertama Dikunjungi</span>
+                        <a id="detail-lead-first-url" href="#" target="_blank" rel="noopener" style="color:#2563eb;word-break:break-all;font-size:12px;text-decoration:underline;display:inline-block;margin-top:2px;"></a>
+                        <span id="detail-lead-first-url-empty" style="color:#94a3b8;font-size:12px;display:none;">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
                 <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:700;letter-spacing:.04em;margin-bottom:6px;">Kebutuhan Lengkap</div>
                 <div id="detail-lead-needs" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;font-size:13.5px;color:#1f2937;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow-y:auto;"></div>
             </div>
@@ -385,23 +426,49 @@
 </div>
 
 @php
-    $leadsModalPayload = $leads->getCollection()->mapWithKeys(function ($l) use ($statuses) {
+    $channelLabelMap = [
+        'ai_search'      => 'AI Search',
+        'organic_search' => 'Organic Search',
+        'social'         => 'Media Sosial',
+        'referral'       => 'Referral',
+        'direct'         => 'Direct',
+    ];
+    $consentLabelMap = [
+        'all'       => 'Izinkan Semua',
+        'analytics' => 'Analitik & Atribusi',
+        'essential' => 'Hanya Esensial',
+        'unset'     => 'Belum Memilih',
+    ];
+    $leadsModalPayload = $leads->getCollection()->mapWithKeys(function ($l) use ($statuses, $channelLabelMap, $consentLabelMap) {
+        $chLabel = $channelLabelMap[$l->traffic_channel ?? 'direct'] ?? ucfirst((string) $l->traffic_channel);
+        $plat    = $l->source_platform ?: 'Direct';
+        $utmParts = array_filter([
+            $l->utm_source ? ('source=' . $l->utm_source) : null,
+            $l->utm_medium ? ('medium=' . $l->utm_medium) : null,
+            $l->utm_campaign ? ('campaign=' . $l->utm_campaign) : null,
+        ]);
+
         return [
             $l->id => [
-                'id'           => $l->id,
-                'name'         => $l->name,
-                'phone'        => $l->phone,
-                'wa_digits'    => preg_replace('/[^0-9]/', '', (string) $l->phone),
-                'company'      => $l->company ?: '-',
-                'needs'        => $l->needs ?: '-',
-                'notes'        => $l->notes ?: '',
-                'status_label' => $statuses[$l->status] ?? $l->status,
-                'status_color' => $l->status_color ?? '#6b7280',
-                'agent'        => $l->assignedAgent?->name ?? 'Unassigned',
-                'created_at'   => $l->created_at?->format('d M Y, H:i'),
-                'followup_at'  => $l->followup_at?->format('d M Y') ?? 'Belum dijadwalkan',
-                'source_url'   => $l->source_url ?: '',
-                'tags'         => $l->tags->map(fn ($t) => ['name' => $t->name, 'color' => $t->color])->values()->all(),
+                'id'                => $l->id,
+                'name'              => $l->name,
+                'phone'             => $l->phone,
+                'wa_digits'         => preg_replace('/[^0-9]/', '', (string) $l->phone),
+                'company'           => $l->company ?: '-',
+                'needs'             => $l->needs ?: '-',
+                'notes'             => $l->notes ?: '',
+                'status_label'      => $statuses[$l->status] ?? $l->status,
+                'status_color'      => $l->status_color ?? '#6b7280',
+                'agent'             => $l->assignedAgent?->name ?? 'Unassigned',
+                'created_at'        => $l->created_at?->format('d M Y, H:i'),
+                'followup_at'       => $l->followup_at?->format('d M Y') ?? 'Belum dijadwalkan',
+                'source_url'        => $l->source_url ?: '',
+                'platform_display'  => "{$plat} ({$chLabel})",
+                'consent_display'   => ($consentLabelMap[$l->cookie_consent ?? 'unset'] ?? 'Belum Memilih') . ' | ' . ucfirst($l->device_type ?: 'unknown'),
+                'first_visit_at'    => $l->first_visit_at?->timezone(config('app.timezone', 'Asia/Jakarta'))->format('d M Y, H:i') ?? ($l->created_at?->format('d M Y, H:i') ?? '-'),
+                'utm_display'       => $utmParts ? implode(', ', $utmParts) : ($l->referrer_url ? ('Referrer: ' . $l->referrer_url) : 'Tidak ada tag UTM'),
+                'first_landing_url' => $l->first_landing_url ?: ($l->source_url ?: ''),
+                'tags'              => $l->tags->map(fn ($t) => ['name' => $t->name, 'color' => $t->color])->values()->all(),
             ],
         ];
     });
@@ -512,6 +579,23 @@ function openLeadDetailModal(leadId) {
         });
     } else {
         tagsWrap.style.display = 'none';
+    }
+
+    document.getElementById('detail-lead-platform').textContent = item.platform_display || 'Direct';
+    document.getElementById('detail-lead-consent').textContent = item.consent_display || '-';
+    document.getElementById('detail-lead-first-visit').textContent = item.first_visit_at || '-';
+    document.getElementById('detail-lead-utm').textContent = item.utm_display || '-';
+
+    const firstUrlLink = document.getElementById('detail-lead-first-url');
+    const firstUrlEmpty = document.getElementById('detail-lead-first-url-empty');
+    if (item.first_landing_url) {
+        firstUrlLink.href = item.first_landing_url;
+        firstUrlLink.textContent = item.first_landing_url;
+        firstUrlLink.style.display = 'inline-block';
+        firstUrlEmpty.style.display = 'none';
+    } else {
+        firstUrlLink.style.display = 'none';
+        firstUrlEmpty.style.display = 'inline';
     }
 
     document.getElementById('detail-lead-needs').textContent = item.needs;
