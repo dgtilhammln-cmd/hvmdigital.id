@@ -142,7 +142,7 @@ fi
 if [ ! -d "`$APP_DIR/vendor/laravel/mcp" ] || [ ! -d "`$APP_DIR/vendor/laravel/passport" ]; then
   if [ -n "`$COMPOSER_BIN" ]; then
     echo "Menginstall dependency Composer terbaru..."
-    "`$PHP_BIN" "`$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction || exit 1
+    "`$PHP_BIN" "`$COMPOSER_BIN" install --no-dev --optimize-autoloader --ignore-platform-req=ext-sodium --no-interaction || exit 1
   else
     echo "ERROR: composer tidak ditemukan dan vendor/laravel/passport belum terpasang."
     exit 1
