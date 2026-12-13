@@ -292,10 +292,12 @@ Route::post('/track/wa-click', [TrackingController::class, 'waClick']);
 Route::post('/track/lead',     [\App\Http\Controllers\LeadController::class, 'store'])->name('track.lead');
 
 // ========================================
-// SITEMAP & ROBOTS
+// SITEMAP, ROBOTS & GOOGLE VERIFICATION
 // ========================================
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 Route::get('/robots.txt',  [SitemapController::class, 'robots']);
+Route::get('/google2d6265e5f3ef15fd.html', fn () => response('google-site-verification: google2d6265e5f3ef15fd.html', 200)
+    ->header('Content-Type', 'text/html; charset=UTF-8'));
 
 // ========================================
 // TENANT DASHBOARD (Requires Auth & Tenant Middleware)
