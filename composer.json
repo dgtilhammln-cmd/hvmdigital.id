@@ -9,6 +9,7 @@
         "php": "^8.3",
         "intervention/image": "^4.0",
         "laravel/framework": "^13.8",
+        "laravel/mcp": "^1.4",
         "laravel/tinker": "^3.0",
         "spatie/laravel-sluggable": "^4.0"
     },

@@ -13,10 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
             'track/*',
+            'mcp',
+            'mcp/*',
         ]);
         $middleware->alias([
             'admin.auth' => \App\Http\Middleware\AdminAuth::class,
             'admin.role' => \App\Http\Middleware\AdminRoleMiddleware::class,
+            'mcp.auth'   => \App\Http\Middleware\McpBearerAuth::class,
         ]);
         // Cache-Control headers untuk halaman publik (SEO indexing fix)
         $middleware->web(append: [
