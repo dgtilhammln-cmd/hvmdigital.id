@@ -30,9 +30,11 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
-        Passport::tokensCan([
-            'mcp:use' => 'Mengelola artikel blog, kategori, dan upload gambar lewat MCP',
-        ]);
-        Passport::authorizationView('mcp.oauth-authorize');
+        if (class_exists(Passport::class)) {
+            Passport::tokensCan([
+                'mcp:use' => 'Mengelola artikel blog, kategori, dan upload gambar lewat MCP',
+            ]);
+            Passport::authorizationView('mcp.oauth-authorize');
+        }
     }
 }

@@ -88,14 +88,27 @@ fi
 echo "APP_DIR=`$APP_DIR"
 cd "`$APP_DIR" || exit 1
 
+[ -f ~/.bash_profile ] && . ~/.bash_profile >/dev/null 2>&1 || true
+[ -f ~/.bashrc ] && . ~/.bashrc >/dev/null 2>&1 || true
+
 PHP_BIN="php"
 for cand in /opt/alt/php83/usr/bin/php /opt/alt/php84/usr/bin/php /usr/bin/php83 /usr/local/bin/php83; do
   if [ -x "`$cand" ]; then
     PHP_BIN="`$cand"
+    export PATH="`$(dirname "`$cand"):`$PATH"
     break
   fi
 done
-echo "PHP_BIN=`$PHP_BIN"
+echo "PHP_BIN=`$PHP_BIN (`$(`$PHP_BIN -r 'echo PHP_VERSION;'))"
+
+COMPOSER_BIN=""
+for cc in "`$(command -v composer 2>/dev/null)" /usr/local/bin/composer /usr/bin/composer /opt/cpanel/composer/bin/composer ~/bin/composer ~/composer.phar; do
+  if [ -n "`$cc" ] && [ -f "`$cc" ]; then
+    COMPOSER_BIN="`$cc"
+    break
+  fi
+done
+echo "COMPOSER_BIN=`${COMPOSER_BIN:-NOT_FOUND}"
 
 if [ -f "`$APP_DIR/public/build.tar.gz" ]; then
   tar -xzf "`$APP_DIR/public/build.tar.gz" -C "`$APP_DIR/public"
@@ -126,9 +139,14 @@ if [ -d ".git" ]; then
   fi
 fi
 
-if { [ ! -d "`$APP_DIR/vendor/laravel/mcp" ] || [ ! -d "`$APP_DIR/vendor/laravel/passport" ]; } && command -v composer >/dev/null 2>&1; then
-  echo "Menginstall dependency Composer terbaru..."
-  "`$PHP_BIN" "`$(which composer)" install --no-dev --optimize-autoloader
+if [ ! -d "`$APP_DIR/vendor/laravel/mcp" ] || [ ! -d "`$APP_DIR/vendor/laravel/passport" ]; then
+  if [ -n "`$COMPOSER_BIN" ]; then
+    echo "Menginstall dependency Composer terbaru..."
+    "`$PHP_BIN" "`$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction || exit 1
+  else
+    echo "ERROR: composer tidak ditemukan dan vendor/laravel/passport belum terpasang."
+    exit 1
+  fi
 fi
 
 if [ ! -f "`$APP_DIR/storage/oauth-private.key" ]; then
