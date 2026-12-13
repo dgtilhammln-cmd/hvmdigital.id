@@ -233,6 +233,118 @@ class ImageService
     }
 
     /**
+     * Unduh gambar eksternal (hotlink) & base64 inline di dalam konten artikel, konversi ke WebP lokal,
+     * hapus srcset eksternal berukuran raksasa, dan lewati domain sendiri.
+     */
+    public function localizeInlineImages(string $html, string $slugHint = 'article', int $timeoutSeconds = 10): string
+    {
+        if (trim($html) === '') {
+            return $html;
+        }
+
+        // 1. Konversi data:image/...;base64 terlebih dahulu
+        if (str_contains($html, 'data:image/')) {
+            $html = $this->extractInlineDataImages($html, $slugHint);
+        }
+
+        $appHost = strtolower((string) parse_url((string) config('app.url', 'https://hvm-digital.id'), PHP_URL_HOST));
+        $ownHosts = array_filter(array_unique([
+            $appHost,
+            'hvm-digital.id',
+            'www.hvm-digital.id',
+            'hvmdigital.id',
+            'www.hvmdigital.id',
+            'localhost',
+            '127.0.0.1',
+        ]));
+
+        $urlCache = [];
+        $fetchExternal = function (string $rawUrl, ?string $altHint) use ($slugHint, $timeoutSeconds, $ownHosts, &$urlCache): ?string {
+            $decodedUrl = html_entity_decode(trim($rawUrl), ENT_QUOTES, 'UTF-8');
+            if ($decodedUrl === '') {
+                return null;
+            }
+            if (str_starts_with($decodedUrl, '//')) {
+                $decodedUrl = 'https:' . $decodedUrl;
+            }
+            if (!preg_match('/^https?:\/\//i', $decodedUrl)) {
+                return null;
+            }
+
+            $host = strtolower((string) parse_url($decodedUrl, PHP_URL_HOST));
+            if ($host === '' || in_array($host, $ownHosts, true)) {
+                return null;
+            }
+
+            if (isset($urlCache[$decodedUrl])) {
+                return $urlCache[$decodedUrl];
+            }
+
+            try {
+                $nameHint = ($altHint !== null && trim($altHint) !== '') ? trim($altHint) : $slugHint;
+                $saved = $this->uploadFromBase64OrUrl(
+                    null,
+                    $decodedUrl,
+                    'articles/inline',
+                    1200,
+                    82,
+                    $nameHint,
+                    false,
+                    $timeoutSeconds
+                );
+                return $urlCache[$decodedUrl] = $saved['url'];
+            } catch (\Throwable) {
+                return null;
+            }
+        };
+
+        // 2. Lokalisasi tag <img src="https://..."> & hapus srcset/data-src eksternal agar gambar berat tidak ikut dimuat
+        if (stripos($html, '<img') !== false) {
+            $html = (string) preg_replace_callback('/<img\b([^>]*)>/i', function (array $m) use ($fetchExternal): string {
+                $attrs = $m[1];
+                if (!preg_match('/\bsrc=(["\'])(.*?)\1/i', $attrs, $srcMatch)) {
+                    return $m[0];
+                }
+
+                $altHint = null;
+                if (preg_match('/\balt=(["\'])(.*?)\1/i', $attrs, $altMatch)) {
+                    $altHint = html_entity_decode($altMatch[2], ENT_QUOTES, 'UTF-8');
+                }
+
+                $localUrl = $fetchExternal($srcMatch[2], $altHint);
+                if ($localUrl === null) {
+                    return $m[0];
+                }
+
+                $updatedAttrs = (string) preg_replace(
+                    '/\bsrc=(["\']).*?\1/i',
+                    'src="' . e($localUrl) . '"',
+                    $attrs,
+                    1
+                );
+                // Hapus srcset / sizes / data-src lama dari situs sumber (mis. WordPress 3840w)
+                $updatedAttrs = (string) preg_replace('/\s+\b(?:srcset|sizes|data-src|data-srcset)=(["\']).*?\1/i', '', $updatedAttrs);
+
+                return '<img' . $updatedAttrs . '>';
+            }, $html);
+        }
+
+        // 3. Lokalisasi sintaks gambar Markdown ![alt](https://...) bila ada
+        if (str_contains($html, '](')) {
+            $html = (string) preg_replace_callback('/!\[([^\]]*)\]\(((?:https?:)?\/\/[^)\s]+)(?:\s+"[^"]*")?\)/i', function (array $m) use ($fetchExternal): string {
+                $altText = $m[1];
+                $localUrl = $fetchExternal($m[2], $altText);
+                if ($localUrl === null) {
+                    return $m[0];
+                }
+                return '![' . $altText . '](' . $localUrl . ')';
+            }, $html);
+        }
+
+        return $html;
+    }
+
+    /**
      * Simpan gambar dari string Base64/Data-URI atau URL publik (HTTP/HTTPS) sebagai WebP SEO-friendly.
      *
      * @return array{path: string, thumb_path: ?string, url: string, thumb_url: ?string, size_kb: float}
@@ -244,7 +356,8 @@ class ImageService
         int $maxWidth = 1920,
         int $quality = 82,
         ?string $customName = null,
-        bool $withThumb = false
+        bool $withThumb = false,
+        int $timeoutSeconds = 15
     ): array {
         $binary = null;
 
@@ -284,7 +397,7 @@ class ImageService
                 }
             }
 
-            $response = \Illuminate\Support\Facades\Http::timeout(15)
+            $response = \Illuminate\Support\Facades\Http::timeout($timeoutSeconds)
                 ->withHeaders(['User-Agent' => 'HVM-Digital-ImageFetcher/1.0'])
                 ->get($url);
 
@@ -292,8 +405,8 @@ class ImageService
                 throw new \RuntimeException('Gagal mengunduh gambar dari URL (HTTP ' . $response->status() . ').');
             }
             $body = $response->body();
-            if (strlen($body) < 32 || strlen($body) > 6 * 1024 * 1024) {
-                throw new \InvalidArgumentException('Ukuran file gambar dari URL tidak valid atau melebihi 6 MB.');
+            if (strlen($body) < 32 || strlen($body) > 10 * 1024 * 1024) {
+                throw new \InvalidArgumentException('Ukuran file gambar dari URL tidak valid atau melebihi 10 MB.');
             }
             $binary = $body;
         } else {

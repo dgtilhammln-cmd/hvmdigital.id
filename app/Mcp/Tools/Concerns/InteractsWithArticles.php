@@ -23,8 +23,11 @@ trait InteractsWithArticles
         }
 
         $clean = (string) $this->cleanEditorialText($content);
-        if (str_contains($clean, 'data:image/')) {
-            $clean = app(ImageService::class)->extractInlineDataImages($clean, $slugHint);
+        if (
+            str_contains($clean, 'data:image/') ||
+            preg_match('/(?:<img\b[^>]*\bsrc=|\!\[[^\]]*\]\()\s*["\']?(?:https?:)?\/\//i', $clean)
+        ) {
+            $clean = app(ImageService::class)->localizeInlineImages($clean, $slugHint, 12);
         }
 
         return $clean;

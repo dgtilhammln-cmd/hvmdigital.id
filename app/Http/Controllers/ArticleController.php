@@ -138,10 +138,13 @@ class ArticleController extends Controller
 
         $seo = $this->seo->forArticle($article);
 
-        // 1. Konversi gambar inline base64 (jika ada) ke file storage asli agar aman & ringan, lalu parse Markdown + sanitasi
+        // 1. Otomatis lokalisasi gambar base64 & hotlink eksternal ke WebP lokal di storage agar aman & ringan
         $rawContent = (string) ($article->content ?? '');
-        if (str_contains($rawContent, 'data:image/')) {
-            $cleanedContent = $this->img->extractInlineDataImages($rawContent, $article->slug);
+        if (
+            str_contains($rawContent, 'data:image/') ||
+            preg_match('/(?:<img\b[^>]*\bsrc=|\!\[[^\]]*\]\()\s*["\']?(?:https?:)?\/\//i', $rawContent)
+        ) {
+            $cleanedContent = $this->img->localizeInlineImages($rawContent, $article->slug, 5);
             if ($cleanedContent !== $rawContent) {
                 $article->content = $cleanedContent;
                 $article->updateQuietly(['content' => $cleanedContent]);

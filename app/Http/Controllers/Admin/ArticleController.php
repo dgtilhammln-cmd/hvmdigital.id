@@ -76,7 +76,7 @@ class ArticleController extends Controller
 
         $slugName = \Illuminate\Support\Str::slug($request->slug ?: $request->title);
         if (!empty($data['content'])) {
-            $data['content'] = $this->img->extractInlineDataImages((string) $data['content'], $slugName);
+            $data['content'] = $this->img->localizeInlineImages((string) $data['content'], $slugName, 12);
         }
         if ($request->hasFile('featured_image')) {
             $customName = $request->input('custom_filename') ? \Illuminate\Support\Str::slug($request->input('custom_filename')) : $slugName;
@@ -159,7 +159,7 @@ class ArticleController extends Controller
 
         $slugName = \Illuminate\Support\Str::slug($request->slug ?: $request->title);
         if (!empty($data['content'])) {
-            $data['content'] = $this->img->extractInlineDataImages((string) $data['content'], $slugName);
+            $data['content'] = $this->img->localizeInlineImages((string) $data['content'], $slugName, 12);
         }
         if ($request->hasFile('featured_image')) {
             if ($article->featured_image) $this->img->delete($article->featured_image);
