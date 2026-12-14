@@ -89,13 +89,17 @@ class SchemaService
      * Product schema untuk layanan pembuatan website.
      * Menampilkan range harga low/high + offerCount di SERP (seperti Jasterweb).
      */
-    public function websiteProduct(string $city = 'Seluruh Indonesia'): array
+    public function websiteProduct(string $city = 'Seluruh Indonesia', string $serviceType = 'website'): array
     {
+        $isSeo = $serviceType === 'seo';
+
         return [
             '@context'      => 'https://schema.org',
             '@type'         => 'Product',
-            'name'          => "Jasa Pembuatan Website Profesional {$city}",
-            'description'   => "Jasa pembuatan website profesional, responsif, cepat, dan SEO-friendly untuk bisnis & perusahaan di {$city}. Harga terjangkau, support 1 tahun.",
+            'name'          => $isSeo ? "Jasa Optimasi SEO Halaman 1 Google {$city}" : "Jasa Pembuatan Website Profesional {$city}",
+            'description'   => $isSeo
+                ? "Jasa optimasi SEO Halaman 1 Google dan GEO (AI Search) terukur untuk bisnis & perusahaan di {$city}. Laporan transparan dan riset kata kunci buyer intent."
+                : "Jasa pembuatan website profesional, responsif, cepat, dan SEO-friendly untuk bisnis & perusahaan di {$city}. Harga terjangkau, support 1 tahun.",
             'brand'         => [
                 '@type' => 'Brand',
                 'name'  => 'HVM Digital',
@@ -106,9 +110,9 @@ class SchemaService
             'offers'        => [
                 '@type'         => 'AggregateOffer',
                 'priceCurrency' => 'IDR',
-                'lowPrice'      => config('hvm.price_low', '500000'),
-                'highPrice'     => config('hvm.price_high', '50000000'),
-                'offerCount'    => '8',
+                'lowPrice'      => $isSeo ? '2500000' : config('hvm.price_low', '9250000'),
+                'highPrice'     => $isSeo ? '8500000' : config('hvm.price_high', '16000000'),
+                'offerCount'    => '4',
                 'availability'  => 'https://schema.org/InStock',
                 'validFrom'     => '2026-01-01',
                 'seller'        => [
@@ -347,8 +351,9 @@ class SchemaService
      * CATATAN: Tidak menyebut tahun berdiri.
      *   Deskripsi cukup "berpengalaman menangani bisnis" tanpa klaim tahun.
      */
-    public function localBusiness(string $city, array $cityData, $testimonials = null): array
+    public function localBusiness(string $city, array $cityData, $testimonials = null, string $serviceType = 'website'): array
     {
+        $isSeo = $serviceType === 'seo';
         // ── Postal code per kota ──────────────────────────────────────────────
         $postalMap = [
             'jakarta'     => '10110', 'surabaya'    => '60111', 'bali'        => '80117',
@@ -369,7 +374,7 @@ class SchemaService
         $cityKey      = strtolower($cityData['key'] ?? $city);
         $postalCode   = $postalMap[$cityKey] ?? ($cityData['postal_code'] ?? '');
         $provinceName = $cityData['province'] ?? '';
-        $cityId       = self::BASE_URL . "/#lb-{$cityKey}";
+        $cityId       = self::BASE_URL . ($isSeo ? "/#lb-seo-{$cityKey}" : "/#lb-{$cityKey}");
 
         // ── Data unik dari city-profiles ──────────────────────────────────────
         $profile    = config("city-profiles.{$cityKey}", []);
@@ -379,12 +384,16 @@ class SchemaService
         // Deskripsi unik: tagline + value proposition spesifik kota
         // Tidak menyebut tahun - cukup "berpengalaman"
         $industryList = implode(', ', array_slice($industries, 0, 3));
-        $description  = "HVM Digital - jasa pembuatan website & digital marketing berpengalaman untuk bisnis di {$city}. "
-            . "Spesialis melayani sektor {$industryList} di {$city} dan sekitarnya. "
-            . "{$tagline}.";
+        $description  = $isSeo
+            ? "HVM Digital - jasa optimasi SEO halaman 1 Google & GEO (AI Search) berpengalaman untuk bisnis di {$city}. Spesialis melayani sektor {$industryList} di {$city} dan sekitarnya. {$tagline}."
+            : "HVM Digital - jasa pembuatan website & digital marketing berpengalaman untuk bisnis di {$city}. "
+                . "Spesialis melayani sektor {$industryList} di {$city} dan sekitarnya. "
+                . "{$tagline}.";
 
         // Slogan unik per kota untuk signal differensiasi
-        $slogan = "Website profesional & digital marketing terpercaya untuk bisnis {$city} - {$tagline}";
+        $slogan = $isSeo
+            ? "Jasa optimasi SEO halaman 1 Google & GEO terpercaya untuk bisnis {$city} - {$tagline}"
+            : "Website profesional & digital marketing terpercaya untuk bisnis {$city} - {$tagline}";
 
         // ── areaServed ────────────────────────────────────────────────────────
         $areaRaw    = array_merge(
@@ -428,7 +437,7 @@ class SchemaService
             '@type'          => ['LocalBusiness', 'ProfessionalService'],
             '@id'            => $cityId,
             'branchOf'       => ['@id' => self::HQ_ID],
-            'name'           => "HVM Digital - Jasa Website & Digital Marketing {$city}",
+            'name'           => $isSeo ? "HVM Digital - Jasa SEO {$city}" : "HVM Digital - Jasa Website & Digital Marketing {$city}",
             'description'    => $description,
             'slogan'         => $slogan,
             'image'          => asset("images/cities/{$cityKey}.webp"),

@@ -21,8 +21,27 @@ class LandingPageController extends Controller
 
     public function show(string $city): View
     {
-        $cityConfig = config("cities.{$city}");
-        if (!$cityConfig) abort(404);
+        return $this->renderCity($city, 'website');
+    }
+
+    public function showSeo(string $city): View
+    {
+        return $this->renderCity($city, 'seo');
+    }
+
+    private function renderCity(string $city, string $serviceType = 'website'): View
+    {
+        $rawConfig = config("cities.{$city}");
+        if (!$rawConfig) abort(404);
+
+        $isSeo = $serviceType === 'seo';
+        $cityConfig = $isSeo ? array_merge($rawConfig, [
+            'h1'          => $rawConfig['seo_h1'] ?? "Jasa SEO {$rawConfig['name']} Halaman 1 Google, Terukur & Terpercaya",
+            'title'       => $rawConfig['seo_title'] ?? "Jasa SEO {$rawConfig['name']} Halaman 1 Google & Terpercaya | HVM Digital",
+            'description' => $rawConfig['seo_description'] ?? $rawConfig['description'],
+            'keywords'    => $rawConfig['seo_keywords'] ?? $rawConfig['keywords'],
+            'slug'        => $rawConfig['seo_slug'] ?? "layanan/jasa-seo/jasa-seo-{$rawConfig['key']}",
+        ]) : $rawConfig;
 
         $landing = LandingPage::where('city_key', $city)->where('is_active', true)->first();
 
@@ -32,10 +51,9 @@ class LandingPageController extends Controller
             ->get();
 
         // Schema FAQs: profile-specific ALWAYS first (matches blade FAQ priority)
-        $profileFaqs = config("city-profiles.{$city}.faqs", []);
+        $profileFaqs = $isSeo ? [] : config("city-profiles.{$city}.faqs", []);
         $schemaFaqs  = array_map(fn($pf) => ['question' => $pf['q'], 'answer' => $pf['a']], $profileFaqs);
         if (count($schemaFaqs) < 2) {
-            // supplement with DB FAQs only if profile has too few
             foreach ($faqs->toArray() as $dbFaq) {
                 $schemaFaqs[] = $dbFaq;
             }
@@ -55,15 +73,13 @@ class LandingPageController extends Controller
         if ($landing && $landing->og_image) {
             $ogImage = get_image_url($landing->og_image);
         } else {
-            // Try webp first (valid if > 1KB), then png, then defaults
             foreach (["images/cities/{$city}.webp", "images/cities/{$city}.png"] as $tryPath) {
                 $fullPath = public_path($tryPath);
-                if (file_exists($fullPath) && filesize($fullPath) > 1024) { // skip broken stubs (<1KB)
+                if (file_exists($fullPath) && filesize($fullPath) > 1024) {
                     $ogImage = asset($tryPath);
                     break;
                 }
             }
-            // Fallback chain: og-default.webp → og-default.png → logohvm.png
             if (!$ogImage) {
                 foreach (['images/og-default.webp', 'images/og-default.png', 'images/logohvm.png'] as $fallback) {
                     if (file_exists(public_path($fallback))) {
@@ -77,32 +93,46 @@ class LandingPageController extends Controller
 
         // Canonical: always production URL (SITE_URL env > DB setting > APP_URL fallback)
         $canonicalBase = env('SITE_URL') ?: setting('site_url', config('app.url'));
-        $canonical     = rtrim($canonicalBase, '/') . '/' . ($cityConfig['slug'] ?? '');
+        if (str_contains((string) $canonicalBase, 'localhost') || str_contains((string) $canonicalBase, '127.0.0.1')) {
+            $canonicalBase = 'https://hvm-digital.id';
+        }
+        $canonical = rtrim((string) $canonicalBase, '/') . '/' . ($cityConfig['slug'] ?? '');
+
+        $breadcrumbs = [
+            ['name' => 'Beranda', 'url' => route('home')],
+            ['name' => 'Layanan', 'url' => route('services')],
+            [
+                'name' => $isSeo ? 'Jasa SEO' : 'Jasa Website',
+                'url'  => route('services.show', $isSeo ? 'search-engine-optimization-seo' : 'jasa-pembuatan-website-profesional'),
+            ],
+            [
+                'name' => $isSeo ? "Jasa SEO {$cityConfig['name']}" : "Jasa Pembuatan Website {$cityConfig['name']}",
+                'url'  => $canonical,
+            ],
+        ];
 
         // ── Extra schemas: Product (harga), WebPage (@id), Reviews ──────────
         $extraSchemas = [
-            $this->schema->websiteProduct($cityConfig['name']),
+            $this->schema->websiteProduct($cityConfig['name'], $serviceType),
             $this->schema->webPage(
                 $canonical,
                 $cityConfig['title'],
                 $cityConfig['description'],
-                [
-                    ['name' => 'Home',    'url' => url('/')],
-                    ['name' => 'Layanan', 'url' => route('services')],
-                    ['name' => 'Jasa Website ' . $cityConfig['name'], 'url' => $canonical],
-                ]
+                $breadcrumbs
             ),
         ];
 
         $seo = $this->seo->forCity($cityConfig, [
-            'faqs'         => $schemaFaqs,
-            'og_image'     => $ogImage,
-            'canonical'    => $canonical,
+            'service_type'  => $serviceType,
+            'faqs'          => $schemaFaqs,
+            'og_image'      => $ogImage,
+            'canonical'     => $canonical,
+            'breadcrumbs'   => $breadcrumbs,
             'extra_schemas' => $extraSchemas,
         ]);
 
         return view('pages.landing.city', compact(
-            'seo', 'cityConfig', 'landing', 'faqs', 'testimonials', 'googleReviewsSummary', 'portfolios', 'city'
+            'seo', 'cityConfig', 'landing', 'faqs', 'testimonials', 'googleReviewsSummary', 'portfolios', 'city', 'serviceType', 'breadcrumbs'
         ));
     }
 }

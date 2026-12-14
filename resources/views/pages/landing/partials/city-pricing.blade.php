@@ -28,6 +28,7 @@
     };
 
     $packages = \App\Models\PricingPackage::where('category', $pricingCategory)->orderBy('order')->get();
+    $desktopGridCols = $packages->count() === 3 ? 'lg:grid-cols-3 max-w-6xl mx-auto' : 'lg:grid-cols-4';
 @endphp
 <section class="py-16 md:py-20 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009] border-t border-gray-200 dark:border-white/5" id="{{ $pricingMeta['sectionId'] }}">
 <div class="container mx-auto px-4 lg:px-8">
@@ -37,7 +38,7 @@
         <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">{{ $pricingSubtitle ?? $pricingMeta['subtitle'] }}</p>
         <p class="text-[11px] text-black/55 dark:text-white/45 mt-3 md:hidden">Geser paket harga ke samping&nbsp;&rarr;</p>
     </div>
-    <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:scroll-px-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 lg:gap-8 pt-6 md:pt-8 pb-6 items-stretch md:overflow-visible">
+    <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:scroll-px-0 md:grid md:grid-cols-2 {{ $desktopGridCols }} md:gap-5 xl:gap-6 pt-6 md:pt-8 pb-6 items-stretch md:overflow-visible">
 
     @forelse($packages as $pkg)
         @php
@@ -45,40 +46,54 @@
             $isPro = $pkg->theme_style === 'professional';
             
             // Base classes
-            $containerClass = "w-[82vw] max-w-[325px] shrink-0 snap-start md:w-auto md:max-w-none md:flex-1 md:min-w-[220px] flex flex-col rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 relative ";
+            $containerClass = "w-[84vw] max-w-[335px] shrink-0 snap-start md:w-auto md:max-w-none md:flex-1 flex flex-col rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 relative ";
             
             if ($isCustom) {
                 $containerClass .= "border border-transparent dark:border-[#9acb03]/10 bg-gradient-to-b from-[#009b4b] to-[#7de71e] dark:from-[#053d33] dark:to-[#075749]";
                 $titleClass = "text-white dark:text-[#9acb03]";
-                $priceSubClass = "text-white/80 dark:text-white/50";
+                $priceSubClass = "text-white/80 dark:text-white/55";
+                $strikeClass = "text-white/75 dark:text-white/45";
+                $discountBadgeClass = "bg-white/25 text-white border border-white/30 dark:bg-[#9acb03]/20 dark:text-[#9acb03] dark:border-[#9acb03]/30";
                 $priceClass = "text-white";
-                $descClass = "text-white/85 dark:text-white/50";
+                $unitClass = "text-white/85 dark:text-white/70";
+                $noteClass = "text-white/90 bg-white/15 border border-white/20 dark:bg-white/10 dark:border-white/15";
+                $descClass = "text-white/90 dark:text-white/70";
                 $dividerClass = "border-white/20 dark:border-white/10";
                 $iconBgClass = "bg-white/20 dark:bg-white/10";
-                $liTextClass = "text-white/95 dark:text-white/80";
+                $liTextClass = "text-white/95 dark:text-white/85";
                 $btnClass = "bg-white text-black hover:bg-gray-100 dark:bg-[#9acb03] dark:text-[#053d33] dark:hover:bg-[#b8e832] shadow-lg border-transparent";
             } else if ($isPro) {
                 $containerClass .= "border-2 border-[#009b4b] dark:border-[#9acb03] bg-white dark:bg-[#0d1f15] shadow-2xl";
-                $titleClass = "text-black dark:text-[#9acb03] mt-3";
-                $priceSubClass = "text-black/65 dark:text-gray-400";
+                $titleClass = "text-[#009b4b] dark:text-[#9acb03] mt-2";
+                $priceSubClass = "text-black/60 dark:text-gray-400";
+                $strikeClass = "text-black/45 dark:text-gray-500";
+                $discountBadgeClass = "bg-[#009b4b]/10 text-[#00823e] border border-[#009b4b]/25 dark:bg-[#9acb03]/15 dark:text-[#9acb03] dark:border-[#9acb03]/30";
                 $priceClass = "text-black dark:text-white";
-                $descClass = "text-black/75 dark:text-gray-400";
+                $unitClass = "text-black/65 dark:text-gray-400";
+                $noteClass = "text-[#00823e] bg-[#009b4b]/10 border border-[#009b4b]/20 dark:text-[#9acb03] dark:bg-[#9acb03]/10 dark:border-[#9acb03]/25";
+                $descClass = "text-black/75 dark:text-gray-300";
                 $dividerClass = "border-gray-200 dark:border-[#9acb03]/20";
                 $iconBgClass = "bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#9acb03]/15";
                 $liTextClass = "text-black/85 dark:text-gray-300";
                 $btnClass = "bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] dark:hover:bg-[#b8e832] shadow-lg border-transparent";
             } else {
                 // Starter / Enterprise
-                $containerClass .= "border border-gray-200 dark:border-[#9acb03]/10 bg-white dark:bg-[#0d1f15]";
-                $titleClass = "text-black dark:text-[#9acb03]";
-                $priceSubClass = "text-black/65 dark:text-gray-400";
+                $containerClass .= "border border-gray-200 dark:border-[#9acb03]/15 bg-white dark:bg-[#0d1f15]";
+                $titleClass = "text-[#009b4b] dark:text-[#9acb03]";
+                $priceSubClass = "text-black/60 dark:text-gray-400";
+                $strikeClass = "text-black/45 dark:text-gray-500";
+                $discountBadgeClass = "bg-[#009b4b]/10 text-[#00823e] border border-[#009b4b]/25 dark:bg-[#9acb03]/15 dark:text-[#9acb03] dark:border-[#9acb03]/30";
                 $priceClass = "text-black dark:text-white";
-                $descClass = "text-black/75 dark:text-gray-400";
+                $unitClass = "text-black/65 dark:text-gray-400";
+                $noteClass = "text-black/75 bg-gray-100 border border-gray-200 dark:text-[#9acb03] dark:bg-[#9acb03]/10 dark:border-[#9acb03]/20";
+                $descClass = "text-black/75 dark:text-gray-300";
                 $dividerClass = "border-gray-200 dark:border-[#9acb03]/10";
                 $iconBgClass = "bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#9acb03]/10";
                 $liTextClass = "text-black/85 dark:text-gray-300";
-                $btnClass = "border border-gray-300 dark:border-[#9acb03]/20 text-black dark:text-[#9acb03] hover:bg-gray-100 dark:hover:bg-[#075749]/5";
+                $btnClass = "border border-gray-300 dark:border-[#9acb03]/25 text-black dark:text-[#9acb03] hover:bg-gray-100 dark:hover:bg-[#075749]/40";
             }
+
+            $isCompactPrice = mb_strlen((string) $pkg->price) > 10;
         @endphp
 
         <div class="{{ $containerClass }}">
@@ -87,23 +102,50 @@
             @endif
             
             @if($pkg->is_popular)
-            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] text-[10px] font-bold px-3 py-1 rounded-full whitespace-nowrap tracking-wide uppercase shadow-md z-10">Paling Populer</div>
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] text-[10px] font-bold px-3.5 py-1 rounded-full whitespace-nowrap tracking-wide uppercase shadow-md z-10">Paling Populer</div>
             @endif
 
-            <p class="{{ $titleClass }} text-[10px] font-bold uppercase tracking-widest mb-2">{{ $pkg->name }}</p>
-            <div class="mb-1"><span class="text-[11px] {{ $priceSubClass }} font-light block">{{ $isCustom ? 'Harga' : 'Mulai dari' }}</span><span class="text-3xl font-black {{ $priceClass }} leading-tight">{{ $pkg->price }}</span></div>
-            <p class="{{ $descClass }} text-xs font-light mt-2 mb-5 leading-relaxed">{{ $pkg->description }}</p>
+            <p class="{{ $titleClass }} text-[11px] font-bold uppercase tracking-widest mb-2.5">{{ $pkg->name }}</p>
+
+            @if($pkg->original_price || $pkg->discount_badge)
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+                @if($pkg->original_price)
+                <span class="text-xs font-medium line-through {{ $strikeClass }}">{{ $pkg->original_price }}</span>
+                @endif
+                @if($pkg->discount_badge)
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide {{ $discountBadgeClass }}">{{ $pkg->discount_badge }}</span>
+                @endif
+            </div>
+            @else
+            <span class="text-[11px] {{ $priceSubClass }} font-light block mb-0.5">{{ $isCustom ? 'Estimasi Investasi' : 'Mulai dari' }}</span>
+            @endif
+
+            <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                <span class="{{ $isCompactPrice ? 'text-2xl xl:text-[26px]' : 'text-3xl' }} font-black {{ $priceClass }} leading-tight tracking-tight whitespace-nowrap">{{ $pkg->price }}</span>
+                @if($pkg->price_unit)
+                <span class="text-xs font-medium {{ $unitClass }}">{{ $pkg->price_unit }}</span>
+                @endif
+            </div>
+
+            @if($pkg->price_note)
+            <div class="mt-2">
+                <span class="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-md {{ $noteClass }}">{{ $pkg->price_note }}</span>
+            </div>
+            @endif
+
+            <p class="{{ $descClass }} text-xs font-light mt-3 mb-5 leading-relaxed">{{ $pkg->description }}</p>
             <div class="border-t {{ $dividerClass }} mb-5"></div>
             
             <ul class="space-y-3 flex-1 mb-6">
                 @if(is_array($pkg->features))
                     @foreach($pkg->features as $feat)
-                    <li class="flex items-center gap-2.5 text-xs {{ $liTextClass }}">
-                        <div class="w-6 h-6 rounded-lg {{ $iconBgClass }} flex items-center justify-center shrink-0">
+                    @php $isLeadIn = str_ends_with(trim((string) $feat), 'plus:'); @endphp
+                    <li class="flex items-start gap-2.5 text-xs leading-relaxed {{ $liTextClass }} {{ $isLeadIn ? 'font-semibold' : '' }}">
+                        <div class="w-5 h-5 mt-0.5 rounded-md {{ $iconBgClass }} flex items-center justify-center shrink-0">
                             {{-- Universal check icon --}}
-                            <svg class="w-3.5 h-3.5 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <svg class="w-3 h-3 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                         </div>
-                        {{ $feat }}
+                        <span>{{ $feat }}</span>
                     </li>
                     @endforeach
                 @endif

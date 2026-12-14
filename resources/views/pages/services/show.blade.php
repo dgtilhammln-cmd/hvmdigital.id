@@ -206,11 +206,18 @@ $isWebsitePage = in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-
 @include('pages.partials.portfolio-grid', ['portfolios' => $portfolios, 'serviceName' => $service->name, 'serviceSlug' => $service->slug])
 @endif
 
-{{-- AREA (website only) --}}
+{{-- AREA (website & SEO) --}}
 @if(in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
 @include('pages.partials.map', [
     'subTitle' => 'Coverage Area',
     'mainTitle' => 'Jasa Website Seluruh Indonesia'
+])
+@elseif($isSeoPage)
+@include('pages.partials.map', [
+    'subTitle' => 'Coverage Area',
+    'mainTitle' => 'Jasa SEO Seluruh Indonesia',
+    'itemTitlePrefix' => 'Jasa SEO',
+    'cityRouteType' => 'seo'
 ])
 @endif
 

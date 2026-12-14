@@ -31,9 +31,29 @@
                     <label class="block text-white/70 text-xs font-medium mb-2">Nama Paket <span class="text-red-400">*</span></label>
                     <input type="text" name="name" value="{{ old('name') }}" required class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none" placeholder="Contoh: Professional">
                 </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white/70 text-xs font-medium mb-2">Harga Utama <span class="text-red-400">*</span></label>
+                        <input type="text" name="price" value="{{ old('price') }}" required class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none" placeholder="Contoh: Rp 9.250.000">
+                    </div>
+                    <div>
+                        <label class="block text-white/70 text-xs font-medium mb-2">Satuan / Periode</label>
+                        <input type="text" name="price_unit" value="{{ old('price_unit') }}" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none" placeholder="Contoh: /tahun">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white/70 text-xs font-medium mb-2">Harga Coret / Asli (Opsional)</label>
+                        <input type="text" name="original_price" value="{{ old('original_price') }}" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none" placeholder="Contoh: Rp 13.200.000">
+                    </div>
+                    <div>
+                        <label class="block text-white/70 text-xs font-medium mb-2">Badge Diskon (Opsional)</label>
+                        <input type="text" name="discount_badge" value="{{ old('discount_badge') }}" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none" placeholder="Contoh: Hemat 30%">
+                    </div>
+                </div>
                 <div>
-                    <label class="block text-white/70 text-xs font-medium mb-2">Harga <span class="text-red-400">*</span></label>
-                    <input type="text" name="price" value="{{ old('price') }}" required class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none" placeholder="Contoh: Rp 5 Juta">
+                    <label class="block text-white/70 text-xs font-medium mb-2">Catatan Harga Bulanan (Opsional)</label>
+                    <input type="text" name="price_note" value="{{ old('price_note') }}" class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none" placeholder="Contoh: (±Rp 771 rb/bulan)">
                 </div>
                 <div>
                     <label class="block text-white/70 text-xs font-medium mb-2">Deskripsi Singkat</label>

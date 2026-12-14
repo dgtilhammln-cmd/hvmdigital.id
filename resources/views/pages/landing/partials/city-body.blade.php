@@ -4,6 +4,7 @@ Unique 300–500 kata per kota - anti duplicate content
 Menggunakan config/city-profiles.php
 --}}
 @php
+    $isSeo = ($serviceType ?? 'website') === 'seo';
     $profile = config("city-profiles.{$city}") ?? config('city-profiles.default');
     $kota = $cityConfig['name'];
     $provinsi = $cityConfig['province'];
@@ -29,7 +30,11 @@ Menggunakan config/city-profiles.php
                 {{-- Main body text --}}
                 <div class="lg:col-span-2">
                     <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-5">
-                        Kenapa Bisnis di {{ $kota }} Butuh Website Profesional?
+                        @if($isSeo)
+                            Kenapa Bisnis di {{ $kota }} Butuh Jasa SEO Profesional?
+                        @else
+                            Kenapa Bisnis di {{ $kota }} Butuh Website Profesional?
+                        @endif
                     </h2>
 
                     <div
@@ -51,7 +56,11 @@ Menggunakan config/city-profiles.php
                             <p>Di tengah persaingan bisnis di <strong class="text-black dark:text-[#9acb03]">{{ $kota }}</strong>, calon pelanggan semakin mengandalkan pencarian Google sebelum memilih partner atau vendor terpercaya.</p>
                         @endif
 
-                        <p>Tanpa website profesional, bisnis di sektor <strong class="text-black dark:text-[#9acb03]">{{ $industri3 }}</strong> berisiko kalah bersaing secara online di pasar {{ $konteks }}. Website dari HVM Digital membantu bisnis Anda tampil kredibel, muncul di pencarian lokal Google, dan mengonversi pengunjung menjadi prospek WhatsApp.</p>
+                        @if($isSeo)
+                            <p>Di pasar {{ $konteks }}, calon pembeli B2B dan B2C di sektor <strong class="text-black dark:text-[#9acb03]">{{ $industri3 }}</strong> lebih memercayai bisnis yang tampil di halaman pertama Google secara organik. Strategi SEO &amp; GEO dari HVM Digital membantu website Anda mendominasi pencarian lokal {{ $kota }} dan mendatangkan prospek WhatsApp tanpa ketergantungan penuh pada biaya iklan harian.</p>
+                        @else
+                            <p>Tanpa website profesional, bisnis di sektor <strong class="text-black dark:text-[#9acb03]">{{ $industri3 }}</strong> berisiko kalah bersaing secara online di pasar {{ $konteks }}. Website dari HVM Digital membantu bisnis Anda tampil kredibel, muncul di pencarian lokal Google, dan mengonversi pengunjung menjadi prospek WhatsApp.</p>
+                        @endif
 
                     </div>
 
@@ -99,13 +108,22 @@ Menggunakan config/city-profiles.php
                         class="bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#0d1f15] rounded-2xl p-6 border border-transparent dark:border-[#9acb03]/10 shadow-lg">
                         <h3 class="text-white dark:text-[#9acb03] font-semibold text-xs uppercase tracking-widest mb-4">
                             Keunggulan Kami</h3>
-                        @foreach([
+                        @php
+                            $advList = $isSeo ? [
+                                ['White-Hat SEO', 'Aman & berkelanjutan jangka panjang'],
+                                ['SEO Lokal ' . $kota, 'Dominasi kata kunci target kota'],
+                                ['GEO (AI Search)', 'Siap dikutip ChatGPT & Google AI'],
+                                ['Audit Teknis Penuh', 'Core Web Vitals & Schema Markup'],
+                                ['Laporan Transparan', 'Tracking trafik, ranking & leads'],
+                            ] : [
                                 ['Support 1 Tahun Penuh', 'Garansi tanpa biaya tambahan'],
                                 ['SEO Lokal ' . $kota, 'Dioptimasi untuk pencarian lokal'],
                                 ['Free Revisi', 'Sampai Anda benar-benar puas'],
                                 ['Mobile Friendly', 'Sempurna di semua perangkat'],
                                 ['Konsultasi Gratis', 'Sebelum & sesudah project'],
-                            ] as [$title, $sub])
+                            ];
+                        @endphp
+                        @foreach($advList as [$title, $sub])
                             <div
                                 class="flex items-start gap-3 py-2.5 border-b border-white/20 dark:border-[#9acb03]/5 last:border-0">
                                 <svg class="w-4 h-4 text-white dark:text-[#9acb03] shrink-0 mt-0.5" fill="none"

@@ -101,8 +101,27 @@
                         Kami percaya bahwa kolaborasi terbaik dimulai dari pemahaman mendalam. Sesi konsultasi kami bukan sekadar presentasi - ini adalah <strong class="text-black dark:text-[#9acb03] font-semibold">diskusi privat</strong> tentang bisnis Anda: tantangan, target pasar, dan solusi digital yang paling efektif.
                     </p>
 
+                    @php
+                        $isSeoConsult = ($serviceType ?? 'website') === 'seo';
+                        $consultBullets = $isSeoConsult
+                            ? [
+                                'Audit kondisi SEO website & kompetitor Anda saat ini',
+                                'Rekomendasi strategi kata kunci buyer intent & target halaman 1 Google',
+                                'Estimasi timeline ranking dan paket SEO yang paling efisien',
+                                'Konsultasi bisa online (WA/Zoom) maupun offline di Surabaya',
+                            ]
+                            : [
+                                'Analisis kebutuhan digital bisnis Anda secara mendalam',
+                                'Rekomendasi strategi website yang sesuai budget & target',
+                                'Estimasi timeline dan harga yang transparan',
+                                'Konsultasi bisa online (WA/Zoom) maupun offline di Surabaya',
+                            ];
+                        $consultWaMsg = $isSeoConsult
+                            ? 'Halo HVM Digital, saya ingin konsultasi gratis jasa SEO untuk bisnis saya di ' . $cityConfig['name']
+                            : 'Halo HVM Digital, saya ingin konsultasi gratis untuk website bisnis saya di ' . $cityConfig['name'];
+                    @endphp
                     <ul class="space-y-3 mb-8">
-                        @foreach(['Analisis kebutuhan digital bisnis Anda secara mendalam','Rekomendasi strategi website yang sesuai budget & target','Estimasi timeline dan harga yang transparan','Konsultasi bisa online (WA/Zoom) maupun offline di Surabaya'] as $item)
+                        @foreach($consultBullets as $item)
                         <li class="flex items-start gap-3">
                             <div class="w-5 h-5 rounded-full bg-gradient-to-br from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03]/20 dark:text-[#9acb03] flex items-center justify-center shrink-0 mt-0.5">
                                 <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
@@ -112,7 +131,7 @@
                         @endforeach
                     </ul>
 
-                    <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi gratis untuk website bisnis saya di '.$cityConfig['name']) }}"
+                    <a href="{{ wa_link($consultWaMsg) }}"
                        target="_blank" rel="noopener"
                        class="wa-btn inline-flex items-center gap-2.5 font-semibold px-8 py-4 rounded-full text-white hover:scale-105 transition-all shadow-lg bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                         <svg class="w-5 h-5" fill="currentColor"><use href="#icon-whatsapp"/></svg>

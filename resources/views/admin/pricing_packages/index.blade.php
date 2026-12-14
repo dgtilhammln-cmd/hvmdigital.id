@@ -70,7 +70,22 @@
                         <span class="inline-block mt-1 text-[10px] bg-[#9acb03]/10 text-[#9acb03] px-2 py-0.5 rounded border border-[#9acb03]/20">Paling Populer</span>
                         @endif
                     </td>
-                    <td class="px-6 py-4">{{ $p->price }}</td>
+                    <td class="px-6 py-4">
+                        @if($p->original_price || $p->discount_badge)
+                        <div class="flex items-center gap-2 mb-0.5">
+                            @if($p->original_price)
+                            <span class="text-xs text-white/35 line-through">{{ $p->original_price }}</span>
+                            @endif
+                            @if($p->discount_badge)
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">{{ $p->discount_badge }}</span>
+                            @endif
+                        </div>
+                        @endif
+                        <div class="text-white font-medium">{{ $p->price }}@if($p->price_unit)<span class="text-xs text-white/50 font-normal"> {{ $p->price_unit }}</span>@endif</div>
+                        @if($p->price_note)
+                        <div class="text-[11px] text-white/40 mt-0.5">{{ $p->price_note }}</div>
+                        @endif
+                    </td>
                     <td class="px-6 py-4 uppercase text-xs">{{ $p->theme_style }}</td>
                     <td class="px-6 py-4 text-right">
                         <div class="flex items-center justify-end gap-2">

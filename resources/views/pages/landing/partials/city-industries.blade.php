@@ -97,7 +97,11 @@
                     {{ $cityConfig['name'] }}</span>
             </h2>
             <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">
-                Dari UMKM hingga korporat - HVM Digital punya solusi website yang tepat untuk setiap jenis bisnis.
+                @if(($serviceType ?? 'website') === 'seo')
+                    Dari UMKM hingga korporat - HVM Digital punya strategi SEO &amp; GEO yang tepat untuk setiap jenis bisnis.
+                @else
+                    Dari UMKM hingga korporat - HVM Digital punya solusi website yang tepat untuk setiap jenis bisnis.
+                @endif
             </p>
         </div>
 
@@ -135,7 +139,12 @@
         <div class="text-center mt-10">
             <p class="text-black/75 dark:text-gray-500 text-sm mb-4">Tidak menemukan bidang usaha Anda? Kami tetap bisa
                 membantu.</p>
-            <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi website untuk bisnis saya di ' . $cityConfig['name']) }}"
+            @php
+                $industryWaMsg = (($serviceType ?? 'website') === 'seo')
+                    ? 'Halo HVM Digital, saya ingin konsultasi jasa SEO untuk bisnis saya di ' . $cityConfig['name']
+                    : 'Halo HVM Digital, saya ingin konsultasi website untuk bisnis saya di ' . $cityConfig['name'];
+            @endphp
+            <a href="{{ wa_link($industryWaMsg) }}"
                 target="_blank" rel="noopener" class="wa-btn inline-flex items-center gap-2.5 text-sm font-semibold
                       text-white
                       bg-gradient-to-r from-[#009b4b] to-[#7de71e]

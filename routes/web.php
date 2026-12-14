@@ -254,6 +254,8 @@ Route::get('/megpreneur/api/status', [MegpreneurController::class, 'apiStatus'])
 Route::get('/megpreneur/api/reveal', [MegpreneurController::class, 'apiRevealWinners'])->name('megpreneur.api.reveal');
 
 // Layanan / Services
+Route::get('/layanan/jasa-website', fn () => redirect()->route('services.show', 'jasa-pembuatan-website-profesional', 301))->name('services.website');
+Route::get('/layanan/jasa-seo', fn () => redirect()->route('services.show', 'search-engine-optimization-seo', 301))->name('services.seo.hub');
 Route::get('/layanan/jasa-optimasi-seo-halaman-1', [ServiceController::class, 'seoPage'])->name('services.seo');
 Route::get('/layanan', [ServiceController::class, 'index'])->name('services');
 Route::get('/layanan/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
@@ -278,9 +280,22 @@ Route::get('/karir', [\App\Http\Controllers\CareerController::class, 'index'])->
 // LANDING PAGES KOTA (GEO SEO) - Auto-generated from config/cities.php
 // ========================================
 foreach (config('cities') as $cityKey => $cityData) {
+    // URL Baru Jasa Website per Kota: /layanan/jasa-website/jasa-pembuatan-website-{city}
     Route::get('/' . $cityData['slug'], [LandingPageController::class, 'show'])
          ->defaults('city', $cityKey)
          ->name('city.' . $cityKey);
+
+    // 301 Redirect dari URL Lama (/jasa-pembuatan-website-{city}-murah) -> URL Baru
+    if (!empty($cityData['legacy_slug'])) {
+        Route::get('/' . $cityData['legacy_slug'], fn () => redirect()->route('city.' . $cityKey, [], 301));
+    }
+
+    // URL Baru Jasa SEO per Kota: /layanan/jasa-seo/jasa-seo-{city}
+    if (!empty($cityData['seo_slug'])) {
+        Route::get('/' . $cityData['seo_slug'], [LandingPageController::class, 'showSeo'])
+             ->defaults('city', $cityKey)
+             ->name('city.seo.' . $cityKey);
+    }
 }
 
 // ========================================

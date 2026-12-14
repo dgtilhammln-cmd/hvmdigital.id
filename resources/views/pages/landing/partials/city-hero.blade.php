@@ -1,3 +1,18 @@
+@php
+    $isSeo = ($serviceType ?? 'website') === 'seo';
+    $navBreadcrumbs = $breadcrumbs ?? [
+        ['name' => 'Beranda', 'url' => route('home')],
+        ['name' => 'Layanan', 'url' => route('services')],
+        [
+            'name' => $isSeo ? 'Jasa SEO' : 'Jasa Website',
+            'url'  => route('services.show', $isSeo ? 'search-engine-optimization-seo' : 'jasa-pembuatan-website-profesional'),
+        ],
+        [
+            'name' => ($isSeo ? 'Jasa SEO ' : 'Jasa Pembuatan Website ') . $cityConfig['name'],
+            'url'  => url()->current(),
+        ],
+    ];
+@endphp
 <section class="relative min-h-[90vh] flex items-center overflow-hidden pt-28 pb-12 md:pt-32 bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     {{-- Light studio grid & soft glow --}}
     <div class="dark:hidden absolute -top-24 -left-24 w-[420px] h-[420px] bg-white/75 rounded-full blur-[110px] pointer-events-none"></div>
@@ -25,7 +40,7 @@
             }
         @endphp
         <img src="{{ $heroImgUrl }}"
-             alt="Landmark {{ $cityConfig['name'] }} - HVM Digital Jasa Website"
+             alt="Landmark {{ $cityConfig['name'] }} - HVM Digital {{ $isSeo ? 'Jasa SEO' : 'Jasa Website' }}"
              class="relative z-10 max-w-[80%] max-h-[320px] md:max-h-[360px] lg:max-h-[400px] xl:max-h-[450px] w-auto object-contain object-center select-none pointer-events-none drop-shadow-xl dark:drop-shadow-[0_0_80px_rgba(154,203,3,0.45)]"
              loading="eager">
     </div>
@@ -33,11 +48,18 @@
     {{-- Content - Left Side --}}
     <div class="relative z-10 container mx-auto px-4 lg:px-8 py-12 md:py-16">
         <div class="md:w-1/2 xl:w-[52%] lg:pl-6 xl:pl-10">
-            {{-- Breadcrumb --}}
-            <nav class="flex items-center gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-6" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors">Beranda</a>
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">Jasa Website {{ $cityConfig['name'] }}</span>
+            {{-- Breadcrumb (Identik dengan JSON-LD BreadcrumbList) --}}
+            <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-black/65 dark:text-white/40 text-xs font-light mb-6" aria-label="Breadcrumb">
+                @foreach($navBreadcrumbs as $idx => $bc)
+                    @if($idx > 0)
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    @endif
+                    @if($idx < count($navBreadcrumbs) - 1)
+                    <a href="{{ $bc['url'] }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $bc['name'] }}</a>
+                    @else
+                    <span class="text-black dark:text-[#9acb03] font-medium dark:font-normal">{{ $bc['name'] }}</span>
+                    @endif
+                @endforeach
             </nav>
 
             {{-- HQ Badge --}}
@@ -50,12 +72,14 @@
 
             {{-- H1 --}}
             <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-[2.5rem] font-bold text-black dark:text-white leading-[1.18] mb-4">
-                {{ $landing?->hero_title ?? $cityConfig['h1'] }}
+                {{ $isSeo ? $cityConfig['h1'] : ($landing?->hero_title ?? $cityConfig['h1']) }}
             </h1>
 
             {{-- Subtitle --}}
             <p class="text-black/80 dark:text-white/65 text-sm md:text-base font-light leading-relaxed mb-6 max-w-lg">
-                @if($landing?->hero_subtitle)
+                @if($isSeo)
+                    HVM Digital hadir di <strong class="text-black dark:text-white font-semibold">{{ $cityConfig['name'] }}</strong> - optimasi SEO Halaman 1 Google &amp; GEO (AI Search) terukur agar bisnis Anda ditemukan calon pembeli yang siap transaksi.
+                @elseif($landing?->hero_subtitle)
                     {{ $landing->hero_subtitle }}
                 @else
                     HVM Digital hadir di <strong class="text-black dark:text-white font-semibold">{{ $cityConfig['name'] }}</strong> - solusi website &amp; digital marketing profesional agar bisnis Anda ditemukan lebih banyak pelanggan.
@@ -64,7 +88,12 @@
 
             {{-- CTA Buttons & Rating Avatars Container --}}
             <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 mt-4">
-                @php $waHero = 'https://wa.me/'.setting('whatsapp','6285179982373').'?text='.urlencode('Halo HVM Digital, saya butuh jasa website di '.$cityConfig['name']); @endphp
+                @php
+                    $waHeroMsg = $isSeo
+                        ? 'Halo HVM Digital, saya butuh jasa optimasi SEO di ' . $cityConfig['name']
+                        : 'Halo HVM Digital, saya butuh jasa website di ' . $cityConfig['name'];
+                    $waHero = 'https://wa.me/' . setting('whatsapp', '6285179982373') . '?text=' . urlencode($waHeroMsg);
+                @endphp
                 <a href="{{ $waHero }}" target="_blank" rel="noopener" onclick="trackWaClick('landing-hero')"
                    class="wa-btn inline-flex items-center justify-center gap-2 font-semibold px-7 py-4 rounded-full text-white hover:scale-105 active:scale-95 transition-all shadow-xl text-sm md:text-base whitespace-nowrap bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                     <svg class="w-5 h-5 shrink-0" fill="currentColor"><use href="#icon-whatsapp"/></svg>
@@ -96,9 +125,14 @@
                 @endif
             </div>
 
-            {{-- Trust badges (Restored without Garansi Revisi 3x) --}}
+            {{-- Trust badges --}}
+            @php
+                $heroTrustBadges = $isSeo
+                    ? ['Konsultasi Gratis', 'White-Hat SEO', 'Riset Keyword Intent', 'Laporan Transparan']
+                    : ['Konsultasi Gratis', 'Support 1 Tahun', 'Mobile Friendly', 'SEO Optimized'];
+            @endphp
             <div class="flex flex-wrap gap-x-4 gap-y-2 mt-8 pt-6 border-t border-gray-200 dark:border-white/10">
-                @foreach(['Konsultasi Gratis','Support 1 Tahun','Mobile Friendly','SEO Optimized'] as $badge)
+                @foreach($heroTrustBadges as $badge)
                 <div class="flex items-center gap-1.5 text-black/80 dark:text-white/55 text-xs">
                     <svg class="w-3.5 h-3.5 text-[#009b4b] dark:text-[#9acb03] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     <span>{{ $badge }}</span>
@@ -109,5 +143,9 @@
     </div>
 </section>
 
-{{-- Menggantikan Section Jasa Pembuatan Website di [Kota] dengan Why Website Showcase --}}
-@include('pages.partials.why-website-showcase', ['cityName' => $cityConfig['name']])
+@if($isSeo)
+    @include('pages.services.partials.seo-education')
+@else
+    {{-- Menggantikan Section Jasa Pembuatan Website di [Kota] dengan Why Website Showcase --}}
+    @include('pages.partials.why-website-showcase', ['cityName' => $cityConfig['name']])
+@endif

@@ -104,6 +104,15 @@ class SitemapController extends Controller
                 'priority'   => '0.95',
                 'changefreq' => 'monthly',
             ];
+
+            if (!empty($cityConfig['seo_slug'])) {
+                $urls[] = [
+                    'loc'        => $this->prodUrl('/' . $cityConfig['seo_slug']),
+                    'lastmod'    => $lastmod,
+                    'priority'   => '0.9',
+                    'changefreq' => 'monthly',
+                ];
+            }
         }
 
         // Dynamic Services

@@ -1,21 +1,43 @@
 {{-- ===== MERGED FAQ - Longtext deep Q&A with old city-faq design ===== --}}
 {{-- Menggabungkan city-faq dan city-longtext jadi 1 section dengan desain AlpineJS --}}
 @php
+$isSeoFaq = ($serviceType ?? 'website') === 'seo';
 $kota     = $cityConfig['name'];
 $province = $cityConfig['province'];
-$harga    = $profile['harga_mulai'] ?? 'Rp 1 juta';
+$harga    = $profile['harga_mulai'] ?? 'Rp 9,25 juta/tahun';
 $area1    = $cityConfig['nearby'][0] ?? $kota;
 $area2    = $cityConfig['nearby'][1] ?? $cityConfig['province'];
 
-// Priority: profile-specific FAQs first
-$profileFaqs = config("city-profiles.{$city}.faqs", []);
+// Priority: profile-specific FAQs first (untuk landing Website)
+$profileFaqs = $isSeoFaq ? [] : config("city-profiles.{$city}.faqs", []);
 $profileObjs = collect($profileFaqs)->map(fn($f) => (object)['question'=>$f['q'],'answer'=>$f['a']]);
 
-// Deep longtext FAQs - unique per city
-$longtextFaqs = collect([
+// Deep longtext FAQs - unique per city & service type
+$longtextFaqs = $isSeoFaq ? collect([
+    (object)[
+        'question' => "Berapa biaya jasa SEO di {$kota}?",
+        'answer'   => "Investasi jasa SEO HVM Digital untuk bisnis di {$kota} dimulai dari Rp 2,5 juta/bulan (Starter SEO), Rp 4,5 juta/bulan (Growth SEO), hingga Rp 8,5 juta/bulan (Authority SEO) serta opsi Custom sesuai tingkat kompetisi kata kunci. Anda akan mendapat riset keyword buyer intent, optimasi on-page, technical SEO, konten otoritatif, dan laporan progres transparan.",
+    ],
+    (object)[
+        'question' => "Berapa lama hasil optimasi SEO di {$kota} mulai terlihat di Google?",
+        'answer'   => "Untuk kata kunci lokal {$kota}, {$area1}, dan sekitarnya, pergerakan impresi dan peringkat di Google Search Console umumnya mulai terlihat dalam 4–8 minggu, dengan pertumbuhan trafik organik yang lebih signifikan di bulan ke-3 hingga ke-6 menggunakan teknik White-Hat SEO yang aman jangka panjang.",
+    ],
+    (object)[
+        'question' => "Apakah layanan SEO ini sudah termasuk GEO (ChatGPT, Gemini, & AI Search)?",
+        'answer'   => "Ya, kami menyematkan struktur Schema Markup (JSON-LD), FAQ kontekstual, serta penulisan entitas otoritatif agar bisnis Anda di {$kota} tidak hanya bersaing di halaman 1 Google, tetapi juga berpeluang tinggi dikutip oleh mesin pencari AI seperti ChatGPT, Google Gemini, dan Perplexity.",
+    ],
+    (object)[
+        'question' => "Bagaimana jika website perusahaan kami di {$kota} saat ini lambat atau belum SEO-friendly?",
+        'answer'   => "Pada bulan pertama, tim developer dan spesialis SEO kami akan melakukan audit teknis menyeluruh (Core Web Vitals, kecepatan muat, metadata, sitemap, dan indeksasi Google). Perbaikan on-page dan teknis akan dikerjakan langsung sebelum kampanye konten berjalan penuh.",
+    ],
+    (object)[
+        'question' => "Apakah HVM Digital melayani konsultasi SEO untuk klien {$kota} secara online maupun tatap muka?",
+        'answer'   => "Ya! Seluruh proses koordinasi, pemaparan audit SEO, dan review laporan bulanan dapat dilakukan secara online via WhatsApp, Zoom, atau Google Meet. Untuk wilayah Surabaya dan sekitarnya maupun proyek korporat tertentu di {$kota}, konsultasi langsung juga dapat dijadwalkan sesuai kesepakatan.",
+    ],
+]) : collect([
     (object)[
         'question' => "Berapa harga jasa pembuatan website di {$kota}?",
-        'answer'   => "Harga website di {$kota} sangat bervariasi tergantung kebutuhan bisnis Anda. HVM Digital menawarkan paket mulai dari Rp 1 juta untuk landing page sederhana, Rp 5 juta untuk website company profile lengkap, hingga Rp 10 juta lebih untuk toko online dengan fitur penuh. Yang membedakan HVM Digital dari vendor website murah di {$kota} lainnya adalah kualitas desain premium, konten teroptimasi Google, dan support teknis pasca-launch. Semua harga sudah termasuk domain, hosting tahun pertama, dan SSL - tidak ada biaya tersembunyi. Konsultasi awal kami lakukan GRATIS, baik via WhatsApp maupun meeting di {$kota}.",
+        'answer'   => "Paket pembuatan website profesional HVM Digital di {$kota} tersedia mulai Paket Starter Rp 9.250.000/tahun (hemat 30% dari Rp 13.200.000), Professional Rp 12.500.000/tahun, hingga Enterprise Rp 16.000.000/tahun serta paket Custom. Seluruh paket sudah termasuk domain, hosting, SSL, admin panel, serta dukungan teknis tanpa biaya tersembunyi.",
     ],
     (object)[
         'question' => "Apa keuntungan membuat website untuk bisnis di {$kota}?",
@@ -96,7 +118,7 @@ foreach ($longtextFaqs as $l) {
         <div class="text-center mb-10">
             <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Pertanyaan Umum</span>
             <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">
-                FAQ - Jasa Website {{ $kota }}
+                FAQ - {{ $isSeoFaq ? 'Jasa SEO' : 'Jasa Website' }} {{ $kota }}
             </h2>
             <p class="text-black/80 dark:text-gray-400 text-sm font-light">
                 Pertanyaan yang paling sering ditanyakan calon klien di {{ $kota }} dan {{ $province }}
@@ -128,7 +150,12 @@ foreach ($longtextFaqs as $l) {
 
         <div class="mt-8 text-center">
             <p class="text-black/70 dark:text-gray-400 text-sm mb-4 font-light">Masih punya pertanyaan lain?</p>
-            <a href="{{ wa_link('Halo HVM Digital, saya ingin tanya tentang jasa website di '.$kota) }}"
+            @php
+                $faqWaMsg = $isSeoFaq
+                    ? 'Halo HVM Digital, saya ingin tanya tentang jasa SEO di ' . $kota
+                    : 'Halo HVM Digital, saya ingin tanya tentang jasa website di ' . $kota;
+            @endphp
+            <a href="{{ wa_link($faqWaMsg) }}"
                target="_blank" rel="noopener"
                class="wa-btn inline-flex items-center gap-2 text-white font-semibold px-6 py-3 rounded-full hover:scale-105 transition-all text-sm"
                style="background:linear-gradient(135deg,#009b4b,#7de71e);">

@@ -2,21 +2,30 @@
 // Helper
 if (!function_exists('cityConfig')) {
     function cityConfig(string $key, string $name, string $province, float $lat, float $lng, string $region, array $nearby = [], array $extra = []): array {
-        $slug = 'jasa-pembuatan-website-'.str_replace(' ','-',strtolower($name)).'-murah';
-        $kw   = $extra['kw'] ?? '';
+        $citySlug   = str_replace(' ', '-', strtolower($name));
+        $legacySlug = "jasa-pembuatan-website-{$citySlug}-murah";
+        $slug       = "layanan/jasa-website/jasa-pembuatan-website-{$citySlug}";
+        $seoSlug    = "layanan/jasa-seo/jasa-seo-{$citySlug}";
+        $kw         = $extra['kw'] ?? '';
         return array_merge([
-            'key'         => $key,
-            'name'        => $name,
-            'province'    => $province,
-            'slug'        => $slug,
-            'lat'         => $lat,
-            'lng'         => $lng,
-            'geo_region'  => $region,
-            'h1'          => "Jasa Pembuatan Website $name Murah, Profesional & Terpercaya",
-            'title'       => "Jasa Pembuatan Website $name Murah & Profesional | HVM Digital",
-            'description' => "Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa pembuatan website $name mulai Rp 1 jutaan. Cek paketnya!",
-            'keywords'    => "jasa website $name, jasa pembuatan website $name, website $name murah, website $name terpercaya, website $name profesional, jasa website $name termurah, jasa website $name terbaik, $kw",
-            'nearby'      => $nearby,
+            'key'             => $key,
+            'name'            => $name,
+            'province'        => $province,
+            'slug'            => $slug,
+            'legacy_slug'     => $legacySlug,
+            'seo_slug'        => $seoSlug,
+            'lat'             => $lat,
+            'lng'             => $lng,
+            'geo_region'      => $region,
+            'h1'              => "Jasa Pembuatan Website $name Murah, Profesional & Terpercaya",
+            'title'           => "Jasa Pembuatan Website $name Murah & Profesional | HVM Digital",
+            'description'     => "Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa pembuatan website $name mulai Rp 1 jutaan. Cek paketnya!",
+            'keywords'        => "jasa website $name, jasa pembuatan website $name, website $name murah, website $name terpercaya, website $name profesional, jasa website $name termurah, jasa website $name terbaik, $kw",
+            'seo_h1'          => "Jasa SEO $name Halaman 1 Google, Terukur & Terpercaya",
+            'seo_title'       => "Jasa SEO $name Halaman 1 Google & Terpercaya | HVM Digital",
+            'seo_description' => "Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa SEO $name halaman 1 Google mulai Rp 2,5 jutaan/bln. Cek paketnya!",
+            'seo_keywords'    => "jasa seo $name, jasa optimasi seo $name, konsultan seo $name, jasa seo halaman 1 $name, seo lokal $name, agensi seo $name, $kw",
+            'nearby'          => $nearby,
         ], $extra);
     }
 }

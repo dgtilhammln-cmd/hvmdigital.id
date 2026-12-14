@@ -83,16 +83,20 @@ class PricingPackageController extends Controller
     private function validatePackage(Request $request): array
     {
         $validated = $request->validate([
-            'category'    => 'required|in:website,seo,ads',
-            'name'        => 'required|string|max:255',
-            'price'       => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'features'    => 'nullable|array',
-            'is_popular'  => 'boolean',
-            'button_text' => 'required|string|max:255',
-            'wa_message'  => 'nullable|string',
-            'theme_style' => 'required|in:starter,professional,enterprise,custom',
-            'order'       => 'required|integer',
+            'category'       => 'required|in:website,seo,ads',
+            'name'           => 'required|string|max:255',
+            'price'          => 'required|string|max:255',
+            'original_price' => 'nullable|string|max:255',
+            'discount_badge' => 'nullable|string|max:50',
+            'price_unit'     => 'nullable|string|max:50',
+            'price_note'     => 'nullable|string|max:120',
+            'description'    => 'nullable|string',
+            'features'       => 'nullable|array',
+            'is_popular'     => 'boolean',
+            'button_text'    => 'required|string|max:255',
+            'wa_message'     => 'nullable|string',
+            'theme_style'    => 'required|in:starter,professional,enterprise,custom',
+            'order'          => 'required|integer',
         ]);
 
         $validated['is_popular'] = $request->has('is_popular');

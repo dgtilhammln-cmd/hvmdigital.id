@@ -295,7 +295,7 @@
     'subTitle' => 'Coverage Area',
     'mainTitle' => 'Jasa SEO Seluruh Indonesia',
     'itemTitlePrefix' => 'Jasa SEO',
-    'waLinks' => true
+    'cityRouteType' => 'seo'
 ])
 
 {{-- CLIENTS & DILIPUT MEDIA --}}

@@ -1,5 +1,7 @@
 {{-- Free Discussion Showcase + Portfolio CTA (Clean 3-Column Layout for All Cities) --}}
 @php
+    $isSeoKeunggulan = ($serviceType ?? 'website') === 'seo';
+    $svcLabelKeunggulan = $isSeoKeunggulan ? 'Jasa SEO' : 'Jasa Website';
     $heroSlide = \App\Models\HeroSlide::where('is_active', true)->orderBy('order')->first();
     $clientAvatars = [
         ($heroSlide && $heroSlide->avatar_1) ? get_image_url($heroSlide->avatar_1) : 'https://i.pravatar.cc/100?img=1',
@@ -13,7 +15,7 @@
             {{-- Image 1: Free Discussion --}}
             <div class="w-full min-w-0 rounded-2xl overflow-hidden shadow-xl aspect-[4/5] bg-gray-100 dark:bg-[#0d1f15]">
                 <img src="{{ asset('images/free-discussion.webp') }}"
-                     alt="Free Discussion Private 30 Menit - Jasa Website {{ $cityConfig['name'] }} HVM Digital"
+                     alt="Free Discussion Private 30 Menit - {{ $svcLabelKeunggulan }} {{ $cityConfig['name'] }} HVM Digital"
                      class="w-full h-full object-cover"
                      width="800" height="1000"
                      loading="lazy" decoding="async">
@@ -22,7 +24,7 @@
             {{-- Image 2: 30 Menit Ngapain Aja --}}
             <div class="w-full min-w-0 rounded-2xl overflow-hidden shadow-xl aspect-[4/5] bg-gray-100 dark:bg-[#0d1f15]">
                 <img src="{{ asset('images/30menit-card.webp') }}"
-                     alt="Konsultasi Gratis 30 Menit HVM Digital - Jasa Website {{ $cityConfig['name'] }}"
+                     alt="Konsultasi Gratis 30 Menit HVM Digital - {{ $svcLabelKeunggulan }} {{ $cityConfig['name'] }}"
                      class="w-full h-full object-cover"
                      width="800" height="1000"
                      loading="lazy" decoding="async">
@@ -36,11 +38,20 @@
                         Lihat Portfolio Kami<br>untuk Bisnis {{ $cityConfig['name'] }}
                     </h3>
                     <p class="text-white/90 font-light text-sm leading-relaxed">
-                        Ratusan website profesional telah kami kerjakan. Konsultasi via WA dan lihat portfolio yang relevan untuk industri bisnis Anda di {{ $cityConfig['name'] }}.
+                        @if($isSeoKeunggulan)
+                            Berbagai proyek optimasi SEO dan pengembangan website telah kami kerjakan. Konsultasi via WA dan lihat hasil nyata yang relevan untuk industri bisnis Anda di {{ $cityConfig['name'] }}.
+                        @else
+                            Ratusan website profesional telah kami kerjakan. Konsultasi via WA dan lihat portfolio yang relevan untuk industri bisnis Anda di {{ $cityConfig['name'] }}.
+                        @endif
                     </p>
                 </div>
                 <div class="space-y-3">
-                    @php $waPortfolio = 'https://wa.me/'.setting('whatsapp','6285179982373').'?text='.urlencode('Halo HVM Digital, saya ingin melihat portfolio website untuk bisnis saya di '.$cityConfig['name']); @endphp
+                    @php
+                        $waPortfolioMsg = $isSeoKeunggulan
+                            ? 'Halo HVM Digital, saya ingin melihat case study & portfolio SEO untuk bisnis saya di ' . $cityConfig['name']
+                            : 'Halo HVM Digital, saya ingin melihat portfolio website untuk bisnis saya di ' . $cityConfig['name'];
+                        $waPortfolio = 'https://wa.me/'.setting('whatsapp','6285179982373').'?text='.urlencode($waPortfolioMsg);
+                    @endphp
                     <a href="{{ $waPortfolio }}" target="_blank" onclick="trackWaClick('portfolio-cta')"
                        class="wa-btn flex items-center justify-center gap-2.5 bg-white text-black dark:text-[#075749] font-semibold text-sm px-5 py-3.5 rounded-full hover:scale-[1.02] hover:shadow-xl transition-all duration-200">
                         <svg class="w-4 h-4 shrink-0 text-black dark:text-green-600" fill="currentColor"><use href="#icon-whatsapp"/></svg>

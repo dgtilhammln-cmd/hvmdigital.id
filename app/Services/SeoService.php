@@ -182,14 +182,25 @@ class SeoService
      */
     public function forCity(array $cityConfig, array $landingData = []): array
     {
+        $serviceType = $landingData['service_type'] ?? 'website';
+        $canonical   = $landingData['canonical'] ?? url()->current();
+        $breadcrumbs = $landingData['breadcrumbs'] ?? [
+            ['name' => 'Beranda', 'url' => url('/')],
+            ['name' => 'Layanan', 'url' => route('services')],
+            [
+                'name' => $serviceType === 'seo' ? 'Jasa SEO' : 'Jasa Website',
+                'url'  => route('services.show', $serviceType === 'seo' ? 'search-engine-optimization-seo' : 'jasa-pembuatan-website-profesional'),
+            ],
+            [
+                'name' => ($serviceType === 'seo' ? 'Jasa SEO ' : 'Jasa Pembuatan Website ') . $cityConfig['name'],
+                'url'  => $canonical,
+            ],
+        ];
+
         $schemas = [
             $this->schema->organization(),
-            $this->schema->localBusiness($cityConfig['name'], $cityConfig, $landingData['testimonials'] ?? null),
-            $this->schema->breadcrumb([
-                ['name' => 'Home',    'url' => url('/')],
-                ['name' => 'Layanan', 'url' => route('services')],
-                ['name' => 'Jasa Website ' . $cityConfig['name'], 'url' => $landingData['canonical'] ?? url()->current()],
-            ]),
+            $this->schema->localBusiness($cityConfig['name'], $cityConfig, $landingData['testimonials'] ?? null, $serviceType),
+            $this->schema->breadcrumb($breadcrumbs),
         ];
 
         if (!empty($landingData['faqs'])) {

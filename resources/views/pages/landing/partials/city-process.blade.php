@@ -6,7 +6,13 @@
             <p class="text-white/90 dark:text-white/50 font-light text-sm">Transparan, terstruktur, dan berorientasi hasil</p>
         </div>
         @php
-        $steps = [
+        $isSeoProcess = ($serviceType ?? 'website') === 'seo';
+        $steps = $isSeoProcess ? [
+            ['num'=>'01','icon'=>'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z','title'=>'Audit & Riset Keyword','desc'=>'Audit teknis website, pemetaan kompetitor lokal, dan riset kata kunci buyer intent bernilai tinggi.'],
+            ['num'=>'02','icon'=>'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4','title'=>'Technical & On-Page SEO','desc'=>'Perbaikan kecepatan, struktur URL, internal linking, meta tags, dan pemasangan schema markup AEO/GEO.'],
+            ['num'=>'03','icon'=>'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z','title'=>'Konten & Authority','desc'=>'Produksi artikel pilar otoritatif, optimasi Google Business Profile, dan penguatan backlink berkualitas.'],
+            ['num'=>'04','icon'=>'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z','title'=>'Monitoring & Scale Up','desc'=>'Laporan rutin perkembangan ranking, trafik organik, impresi Search Console, dan konversi prospek.'],
+        ] : [
             ['num'=>'01','icon'=>'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z','title'=>'Desain & Wireframe','desc'=>'Merancang tampilan dan struktur halaman sesuai brand dan target audiens bisnis Anda.'],
             ['num'=>'02','icon'=>'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4','title'=>'Development','desc'=>'Membangun website dengan kode bersih, cepat, mobile-friendly, dan siap SEO sejak hari pertama.'],
             ['num'=>'03','icon'=>'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z','title'=>'Revisi & Testing','desc'=>'Revisi hingga 3x dan testing menyeluruh di semua perangkat - desktop, tablet, dan mobile.'],

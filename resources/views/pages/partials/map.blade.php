@@ -152,7 +152,12 @@
                         </div>
                     </div>
                     @else
-                    <a href="{{ url($c['slug']) }}"
+                    @php
+                        $cityLinkUrl = ($cityRouteType ?? 'website') === 'seo' && !empty($c['seo_slug'])
+                            ? url($c['seo_slug'])
+                            : url($c['slug']);
+                    @endphp
+                    <a href="{{ $cityLinkUrl }}"
                        x-show="{{ $matchesExpr }}"
                        :class="{{ $mobileCollapseClass }}"
                        title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} - HVM Digital"
