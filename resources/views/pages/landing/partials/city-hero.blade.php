@@ -109,28 +109,5 @@
     </div>
 </section>
 
-{{-- Intro + nearby chips --}}
-<section class="py-10 md:py-14 bg-white dark:bg-[#0a1510]">
-    <div class="container mx-auto px-4 lg:px-8 max-w-4xl">
-        <h2 class="text-xl md:text-2xl lg:text-3xl font-bold mb-4 text-black dark:text-white">
-            Jasa Pembuatan Website di {{ $cityConfig['name'] }}
-        </h2>
-        <div class="prose-hvm text-sm md:text-base">
-            @if($landing?->content_intro)
-                {!! nl2br(e(str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], (string) $landing->content_intro))) !!}
-            @else
-                <p>HVM Digital adalah mitra digital terpercaya untuk bisnis Anda di <strong>{{ $cityConfig['name'] }}</strong>. Dengan pengalaman lebih dari 5 tahun, lebih dari 200 klien puas, dan tim yang berpengalaman, kami siap membangun kehadiran online bisnis Anda di {{ $cityConfig['name'] }} dengan standar premium.</p>
-            @endif
-        </div>
-        @if(!empty($cityConfig['nearby']))
-        <div class="mt-5 p-4 md:p-5 rounded-2xl bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#111d16] border border-transparent dark:border-[#9acb03]/10 shadow-lg">
-            <p class="text-white dark:text-[#9acb03] font-semibold text-xs mb-3 uppercase tracking-widest">Melayani Area:</p>
-            <div class="flex flex-wrap gap-2">
-                @foreach($cityConfig['nearby'] as $area)
-                <span class="bg-white/15 dark:bg-[#1a2e1e] border border-white/25 dark:border-[#9acb03]/15 text-white dark:text-gray-400 text-xs font-light px-3 py-1.5 rounded-full">{{ $area }}</span>
-                @endforeach
-            </div>
-        </div>
-        @endif
-    </div>
-</section>
+{{-- Menggantikan Section Jasa Pembuatan Website di [Kota] dengan Why Website Showcase --}}
+@include('pages.partials.why-website-showcase', ['cityName' => $cityConfig['name']])

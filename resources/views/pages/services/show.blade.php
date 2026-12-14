@@ -7,6 +7,7 @@ $brandColor = '#9acb03';
 $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App\Services\ServiceCatalog::categoryForSlug($service->slug)] ?? null);
 $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
 $isSeoPage = in_array($service->slug, ['search-engine-optimization-seo', 'jasa-optimasi-seo-halaman-1', 'seo-sem']);
+$isWebsitePage = in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']);
 @endphp
 
 {{-- HERO --}}
@@ -103,7 +104,8 @@ $isSeoPage = in_array($service->slug, ['search-engine-optimization-seo', 'jasa-o
 @include('pages.services.partials.google-ads-comparison')
 @endif
 
-{{-- AEO RINGKASAN + DESCRIPTION + DELIVERABLES --}}
+{{-- AEO RINGKASAN + DESCRIPTION + DELIVERABLES (Dihapus pada halaman Website karena sudah ada Why Website Showcase) --}}
+@if(!$isWebsitePage)
 <section class="py-14 md:py-16 bg-gradient-to-b from-gray-100 via-white to-gray-50 dark:bg-none dark:bg-[#061009]">
     <div class="container mx-auto px-4 lg:px-8 max-w-4xl space-y-8">
         @if(!empty($aeoAnswer))
@@ -166,9 +168,10 @@ $isSeoPage = in_array($service->slug, ['search-engine-optimization-seo', 'jasa-o
         @endif
     </div>
 </section>
+@endif
 
 {{-- WEBSITE SPECIAL EDUCATION SECTIONS --}}
-@if(in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
+@if($isWebsitePage)
 @include('pages.services.partials.website-education')
 @endif
 

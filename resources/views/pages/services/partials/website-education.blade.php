@@ -1,78 +1,9 @@
-{{-- Section 1: Kenapa Bisnis Anda Wajib Memiliki Website (Edukasi) --}}
-<section
-    class="py-24 md:py-36 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009] relative overflow-hidden border-t border-gray-200 dark:border-white/5">
-    {{-- Soft decorative backgrounds (dark only) --}}
-    <div class="hidden dark:block absolute top-0 right-0 w-[400px] h-[400px] rounded-full blur-3xl opacity-10 pointer-events-none"
-        style="background: radial-gradient(circle, #075749 0%, transparent 70%);"></div>
-
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="max-w-4xl mx-auto text-center mb-16">
-            <span
-                class="inline-block text-xs font-semibold tracking-widest uppercase text-black dark:text-[#9acb03] mb-3">Edukasi
-                Bisnis</span>
-            <h2 class="text-3xl md:text-5xl font-bold text-black dark:text-white mb-6 leading-tight">
-                Kenapa Bisnis Anda <span
-                    class="text-black dark:bg-gradient-to-r dark:from-[#9acb03] dark:to-[#b8e832] dark:bg-clip-text dark:text-transparent font-extrabold">Wajib
-                    Memiliki Website</span>?
-            </h2>
-            <p
-                class="text-black/80 dark:text-white/70 text-base md:text-lg font-light leading-relaxed max-w-2xl mx-auto">
-                Media sosial saja tidak cukup. Untuk membangun kredibilitas jangka panjang dan menguasai pasar lokal,
-                website resmi berkecepatan tinggi adalah kunci utama pertumbuhan bisnis Anda.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @php
-                $whyWeb = [
-                    [
-                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
-                        'title' => 'Kredibilitas Instan',
-                        'desc' => 'Lebih dari 84% konsumen Indonesia menganggap bisnis dengan website resmi jauh lebih tepercaya dibanding yang hanya berjualan lewat media sosial.'
-                    ],
-                    [
-                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-                        'title' => 'Sales Representative 24/7',
-                        'desc' => 'Website bekerja non-stop 24 jam sehari mendatangkan prospek baru dan memajang portofolio terbaik Anda, bahkan saat Anda tertidur lelap.'
-                    ],
-                    [
-                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>',
-                        'title' => 'Aset Digital Mandiri',
-                        'desc' => 'Kontrol penuh 100% atas data calon pembeli, branding, dan alur corong konversi tanpa perlu khawatir pada perubahan algoritma media sosial.'
-                    ],
-                    [
-                        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>',
-                        'title' => 'SEO & Geo-Friendly',
-                        'desc' => 'Dirancang dengan teknik arsitektur SEO lokal termodern demi mendominasi mesin pencarian dari kota Anda dan menjangkau target pasar yang tepat.'
-                    ]
-                ];
-            @endphp
-
-            @foreach($whyWeb as $item)
-                <div
-                    class="group bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-white/5 hover:border-gray-400 dark:hover:border-[#9acb03]/40 rounded-2xl p-6 transition-all duration-500 hover:-translate-y-2 shadow-sm dark:shadow-none hover:shadow-lg dark:hover:shadow-[#075749]/10 flex flex-col h-full justify-between">
-                    <div>
-                        {{-- Icon Box with Gradient Background and White Icon Path --}}
-                        <div
-                            class="w-12 h-12 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 shadow-md bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">{!! $item['icon'] !!}</svg>
-                        </div>
-                        <h3
-                            class="text-black dark:text-white font-bold text-lg mb-3 dark:group-hover:text-[#9acb03] transition-colors">
-                            {{ $item['title'] }}</h3>
-                        <p class="text-black/80 dark:text-white/60 text-sm font-light leading-relaxed">{{ $item['desc'] }}
-                        </p>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
+{{-- Section 1: Kenapa Pembisnis Harus Punya Website (New Visual Showcase) --}}
+@include('pages.partials.why-website-showcase')
 
 {{-- Section 2: Pilar Utama Semua Sektor Industri (Industries) --}}
 <section
-    class="py-24 md:py-36 bg-white dark:bg-[#0a1510] relative overflow-hidden border-t border-gray-200 dark:border-white/5">
+    class="py-24 md:py-32 bg-gradient-to-b from-gray-100 via-white to-gray-50 dark:bg-none dark:bg-[#061009] relative overflow-hidden border-t border-gray-200 dark:border-white/5">
     {{-- Soft decorative backgrounds (dark only) --}}
     <div class="hidden dark:block absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-3xl opacity-10 pointer-events-none"
         style="background: radial-gradient(circle, #9acb03 0%, transparent 70%);"></div>
