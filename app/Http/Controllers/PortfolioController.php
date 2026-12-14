@@ -138,7 +138,6 @@ class PortfolioController extends Controller
             'og_image_height'  => 630,
             'include_geo_meta' => true,
             'schemas'          => [
-                $this->schema->website(),
                 $this->schema->organization(),
                 $this->schema->webPage($pageUrl, $metaTitle, $metaDesc, $breadcrumbItems, optional($portfolio->updated_at)->toIso8601String(), $creativeWorkSchema),
                 $creativeWorkSchema,

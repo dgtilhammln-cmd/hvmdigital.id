@@ -41,7 +41,7 @@ class InternshipController extends Controller
                     '@type' => 'Organization',
                     'name' => 'HVM Digital',
                     'sameAs' => 'https://hvm-digital.id',
-                    'logo' => 'https://hvm-digital.id/images/logo.webp'
+                    'logo' => \App\Services\SchemaService::LOGO_URL
                 ],
                 'jobLocation' => [
                     '@type' => 'Place',

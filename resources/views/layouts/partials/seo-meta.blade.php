@@ -6,12 +6,14 @@
     if (str_contains($_currentUrl, 'localhost') || str_contains($_currentUrl, '127.0.0.1')) {
         $_currentUrl = preg_replace('#https?://[^/]+(/public_html/public)?#', 'https://hvm-digital.id', $_currentUrl);
     }
-    $_canonicalUrl = rtrim($_currentUrl, '/');
+    $_trimmedUrl   = rtrim($_currentUrl, '/');
+    $_canonicalUrl = ($_trimmedUrl === 'https://hvm-digital.id') ? 'https://hvm-digital.id/' : $_trimmedUrl;
     $_cleanSeo = fn($v) => is_string($v) ? str_replace([' — ', '—', '&mdash;'], [' - ', '-', '-'], $v) : $v;
 @endphp
 
 {{-- === BASIC META === --}}
 <title>{{ $_cleanSeo($seo['title'] ?? config('hvm.name')) }}</title>
+<meta name="application-name" content="{{ $_cleanSeo($seo['og_site_name'] ?? config('hvm.name')) }}">
 <meta name="description" content="{{ $_cleanSeo($seo['description'] ?? '') }}">
 <meta name="author" content="{{ $_cleanSeo($seo['author'] ?? config('hvm.name')) }}">
 <meta name="robots" content="{{ $seo['robots'] ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">

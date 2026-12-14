@@ -37,7 +37,7 @@ class SettingsSeeder extends Seeder
 
             // SEO Services
             ['key' => 'services_meta_title',       'value' => 'Layanan Kami - HVM Digital | Pembuatan Website & Digital Marketing', 'group' => 'seo', 'type' => 'text', 'label' => 'Meta Title Layanan'],
-            ['key' => 'services_meta_description', 'value' => 'Kami menyediakan jasa pembuatan website profesional, optimasi SEO, manajemen sosial media, dan aplikasi custom di Surabaya.', 'group' => 'seo', 'type' => 'textarea', 'label' => 'Meta Description Layanan'],
+            ['key' => 'services_meta_description', 'value' => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Solusi Digital Marketing, AI & Website mulai Rp 1 jutaan. Cek paketnya!', 'group' => 'seo', 'type' => 'textarea', 'label' => 'Meta Description Layanan'],
             ['key' => 'services_meta_keywords',    'value' => 'jasa website surabaya, layanan seo, social media management, jasa aplikasi custom', 'group' => 'seo', 'type' => 'text', 'label' => 'Keywords Layanan'],
 
             // SEO Portfolio

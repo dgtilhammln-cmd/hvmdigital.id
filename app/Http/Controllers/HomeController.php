@@ -41,7 +41,7 @@ class HomeController extends Controller
                 $this->schema->bekasiBranchLocalBusiness($schemaReviews),// Bekasi Branch
                 $this->schema->websiteProduct('Surabaya'),              // Product: harga low/high, offerCount
                 $this->schema->webPage(                                 // WebPage: @id, isPartOf, breadcrumb
-                    url('/'),
+                    'https://hvm-digital.id/',
                     setting('home_meta_title', 'HVM Digital - Digital Marketing & IT Solution'),
                     setting('home_meta_description', 'Agensi Digital Marketing & IT Solution terpercaya di Surabaya.'),
                     [['name' => 'Home', 'url' => url('/')]]

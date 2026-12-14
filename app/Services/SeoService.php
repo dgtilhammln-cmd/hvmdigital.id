@@ -183,7 +183,6 @@ class SeoService
     public function forCity(array $cityConfig, array $landingData = []): array
     {
         $schemas = [
-            $this->schema->website(),
             $this->schema->organization(),
             $this->schema->localBusiness($cityConfig['name'], $cityConfig, $landingData['testimonials'] ?? null),
             $this->schema->breadcrumb([
@@ -288,7 +287,6 @@ class SeoService
 
         $schemas = [
             $this->schema->organization(),
-            $this->schema->website(),
             $this->schema->webPage($articleUrl, $title, $desc, $breadcrumbItems, $dateModified, $webPageAbout, $datePublished),
             $this->schema->article($article),
         ];
@@ -340,10 +338,11 @@ class SeoService
         $ogImageSetting = setting("{$pageKey}_og_image");
         $ogImage = $ogImageSetting ? get_image_url($ogImageSetting) : ($override['og_image'] ?? null);
 
-        $baseSchemas = $override['schemas'] ?? [
-            $this->schema->organization(),
-            $this->schema->website(),
-        ];
+        $defaultSchemas = [$this->schema->organization()];
+        if ($pageKey === 'home') {
+            array_unshift($defaultSchemas, $this->schema->website());
+        }
+        $baseSchemas = $override['schemas'] ?? $defaultSchemas;
 
         // Retrieve and append page-specific FAQs if present
         $faqs = \App\Models\Faq::active()->where('category', "page:{$pageKey}")->get();

@@ -87,7 +87,6 @@ class ArticleController extends Controller
             'canonical'   => $canonical,
             'schemas'     => [
                 $this->schema->organization(),
-                $this->schema->website(),
             ],
         ]);
 

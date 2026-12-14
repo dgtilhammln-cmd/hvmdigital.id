@@ -1,7 +1,9 @@
-<footer class="bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009] border-t border-white/15 dark:border-white/5 pt-16 pb-8">
+<footer
+    class="bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009] border-t border-white/15 dark:border-white/5 pt-16 pb-8">
     <div class="container mx-auto px-4 lg:px-8">
         {{-- Gradient accent line --}}
-        <div class="h-px mb-14 rounded-full bg-white/30 dark:bg-transparent dark:bg-gradient-to-r dark:from-transparent dark:via-[#9acb03]/60 dark:to-transparent">
+        <div
+            class="h-px mb-14 rounded-full bg-white/30 dark:bg-transparent dark:bg-gradient-to-r dark:from-transparent dark:via-[#9acb03]/60 dark:to-transparent">
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-14">
@@ -32,7 +34,9 @@
                     <a href="{{ wa_link() }}" target="_blank" rel="noopener noreferrer" onclick="trackWaClick('footer')"
                         aria-label="WhatsApp HVM Digital"
                         class="w-9 h-9 bg-white/15 dark:bg-white/10 hover:bg-white dark:hover:bg-green-500 rounded-xl flex items-center justify-center text-white dark:text-white/50 hover:text-black dark:hover:text-white transition-all border border-white/20 dark:border-white/10">
-                        <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                        <svg class="w-4 h-4" fill="currentColor">
+                            <use href="#icon-whatsapp" />
+                        </svg>
                     </a>
                 </div>
             </div>
@@ -69,8 +73,8 @@
                             <li>
                                 <a href="{{ url(config('cities')[$key]['slug']) }}"
                                     class="text-white/90 dark:text-white/50 hover:text-white dark:hover:text-[#9acb03] text-sm font-light transition-colors flex items-center gap-2">
-                                    <svg class="w-3 h-3 text-white dark:text-[#9acb03] shrink-0" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
+                                    <svg class="w-3 h-3 text-white dark:text-[#9acb03] shrink-0" fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                             d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -83,7 +87,8 @@
                     @endforeach
                     <li>
                         <a href="{{ route('services') }}"
-                            class="text-white dark:text-[#9acb03] text-xs font-medium hover:underline">Lihat semua kota &rarr;</a>
+                            class="text-white dark:text-[#9acb03] text-xs font-medium hover:underline">Lihat semua kota
+                            &rarr;</a>
                     </li>
                 </ul>
             </div>
@@ -93,8 +98,8 @@
                 <h3 class="text-white font-semibold text-xs tracking-widest uppercase mb-5">Kontak</h3>
                 <ul class="space-y-4">
                     <li class="flex gap-3 items-start">
-                        <svg class="w-4 h-4 text-white dark:text-[#9acb03] mt-0.5 shrink-0" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-white dark:text-[#9acb03] mt-0.5 shrink-0" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -108,8 +113,8 @@
                         </div>
                     </li>
                     <li class="flex gap-3 items-start">
-                        <svg class="w-4 h-4 text-white dark:text-[#9acb03] mt-0.5 shrink-0" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-white dark:text-[#9acb03] mt-0.5 shrink-0" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -123,10 +128,12 @@
                         </div>
                     </li>
                     <li class="flex gap-3 items-center">
-                        <svg class="w-4 h-4 text-white dark:text-[#9acb03] shrink-0" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                        <svg class="w-4 h-4 text-white dark:text-[#9acb03] shrink-0" fill="currentColor">
+                            <use href="#icon-whatsapp" />
+                        </svg>
                         @php
                             $waDisplay = setting('whatsapp_display', '+62851-7998-2373');
-                            $telHref   = 'tel:+' . preg_replace('/\D+/', '', $waDisplay);
+                            $telHref = 'tel:+' . preg_replace('/\D+/', '', $waDisplay);
                         @endphp
                         <a href="{{ $telHref }}"
                             class="text-white/90 dark:text-white/50 hover:text-white dark:hover:text-[#9acb03] text-sm font-light transition-colors">{{ $waDisplay }}</a>
@@ -137,7 +144,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
-                        @php $footerEmail = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', setting('email','bisnis@hvm-digital.id')); @endphp
+                        @php $footerEmail = str_ireplace('bisnis@hvmdigital.id', 'bisnis@hvm-digital.id', setting('email', 'bisnis@hvm-digital.id')); @endphp
                         <a href="mailto:{{ $footerEmail }}"
                             class="text-white/90 dark:text-white/50 hover:text-white dark:hover:text-[#9acb03] text-sm font-light transition-colors">{{ $footerEmail }}</a>
                     </li>
@@ -151,8 +158,9 @@
         {{-- Bottom bar --}}
         <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-16 sm:pb-6">
             <p class="text-white/85 dark:text-white/30 text-xs font-light">
-                &copy; {{ date('Y') }} <span class="text-white dark:text-white/50 font-medium">HVM Digital</span>. Hak Cipta Dilindungi.
-                &nbsp;|&nbsp; <span class="text-white dark:text-[#9acb03]/70 font-medium">#MeroketWithHVM</span>
+                &copy; {{ date('Y') }} <span class="text-white dark:text-white/50 font-medium">HVM Digital</span>. Hak
+                Cipta Dilindungi.
+                &nbsp;|&nbsp; <span class="text-white dark:text-[#9acb03]/70 font-medium">PT HVM Orbit Studios</span>
             </p>
             <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
                 @foreach([['home', 'Beranda'], ['services', 'Layanan'], ['portfolio', 'Portfolio'], ['contact', 'Kontak'], ['privacy', 'Privasi']] as [$r, $l])
@@ -160,7 +168,7 @@
                         class="text-white/85 dark:text-white/30 hover:text-white dark:hover:text-[#9acb03] text-xs font-light transition-colors">{{ $l }}</a>
                 @endforeach
                 <button type="button" onclick="window.openHvmCookieSettings && window.openHvmCookieSettings()"
-                        class="text-white/85 dark:text-white/30 hover:text-white dark:hover:text-[#9acb03] text-xs font-light transition-colors cursor-pointer">
+                    class="text-white/85 dark:text-white/30 hover:text-white dark:hover:text-[#9acb03] text-xs font-light transition-colors cursor-pointer">
                     Pengaturan Cookie
                 </button>
             </div>

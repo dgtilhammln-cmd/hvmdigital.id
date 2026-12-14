@@ -48,7 +48,6 @@ class PageController extends Controller
             'canonical'   => $authorUrl,
             'schemas'     => [
                 $this->schema->organization(),
-                $this->schema->website(),
                 $this->schema->webPage(
                     $authorUrl,
                     'Tim Editorial HVM Digital',

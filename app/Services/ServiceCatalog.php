@@ -67,7 +67,7 @@ class ServiceCatalog
                     'Laporan performa mingguan dan evaluasi strategi pertumbuhan bulanan',
                 ],
                 'meta_title'        => 'Jasa Digital Marketing Profesional Indonesia | HVM Digital',
-                'meta_description'  => 'Tingkatkan omset dan prospek bisnis dengan Jasa Digital Marketing HVM Digital. Strategi multi-channel berbasis data untuk seluruh Indonesia.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Digital Marketing multi-channel terukur mulai Rp 2,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa digital marketing, agensi digital marketing indonesia, konsultan pemasaran online, hvm digital',
                 'faqs'              => [
                     ['question' => 'Apa saja cakupan layanan Digital Marketing di HVM Digital?', 'answer' => 'Cakupan layanan meliputi strategi akuisisi multi-channel, pengelolaan iklan berbayar (Google, Meta, TikTok, LinkedIn), manajemen media sosial, content marketing, email automation, hingga optimasi tingkat konversi (CRO).'],
@@ -95,7 +95,7 @@ class ServiceCatalog
                     'Pemantauan biaya per leads harian, optimasi Quality Score, dan laporan ROAS transparan',
                 ],
                 'meta_title'        => 'Jasa Google Ads untuk Leads & Profit Terukur | HVM Digital',
-                'meta_description'  => 'Ubah pencarian Google jadi prospek WhatsApp dan penjualan nyata. Jasa Google Ads HVM Digital fokus pada ROI, minim klik fiktif, dan tracking akurat.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Google Ads fokus leads & penjualan mulai Rp 1,5 jutaan/bln. Cek paketnya!',
                 'meta_keywords'     => 'jasa google ads, iklan google search, jasa sem google, jasa pasang iklan google',
                 'faqs'              => [
                     ['question' => 'Kapan iklan Google Ads mulai mendatangkan prospek setelah tayang?', 'answer' => 'Iklan Google Search dapat langsung tampil dalam 1x24 jam setelah setup selesai dan disetujui sistem. Umumnya data performa dan kualitas prospek semakin tajam pada minggu kedua hingga keempat fase pembelajaran algoritma.'],
@@ -123,7 +123,7 @@ class ServiceCatalog
                     'Optimasi objektif Click-to-WhatsApp, Leads, maupun Purchase E-Commerce',
                 ],
                 'meta_title'        => 'Jasa Facebook & Instagram Ads (Meta Ads) | HVM Digital',
-                'meta_description'  => 'Scale up penjualan via Meta Ads (Facebook & Instagram Ads). Optimasi Click-to-WhatsApp, Pixel & CAPI akurat, dan materi kreatif yang menjual.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Meta Ads (FB & IG) berfokus konversi mulai Rp 1,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa facebook ads, jasa instagram ads, jasa meta ads, iklan instagram terpercaya',
                 'faqs'              => [
                     ['question' => 'Objektif iklan Meta Ads apa yang paling efektif untuk bisnis jasa dan UMKM?', 'answer' => 'Untuk bisnis yang mengandalkan konsultasi tim sales, objektif Click-to-WhatsApp (CTWA) dan Instant Lead Form sangat efektif. Sementara untuk toko online dengan keranjang belanja, kami rekomendasikan objektif Web Conversions.'],
@@ -151,7 +151,7 @@ class ServiceCatalog
                     'Analisis CTR, CVR, watch-time video, dan efisiensi biaya per konversi',
                 ],
                 'meta_title'        => 'Jasa TikTok Ads & TikTok Shop Performance | HVM Digital',
-                'meta_description'  => 'Jangkau jutaan audiens aktif dengan Jasa TikTok Ads HVM Digital. Spark Ads, Lead Gen, dan TikTok Shop teroptimasi untuk ROI maksimal.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa TikTok Ads, Spark Ads & TikTok Shop mulai Rp 1,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa tiktok ads, jasa iklan tiktok shop, agensi tiktok ads indonesia, spark ads',
                 'faqs'              => [
                     ['question' => 'Apa perbedaan antara TikTok Spark Ads dan In-Feed Ads biasa?', 'answer' => 'Spark Ads mempromosikan video organik langsung dari akun TikTok brand atau kreator sehingga semua likes, komentar, dan followers baru tetap menumpuk pada akun tersebut dan terasa jauh lebih natural.'],
@@ -179,7 +179,7 @@ class ServiceCatalog
                     'Pelaporan metrik kualitas leads korporat dan Cost Per Qualified Lead',
                 ],
                 'meta_title'        => 'Jasa LinkedIn Ads B2B Korporat Indonesia | HVM Digital',
-                'meta_description'  => 'Jangkau CEO, Direktur, dan Procurement perusahaan dengan Jasa LinkedIn Ads B2B HVM Digital. Strategi leads korporat tertarget di Indonesia.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa LinkedIn Ads B2B jangkau eksekutif mulai Rp 2,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa linkedin ads, iklan linkedin b2b, lead generation korporat, abm indonesia',
                 'faqs'              => [
                     ['question' => 'Mengapa biaya klik LinkedIn Ads lebih tinggi dan tetap menguntungkan untuk B2B?', 'answer' => 'LinkedIn menyediakan targeting jabatan dan skala perusahaan yang tidak dimiliki platform lain. Satu kontrak proyek B2B bernilai puluhan hingga ratusan juta rupiah mampu menutupi investasi iklan dengan margin ROI tinggi.'],
@@ -207,7 +207,7 @@ class ServiceCatalog
                     'Sinkronisasi lintas Meta Ads, Google Display Network, YouTube, dan TikTok',
                 ],
                 'meta_title'        => 'Jasa Retargeting Campaign & Remarketing Iklan | HVM Digital',
-                'meta_description'  => 'Ubah pengunjung website yang ragu menjadi pembeli setia melalui Jasa Retargeting Campaign HVM Digital lintas Google, Meta, dan TikTok.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Retargeting Campaign lintas platform mulai Rp 1,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa retargeting campaign, remarketing google ads, remarketing meta ads, optimasi closing iklan',
                 'faqs'              => [
                     ['question' => 'Apa manfaat utama menjalankan Retargeting Campaign dibanding hanya iklan cold audience?', 'answer' => 'Biaya akuisisi (CPA) dari audiens retargeting jauh lebih rendah karena mereka sudah mengenal brand Anda sebelumnya, sehingga rasio konversi dan ROAS meningkat signifikan.'],
@@ -235,7 +235,7 @@ class ServiceCatalog
                     'Kalender persetujuan konten online sebelum tayang dan laporan insight bulanan',
                 ],
                 'meta_title'        => 'Jasa Social Media Management Profesional | HVM Digital',
-                'meta_description'  => 'Kelola Instagram, TikTok, dan LinkedIn bisnis Anda tanpa repot. Jasa Social Media Management HVM Digital siap tingkatkan branding dan engagement.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Social Media Management profesional mulai Rp 1 jutaan/bln. Cek paketnya!',
                 'meta_keywords'     => 'jasa social media management, kelola instagram bisnis, jasa admin instagram, konten media sosial',
                 'faqs'              => [
                     ['question' => 'Platform media sosial apa saja yang dikelola oleh HVM Digital?', 'answer' => 'Kami mengelola platform utama seperti Instagram, TikTok, Facebook, dan LinkedIn. Strategi konten disesuaikan berdasarkan karakteristik audiens masing-masing platform.'],
@@ -263,7 +263,7 @@ class ServiceCatalog
                     '100% bebas plagiarisme dan menyesuaikan tone bahasa resmi perusahaan',
                 ],
                 'meta_title'        => 'Jasa Content Writing B2B & Artikel SEO/GEO | HVM Digital',
-                'meta_description'  => 'Perkuat otoritas bisnis B2B Anda dengan Jasa Content Writing B2B HVM Digital. Artikel SEO, AEO, dan GEO otoritatif untuk menarik leads korporat.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Content Writing B2B SEO & AEO mulai Rp 1,2 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa content writing b2b, jasa artikel seo b2b, copywriting perusahaan, penulisan whitepaper',
                 'faqs'              => [
                     ['question' => 'Apa perbedaan Content Writing B2B dengan penulisan artikel blog biasa?', 'answer' => 'Content Writing B2B menyasar pembaca profesional seperti manajer, direktur, atau procurement dengan data industri akurat, terminologi teknis yang tepat, dan argumen ROI bisnis, bukan sekadar artikel permukaan.'],
@@ -291,7 +291,7 @@ class ServiceCatalog
                     'Laporan agregat reach, views, engagement, serta trafik/konversi per KOL',
                 ],
                 'meta_title'        => 'Jasa Influencer & KOL Marketing Indonesia | HVM Digital',
-                'meta_description'  => 'Jalankan kampanye KOL Instagram & TikTok yang terukur dengan Jasa Influencer Marketing HVM Digital. Kurasi ketat, negosiasi transparan, fokus konversi.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Influencer & KOL Marketing terkurasi mulai Rp 2 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa influencer marketing, kol agency indonesia, jasa endorse tiktok instagram, manajemen kol',
                 'faqs'              => [
                     ['question' => 'Apakah HVM Digital melayani kombinasi nano, micro, hingga macro influencer?', 'answer' => 'Ya, kami merancang bauran tier kreator sesuai tujuan kampanye: pasukan nano/micro influencer untuk ulasan massal dan social proof, atau macro influencer untuk lonjakan awareness cepat.'],
@@ -319,7 +319,7 @@ class ServiceCatalog
                     'Uji coba A/B testing terukur guna meningkatkan rasio konversi secara bertahap',
                 ],
                 'meta_title'        => 'Jasa Conversion Rate Optimization (CRO) | HVM Digital',
-                'meta_description'  => 'Lipatgandakan konversi website dan landing page Anda dengan Jasa CRO HVM Digital. Audit heatmap UX, perbaikan funnel, dan A/B testing berbasis data.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa CRO & optimasi konversi landing page mulai Rp 2 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa cro indonesia, conversion rate optimization, optimasi landing page, audit ux konversi',
                 'faqs'              => [
                     ['question' => 'Kapan sebuah bisnis membutuhkan layanan Conversion Rate Optimization (CRO)?', 'answer' => 'CRO sangat tepat dilakukan saat website atau landing page Anda sudah menerima minimal 1.000 pengunjung per bulan atau sedang menjalankan iklan berbayar, namun tingkat konversi leads masih di bawah target.'],
@@ -347,7 +347,7 @@ class ServiceCatalog
                     'Pelacakan Open Rate, Click-Through Rate, dan atribusi pendapatan per campaign',
                 ],
                 'meta_title'        => 'Jasa Email Marketing Automation & CRM Flow | HVM Digital',
-                'meta_description'  => 'Maksimalkan repeat order dan follow-up prospek otomatis dengan Jasa Email Marketing Automation HVM Digital. Deliverability tinggi, bebas spam.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Email Marketing Automation bebas spam mulai Rp 1,2 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa email marketing, email automation indonesia, mailchimp klaviyo brevo setup, retensi pelanggan',
                 'faqs'              => [
                     ['question' => 'Platform email automation apa saja yang dapat diintegrasikan oleh HVM Digital?', 'answer' => 'Kami berpengalaman mengatur dan menghubungkan Mailchimp, Klaviyo, Brevo, ActiveCampaign, HubSpot, maupun server SMTP kustom ke website WooCommerce, Shopify, atau Laravel milik klien.'],
@@ -375,7 +375,7 @@ class ServiceCatalog
                     'Pendampingan rekrutmen maupun upskilling kapabilitas tim digital internal',
                 ],
                 'meta_title'        => 'Jasa Konsultan Digital Marketing Bisnis Indonesia | HVM Digital',
-                'meta_description'  => 'Dapatkan arahan strategi digital marketing tanpa bakar uang bersama Konsultan Digital Marketing HVM Digital untuk pemilik bisnis dan tim internal.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Konsultan Digital Marketing bisnis mulai Rp 2 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'konsultan digital marketing, jasa strategi pemasaran digital, mentor digital marketing bisnis, fractional cmo indonesia',
                 'faqs'              => [
                     ['question' => 'Apa bedanya menyewa Konsultan Digital Marketing dibanding agensi eksekutor?', 'answer' => 'Jika Anda sudah memiliki tim in-house namun butuh arahan tingkat tinggi, audit rutin, dan sistem KPI yang tajam, layanan konsultan jauh lebih hemat dibanding menyerahkan seluruh operasional produksi kepada pihak luar.'],
@@ -403,7 +403,7 @@ class ServiceCatalog
                     'Dokumen Action Plan prioritas beserta sesi presentasi temuan bersama tim Anda',
                 ],
                 'meta_title'        => 'Jasa Digital Marketing Audit & Evaluasi Iklan | HVM Digital',
-                'meta_description'  => 'Temukan sumber kebocoran budget iklan dan hambatan SEO website dengan Jasa Digital Marketing Audit dari HVM Digital. Lengkap dengan roadmap perbaikan.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Digital Marketing Audit & evaluasi iklan mulai Rp 1,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa audit digital marketing, audit google ads meta ads, audit seo website, evaluasi marketing digital',
                 'faqs'              => [
                     ['question' => 'Kapan waktu terbaik perusahaan melakukan Digital Marketing Audit?', 'answer' => 'Lakukan audit saat biaya iklan (CPA) terus naik namun omset stagnan, sebelum pergantian agensi/tim marketing, atau saat merencanakan ekspansi anggaran pemasaran secara besar-besaran.'],
@@ -435,7 +435,7 @@ class ServiceCatalog
                     'Dokumentasi teknis lengkap, source code penuh, dan pelatihan penggunaan untuk tim',
                 ],
                 'meta_title'        => 'Jasa Sistem AI & Pengembangan Aplikasi Bisnis | HVM Digital',
-                'meta_description'  => 'Bangun sistem aplikasi cerdas berbasis AI bersama HVM Digital. Otomatisasi dokumen, dashboard cerdas, dan software bisnis custom untuk seluruh Indonesia.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Sistem AI & Pengembangan Aplikasi mulai Rp 5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa sistem ai indonesia, pengembangan aplikasi ai, software house surabaya jakarta, aplikasi bisnis cerdas',
                 'faqs'              => [
                     ['question' => 'Contoh penerapan Sistem AI nyata apa yang bisa dibuat untuk perusahaan?', 'answer' => 'Di antaranya asisten AI internal pencari dokumen SOP perusahaan (RAG), pembaca otomatis faktur/KTP/PO berbasis AI OCR ke database, pembuat ringkasan rapat & laporan harian otomatis, hingga sistem rekomendasi produk cerdas.'],
@@ -463,7 +463,7 @@ class ServiceCatalog
                     'Guardrail anti-halusinasi agar jawaban AI selalu akurat sesuai fakta perusahaan',
                 ],
                 'meta_title'        => 'Jasa AI Chatbot WhatsApp & CS Otomatis 24 Jam | HVM Digital',
-                'meta_description'  => 'Balas ratusan chat pelanggan seketika 24/7 secara natural dengan Jasa AI Chatbot WhatsApp HVM Digital. Tingkatkan konversi tanpa tambah biaya admin.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa AI Chatbot WhatsApp & CS otomatis 24/7 mulai Rp 2,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa ai chatbot whatsapp, chatbot customer service ai, bot wa pintar indonesia, cs otomatis 24 jam',
                 'faqs'              => [
                     ['question' => 'Apa beda AI Chatbot ini dengan bot auto-reply WhatsApp biasa?', 'answer' => 'Bot biasa hanya merespons kata kunci atau angka menu kaku. AI Chatbot kami mengerti pertanyaan bervariasi, bahasa santai maupun typo, serta mampu merangkai jawaban kontekstual dari seluruh katalog dan SOP Anda.'],
@@ -491,7 +491,7 @@ class ServiceCatalog
                     'Pendampingan penuh hingga proses rilis di Google Play Store dan Apple App Store',
                 ],
                 'meta_title'        => 'Jasa Pembuatan Aplikasi Mobile Android & iOS | HVM Digital',
-                'meta_description'  => 'Bangun aplikasi Android & iOS profesional untuk startup, korporasi, dan UMKM di seluruh Indonesia bersama developer HVM Digital.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa aplikasi mobile Android & iOS custom mulai Rp 8 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa pembuatan aplikasi android ios, developer aplikasi mobile indonesia, jasa bikin aplikasi flutter, app developer surabaya',
                 'faqs'              => [
                     ['question' => 'Mengapa menggunakan pendekatan cross-platform seperti Flutter untuk Android & iOS?', 'answer' => 'Teknologi modern seperti Flutter memungkinkan satu basis kode berjalan mulus mendekati performa native di Android dan iOS sekaligus, sehingga biaya pengembangan dan waktu rilis jauh lebih hemat.'],
@@ -519,7 +519,7 @@ class ServiceCatalog
                     'Migrasi data awal dari Excel/sistem lama serta pelatihan langsung untuk seluruh divisi',
                 ],
                 'meta_title'        => 'Jasa Pembuatan Sistem ERP & CRM Custom Perusahaan | HVM Digital',
-                'meta_description'  => 'Integrasikan sales, gudang, pengadaan, dan keuangan tanpa biaya langganan per user. Jasa Sistem ERP & CRM custom HVM Digital untuk perusahaan Indonesia.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Sistem ERP & CRM custom perusahaan mulai Rp 10 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa pembuatan sistem erp, jasa pembuatan crm custom, software erp perusahaan indonesia, sistem manajemen bisnis',
                 'faqs'              => [
                     ['question' => 'Apa keuntungan membangun ERP/CRM kustom dibanding berlangganan SaaS?', 'answer' => 'Anda tidak perlu membayar biaya langganan per karyawan yang membengkak tiap tahun, alur sistem mengikuti 100% SOP unik perusahaan Anda, dan seluruh data sensitif berada sepenuhnya di server milik Anda sendiri.'],
@@ -547,7 +547,7 @@ class ServiceCatalog
                     'Laporan penjualan per kasir, margin HPP, barang terlaris, dan rekap shift instan',
                 ],
                 'meta_title'        => 'Jasa Pembuatan Aplikasi Kasir & Inventory (POS) Custom | HVM Digital',
-                'meta_description'  => 'Pantau stok dan omset seluruh cabang real-time dengan Aplikasi Kasir & Inventory POS custom dari HVM Digital. Bebas biaya bulanan per outlet.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Aplikasi Kasir & Inventory (POS) multi-outlet mulai Rp 4,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa aplikasi kasir pos, sistem inventory multi cabang, software pos custom indonesia, aplikasi kasir retail fnb',
                 'faqs'              => [
                     ['question' => 'Apakah aplikasi POS ini mendukung pengelolaan bahan baku atau resep menu F&B?', 'answer' => 'Ya, kami dapat menyertakan fitur Bill of Materials (BOM) sehingga setiap transaksi menu makanan atau paket bundle otomatis memotong takaran stok bahan baku di dapur maupun gudang.'],
@@ -575,7 +575,7 @@ class ServiceCatalog
                     'Sistem error-handling, retry alert, serta panduan pemantauan untuk tim internal',
                 ],
                 'meta_title'        => 'Jasa Workflow Automation & RPA (n8n, Make, API) | HVM Digital',
-                'meta_description'  => 'Hemat ratusan jam kerja admin tiap bulan dengan Jasa Workflow Automation & RPA HVM Digital. Integrasi n8n, Make, WhatsApp, CRM, dan pembukuan otomatis.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Workflow Automation & RPA (n8n/Make) mulai Rp 2 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa workflow automation, jasa n8n indonesia, otomatisasi bisnis rpa, integrasi aplikasi make zapier',
                 'faqs'              => [
                     ['question' => 'Aplikasi apa saja yang bisa dihubungkan dalam Workflow Automation?', 'answer' => 'Hampir semua layanan berbasis cloud dan API seperti WhatsApp, Gmail, Google Sheets, Notion, Slack, Telegram, Meta Lead Ads, WooCommerce, Accurate/Jurnal, hingga database SQL perusahaan.'],
@@ -603,7 +603,7 @@ class ServiceCatalog
                     'Pengujian akurasi respons, penanganan fallback API, dan dokumentasi endpoint',
                 ],
                 'meta_title'        => 'Jasa Integrasi AI, OpenAI & Gemini API ke Sistem Bisnis | HVM Digital',
-                'meta_description'  => 'Tambahkan fitur AI pintar ke website atau software Anda dengan Jasa Integrasi OpenAI & Gemini API dari HVM Digital. Aman, hemat token, dan terstruktur.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa Integrasi AI, OpenAI & Gemini API mulai Rp 2,5 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa integrasi openai api, integrasi ai gemini website, developer llm api indonesia, api kecerdasan buatan',
                 'faqs'              => [
                     ['question' => 'Apakah integrasi AI bisa dipasang pada website Laravel, WordPress, atau aplikasi mobile kami saat ini?', 'answer' => 'Ya, kami membangun konektor API modular sehingga website Laravel, WordPress/WooCommerce, Node.js, maupun aplikasi mobile Anda dapat memanggil fitur AI dengan cepat dan aman.'],
@@ -631,7 +631,7 @@ class ServiceCatalog
                     'Dasbor eksekutif interaktif dengan fitur tanya-jawab data menggunakan bahasa natural',
                 ],
                 'meta_title'        => 'Jasa AI Prediksi & Analisis Data Bisnis (BI & Forecasting) | HVM Digital',
-                'meta_description'  => 'Prediksi stok, penjualan, dan perilaku pelanggan lebih akurat dengan Jasa AI Prediksi & Analisis Data Bisnis HVM Digital untuk perusahaan Indonesia.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa AI Prediksi & Analisis Data Bisnis mulai Rp 4 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa analisis data bisnis ai, prediksi penjualan machine learning, business intelligence indonesia, demand forecasting ai',
                 'faqs'              => [
                     ['question' => 'Data apa saja yang dibutuhkan sebelum membuat model prediksi AI bisnis?', 'answer' => 'Minimal riwayat transaksi penjualan, pergerakan stok barang, atau catatan pelanggan 6 hingga 24 bulan terakhir dalam format database SQL, CSV, maupun file spreadsheet Excel terstruktur.'],
@@ -659,7 +659,7 @@ class ServiceCatalog
                     'Pelaporan metrik terkirim, terbaca (read rate), balasan masuk, hingga konversi link',
                 ],
                 'meta_title'        => 'Jasa WhatsApp Marketing & WA Business API Resmi | HVM Digital',
-                'meta_description'  => 'Tingkatkan repeat order hingga 3x lipat dengan Jasa WhatsApp Marketing & WA Business API aman dari HVM Digital. Multi-CS 1 nomor, laporan akurat.',
+                'meta_description'  => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa WhatsApp Marketing & WA Business API mulai Rp 1,2 jutaan. Cek paketnya!',
                 'meta_keywords'     => 'jasa whatsapp marketing, whatsapp business api indonesia, wa blast resmi aman, sistem crm whatsapp',
                 'faqs'              => [
                     ['question' => 'Bagaimana cara agar nomor WhatsApp bisnis tidak mudah diblokir saat broadcast promo?', 'answer' => 'Kunci keamanannya adalah memakai jalur WhatsApp Business API resmi berverifikasi Meta, menjaga segmentasi kontak yang sudah pernah berinteraksi (opt-in), dan menyertakan opsi berhenti berlangganan yang jelas.'],

@@ -14,7 +14,7 @@ if (!function_exists('cityConfig')) {
             'geo_region'  => $region,
             'h1'          => "Jasa Pembuatan Website $name Murah, Profesional & Terpercaya",
             'title'       => "Jasa Pembuatan Website $name Murah & Profesional | HVM Digital",
-            'description' => "Butuh jasa pembuatan website $name yang murah, profesional, dan terpercaya? HVM Digital solusinya. Konsultasi gratis, support 1 tahun. Hubungi kami!",
+            'description' => "Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa pembuatan website $name mulai Rp 1 jutaan. Cek paketnya!",
             'keywords'    => "jasa website $name, jasa pembuatan website $name, website $name murah, website $name terpercaya, website $name profesional, jasa website $name termurah, jasa website $name terbaik, $kw",
             'nearby'      => $nearby,
         ], $extra);

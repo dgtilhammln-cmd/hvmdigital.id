@@ -43,7 +43,7 @@ class ServiceController extends Controller
         ];
 
         $metaTitle = setting('services_meta_title', 'Layanan Digital Marketing, AI & Otomasi, Website | HVM Digital');
-        $metaDesc  = setting('services_meta_description', 'Layanan lengkap HVM Digital di Indonesia: Digital Marketing (Google Ads, Meta Ads, TikTok, LinkedIn, CRO, KOL), AI & Otomasi (Chatbot, ERP/CRM, POS, RPA, OpenAI API, WhatsApp Marketing), Website & SEO.');
+        $metaDesc  = setting('services_meta_description', 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Solusi Digital Marketing, AI & Website mulai Rp 1 jutaan. Cek paketnya!');
 
         $seo = $this->seo->forPage('services', [
             'title'            => $metaTitle,
@@ -52,7 +52,6 @@ class ServiceController extends Controller
             'og_image_width'   => 1200,
             'og_image_height'  => 630,
             'schemas'          => [
-                $this->schema->website(),
                 $this->schema->organization(),
                 $this->schema->webPage(url()->current(), $metaTitle, $metaDesc, $breadcrumbItems),
                 $this->schema->faq($faqs->toArray()),
@@ -148,7 +147,14 @@ class ServiceController extends Controller
 
         $ogImage = $service->og_image ? get_image_url($service->og_image) : null;
         $metaTitle = $service->meta_title ?: "{$service->name} Profesional Indonesia | HVM Digital";
-        $metaDesc  = $service->meta_description ?: ($service->short_description ?: "Layanan {$service->name} terbaik dari HVM Digital untuk meningkatkan performa bisnis Anda di seluruh Indonesia.");
+        $priceStartLabel = '';
+        if (!empty($service->price_start) && $service->price_start > 0) {
+            $priceStartLabel = $service->price_start >= 1000000
+                ? ' mulai Rp ' . rtrim(rtrim(number_format($service->price_start / 1000000, 1, ',', '.'), '0'), ',') . ' jutaan'
+                : ' mulai Rp ' . number_format((int) round($service->price_start / 1000), 0, ',', '.') . ' ribuan';
+        }
+        $fallbackMetaDesc = "Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Layanan {$service->name}{$priceStartLabel}. Cek paketnya!";
+        $metaDesc  = $service->meta_description ?: $fallbackMetaDesc;
 
         $breadcrumbItems = [
             ['name' => 'Home', 'url' => url('/')],
@@ -164,7 +170,6 @@ class ServiceController extends Controller
             'og_image_height'  => 630,
             'include_geo_meta' => true,
             'schemas'          => [
-                $this->schema->website(),
                 $this->schema->organization(),
                 $this->schema->webPage(
                     url()->current(),
@@ -234,7 +239,7 @@ class ServiceController extends Controller
 
         $seo = $this->seo->forPage('services.seo', [
             'title'       => 'Jasa Optimasi SEO Halaman 1 | HVM Digital',
-            'description' => 'Jasa SEO Profesional terpercaya seluruh Indonesia - ratusan leads organik per bulan, laporan transparan, White-Hat SEO. Konsultasi gratis hari ini!',
+            'description' => 'Dipercaya 300+ Brand & Perusahaan Besar dengan rating 5.0 Google! Jasa SEO halaman 1 Google terukur mulai Rp 2,5 jutaan/bln. Cek paketnya!',
             'keywords'    => 'jasa optimasi seo, seo halaman 1, jasa seo indonesia, jasa seo b2b, hvm digital',
             'schemas'     => [
                 $this->schema->organization(),

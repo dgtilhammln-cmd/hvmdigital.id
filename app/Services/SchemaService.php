@@ -23,7 +23,7 @@ class SchemaService
     // ─── CONSTANTS ────────────────────────────────────────────────────────────
 
     private const BASE_URL  = 'https://hvm-digital.id';
-    private const LOGO_URL  = 'https://hvm-digital.id/images/logo.webp';
+    public const LOGO_URL   = 'https://hvm-digital.id/images/logohvm.png';
     private const ORG_ID    = 'https://hvm-digital.id/#organization';
     private const SITE_ID   = 'https://hvm-digital.id/#website';
     private const HQ_ID     = 'https://hvm-digital.id/#hq';
@@ -41,7 +41,7 @@ class SchemaService
         return [
             '@type'       => 'AggregateRating',
             'ratingValue' => config('hvm.rating_value', '5.0'),
-            'reviewCount' => config('hvm.review_count', '39'),
+            'reviewCount' => config('hvm.review_count', '3.998'),
             'bestRating'  => '5',
             'worstRating' => '1',
         ];
@@ -166,7 +166,7 @@ class SchemaService
             '@type'         => 'Organization',
             '@id'           => self::ORG_ID,
             'name'          => 'HVM Digital',
-            'alternateName' => 'HVM Digital - Digital & IT Solution',
+            'alternateName' => ['HVM', 'HVM Digital Indonesia'],
             'url'           => self::BASE_URL,
             'logo'          => [
                 '@type'  => 'ImageObject',
@@ -229,8 +229,8 @@ class SchemaService
             '@type'           => 'WebSite',
             '@id'             => self::SITE_ID,
             'name'            => 'HVM Digital',
-            'alternateName'   => 'HVM Digital - Digital & IT Solution',
-            'url'             => self::BASE_URL,
+            'alternateName'   => ['HVM', 'HVM Digital Indonesia'],
+            'url'             => self::BASE_URL . '/',
             'description'     => 'Agensi Digital Marketing & IT Solution terpercaya di Indonesia.',
             'inLanguage'      => 'id-ID',
             'publisher'       => ['@id' => self::ORG_ID],
