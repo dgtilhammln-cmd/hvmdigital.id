@@ -289,18 +289,41 @@
 @include('pages.landing.partials.city-pricing', ['pricingCategory' => 'seo'])
 
 {{-- ═══════════════════════════════════════════════════════════════
-     8. PRIVATE DISCUSSION CTA
+     8B. COVERAGE AREA (SEO SELURUH INDONESIA)
+════════════════════════════════════════════════════════════════════ --}}
+@include('pages.partials.map', [
+    'subTitle' => 'Coverage Area',
+    'mainTitle' => 'Jasa SEO Seluruh Indonesia',
+    'itemTitlePrefix' => 'Jasa SEO',
+    'waLinks' => true
+])
+
+{{-- CLIENTS & DILIPUT MEDIA --}}
+<div class="py-10 md:py-12 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a]">
+    @include('pages.partials.clients')
+</div>
+
+{{-- TESTIMONI KLIEN & GOOGLE REVIEWS --}}
+@include('pages.partials.testimonial-cards', [
+    'sectionClass' => 'py-20 bg-white dark:bg-[#0a1510]',
+    'cardClass'    => 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15]',
+    'showSubtitle' => true,
+    'heading'      => 'Testimoni Klien Kami',
+])
+
+{{-- ═══════════════════════════════════════════════════════════════
+     8. PRIVATE DISCUSSION CTA (Dibawah Testimoni)
 ════════════════════════════════════════════════════════════════════ --}}
 <section id="konsultasi" class="py-16 md:py-20 bg-white dark:bg-[#0a1510]">
     <div class="container mx-auto px-4 lg:px-8">
         <div class="relative rounded-3xl overflow-hidden shadow-2xl max-w-6xl mx-auto bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
-            
+
             {{-- Subtle glow background --}}
             <div class="absolute top-0 right-1/4 w-72 h-72 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#ffffff,transparent);"></div>
             <div class="absolute inset-0 opacity-[0.05] pointer-events-none" style="background-image: linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 24px 24px;"></div>
 
             <div class="flex flex-col lg:flex-row items-center justify-between gap-8 p-8 md:p-10 relative z-10">
-                
+
                 {{-- Left: Visual asset (Synchronized with Homepage CTA setting) --}}
                 <div class="w-full lg:w-1/4 relative flex items-center justify-center shrink-0">
                     @php $ctaImage = setting('cta_section_image'); @endphp
@@ -330,7 +353,7 @@
 
                 {{-- Right: Single WhatsApp Button --}}
                 <div class="flex w-full sm:w-auto shrink-0 justify-center">
-                    <a href="{{ wa_link('Halo HVM Digital, saya ingin jadwal Free Private Discussion Offline/Online (Slot 1x Sebulan) untuk strategi SEO bisnis saya.') }}" 
+                    <a href="{{ wa_link('Halo HVM Digital, saya ingin jadwal Free Private Discussion Offline/Online (Slot 1x Sebulan) untuk strategi SEO bisnis saya.') }}"
                        target="_blank" rel="noopener" onclick="trackWaClick('seo-30min-cta')"
                        class="wa-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 font-bold px-8 py-4 rounded-xl bg-white text-black dark:text-[#075749] hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_10px_25px_rgba(0,0,0,0.25)] text-base">
                         <svg class="w-6 h-6 fill-current text-black dark:text-[#25D366]"><use href="#icon-whatsapp"/></svg>
@@ -342,29 +365,6 @@
         </div>
     </div>
 </section>
-
-{{-- ═══════════════════════════════════════════════════════════════
-     8B. COVERAGE AREA (SEO SELURUH INDONESIA)
-════════════════════════════════════════════════════════════════════ --}}
-@include('pages.partials.map', [
-    'subTitle' => 'Coverage Area',
-    'mainTitle' => 'Jasa SEO Seluruh Indonesia',
-    'itemTitlePrefix' => 'Jasa SEO',
-    'waLinks' => true
-])
-
-{{-- CLIENTS & DILIPUT MEDIA --}}
-<div class="py-10 md:py-12 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a]">
-    @include('pages.partials.clients')
-</div>
-
-{{-- TESTIMONI KLIEN & GOOGLE REVIEWS --}}
-@include('pages.partials.testimonial-cards', [
-    'sectionClass' => 'py-20 bg-white dark:bg-[#0a1510]',
-    'cardClass'    => 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15]',
-    'showSubtitle' => true,
-    'heading'      => 'Testimoni Klien Kami',
-])
 
 {{-- ═══════════════════════════════════════════════════════════════
      9. FAQ (Pertanyaan Umum - Paling bawah di atas Footer)

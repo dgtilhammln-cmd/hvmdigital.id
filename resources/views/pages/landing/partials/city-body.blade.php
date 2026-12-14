@@ -53,21 +53,6 @@ Menggunakan config/city-profiles.php
 
                         <p>Tanpa website profesional, bisnis di sektor <strong class="text-black dark:text-[#9acb03]">{{ $industri3 }}</strong> berisiko kalah bersaing secara online di pasar {{ $konteks }}. Website dari HVM Digital membantu bisnis Anda tampil kredibel, muncul di pencarian lokal Google, dan mengonversi pengunjung menjadi prospek WhatsApp.</p>
 
-                        <ul class="space-y-2.5 pt-1 text-sm">
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-[#009b4b] to-[#7de71e] text-white flex items-center justify-center shrink-0 mt-0.5 text-[11px] font-bold">1</span>
-                                <span><strong class="text-black dark:text-white">Kredibilitas Lebih Tinggi:</strong> Membangun kepercayaan klien &amp; mitra bisnis B2B di {{ $kota }}.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-[#009b4b] to-[#7de71e] text-white flex items-center justify-center shrink-0 mt-0.5 text-[11px] font-bold">2</span>
-                                <span><strong class="text-black dark:text-white">Siap SEO Lokal {{ $kota }}:</strong> Struktur halaman cepat &amp; dioptimasi untuk kata kunci wilayah {{ $kota }}.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-[#009b4b] to-[#7de71e] text-white flex items-center justify-center shrink-0 mt-0.5 text-[11px] font-bold">3</span>
-                                <span><strong class="text-black dark:text-white">Fokus Konversi:</strong> Desain <em>mobile-first</em> dengan tombol konsultasi WhatsApp yang terukur.</span>
-                            </li>
-                        </ul>
-
                     </div>
 
                     {{-- Tagline section (Header gradient in light mode, dark glassmorphism in dark mode) --}}

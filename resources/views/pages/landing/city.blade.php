@@ -12,7 +12,7 @@
     @include('pages.landing.partials.city-process')
     @include('pages.landing.partials.city-pricing')
     @include('pages.landing.partials.city-testimonials')
-    @include('pages.landing.partials.city-longtext')
     @include('pages.landing.partials.city-cta')
     @include('pages.landing.partials.city-links')
+    @include('pages.landing.partials.city-longtext')
 @endsection

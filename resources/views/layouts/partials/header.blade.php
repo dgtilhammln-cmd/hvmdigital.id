@@ -127,16 +127,13 @@
                     </button>
                     
                     {{-- Dropdown Menu Aktifitas (Smooth Slide-Down In / Slide-Up Out) --}}
-                    <div x-show="aktifitasOpen"
-                         style="display: none;"
-                         @mouseenter="openAktifitas()"
+                    <div @mouseenter="openAktifitas()"
                          @mouseleave="closeAktifitas()"
-                         x-transition:enter="transition-all ease-[cubic-bezier(0.16,1,0.3,1)] duration-300 origin-top"
-                         x-transition:enter-start="opacity-0 -translate-y-3 scale-95"
-                         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                         x-transition:leave="transition-all ease-in duration-200 origin-top"
-                         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-                         x-transition:leave-end="opacity-0 -translate-y-3 scale-95"
+                         :aria-hidden="(!aktifitasOpen).toString()"
+                         :class="aktifitasOpen
+                             ? 'opacity-100 translate-y-0 scale-y-100 visible pointer-events-auto'
+                             : 'opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none'"
+                         style="transform-origin: top center; transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 300ms cubic-bezier(0.16, 1, 0.3, 1), visibility 300ms;"
                          class="absolute top-full left-1/2 -translate-x-1/2 mt-5 w-[260px] lg:w-[280px] bg-white dark:bg-[#0a1f12] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-gray-100 dark:border-white/10 p-3 z-50">
                          
                          <div class="absolute -top-5 left-0 right-0 h-5 bg-transparent"></div>
@@ -192,23 +189,32 @@
                 </button>
 
                 {{-- Actions Dropdown --}}
-                <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                    <button class="relative wa-btn flex items-center gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-6 py-2.5 rounded-full hover:scale-105 transition-all duration-300 shadow-[0_4px_15px_rgba(0,155,75,0.3)] hover:shadow-[0_8px_25px_rgba(125,231,30,0.45)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] dark:hover:shadow-[0_8px_25px_rgba(154,203,3,0.5)] border border-white/25 dark:border-transparent">
+                <div class="relative group"
+                     x-data="{
+                        open: false,
+                        timer: null,
+                        openActions() { clearTimeout(this.timer); this.open = true; },
+                        closeActions() { this.timer = setTimeout(() => { this.open = false; }, 140); }
+                     }"
+                     @mouseenter="openActions()"
+                     @mouseleave="closeActions()">
+                    <button type="button" class="relative wa-btn flex items-center gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-6 py-2.5 rounded-full hover:scale-105 transition-all duration-300 shadow-[0_4px_15px_rgba(0,155,75,0.3)] hover:shadow-[0_8px_25px_rgba(125,231,30,0.45)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] dark:hover:shadow-[0_8px_25px_rgba(154,203,3,0.5)] border border-white/25 dark:border-transparent">
                         <div class="absolute inset-0 bg-white/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                         <svg class="w-4 h-4 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                         <span class="relative z-10">Actions</span>
                         <svg class="w-4 h-4 relative z-10 transition-transform duration-300" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     
-                    {{-- Dropdown Menu --}}
-                    <div x-show="open" 
-                         x-transition:enter="transition ease-out duration-200"
-                         x-transition:enter-start="opacity-0 translate-y-2"
-                         x-transition:enter-end="opacity-100 translate-y-0"
-                         x-transition:leave="transition ease-in duration-150"
-                         x-transition:leave-start="opacity-100 translate-y-0"
-                         x-transition:leave-end="opacity-0 translate-y-2"
-                         class="absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-[#0a1f12] shadow-xl border border-gray-100 dark:border-white/10 overflow-hidden py-2 z-50">
+                    {{-- Dropdown Menu (Smooth Slide-Down In / Slide-Up Out) --}}
+                    <div @mouseenter="openActions()"
+                         @mouseleave="closeActions()"
+                         :aria-hidden="(!open).toString()"
+                         :class="open
+                             ? 'opacity-100 translate-y-0 scale-y-100 visible pointer-events-auto'
+                             : 'opacity-0 -translate-y-3 scale-y-95 invisible pointer-events-none'"
+                         style="transform-origin: top right; transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1), transform 280ms cubic-bezier(0.16, 1, 0.3, 1), visibility 280ms;"
+                         class="absolute right-0 mt-3 w-48 rounded-2xl bg-white dark:bg-[#0a1f12] shadow-xl border border-gray-100 dark:border-white/10 overflow-hidden py-2 z-50">
+                        <div class="absolute -top-3 left-0 right-0 h-3 bg-transparent"></div>
                         <a href="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" target="_blank" onclick="trackWaClick('navbar')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
                             <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                             Konsultasi
@@ -241,16 +247,13 @@
         </div>
 
         {{-- Desktop Mega-Menu Layanan (Hostinger-style 3-column full layout, Smooth Slide-Down In / Slide-Up Out) --}}
-        <div x-show="layananOpen"
-             style="display: none;"
-             @mouseenter="openLayanan()"
+        <div @mouseenter="openLayanan()"
              @mouseleave="closeLayanan()"
-             x-transition:enter="transition-all ease-[cubic-bezier(0.16,1,0.3,1)] duration-300 origin-top"
-             x-transition:enter-start="opacity-0 -translate-y-4 scale-[0.98]"
-             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-             x-transition:leave="transition-all ease-in duration-200 origin-top"
-             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-             x-transition:leave-end="opacity-0 -translate-y-4 scale-[0.98]"
+             :aria-hidden="(!layananOpen).toString()"
+             :class="layananOpen
+                 ? 'opacity-100 translate-y-0 scale-y-100 visible pointer-events-auto'
+                 : 'opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none'"
+             style="transform-origin: top center; transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 320ms cubic-bezier(0.16, 1, 0.3, 1), visibility 320ms;"
              class="hidden lg:block absolute top-full left-0 right-0 pt-3 z-50">
             <div class="bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:from-[#07160e] dark:via-[#06120b] dark:to-[#040c07] rounded-3xl shadow-[0_28px_70px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.75)] border border-gray-200 dark:border-white/10 p-5 xl:p-6">
                 <div class="grid grid-cols-12 gap-5 xl:gap-6 items-stretch">

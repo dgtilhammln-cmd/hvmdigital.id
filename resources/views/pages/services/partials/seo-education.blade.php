@@ -152,11 +152,6 @@
 
             {{-- Right Copy Block --}}
             <div class="w-full lg:w-[51%]">
-                <span
-                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 text-[#007a3b] border border-emerald-200 dark:bg-[#9acb03]/15 dark:text-[#9acb03] dark:border-[#9acb03]/30 text-xs font-semibold mb-4">
-                    <span class="w-2 h-2 rounded-full bg-[#009b4b] dark:bg-[#9acb03]"></span>
-                    Mengapa Penting Pakai SEO
-                </span>
                 <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-black dark:text-white leading-tight mb-5">
                     Kenapa Bisnis Anda <span class="text-[#009b4b] dark:text-[#9acb03]">Butuh Jasa SEO?</span>
                 </h2>
@@ -609,11 +604,6 @@
 <section class="py-16 md:py-24 bg-white dark:bg-[#0a1510] border-t border-gray-200 dark:border-white/5">
     <div class="container mx-auto px-4 lg:px-8 max-w-6xl">
         <div class="text-center max-w-2xl mx-auto mb-10 md:mb-12">
-            <span
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 text-[#007a3b] border border-emerald-200 dark:bg-[#9acb03]/15 dark:text-[#9acb03] dark:border-[#9acb03]/30 text-xs font-semibold mb-4">
-                <span class="w-2 h-2 rounded-full bg-[#009b4b] dark:bg-[#9acb03]"></span>
-                Benefit Layanan
-            </span>
             <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-black dark:text-white leading-tight mb-3">
                 Layanan Jasa SEO <span class="text-[#009b4b] dark:text-[#9acb03]">Terlengkap</span>
             </h2>
