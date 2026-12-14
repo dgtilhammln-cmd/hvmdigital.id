@@ -28,6 +28,15 @@ class ServiceController extends Controller
         $groupedServices      = ServiceCatalog::groupServices($services);
         $testimonials         = Testimonial::active()->get();
         $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
+
+        $dbFaqs = Faq::whereIn('category', ['general', 'services', 'layanan'])->active()->get();
+        $faqs = $dbFaqs->count() > 0 ? $dbFaqs : collect([
+            (object) ['question' => 'Layanan apa saja yang tersedia di HVM Digital?', 'answer' => 'HVM Digital menyediakan ekosistem layanan lengkap yang terbagi menjadi tiga pilar utama: Digital Marketing (Google Ads, Meta Ads, TikTok Ads, LinkedIn Ads B2B, CRO, KOL), AI & Otomasi (Chatbot AI, ERP/CRM, POS, Workflow Automation, WhatsApp Marketing), serta Website, SEO & Kreatif (Website Profesional, SEO Halaman 1, GEO AI, Branding).'],
+            (object) ['question' => 'Bagaimana cara memilih layanan yang paling tepat untuk bisnis saya?', 'answer' => 'Anda dapat memanfaatkan sesi konsultasi gratis 30 menit bersama tim strategis HVM Digital. Kami akan mengaudit kondisi website, funnel penjualan, dan target ROI bisnis Anda sebelum merekomendasikan kombinasi layanan yang paling efisien.'],
+            (object) ['question' => 'Apakah HVM Digital melayani perusahaan dan UMKM di luar Surabaya dan Bekasi?', 'answer' => 'Ya, seluruh layanan kami melayani klien korporasi, B2B, maupun UMKM di seluruh Indonesia secara online melalui koordinasi terstruktur via WhatsApp, Zoom, Google Meet, serta akses laporan performa transparan.'],
+            (object) ['question' => 'Apakah saya bisa mengambil beberapa layanan sekaligus dalam satu paket?', 'answer' => 'Bisa. Banyak klien kami memadukan pembuatan Website berkonversi tinggi dengan Google Ads dan SEO, atau mengintegrasikan Meta Ads dengan AI Chatbot WhatsApp agar setiap leads langsung tertangani otomatis 24/7.'],
+        ]);
+
         $breadcrumbItems      = [
             ['name' => 'Home', 'url' => url('/')],
             ['name' => 'Layanan', 'url' => route('services')],
@@ -46,11 +55,12 @@ class ServiceController extends Controller
                 $this->schema->website(),
                 $this->schema->organization(),
                 $this->schema->webPage(url()->current(), $metaTitle, $metaDesc, $breadcrumbItems),
+                $this->schema->faq($faqs->toArray()),
                 $this->schema->breadcrumb($breadcrumbItems),
             ],
         ]);
 
-        return view('pages.services.index', compact('seo', 'services', 'groupedServices', 'testimonials', 'googleReviewsSummary'));
+        return view('pages.services.index', compact('seo', 'services', 'groupedServices', 'testimonials', 'googleReviewsSummary', 'faqs'));
     }
 
     public function show(Service $service): View

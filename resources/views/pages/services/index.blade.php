@@ -157,7 +157,7 @@
 ])
 
 {{-- ===== CTA ===== --}}
-<section class="pt-16 pb-24 sm:py-20 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
+<section class="py-16 sm:py-20 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
     <div class="container mx-auto px-4 lg:px-8 text-center max-w-2xl">
         <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4">Butuh Paket Custom Digital Marketing atau AI?</h2>
         <p class="text-white/90 dark:text-white/80 font-light leading-relaxed mb-8 text-sm sm:text-base">
@@ -171,6 +171,38 @@
     </div>
 </section>
 
-@include('pages.services.partials.latest-articles')
+{{-- ===== FAQs (Paling bawah di atas Footer) ===== --}}
+@if(isset($faqs) && $faqs->count())
+<section class="py-20 lg:py-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009] border-t border-gray-200 dark:border-white/5">
+    <div class="container mx-auto px-4 lg:px-8 max-w-4xl">
+        <div class="text-center mb-12">
+            <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Tanya Jawab</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-black dark:text-white leading-tight">
+                Pertanyaan Umum Seputar Layanan HVM Digital
+            </h2>
+        </div>
+
+        <div class="space-y-4">
+            @foreach($faqs as $faq)
+            <div x-data="{ open: false }"
+                 class="bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-white/5 rounded-2xl overflow-hidden transition-all duration-300"
+                 :class="open ? 'shadow-md border-gray-400 dark:border-[#9acb03]/30' : 'hover:border-gray-300 dark:hover:border-white/10'">
+                <button @click="open = !open" class="w-full px-6 py-5 flex items-center justify-between gap-4 text-left focus:outline-none">
+                    <span class="font-bold text-black dark:text-white text-base md:text-lg pr-4">{{ $faq->question }}</span>
+                    <span class="w-8 h-8 shrink-0 flex items-center justify-center rounded-full bg-gray-100 dark:bg-white/5 text-black dark:text-[#9acb03] transition-transform duration-300" :class="open ? 'rotate-180' : ''">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </span>
+                </button>
+                <div x-show="open" x-collapse>
+                    <div class="px-6 pb-6 text-black/80 dark:text-white/60 font-light leading-relaxed max-w-none text-sm md:text-base prose-hvm">
+                        {!! nl2br(e($faq->answer)) !!}
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
 
 @endsection

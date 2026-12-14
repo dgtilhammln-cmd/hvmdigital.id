@@ -101,37 +101,37 @@
                         <rect x="252" y="194" width="48" height="3.5" rx="1.5" fill="#94a3b8"/>
 
                         {{-- === SMARTPHONE MOCKUP (LEFT) === --}}
-                        <rect x="16" y="24" width="92" height="181" rx="17" fill="#18181b" stroke="#3f3f46" stroke-width="1.4"/>
-                        <rect x="21" y="29" width="82" height="171" rx="13" fill="#ffffff"/>
+                        <rect x="10" y="24" width="104" height="181" rx="17" fill="#18181b" stroke="#3f3f46" stroke-width="1.4"/>
+                        <rect x="15" y="29" width="94" height="171" rx="13" fill="#ffffff"/>
                         {{-- Dynamic Island & Status --}}
                         <rect x="49" y="33" width="26" height="5.5" rx="2.75" fill="#09090b"/>
-                        <text x="31" y="38.5" font-size="5.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">9:41</text>
+                        <text x="24" y="38.5" font-size="5.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">9:41</text>
 
                         {{-- Google Wordmark Mobile --}}
                         <text x="62" y="57" font-size="11" font-weight="800" text-anchor="middle" font-family="Montserrat, sans-serif">
                             <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>
                         </text>
-                        <rect x="28" y="64" width="68" height="13" rx="6.5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width=".7"/>
-                        <circle cx="35.5" cy="70.5" r="2.3" stroke="#94a3b8" stroke-width=".9"/>
-                        <rect x="41" y="68.5" width="44" height="4" rx="2" fill="#cbd5e1"/>
+                        <rect x="21" y="64" width="82" height="13" rx="6.5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width=".7"/>
+                        <circle cx="29.5" cy="70.5" r="2.3" stroke="#94a3b8" stroke-width=".9"/>
+                        <rect x="35" y="68.5" width="54" height="4" rx="2" fill="#cbd5e1"/>
 
                         {{-- Mobile Competitor #1 --}}
-                        <rect x="28" y="84" width="68" height="38" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width=".7"/>
-                        <text x="33" y="94" font-size="5.5" fill="#475569" font-family="Montserrat, sans-serif"><tspan font-weight="700">Iklan</tspan>  kompetitor.id</text>
-                        <text x="33" y="104" font-size="7.5" font-weight="700" fill="#1d4ed8" font-family="Montserrat, sans-serif">Bisnis Kompetitor</text>
-                        <rect x="33" y="109" width="52" height="2.8" rx="1.4" fill="#cbd5e1"/>
-                        <rect x="33" y="114" width="40" height="2.8" rx="1.4" fill="#e2e8f0"/>
+                        <rect x="21" y="84" width="82" height="38" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width=".7"/>
+                        <text x="26" y="94" font-size="4.8" fill="#475569" font-family="Montserrat, sans-serif"><tspan font-weight="700">Iklan</tspan>  kompetitor.id</text>
+                        <text x="26" y="104" font-size="6.0" font-weight="700" fill="#1d4ed8" font-family="Montserrat, sans-serif">Bisnis Kompetitor</text>
+                        <rect x="26" y="109" width="60" height="2.8" rx="1.4" fill="#cbd5e1"/>
+                        <rect x="26" y="114" width="44" height="2.8" rx="1.4" fill="#e2e8f0"/>
 
                         {{-- Mobile Competitor #2 --}}
-                        <rect x="28" y="128" width="68" height="38" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width=".7"/>
-                        <text x="33" y="138" font-size="5.5" fill="#475569" font-family="Montserrat, sans-serif"><tspan font-weight="700">Iklan</tspan>  pesaing.co.id</text>
-                        <text x="33" y="148" font-size="7.5" font-weight="700" fill="#1d4ed8" font-family="Montserrat, sans-serif">Kompetitor Lain</text>
-                        <rect x="33" y="153" width="52" height="2.8" rx="1.4" fill="#cbd5e1"/>
-                        <rect x="33" y="158" width="40" height="2.8" rx="1.4" fill="#e2e8f0"/>
+                        <rect x="21" y="128" width="82" height="38" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width=".7"/>
+                        <text x="26" y="138" font-size="4.8" fill="#475569" font-family="Montserrat, sans-serif"><tspan font-weight="700">Iklan</tspan>  pesaing.co.id</text>
+                        <text x="26" y="148" font-size="6.0" font-weight="700" fill="#1d4ed8" font-family="Montserrat, sans-serif">Kompetitor Lain</text>
+                        <rect x="26" y="153" width="60" height="2.8" rx="1.4" fill="#cbd5e1"/>
+                        <rect x="26" y="158" width="44" height="2.8" rx="1.4" fill="#e2e8f0"/>
 
                         {{-- Red Alert Pill at Bottom of Phone --}}
-                        <rect x="28" y="175" width="68" height="16" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width=".9"/>
-                        <text x="62" y="185" font-size="5.8" font-weight="700" fill="#dc2626" text-anchor="middle" font-family="Montserrat, sans-serif">Iklan belum tampil</text>
+                        <rect x="21" y="175" width="82" height="16" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width=".9"/>
+                        <text x="62" y="185" font-size="5.6" font-weight="700" fill="#dc2626" text-anchor="middle" font-family="Montserrat, sans-serif">Iklan belum tampil</text>
                     </svg>
                 </div>
             </div>
@@ -210,8 +210,8 @@
                         <circle cx="169" cy="111" r="18" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
                         <circle cx="169" cy="111" r="13.5" fill="#fbbf24"/>
                         <text x="169" y="115.5" font-size="12" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="Montserrat, sans-serif">#1</text>
-                        <rect x="140" y="131" width="76" height="14" rx="7" fill="#009b4b"/>
-                        <text x="178" y="140.5" font-size="6.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Montserrat, sans-serif">Iklan Posisi Teratas</text>
+                        <rect x="136" y="131" width="84" height="14" rx="7" fill="#009b4b"/>
+                        <text x="178" y="140.5" font-size="6.2" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Montserrat, sans-serif">Iklan Posisi Teratas</text>
 
                         {{-- Leads Masuk Upward Chart Card --}}
                         <rect x="298" y="127" width="96" height="50" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
@@ -224,39 +224,39 @@
                         <rect x="252" y="194" width="48" height="3.5" rx="1.5" fill="#94a3b8"/>
 
                         {{-- === SMARTPHONE MOCKUP (LEFT) === --}}
-                        <rect x="16" y="24" width="92" height="181" rx="17" fill="#18181b" stroke="#3f3f46" stroke-width="1.4"/>
-                        <rect x="21" y="29" width="82" height="171" rx="13" fill="#ffffff"/>
+                        <rect x="10" y="24" width="104" height="181" rx="17" fill="#18181b" stroke="#3f3f46" stroke-width="1.4"/>
+                        <rect x="15" y="29" width="94" height="171" rx="13" fill="#ffffff"/>
                         <rect x="49" y="33" width="26" height="5.5" rx="2.75" fill="#09090b"/>
-                        <text x="31" y="38.5" font-size="5.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">9:41</text>
+                        <text x="24" y="38.5" font-size="5.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">9:41</text>
 
                         {{-- Google Wordmark Mobile --}}
                         <text x="62" y="57" font-size="11" font-weight="800" text-anchor="middle" font-family="Montserrat, sans-serif">
                             <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>
                         </text>
-                        <rect x="28" y="64" width="68" height="13" rx="6.5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width=".7"/>
-                        <circle cx="35.5" cy="70.5" r="2.3" stroke="#009b4b" stroke-width="1"/>
-                        <rect x="41" y="68.5" width="44" height="4" rx="2" fill="#94a3b8" fill-opacity=".4"/>
+                        <rect x="21" y="64" width="82" height="13" rx="6.5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width=".7"/>
+                        <circle cx="29.5" cy="70.5" r="2.3" stroke="#009b4b" stroke-width="1"/>
+                        <rect x="35" y="68.5" width="54" height="4" rx="2" fill="#94a3b8" fill-opacity=".4"/>
 
                         {{-- Mobile #1 Featured Business Card --}}
-                        <rect x="27" y="85" width="70" height="44" rx="7" fill="#f0fdf4" stroke="#009b4b" stroke-width="1.2"/>
-                        <text x="32" y="96" font-size="5.3" fill="#047857" font-family="Montserrat, sans-serif"><tspan font-weight="800">Iklan</tspan>  bisnisanda.com</text>
-                        <text x="32" y="107" font-size="7.5" font-weight="800" fill="#007a3b" font-family="Montserrat, sans-serif">Nama Bisnis Anda</text>
-                        <rect x="32" y="112" width="54" height="2.8" rx="1.4" fill="#86efac"/>
-                        <rect x="32" y="118" width="40" height="2.8" rx="1.4" fill="#bbf7d0"/>
+                        <rect x="21" y="85" width="82" height="44" rx="7" fill="#f0fdf4" stroke="#009b4b" stroke-width="1.2"/>
+                        <text x="26" y="96" font-size="4.8" fill="#047857" font-family="Montserrat, sans-serif"><tspan font-weight="800">Iklan</tspan>  bisnisanda.com</text>
+                        <text x="26" y="107" font-size="6.1" font-weight="800" fill="#007a3b" font-family="Montserrat, sans-serif">Nama Bisnis Anda</text>
+                        <rect x="26" y="112" width="60" height="2.8" rx="1.4" fill="#86efac"/>
+                        <rect x="26" y="118" width="44" height="2.8" rx="1.4" fill="#bbf7d0"/>
                         {{-- #1 Top Right Corner Badge --}}
-                        <circle cx="95" cy="87" r="7" fill="#009b4b" stroke="#ffffff" stroke-width="1.2"/>
-                        <text x="95" y="89.5" font-size="6" font-weight="800" fill="#ffffff" text-anchor="middle" font-family="Montserrat, sans-serif">#1</text>
+                        <circle cx="100" cy="87" r="7" fill="#009b4b" stroke="#ffffff" stroke-width="1.2"/>
+                        <text x="100" y="89.5" font-size="6" font-weight="800" fill="#ffffff" text-anchor="middle" font-family="Montserrat, sans-serif">#1</text>
 
                         {{-- Mobile Organic / Competitor #2 --}}
-                        <rect x="28" y="137" width="68" height="36" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width=".7"/>
-                        <text x="33" y="147" font-size="5.3" fill="#64748b" font-family="Montserrat, sans-serif">kompetitor.id</text>
-                        <text x="33" y="157" font-size="7" font-weight="600" fill="#64748b" font-family="Montserrat, sans-serif">Bisnis Kompetitor</text>
-                        <rect x="33" y="162" width="48" height="2.6" rx="1.3" fill="#e2e8f0"/>
-                        <rect x="33" y="167" width="36" height="2.6" rx="1.3" fill="#f1f5f9"/>
+                        <rect x="21" y="137" width="82" height="36" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width=".7"/>
+                        <text x="26" y="147" font-size="4.8" fill="#64748b" font-family="Montserrat, sans-serif">kompetitor.id</text>
+                        <text x="26" y="157" font-size="5.8" font-weight="600" fill="#64748b" font-family="Montserrat, sans-serif">Bisnis Kompetitor</text>
+                        <rect x="26" y="162" width="56" height="2.6" rx="1.3" fill="#e2e8f0"/>
+                        <rect x="26" y="167" width="40" height="2.6" rx="1.3" fill="#f1f5f9"/>
 
                         {{-- Bottom Green Status Bar --}}
-                        <rect x="28" y="180" width="68" height="12" rx="4" fill="#009b4b"/>
-                        <text x="62" y="188" font-size="5.6" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Montserrat, sans-serif">Tampil di Halaman 1</text>
+                        <rect x="21" y="180" width="82" height="12" rx="4" fill="#009b4b"/>
+                        <text x="62" y="188" font-size="5.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Montserrat, sans-serif">Tampil di Halaman 1</text>
                     </svg>
                 </div>
             </div>

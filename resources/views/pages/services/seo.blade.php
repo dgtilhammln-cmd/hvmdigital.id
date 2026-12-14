@@ -348,14 +348,27 @@
     'waLinks' => true
 ])
 
+{{-- CLIENTS & DILIPUT MEDIA --}}
+<div class="py-10 md:py-12 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a]">
+    @include('pages.partials.clients')
+</div>
+
+{{-- TESTIMONI KLIEN & GOOGLE REVIEWS --}}
+@include('pages.partials.testimonial-cards', [
+    'sectionClass' => 'py-20 bg-white dark:bg-[#0a1510]',
+    'cardClass'    => 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15]',
+    'showSubtitle' => true,
+    'heading'      => 'Testimoni Klien Kami',
+])
+
 {{-- ═══════════════════════════════════════════════════════════════
-     9. FAQ (Pertanyaan Umum)
+     9. FAQ (Pertanyaan Umum - Paling bawah di atas Footer)
 ════════════════════════════════════════════════════════════════════ --}}
-<section class="py-20 lg:py-28 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009] border-t border-gray-200 dark:border-white/5">
+<section class="py-20 lg:py-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009] border-t border-gray-200 dark:border-white/5">
     <div class="container mx-auto px-4 lg:px-8 max-w-4xl">
         <div class="text-center mb-12">
             <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Tanya Jawab</span>
-            <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white leading-tight">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-black dark:text-white leading-tight">
                 Pertanyaan Umum Seputar SEO
             </h2>
         </div>
@@ -404,21 +417,6 @@
         </div>
     </div>
 </section>
-
-{{-- CLIENTS & DILIPUT MEDIA --}}
-<div class="py-10 md:py-12 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a]">
-    @include('pages.partials.clients')
-</div>
-
-{{-- TESTIMONI KLIEN & GOOGLE REVIEWS --}}
-@include('pages.partials.testimonial-cards', [
-    'sectionClass' => 'py-20 bg-white dark:bg-[#0a1510]',
-    'cardClass'    => 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15]',
-    'showSubtitle' => true,
-    'heading'      => 'Testimoni Klien Kami',
-])
-
-@include('pages.services.partials.latest-articles')
 
 </div>
 
