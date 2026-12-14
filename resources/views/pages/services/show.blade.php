@@ -97,6 +97,11 @@ $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
     </div>
 </section>
 
+{{-- GOOGLE ADS COMPARISON (Menggantikan Section Tentang Layanan Jasa Google Ads) --}}
+@if($isGoogleAdsPage)
+@include('pages.services.partials.google-ads-comparison')
+@endif
+
 {{-- AEO RINGKASAN + DESCRIPTION + DELIVERABLES --}}
 <section class="py-14 md:py-16 bg-gradient-to-b from-gray-100 via-white to-gray-50 dark:bg-none dark:bg-[#061009]">
     <div class="container mx-auto px-4 lg:px-8 max-w-4xl space-y-8">
@@ -117,7 +122,7 @@ $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
         </div>
         @endif
 
-        @if($service->description)
+        @if($service->description && !$isGoogleAdsPage)
         <div class="bg-white dark:bg-[#0d1f15] rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-[#9acb03]/15 shadow-xs">
             <h2 class="text-xl sm:text-2xl font-bold text-black dark:text-white mb-4">
                 Tentang Layanan {{ $service->name }}
@@ -146,6 +151,7 @@ $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
         </div>
         @endif
 
+        @if(!$isGoogleAdsPage)
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             @foreach([['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>','Tim berpengalaman dengan portofolio nyata'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>','Timeline transparan dan milestone jelas'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>','Melayani seluruh Indonesia secara online'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>','Support teknis dan garansi responsif']] as [$icon,$txt])
             <div class="flex items-start gap-3.5 bg-white dark:bg-[#0d1f15] rounded-xl p-5 border border-gray-200 dark:border-[#9acb03]/10">
@@ -156,6 +162,7 @@ $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
             </div>
             @endforeach
         </div>
+        @endif
     </div>
 </section>
 
@@ -279,4 +286,6 @@ $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
         </a>
     </div>
 </section>
+
+@include('pages.services.partials.latest-articles')
 @endsection

@@ -418,6 +418,8 @@
     'heading'      => 'Testimoni Klien Kami',
 ])
 
+@include('pages.services.partials.latest-articles')
+
 </div>
 
 @endsection

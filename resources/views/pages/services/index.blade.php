@@ -171,4 +171,6 @@
     </div>
 </section>
 
+@include('pages.services.partials.latest-articles')
+
 @endsection
