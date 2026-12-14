@@ -38,7 +38,7 @@ class ServiceController extends Controller
         ]);
 
         $breadcrumbItems      = [
-            ['name' => 'Home', 'url' => url('/')],
+            ['name' => 'Beranda', 'url' => url('/')],
             ['name' => 'Layanan', 'url' => route('services')],
         ];
 
@@ -157,7 +157,7 @@ class ServiceController extends Controller
         $metaDesc  = $service->meta_description ?: $fallbackMetaDesc;
 
         $breadcrumbItems = [
-            ['name' => 'Home', 'url' => url('/')],
+            ['name' => 'Beranda', 'url' => url('/')],
             ['name' => 'Layanan', 'url' => route('services')],
             ['name' => $service->name, 'url' => url()->current()],
         ];
@@ -246,7 +246,7 @@ class ServiceController extends Controller
                 $this->schema->seoService(),
                 $this->schema->faq($seoFaqsArray),
                 $this->schema->breadcrumb([
-                    ['name' => 'Home', 'url' => url('/')],
+                    ['name' => 'Beranda', 'url' => url('/')],
                     ['name' => 'Layanan', 'url' => route('services')],
                     ['name' => 'Jasa Optimasi SEO Halaman 1', 'url' => url()->current()],
                 ]),

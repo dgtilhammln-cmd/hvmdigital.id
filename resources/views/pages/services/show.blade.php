@@ -26,10 +26,6 @@ $isWebsitePage = in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-
                     </a>
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     <a href="{{ route('services') }}" class="hover:text-black dark:hover:text-white transition-colors">Layanan</a>
-                    @if($parentCat)
-                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    <a href="{{ route('services') }}#{{ $parentCat['key'] }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $parentCat['title'] }}</a>
-                    @endif
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     <span class="text-black dark:text-[#9acb03] font-medium">{{ $service->name }}</span>
                 </nav>
