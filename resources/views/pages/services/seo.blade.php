@@ -405,56 +405,6 @@
     </div>
 </section>
 
-{{-- RELATED ARTICLES / WAWASAN DIGITAL --}}
-<section class="py-16 bg-white dark:bg-[#0a1f12] border-t border-gray-200 dark:border-white/5">
-    <div class="container mx-auto px-4 lg:px-8 max-w-6xl">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div>
-                <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-2">Wawasan Digital</span>
-                <h2 class="text-3xl font-bold text-black dark:text-white leading-tight">
-                    Artikel & <span class="text-black dark:text-[#9acb03]">Tips Terbaru</span>
-                </h2>
-            </div>
-            <a href="{{ route('articles') }}" class="mt-4 md:mt-0 inline-flex items-center gap-2 text-sm font-semibold text-black dark:text-[#9acb03] hover:underline">
-                Lihat Semua Artikel <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach(\App\Models\Article::published()->latest('published_at')->take(3)->get() as $art)
-            <article class="bg-gray-50 dark:bg-[#0d1f15] rounded-3xl overflow-hidden border border-gray-200 dark:border-white/5 flex flex-col group hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-xl">
-                <div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-[#0a1f12]">
-                    @if($art->featured_image)
-                    <img src="{{ asset('storage/'.$art->featured_image) }}" alt="{{ $art->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
-                    @else
-                    <div class="w-full h-full flex items-center justify-center text-black/40 dark:text-white/30 text-xs font-light">No Image</div>
-                    @endif
-                    <div class="absolute top-4 left-4 bg-white/95 dark:bg-[#0a1f12]/90 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-semibold text-black dark:text-[#9acb03]">
-                        {{ $art->articleCategory?->name ?? $art->category ?? 'Digital Marketing' }}
-                    </div>
-                </div>
-                <div class="p-6 flex-1 flex flex-col justify-between">
-                    <div>
-                        <div class="text-[11px] text-black/70 dark:text-white/40 mb-2 font-light">
-                            {{ $art->published_at?->format('d M Y') ?? $art->created_at->format('d M Y') }}
-                        </div>
-                        <h3 class="font-bold text-black dark:text-white text-lg mb-3 dark:group-hover:text-[#9acb03] transition-colors line-clamp-2 leading-snug">
-                            <a href="{{ route('articles.show', $art->slug) }}">{{ $art->title }}</a>
-                        </h3>
-                        <p class="text-xs text-black/80 dark:text-white/60 line-clamp-3 font-light leading-relaxed mb-6">
-                            {{ $art->excerpt }}
-                        </p>
-                    </div>
-                    <a href="{{ route('articles.show', $art->slug) }}" class="inline-flex items-center gap-1 text-xs font-bold text-black dark:text-[#9acb03] group-hover:translate-x-1 transition-transform">
-                        Baca Selengkapnya <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </div>
-            </article>
-            @endforeach
-        </div>
-    </div>
-</section>
-
 {{-- CLIENTS & DILIPUT MEDIA --}}
 <div class="py-10 md:py-12 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a]">
     @include('pages.partials.clients')

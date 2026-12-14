@@ -5,6 +5,7 @@
 $cfg = $illustrationCfg ?? \App\Services\ServiceCatalog::illustrationConfig($service->slug);
 $brandColor = '#9acb03';
 $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App\Services\ServiceCatalog::categoryForSlug($service->slug)] ?? null);
+$isGoogleAdsPage = $service->slug === 'jasa-google-ads';
 @endphp
 
 {{-- HERO --}}
@@ -12,56 +13,85 @@ $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App
     <div class="hidden dark:block absolute inset-0 opacity-[0.07] pointer-events-none"
          style="background-image:linear-gradient(rgba(154,203,3,0.4)1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4)1px,transparent 1px);background-size:48px 48px;"></div>
 
-    {{-- Animated illustration - right side --}}
-    <div class="absolute inset-y-0 right-0 w-[44%] hidden md:flex items-center justify-center pointer-events-none overflow-hidden">
-        <div class="hidden dark:block absolute w-[460px] h-[460px] rounded-full opacity-20 blur-3xl"
-             style="background:radial-gradient(circle,{{ $brandColor }} 0%,transparent 70%);"></div>
-        <div class="relative z-10 w-64 lg:w-72 xl:w-80 mx-auto" id="svc-illustration">
-            @include('pages.services.partials.illustration-'.$cfg['anim'])
-        </div>
-    </div>
+    <div class="relative z-10 container mx-auto px-4 lg:px-8 max-w-7xl">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-12">
+            {{-- Left content --}}
+            <div class="w-full md:w-[54%]">
+                <nav class="flex flex-wrap items-center gap-2 text-black/65 dark:text-white/50 text-xs font-light mb-6" aria-label="Breadcrumb">
+                    <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7A1 1 0 003 11h1v6a1 1 0 001 1h4v-4h2v4h4a1 1 0 001-1v-6h1a1 1 0 00.707-1.707l-7-7z"/></svg>
+                        Beranda
+                    </a>
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    <a href="{{ route('services') }}" class="hover:text-black dark:hover:text-white transition-colors">Layanan</a>
+                    @if($parentCat)
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    <a href="{{ route('services') }}#{{ $parentCat['key'] }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $parentCat['title'] }}</a>
+                    @endif
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    <span class="text-black dark:text-[#9acb03] font-medium">{{ $service->name }}</span>
+                </nav>
 
-    {{-- Left content --}}
-    <div class="relative z-10 container mx-auto px-4 lg:px-8">
-        <div class="md:w-[54%]">
-            <nav class="flex flex-wrap items-center gap-2 text-black/65 dark:text-white/50 text-xs font-light mb-6" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="hover:text-black dark:hover:text-white transition-colors flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7A1 1 0 003 11h1v6a1 1 0 001 1h4v-4h2v4h4a1 1 0 001-1v-6h1a1 1 0 00.707-1.707l-7-7z"/></svg>
-                    Beranda
-                </a>
-                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                <a href="{{ route('services') }}" class="hover:text-black dark:hover:text-white transition-colors">Layanan</a>
-                @if($parentCat)
-                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                <a href="{{ route('services') }}#{{ $parentCat['key'] }}" class="hover:text-black dark:hover:text-white transition-colors">{{ $parentCat['title'] }}</a>
+                <div class="inline-flex items-center gap-2 border border-gray-300 bg-white dark:border-[#9acb03]/40 dark:bg-[#9acb03]/10 rounded-full px-4 py-1.5 mb-5 shadow-xs">
+                    <span class="w-2 h-2 rounded-full animate-pulse bg-[#009b4b] dark:bg-[#9acb03]"></span>
+                    <span class="text-xs font-medium text-black dark:text-[#9acb03]">{{ $parentCat['title'] ?? $cfg['label'] }}</span>
+                </div>
+
+                @if($isGoogleAdsPage)
+                <h1 class="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-5xl font-bold text-black dark:text-white leading-[1.12] mb-5">
+                    Jasa Google Ads untuk <span class="text-[#009b4b] dark:text-[#9acb03]">Leads &amp; Penjualan Nyata</span>
+                </h1>
+                <p class="text-black/80 dark:text-white/75 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-7 max-w-xl">
+                    Ubah pencarian calon pembeli di Google menjadi chat WhatsApp, pengisian formulir penawaran, dan closing penjualan terukur tanpa membuang anggaran pada klik yang tidak relevan.
+                </p>
+                @else
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-black dark:text-white leading-[1.12] mb-5">
+                    {{ $service->name }} <span class="text-black dark:text-[#9acb03]">Profesional</span>
+                </h1>
+                <p class="text-black/80 dark:text-white/75 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-8 max-w-xl">
+                    {{ $service->short_description }}
+                </p>
                 @endif
-                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                <span class="text-black dark:text-[#9acb03] font-medium">{{ $service->name }}</span>
-            </nav>
 
-            <div class="inline-flex items-center gap-2 border border-gray-300 bg-white dark:border-[#9acb03]/40 dark:bg-[#9acb03]/10 rounded-full px-4 py-1.5 mb-5 shadow-xs">
-                <span class="w-2 h-2 rounded-full animate-pulse bg-[#009b4b] dark:bg-[#9acb03]"></span>
-                <span class="text-xs font-medium text-black dark:text-[#9acb03]">{{ $parentCat['title'] ?? $cfg['label'] }}</span>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan '.$service->name) }}"
+                       target="_blank" rel="noopener"
+                       class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-2 font-semibold px-7 py-3.5 rounded-full text-white hover:scale-105 transition-all shadow-lg bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
+                        <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                        Konsultasi Gratis
+                    </a>
+                    <a href="{{ route('services') }}"
+                       class="w-full sm:w-auto justify-center inline-flex items-center gap-2 bg-white/80 dark:bg-white/5 border border-gray-300 dark:border-white/25 text-black dark:text-white font-medium px-7 py-3.5 rounded-full hover:bg-white dark:hover:bg-white/10 transition-all text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        Semua Layanan
+                    </a>
+                </div>
+
+                @if($isGoogleAdsPage)
+                <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-black/70 dark:text-white/70 font-medium">
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                        Riset Buyer Intent
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                        Filter Negative Keywords
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                        Laporan ROAS Transparan
+                    </span>
+                </div>
+                @endif
             </div>
 
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-black dark:text-white leading-[1.12] mb-5">
-                {{ $service->name }} <span class="text-black dark:text-[#9acb03]">Profesional</span>
-            </h1>
-            <p class="text-black/80 dark:text-white/75 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-8 max-w-xl">
-                {{ $service->short_description }}
-            </p>
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan '.$service->name) }}"
-                   target="_blank" rel="noopener"
-                   class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-2 font-semibold px-7 py-3.5 rounded-full text-white hover:scale-105 transition-all shadow-lg bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
-                    <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
-                    Konsultasi Gratis
-                </a>
-                <a href="{{ route('services') }}"
-                   class="w-full sm:w-auto justify-center inline-flex items-center gap-2 bg-white/80 dark:bg-white/5 border border-gray-300 dark:border-white/25 text-black dark:text-white font-medium px-7 py-3.5 rounded-full hover:bg-white dark:hover:bg-white/10 transition-all text-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                    Semua Layanan
-                </a>
+            {{-- Animated illustration - right side --}}
+            <div class="hidden md:flex w-full md:w-[44%] items-center justify-center relative pointer-events-none">
+                <div class="hidden dark:block absolute w-[420px] h-[420px] rounded-full opacity-20 blur-3xl pointer-events-none"
+                     style="background:radial-gradient(circle,{{ $brandColor }} 0%,transparent 70%);"></div>
+                <div class="relative z-10 w-full {{ $cfg['anim'] === 'ads' ? 'max-w-[400px] lg:max-w-[430px]' : 'max-w-[340px] lg:max-w-[380px]' }} mx-auto" id="svc-illustration">
+                    @include('pages.services.partials.illustration-'.$cfg['anim'])
+                </div>
             </div>
         </div>
     </div>
@@ -134,6 +164,11 @@ $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App
 @include('pages.services.partials.website-education')
 @endif
 
+{{-- GOOGLE ADS SPECIAL EDUCATION & PLACEMENT VISUALS --}}
+@if($service->slug === 'jasa-google-ads')
+@include('pages.services.partials.google-ads-education')
+@endif
+
 {{-- CLIENTS (before pricing for website builder) --}}
 @if(in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
 <div class="py-10 md:py-12 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a]">
@@ -192,56 +227,6 @@ $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App
     </div>
 </section>
 @endif
-
-{{-- RELATED ARTICLES / WAWASAN DIGITAL --}}
-<section class="py-16 bg-white dark:bg-[#0a1f12] border-t border-gray-200 dark:border-white/5">
-    <div class="container mx-auto px-4 lg:px-8 max-w-6xl">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div>
-                <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-2">Wawasan Digital</span>
-                <h2 class="text-3xl font-bold text-black dark:text-white leading-tight">
-                    Artikel & <span class="text-black dark:text-[#9acb03]">Tips Terbaru</span>
-                </h2>
-            </div>
-            <a href="{{ route('articles') }}" class="mt-4 md:mt-0 inline-flex items-center gap-2 text-sm font-semibold text-black dark:text-[#9acb03] hover:underline">
-                Lihat Semua Artikel <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach(\App\Models\Article::published()->latest('published_at')->take(3)->get() as $art)
-            <article class="bg-gray-50 dark:bg-[#0d1f15] rounded-3xl overflow-hidden border border-gray-200 dark:border-white/5 flex flex-col group hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-xl">
-                <div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-[#0a1f12]">
-                    @if($art->featured_image)
-                    <img src="{{ asset('storage/'.$art->featured_image) }}" alt="{{ $art->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
-                    @else
-                    <div class="w-full h-full flex items-center justify-center text-black/40 dark:text-white/30 text-xs font-light">No Image</div>
-                    @endif
-                    <div class="absolute top-4 left-4 bg-white/95 dark:bg-[#0a1f12]/90 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-semibold text-black dark:text-[#9acb03]">
-                        {{ $art->articleCategory?->name ?? $art->category ?? 'Digital Marketing' }}
-                    </div>
-                </div>
-                <div class="p-6 flex-1 flex flex-col justify-between">
-                    <div>
-                        <div class="text-[11px] text-black/70 dark:text-white/40 mb-2 font-light">
-                            {{ $art->published_at?->format('d M Y') ?? $art->created_at->format('d M Y') }}
-                        </div>
-                        <h3 class="font-bold text-black dark:text-white text-lg mb-3 dark:group-hover:text-[#9acb03] transition-colors line-clamp-2 leading-snug">
-                            <a href="{{ route('articles.show', $art->slug) }}">{{ $art->title }}</a>
-                        </h3>
-                        <p class="text-xs text-black/80 dark:text-white/60 line-clamp-3 font-light leading-relaxed mb-6">
-                            {{ $art->excerpt }}
-                        </p>
-                    </div>
-                    <a href="{{ route('articles.show', $art->slug) }}" class="inline-flex items-center gap-1 text-xs font-bold text-black dark:text-[#9acb03] group-hover:translate-x-1 transition-transform">
-                        Baca Selengkapnya <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </div>
-            </article>
-            @endforeach
-        </div>
-    </div>
-</section>
 
 {{-- Other services --}}
 <section class="py-14 bg-white dark:bg-[#0a1510]">
