@@ -253,8 +253,10 @@ Route::get('/megpreneur/sukses', [MegpreneurController::class, 'success'])->name
 Route::get('/megpreneur/api/status', [MegpreneurController::class, 'apiStatus'])->name('megpreneur.api.status');
 Route::get('/megpreneur/api/reveal', [MegpreneurController::class, 'apiRevealWinners'])->name('megpreneur.api.reveal');
 
-// Layanan / Services
-Route::get('/layanan/jasa-website', fn () => redirect()->route('services.show', 'jasa-pembuatan-website-profesional', 301))->name('services.website');
+// Layanan / Services (301 redirect slug lama website -> /layanan/jasa-website)
+Route::get('/layanan/jasa-pembuatan-website-profesional', fn () => redirect()->route('services.show', 'jasa-website', 301));
+Route::get('/layanan/jasa-pembuatan-website', fn () => redirect()->route('services.show', 'jasa-website', 301));
+Route::get('/layanan/pembuatan-website', fn () => redirect()->route('services.show', 'jasa-website', 301));
 Route::get('/layanan/jasa-seo', fn () => redirect()->route('services.show', 'search-engine-optimization-seo', 301))->name('services.seo.hub');
 Route::get('/layanan/jasa-optimasi-seo-halaman-1', [ServiceController::class, 'seoPage'])->name('services.seo');
 Route::get('/layanan', [ServiceController::class, 'index'])->name('services');

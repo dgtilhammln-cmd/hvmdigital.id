@@ -80,7 +80,7 @@ class ServiceController extends Controller
             $faqs = collect($catalogEntry['faqs'])->map(fn($item) => (object) $item);
         } else {
             $dynamicFaqs = match ($service->slug) {
-                'jasa-pembuatan-website-profesional', 'jasa-pembuatan-website', 'pembuatan-website' => [
+                'jasa-website', 'jasa-pembuatan-website-profesional', 'jasa-pembuatan-website', 'pembuatan-website' => [
                     ['question' => 'Berapa lama waktu pengerjaan website di HVM Digital?', 'answer' => 'Waktu pengerjaan bervariasi mulai dari 3-5 hari kerja untuk landing page profesional, 7-14 hari untuk company profile komprehensif, dan 14-30 hari untuk toko online berkinerja tinggi. Kami menjamin pengerjaan tepat waktu sesuai jadwal yang disepakati.'],
                     ['question' => 'Apakah website yang dibuat sudah ramah seluler (mobile-friendly)?', 'answer' => 'Tentu saja! Seluruh website kami dirancang menggunakan pendekatan mobile-first. Tampilan akan beradaptasi secara mulus dan responsif di berbagai perangkat seperti smartphone, tablet, laptop, dan desktop.'],
                     ['question' => 'Apakah ada garansi revisi desain?', 'answer' => 'Ya, kami memberikan garansi revisi gratis hingga 3 kali pada tahap awal desain UI/UX sebelum masuk ke proses pengembangan (development) inti untuk memastikan hasil akhir sesuai dengan visi bisnis Anda.'],

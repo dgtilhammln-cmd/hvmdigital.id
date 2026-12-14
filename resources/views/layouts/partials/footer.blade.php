@@ -47,7 +47,7 @@
                 <ul class="space-y-3">
                     @php
                         $footerServices = [
-                            ['Pembuatan Website', 'jasa-pembuatan-website-profesional'],
+                            ['Pembuatan Website', 'jasa-website'],
                             ['SEO & Optimasi', 'search-engine-optimization-seo'],
                             ['Digital Marketing', 'digital-marketing'],
                             ['Jasa Google Ads', 'jasa-google-ads'],

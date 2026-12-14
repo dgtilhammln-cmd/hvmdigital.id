@@ -103,7 +103,7 @@ class LandingPageController extends Controller
             ['name' => 'Layanan', 'url' => route('services')],
             [
                 'name' => $isSeo ? 'Jasa SEO' : 'Jasa Website',
-                'url'  => route('services.show', $isSeo ? 'search-engine-optimization-seo' : 'jasa-pembuatan-website-profesional'),
+                'url'  => route('services.show', $isSeo ? 'search-engine-optimization-seo' : 'jasa-website'),
             ],
             [
                 'name' => $isSeo ? "Jasa SEO {$cityConfig['name']}" : "Jasa Pembuatan Website {$cityConfig['name']}",

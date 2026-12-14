@@ -7,7 +7,7 @@ $brandColor = '#9acb03';
 $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App\Services\ServiceCatalog::categoryForSlug($service->slug)] ?? null);
 $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
 $isSeoPage = in_array($service->slug, ['search-engine-optimization-seo', 'jasa-optimasi-seo-halaman-1', 'seo-sem']);
-$isWebsitePage = in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']);
+$isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']);
 @endphp
 
 {{-- HERO --}}
@@ -182,14 +182,14 @@ $isWebsitePage = in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-
 @endif
 
 {{-- CLIENTS (before pricing for website builder) --}}
-@if(in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
+@if($isWebsitePage)
 <div class="py-10 md:py-12 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a]">
     @include('pages.partials.clients')
 </div>
 @endif
 
 {{-- PRICING (Website, SEO & Google Ads - Semua dikelola via Admin Paket Harga) --}}
-@if(in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
+@if($isWebsitePage)
 @include('pages.landing.partials.city-pricing', ['pricingCategory' => 'website'])
 @elseif($isSeoPage)
 @include('pages.landing.partials.city-pricing', ['pricingCategory' => 'seo'])
@@ -203,7 +203,7 @@ $isWebsitePage = in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-
 @endif
 
 {{-- AREA (website & SEO) --}}
-@if(in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
+@if($isWebsitePage)
 @include('pages.partials.map', [
     'subTitle' => 'Coverage Area',
     'mainTitle' => 'Jasa Website Seluruh Indonesia'
@@ -242,7 +242,7 @@ $isWebsitePage = in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-
 </section>
 
 {{-- CLIENTS & DILIPUT MEDIA --}}
-@if(!in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
+@if(!$isWebsitePage)
 <div class="py-10 md:py-12 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a]">
     @include('pages.partials.clients')
 </div>

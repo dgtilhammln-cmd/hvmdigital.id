@@ -2,7 +2,7 @@
     $isSeoLinks = ($serviceType ?? 'website') === 'seo';
     $allCitiesUrl = $isSeoLinks
         ? route('services.show', 'search-engine-optimization-seo')
-        : route('services.show', 'jasa-pembuatan-website-profesional');
+        : route('services.show', 'jasa-website');
 @endphp
 <section class="py-10 bg-gray-50 dark:bg-[#061009]">
     <div class="container mx-auto px-4 lg:px-8">

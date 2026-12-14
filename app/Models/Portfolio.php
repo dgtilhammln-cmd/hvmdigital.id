@@ -17,6 +17,7 @@ class Portfolio extends Model
     use HasSlug;
 
     public const WEBSITE_SLUGS = [
+        'jasa-website',
         'pembuatan-website',
         'jasa-pembuatan-website',
         'jasa-pembuatan-website-profesional',

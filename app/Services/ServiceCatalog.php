@@ -677,6 +677,7 @@ class ServiceCatalog
     public static function coreServiceMeta(): array
     {
         return [
+            'jasa-website'                       => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'website', 'anim_label' => 'Website Builder'],
             'jasa-pembuatan-website-profesional' => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'website', 'anim_label' => 'Website Builder'],
             'jasa-pembuatan-website'             => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'website', 'anim_label' => 'Website Builder'],
             'pembuatan-website'                  => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'website', 'anim_label' => 'Website Builder'],
