@@ -6,6 +6,7 @@ $cfg = $illustrationCfg ?? \App\Services\ServiceCatalog::illustrationConfig($ser
 $brandColor = '#9acb03';
 $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App\Services\ServiceCatalog::categoryForSlug($service->slug)] ?? null);
 $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
+$isSeoPage = in_array($service->slug, ['search-engine-optimization-seo', 'jasa-optimasi-seo-halaman-1', 'seo-sem']);
 @endphp
 
 {{-- HERO --}}
@@ -133,7 +134,7 @@ $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
         </div>
         @endif
 
-        @if(!empty($deliverables))
+        @if(!empty($deliverables) && !$isSeoPage)
         <div class="bg-white dark:bg-[#0d1f15] rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-[#9acb03]/15 shadow-xs">
             <h2 class="text-xl sm:text-2xl font-bold text-black dark:text-white mb-5">
                 Cakupan Pekerjaan &amp; Hasil Utama
@@ -151,7 +152,7 @@ $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
         </div>
         @endif
 
-        @if(!$isGoogleAdsPage)
+        @if(!$isGoogleAdsPage && !$isSeoPage)
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             @foreach([['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>','Tim berpengalaman dengan portofolio nyata'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>','Timeline transparan dan milestone jelas'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>','Melayani seluruh Indonesia secara online'],['<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>','Support teknis dan garansi responsif']] as [$icon,$txt])
             <div class="flex items-start gap-3.5 bg-white dark:bg-[#0d1f15] rounded-xl p-5 border border-gray-200 dark:border-[#9acb03]/10">
@@ -174,6 +175,11 @@ $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
 {{-- GOOGLE ADS SPECIAL EDUCATION & PLACEMENT VISUALS --}}
 @if($service->slug === 'jasa-google-ads')
 @include('pages.services.partials.google-ads-education')
+@endif
+
+{{-- SEO SPECIAL EDUCATION, COMPARISON & BENEFITS --}}
+@if($isSeoPage)
+@include('pages.services.partials.seo-education')
 @endif
 
 {{-- CLIENTS (before pricing for website builder) --}}
