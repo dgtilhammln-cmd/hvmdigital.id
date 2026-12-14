@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -9,7 +10,14 @@ class PricingPackage extends Model
 {
     use HasFactory;
 
+    public const CATEGORIES = [
+        'website' => 'Pembuatan Website',
+        'seo'     => 'SEO (Search Engine Optimization)',
+        'ads'     => 'Google Ads',
+    ];
+
     protected $fillable = [
+        'category',
         'name',
         'price',
         'description',
@@ -22,7 +30,17 @@ class PricingPackage extends Model
     ];
 
     protected $casts = [
-        'features' => 'array',
+        'features'   => 'array',
         'is_popular' => 'boolean',
     ];
+
+    public function scopeCategory(Builder $query, string $category): Builder
+    {
+        return $query->where('category', $category);
+    }
+
+    public function getCategoryLabelAttribute(): string
+    {
+        return self::CATEGORIES[$this->category ?? 'website'] ?? ucfirst((string) ($this->category ?? 'website'));
+    }
 }

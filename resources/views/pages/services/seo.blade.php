@@ -284,6 +284,11 @@
 </section>
 
 {{-- ═══════════════════════════════════════════════════════════════
+     7B. PAKET HARGA JASA SEO (CRUD PricingPackage)
+════════════════════════════════════════════════════════════════════ --}}
+@include('pages.landing.partials.city-pricing', ['pricingCategory' => 'seo'])
+
+{{-- ═══════════════════════════════════════════════════════════════
      8. PRIVATE DISCUSSION CTA
 ════════════════════════════════════════════════════════════════════ --}}
 <section id="konsultasi" class="py-16 md:py-20 bg-white dark:bg-[#0a1510]">

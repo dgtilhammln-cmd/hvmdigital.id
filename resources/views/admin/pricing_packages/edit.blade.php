@@ -26,6 +26,14 @@
             {{-- Kiri --}}
             <div class="space-y-5">
                 <div>
+                    <label class="block text-white/70 text-xs font-medium mb-2">Kategori Layanan <span class="text-red-400">*</span></label>
+                    <select name="category" required class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none">
+                        @foreach($categories ?? \App\Models\PricingPackage::CATEGORIES as $catKey => $catLabel)
+                        <option value="{{ $catKey }}" @selected(old('category', $pricingPackage->category ?? 'website') == $catKey)>{{ $catLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label class="block text-white/70 text-xs font-medium mb-2">Nama Paket <span class="text-red-400">*</span></label>
                     <input type="text" name="name" value="{{ old('name', $pricingPackage->name) }}" required class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none">
                 </div>

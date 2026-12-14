@@ -6,12 +6,33 @@
 <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
         <h2 class="text-white text-lg font-medium">Daftar Paket Harga</h2>
-        <p class="text-white/40 text-sm font-light">Kelola pilihan paket yang tampil di website.</p>
+        <p class="text-white/40 text-sm font-light">Kelola paket harga Website, SEO, dan Google Ads yang tampil di halaman layanan.</p>
     </div>
-    <a href="{{ route('admin.pricing_packages.create') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#9acb03] text-[#053d33] font-semibold text-sm rounded-xl hover:bg-[#b8e832] transition-colors shadow-lg">
+    @php
+        $createUrl = $activeCategory !== 'all'
+            ? route('admin.pricing_packages.create', ['category' => $activeCategory])
+            : route('admin.pricing_packages.create');
+    @endphp
+    <a href="{{ $createUrl }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#9acb03] text-[#053d33] font-semibold text-sm rounded-xl hover:bg-[#b8e832] transition-colors shadow-lg">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         Tambah Paket
     </a>
+</div>
+
+{{-- Filter Tabs Kategori --}}
+<div class="mb-6 flex flex-wrap items-center gap-2">
+    <a href="{{ route('admin.pricing_packages.index') }}"
+       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition-colors {{ $activeCategory === 'all' ? 'bg-[#9acb03] text-[#053d33] border-[#9acb03]' : 'bg-[#0d1f15] text-white/70 border-white/10 hover:text-white hover:border-white/25' }}">
+        <span>Semua Kategori</span>
+        <span class="px-1.5 py-0.5 rounded bg-black/15 text-[10px]">{{ $counts->sum() }}</span>
+    </a>
+    @foreach($categories as $catKey => $catLabel)
+    <a href="{{ route('admin.pricing_packages.index', ['category' => $catKey]) }}"
+       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition-colors {{ $activeCategory === $catKey ? 'bg-[#9acb03] text-[#053d33] border-[#9acb03]' : 'bg-[#0d1f15] text-white/70 border-white/10 hover:text-white hover:border-white/25' }}">
+        <span>{{ $catLabel }}</span>
+        <span class="px-1.5 py-0.5 rounded bg-black/15 text-[10px]">{{ $counts->get($catKey, 0) }}</span>
+    </a>
+    @endforeach
 </div>
 
 <div class="bg-[#0d1f15] border border-white/5 rounded-2xl overflow-hidden">
@@ -20,6 +41,7 @@
             <thead class="text-xs text-white/40 uppercase bg-white/5 border-b border-white/5">
                 <tr>
                     <th class="px-6 py-4 font-medium">Urutan</th>
+                    <th class="px-6 py-4 font-medium">Kategori</th>
                     <th class="px-6 py-4 font-medium">Nama Paket</th>
                     <th class="px-6 py-4 font-medium">Harga</th>
                     <th class="px-6 py-4 font-medium">Style</th>
@@ -30,6 +52,18 @@
                 @forelse($packages as $p)
                 <tr class="hover:bg-white/[0.02] transition-colors group">
                     <td class="px-6 py-4">{{ $p->order }}</td>
+                    <td class="px-6 py-4">
+                        @php
+                            $catColors = match($p->category ?? 'website') {
+                                'seo' => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                                'ads' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                                default => 'bg-[#9acb03]/15 text-[#9acb03] border-[#9acb03]/30',
+                            };
+                        @endphp
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border {{ $catColors }}">
+                            {{ $p->category_label }}
+                        </span>
+                    </td>
                     <td class="px-6 py-4">
                         <div class="text-white font-medium">{{ $p->name }}</div>
                         @if($p->is_popular)
@@ -54,7 +88,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="px-6 py-12 text-center text-white/40">Belum ada paket harga.</td>
+                    <td colspan="6" class="px-6 py-12 text-center text-white/40">Belum ada paket harga pada kategori ini.</td>
                 </tr>
                 @endforelse
             </tbody>

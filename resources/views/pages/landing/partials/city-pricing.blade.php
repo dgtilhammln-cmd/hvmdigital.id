@@ -1,17 +1,43 @@
-{{-- PREMIUM PRICING - Horizontal 4-column, SVG icons --}}
-@php $kota = isset($cityConfig) ? $cityConfig['name'] : 'Seluruh Indonesia'; @endphp
-<section class="py-16 md:py-20 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]" id="harga-website">
+{{-- PREMIUM PRICING - Horizontal 4-column, SVG icons (Supports website / seo / ads via CRUD PricingPackage) --}}
+@php
+    $kota = isset($cityConfig) ? $cityConfig['name'] : 'Seluruh Indonesia';
+    $pricingCategory = $pricingCategory ?? 'website';
+
+    $pricingMeta = match ($pricingCategory) {
+        'seo' => [
+            'eyebrow'  => 'Investasi SEO Transparan',
+            'heading'  => 'Paket Harga Jasa SEO',
+            'subtitle' => 'Strategi White-Hat SEO terukur untuk mendominasi Halaman 1 Google dan mendatangkan leads organik berkelanjutan.',
+            'note'     => 'Paket dapat menyesuaikan tingkat kompetisi industri dan target kata kunci bisnis Anda. Konsultasi gratis untuk audit SEO awal.',
+            'sectionId'=> 'harga-seo',
+        ],
+        'ads' => [
+            'eyebrow'  => 'Investasi Iklan Terukur',
+            'heading'  => 'Paket Harga Jasa Google Ads',
+            'subtitle' => 'Jasa pengelolaan kampanye Google Ads fokus leads & closing. Saldo iklan dibayarkan langsung ke akun Google Ads Anda.',
+            'note'     => 'Saldo iklan 100% dibayarkan langsung ke akun Google Ads milik klien. Konsultasi gratis untuk estimasi anggaran CPC industri Anda.',
+            'sectionId'=> 'harga-ads',
+        ],
+        default => [
+            'eyebrow'  => 'Harga Transparan',
+            'heading'  => "Paket Harga Website {$kota}",
+            'subtitle' => 'Harga sudah termasuk domain, hosting, SSL, dan support. Tidak ada biaya tersembunyi.',
+            'note'     => "Harga dapat menyesuaikan kebutuhan spesifik bisnis Anda di {$kota}. Konsultasi gratis untuk estimasi akurat.",
+            'sectionId'=> 'harga-website',
+        ],
+    };
+
+    $packages = \App\Models\PricingPackage::where('category', $pricingCategory)->orderBy('order')->get();
+@endphp
+<section class="py-16 md:py-20 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009] border-t border-gray-200 dark:border-white/5" id="{{ $pricingMeta['sectionId'] }}">
 <div class="container mx-auto px-4 lg:px-8">
-    <div class="text-center mb-12">
-        <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Harga Transparan</span>
-        <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">Paket Harga Website {{ $kota }}</h2>
-        <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">Harga sudah termasuk domain, hosting, SSL, dan support. Tidak ada biaya tersembunyi.</p>
+    <div class="text-center mb-10 md:mb-12">
+        <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">{{ $pricingMeta['eyebrow'] }}</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">{{ $pricingTitle ?? $pricingMeta['heading'] }}</h2>
+        <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">{{ $pricingSubtitle ?? $pricingMeta['subtitle'] }}</p>
+        <p class="text-[11px] text-black/55 dark:text-white/45 mt-3 md:hidden">Geser paket harga ke samping&nbsp;&rarr;</p>
     </div>
     <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:scroll-px-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 lg:gap-8 pt-6 md:pt-8 pb-6 items-stretch md:overflow-visible">
-
-    @php
-        $packages = \App\Models\PricingPackage::orderBy('order')->get();
-    @endphp
 
     @forelse($packages as $pkg)
         @php
@@ -84,9 +110,9 @@
             </ul>
             
             @php
-                $waText = $pkg->wa_message ?: "Halo HVM Digital, saya tertarik paket {$pkg->name} untuk website di {$kota}";
+                $waText = $pkg->wa_message ?: "Halo HVM Digital, saya tertarik paket {$pkg->name} ({$pricingMeta['heading']})";
             @endphp
-            <a href="{{ wa_link($waText) }}" target="_blank" rel="noopener" onclick="trackWaClick('pricing-{{ Str::slug($pkg->name) }}')" class="wa-btn block w-full text-center font-semibold py-3 rounded-xl text-sm transition-all {{ $btnClass }}">
+            <a href="{{ wa_link($waText) }}" target="_blank" rel="noopener" onclick="trackWaClick('pricing-{{ $pricingCategory }}-{{ Str::slug($pkg->name) }}')" class="wa-btn block w-full text-center font-semibold py-3 rounded-xl text-sm transition-all {{ $btnClass }}">
                 {{ $pkg->button_text }}
             </a>
         </div>
@@ -95,6 +121,6 @@
     @endforelse
 
     </div>{{-- /grid --}}
-    <p class="text-center text-black/70 dark:text-gray-400 text-xs mt-6 font-light">Harga dapat menyesuaikan kebutuhan spesifik bisnis Anda di {{ $kota }}. Konsultasi gratis untuk estimasi akurat.</p>
+    <p class="text-center text-black/70 dark:text-gray-400 text-xs mt-6 font-light">{{ $pricingMeta['note'] }}</p>
 </div>
 </section>

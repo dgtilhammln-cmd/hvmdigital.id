@@ -189,9 +189,13 @@ $isSeoPage = in_array($service->slug, ['search-engine-optimization-seo', 'jasa-o
 </div>
 @endif
 
-{{-- PRICING --}}
+{{-- PRICING (Website, SEO & Google Ads - Semua dikelola via Admin Paket Harga) --}}
 @if(in_array($service->slug, ['pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']))
-@include('pages.landing.partials.city-pricing')
+@include('pages.landing.partials.city-pricing', ['pricingCategory' => 'website'])
+@elseif($isSeoPage)
+@include('pages.landing.partials.city-pricing', ['pricingCategory' => 'seo'])
+@elseif($isGoogleAdsPage)
+@include('pages.landing.partials.city-pricing', ['pricingCategory' => 'ads'])
 @endif
 
 {{-- PORTFOLIO --}}

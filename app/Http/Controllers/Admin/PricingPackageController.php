@@ -8,52 +8,82 @@ use Illuminate\Http\Request;
 
 class PricingPackageController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $packages = PricingPackage::orderBy('order')->get();
-        return view('admin.pricing_packages.index', compact('packages'));
+        $activeCategory = $request->query('category', 'all');
+        $categories     = PricingPackage::CATEGORIES;
+
+        $query = PricingPackage::query()
+            ->orderByRaw("CASE category WHEN 'website' THEN 1 WHEN 'seo' THEN 2 WHEN 'ads' THEN 3 ELSE 4 END")
+            ->orderBy('order');
+
+        if ($activeCategory !== 'all' && array_key_exists($activeCategory, $categories)) {
+            $query->where('category', $activeCategory);
+        } else {
+            $activeCategory = 'all';
+        }
+
+        $packages = $query->get();
+
+        $counts = PricingPackage::selectRaw('category, COUNT(*) as total')
+            ->groupBy('category')
+            ->pluck('total', 'category');
+
+        return view('admin.pricing_packages.index', compact('packages', 'categories', 'activeCategory', 'counts'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('admin.pricing_packages.create');
+        $categories      = PricingPackage::CATEGORIES;
+        $defaultCategory = array_key_exists((string) $request->query('category'), $categories)
+            ? (string) $request->query('category')
+            : 'website';
+
+        return view('admin.pricing_packages.create', compact('categories', 'defaultCategory'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name'        => 'required|string|max:255',
-            'price'       => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'features'    => 'nullable|array',
-            'is_popular'  => 'boolean',
-            'button_text' => 'required|string|max:255',
-            'wa_message'  => 'nullable|string',
-            'theme_style' => 'required|in:starter,professional,enterprise,custom',
-            'order'       => 'required|integer',
-        ]);
-
-        $validated['is_popular'] = $request->has('is_popular');
-        
-        // Ensure features is clean
-        if (isset($validated['features'])) {
-            $validated['features'] = array_filter($validated['features'], fn($v) => !empty($v));
-            $validated['features'] = array_values($validated['features']); // re-index
-        }
+        $validated = $this->validatePackage($request);
 
         PricingPackage::create($validated);
 
-        return redirect()->route('admin.pricing_packages.index')->with('success', 'Paket harga berhasil ditambahkan.');
+        return redirect()
+            ->route('admin.pricing_packages.index', ['category' => $validated['category']])
+            ->with('success', 'Paket harga berhasil ditambahkan.');
     }
 
     public function edit(PricingPackage $pricingPackage)
     {
-        return view('admin.pricing_packages.edit', compact('pricingPackage'));
+        $categories = PricingPackage::CATEGORIES;
+        return view('admin.pricing_packages.edit', compact('pricingPackage', 'categories'));
     }
 
     public function update(Request $request, PricingPackage $pricingPackage)
     {
+        $validated = $this->validatePackage($request);
+
+        $pricingPackage->update($validated);
+
+        return redirect()
+            ->route('admin.pricing_packages.index', ['category' => $validated['category']])
+            ->with('success', 'Paket harga berhasil diperbarui.');
+    }
+
+    public function destroy(PricingPackage $pricingPackage)
+    {
+        $category = $pricingPackage->category ?? 'website';
+        $pricingPackage->delete();
+
+        return redirect()
+            ->route('admin.pricing_packages.index', ['category' => $category])
+            ->with('success', 'Paket harga berhasil dihapus.');
+    }
+
+    private function validatePackage(Request $request): array
+    {
         $validated = $request->validate([
+            'category'    => 'required|in:website,seo,ads',
             'name'        => 'required|string|max:255',
             'price'       => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -67,22 +97,15 @@ class PricingPackageController extends Controller
 
         $validated['is_popular'] = $request->has('is_popular');
 
-        // Ensure features is clean
-        if (isset($validated['features'])) {
-            $validated['features'] = array_filter($validated['features'], fn($v) => !empty($v));
-            $validated['features'] = array_values($validated['features']); // re-index
+        if (isset($validated['features']) && is_array($validated['features'])) {
+            $validated['features'] = array_values(array_filter(
+                $validated['features'],
+                fn ($v) => is_string($v) && trim($v) !== ''
+            ));
         } else {
             $validated['features'] = [];
         }
 
-        $pricingPackage->update($validated);
-
-        return redirect()->route('admin.pricing_packages.index')->with('success', 'Paket harga berhasil diperbarui.');
-    }
-
-    public function destroy(PricingPackage $pricingPackage)
-    {
-        $pricingPackage->delete();
-        return redirect()->route('admin.pricing_packages.index')->with('success', 'Paket harga berhasil dihapus.');
+        return $validated;
     }
 }
