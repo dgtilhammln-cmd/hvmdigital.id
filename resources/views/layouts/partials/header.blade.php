@@ -13,9 +13,23 @@
         aktifitasOpen: false,
         aktifitasTimer: null,
         openLayanan() { clearTimeout(this.layananTimer); clearTimeout(this.aktifitasTimer); this.aktifitasOpen = false; this.layananOpen = true; },
-        closeLayanan() { this.layananTimer = setTimeout(() => { this.layananOpen = false; }, 140); },
+        closeLayanan() {
+            clearTimeout(this.layananTimer);
+            this.layananTimer = setTimeout(() => {
+                if (!this.$refs.layananTrigger?.matches(':hover') && !this.$refs.layananMenu?.matches(':hover')) {
+                    this.layananOpen = false;
+                }
+            }, 240);
+        },
         openAktifitas() { clearTimeout(this.aktifitasTimer); clearTimeout(this.layananTimer); this.layananOpen = false; this.aktifitasOpen = true; },
-        closeAktifitas() { this.aktifitasTimer = setTimeout(() => { this.aktifitasOpen = false; }, 140); }
+        closeAktifitas() {
+            clearTimeout(this.aktifitasTimer);
+            this.aktifitasTimer = setTimeout(() => {
+                if (!this.$refs.aktifitasTrigger?.matches(':hover') && !this.$refs.aktifitasMenu?.matches(':hover')) {
+                    this.aktifitasOpen = false;
+                }
+            }, 240);
+        }
     }"
     x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => scrolled = window.scrollY > 50, { passive: true })">
 
@@ -111,54 +125,59 @@
                 
 
                 {{-- Dropdown Trigger Layanan (Full Mega-Menu controller on header) --}}
-                <div class="relative group" @mouseenter="openLayanan()" @mouseleave="closeLayanan()">
-                    <a href="{{ route('services') }}" class="relative text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors flex items-center gap-1 py-2 {{ request()->routeIs('services*') ? 'text-white dark:text-[#9acb03] font-medium' : '' }}">
+                <div x-ref="layananTrigger" class="relative group" @mouseenter="openLayanan()" @mousemove="clearTimeout(layananTimer)" @mouseleave="closeLayanan()">
+                    <a href="{{ route('services') }}" class="relative z-10 text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors flex items-center gap-1 py-2 {{ request()->routeIs('services*') ? 'text-white dark:text-[#9acb03] font-medium' : '' }}">
                         Layanan
                         <svg class="w-4 h-4 transition-transform duration-300" :class="layananOpen ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('services*') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                     </a>
+                    {{-- Invisible Hover Bridge: menghubungkan tombol Layanan melewati padding navbar hingga masuk ke Mega-Menu --}}
+                    <div x-show="layananOpen"
+                         aria-hidden="true"
+                         class="hidden lg:block absolute top-full -left-8 w-64 h-10 bg-transparent z-40"></div>
                 </div>
 
                 {{-- Dropdown Trigger Aktifitas --}}
-                <div @mouseenter="openAktifitas()" @mouseleave="closeAktifitas()" class="relative group">
-                    <button type="button" :aria-expanded="aktifitasOpen.toString()" class="flex items-center gap-1 text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors py-2">
+                <div x-ref="aktifitasTrigger" @mouseenter="openAktifitas()" @mousemove="clearTimeout(aktifitasTimer)" @mouseleave="closeAktifitas()" class="relative group">
+                    <button type="button" :aria-expanded="aktifitasOpen.toString()" class="relative z-10 flex items-center gap-1 text-white/95 dark:text-white/80 hover:text-white font-light text-sm tracking-wide transition-colors py-2">
                         Aktifitas
                         <svg class="w-4 h-4 transition-transform duration-300" :class="aktifitasOpen ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         <span class="absolute bottom-0 left-0 h-0.5 bg-white dark:bg-[#9acb03] rounded-full transition-all duration-500 ease-out {{ request()->routeIs('career*') || request()->routeIs('internship*') ? 'w-full' : 'w-0 group-hover:w-full' }}"></span>
                     </button>
                     
-                    {{-- Dropdown Menu Aktifitas (Smooth Slide-Down In / Slide-Up Out) --}}
+                    {{-- Dropdown Menu Aktifitas (pt-4 internal sebagai hover bridge tanpa jeda gap) --}}
                     <div x-cloak
+                         x-ref="aktifitasMenu"
                          @mouseenter="openAktifitas()"
+                         @mousemove="clearTimeout(aktifitasTimer)"
                          @mouseleave="closeAktifitas()"
                          :aria-hidden="(!aktifitasOpen).toString()"
                          :class="aktifitasOpen
                              ? 'opacity-100 translate-y-0 scale-y-100 visible pointer-events-auto'
-                             : 'opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none'"
-                         style="transform-origin: top center; transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 300ms cubic-bezier(0.16, 1, 0.3, 1), visibility 300ms;"
-                         class="opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-5 w-[260px] lg:w-[280px] bg-white dark:bg-[#0a1f12] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-gray-100 dark:border-white/10 p-3 z-50">
-                         
-                         <div class="absolute -top-5 left-0 right-0 h-5 bg-transparent"></div>
-
-                         <div class="flex flex-col gap-1">
-                             <a href="{{ route('career.index') }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors group">
-                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-white dark:text-[#9acb03] bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15 dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 transition-all shadow-2xs group-hover:shadow-sm">
-                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                 </div>
-                                 <div class="flex-1 min-w-0">
-                                     <span class="block font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Karir</span>
-                                     <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">Bergabung bersama tim inti HVM.</p>
-                                 </div>
-                             </a>
-                             <a href="{{ route('internship.index') }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors group">
-                                 <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-white dark:text-[#9acb03] bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15 dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 transition-all shadow-2xs group-hover:shadow-sm">
-                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                                 </div>
-                                 <div class="flex-1 min-w-0">
-                                     <span class="block font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Internship</span>
-                                     <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">Program magang bersertifikat.</p>
-                                 </div>
-                             </a>
+                             : 'opacity-0 -translate-y-3 scale-y-95 invisible pointer-events-none'"
+                         style="transform-origin: top center; transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1), transform 260ms cubic-bezier(0.16, 1, 0.3, 1), visibility 260ms;"
+                         class="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-[260px] lg:w-[280px] z-50">
+                         <div class="bg-white dark:bg-[#0a1f12] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-gray-100 dark:border-white/10 p-3">
+                             <div class="flex flex-col gap-1">
+                                 <a href="{{ route('career.index') }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors group">
+                                     <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-white dark:text-[#9acb03] bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15 dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 transition-all shadow-2xs group-hover:shadow-sm">
+                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                     </div>
+                                     <div class="flex-1 min-w-0">
+                                         <span class="block font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Karir</span>
+                                         <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">Bergabung bersama tim inti HVM.</p>
+                                     </div>
+                                 </a>
+                                 <a href="{{ route('internship.index') }}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors group">
+                                     <div class="w-9 h-9 rounded-lg flex flex-shrink-0 items-center justify-center border border-transparent dark:border-white/10 text-white dark:text-[#9acb03] bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749]/10 dark:to-[#9acb03]/15 dark:group-hover:from-[#9acb03]/20 dark:group-hover:to-[#9acb03]/10 transition-all shadow-2xs group-hover:shadow-sm">
+                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                                     </div>
+                                     <div class="flex-1 min-w-0">
+                                         <span class="block font-bold text-black dark:text-white dark:group-hover:text-[#9acb03] transition-colors text-xs mb-0.5 truncate">Internship</span>
+                                         <p class="text-[11px] text-black/75 dark:text-white/50 truncate font-light">Program magang bersertifikat.</p>
+                                     </div>
+                                 </a>
+                             </div>
                          </div>
                     </div>
                 </div>
@@ -214,14 +233,16 @@
 
         {{-- Desktop Mega-Menu Layanan (Hostinger-style 3-column full layout, Smooth Slide-Down In / Slide-Up Out) --}}
         <div x-cloak
+             x-ref="layananMenu"
              @mouseenter="openLayanan()"
+             @mousemove="clearTimeout(layananTimer)"
              @mouseleave="closeLayanan()"
              :aria-hidden="(!layananOpen).toString()"
              :class="layananOpen
                  ? 'opacity-100 translate-y-0 scale-y-100 visible pointer-events-auto'
-                 : 'opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none'"
-             style="transform-origin: top center; transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 320ms cubic-bezier(0.16, 1, 0.3, 1), visibility 320ms;"
-             class="hidden lg:block opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none absolute top-full left-0 right-0 pt-3 z-50">
+                 : 'opacity-0 -translate-y-3 scale-y-95 invisible pointer-events-none'"
+             style="transform-origin: top center; transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1), transform 260ms cubic-bezier(0.16, 1, 0.3, 1), visibility 260ms;"
+             class="hidden lg:block absolute top-full left-0 right-0 pt-3 z-50">
             <div class="bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:from-[#07160e] dark:via-[#06120b] dark:to-[#040c07] rounded-3xl shadow-[0_28px_70px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.75)] border border-gray-200 dark:border-white/10 p-5 xl:p-6">
                 <div class="grid grid-cols-12 gap-5 xl:gap-6 items-stretch">
 
@@ -238,7 +259,7 @@
                             @foreach($headerGroupedServices as $catKey => $group)
                                 @if($group['items']->count() > 0)
                                 <button type="button"
-                                        @mouseenter="layananCat = '{{ $catKey }}'"
+                                        @mouseenter="layananCat = '{{ $catKey }}'; openLayanan()"
                                         @click="layananCat = '{{ $catKey }}'"
                                         :class="layananCat === '{{ $catKey }}'
                                             ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#11291b] dark:text-[#9acb03] dark:border-[#9acb03]/30 shadow-sm'
