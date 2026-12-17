@@ -8,21 +8,12 @@ use App\Models\Testimonial;
 use App\Services\GoogleReviewsService;
 use App\Services\SeoService;
 use App\Services\SchemaService;
+use App\Services\ServiceCatalog;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PortfolioController extends Controller
 {
-    // Cities grouped by region for filter
-    const REGIONS = [
-        'barat'  => ['Jakarta','Surabaya','Bandung','Semarang','Yogyakarta','Solo','Bekasi','Bogor',
-                     'Depok','Tangerang','Cirebon','Medan','Palembang','Pekanbaru','Batam','Padang',
-                     'Denpasar','Malang','Sidoarjo','Gresik','Lamongan','Kediri','Madiun','Jember',
-                     'Banyuwangi','Ngawi','Purwokerto'],
-        'tengah' => ['Samarinda','Balikpapan','Pontianak','Banjarmasin','Makassar','Manado'],
-        'timur'  => ['Mataram','Kupang','Jayapura','Ambon','Ternate'],
-    ];
-
     public function __construct(
         private SeoService           $seo,
         private SchemaService        $schema,
@@ -32,34 +23,36 @@ class PortfolioController extends Controller
     public function index(Request $request): View
     {
         Portfolio::ensureServiceSchema();
+        ServiceCatalog::ensureSynced();
 
-        $category    = $request->query('kategori');
-        $region      = $request->query('wilayah');   // barat | tengah | timur
         $serviceSlug = $request->query('layanan');
+        $activeGroup = $request->query('grup');
+
+        $services        = Service::active()->get();
+        $groupedServices = ServiceCatalog::groupServices($services);
 
         $query = Portfolio::active()->with(['services', 'service']);
 
         if ($serviceSlug) {
-            $selectedService = Service::where('slug', $serviceSlug)->first();
+            $selectedService = $services->firstWhere('slug', $serviceSlug)
+                ?? Service::where('slug', $serviceSlug)->first();
             if ($selectedService) {
                 $query->forService($selectedService);
+                $activeGroup = ServiceCatalog::resolveCategoryKey($selectedService->slug);
+            }
+        } elseif ($activeGroup && isset($groupedServices[$activeGroup])) {
+            $groupServiceIds = $groupedServices[$activeGroup]['items']->pluck('id')->all();
+            if (!empty($groupServiceIds)) {
+                $query->where(function ($q) use ($groupServiceIds) {
+                    $q->whereIn('service_id', $groupServiceIds)
+                      ->orWhereHas('services', fn($sq) => $sq->whereIn('services.id', $groupServiceIds));
+                });
+            } else {
+                $query->whereRaw('1 = 0');
             }
         }
 
-        if ($category) {
-            $query->where('category', $category);
-        }
-
-        if ($region && isset(self::REGIONS[$region])) {
-            $query->whereIn('city', self::REGIONS[$region]);
-        }
-
         $portfolios = $query->paginate(12)->withQueryString();
-        $categories = \DB::table('portfolios')->where('is_active', true)->whereNotNull('category')
-                        ->groupBy('category')->pluck('category')->filter()->values();
-        $cities     = \DB::table('portfolios')->where('is_active', true)->whereNotNull('city')
-                        ->groupBy('city')->pluck('city')->filter()->values();
-        $services   = Service::active()->get();
 
         $seo = $this->seo->forPage('portfolio', [
             'title'       => setting('portfolio_meta_title', 'Portfolio HVM Digital - Karya Nyata Klien Kami'),
@@ -74,7 +67,7 @@ class PortfolioController extends Controller
             ],
         ]);
 
-        return view('pages.portfolio', compact('seo', 'portfolios', 'categories', 'cities', 'category', 'region', 'services', 'serviceSlug'));
+        return view('pages.portfolio', compact('seo', 'portfolios', 'services', 'groupedServices', 'serviceSlug', 'activeGroup'));
     }
 
     public function show(Portfolio $portfolio): View

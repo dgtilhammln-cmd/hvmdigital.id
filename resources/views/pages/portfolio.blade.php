@@ -40,59 +40,58 @@
         </div>
     </section>
 
-    {{-- FILTER BAR --}}
+    {{-- FILTER BAR (Khusus Layanan) --}}
     <section
         class="sticky top-0 z-30 bg-white dark:bg-[#0a1510] border-b border-gray-200 dark:border-[#9acb03]/10 shadow-sm">
         <div class="container mx-auto px-4 lg:px-8">
-            <div class="flex flex-wrap items-center gap-3 py-4 overflow-x-auto">
-                {{-- Region filter --}}
-                <div class="flex items-center gap-1 shrink-0">
-                    <span class="text-xs text-black/70 dark:text-gray-400 font-light mr-1 hidden sm:block">Wilayah:</span>
-                    @foreach([null => 'Semua', 'barat' => 'Indonesia Barat', 'tengah' => 'Indonesia Tengah', 'timur' => 'Indonesia Timur'] as $val => $label)
-                                <a href="{{ route('portfolio', array_filter(['wilayah' => $val ?: null, 'kategori' => $category, 'layanan' => $serviceSlug ?? null])) }}"
-                                    class="px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all
-                                          {{ ($region ?? '') === (string) $val
-                        ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#075749] shadow-md'
-                        : 'bg-gray-100 border border-gray-200 dark:border-transparent dark:bg-[#0d1f15] text-black dark:text-[#9acb03] hover:bg-gray-200 dark:hover:bg-[#075749]/10' }}">
-                                    {{ $label }}
-                                </a>
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 py-3.5">
+                {{-- Pill kelompok layanan --}}
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5 sm:pb-0">
+                    <span class="text-xs text-black/70 dark:text-gray-400 font-light mr-1 hidden sm:block shrink-0">Layanan:</span>
+                    <a href="{{ route('portfolio') }}"
+                        class="px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0
+                              {{ !$activeGroup && !$serviceSlug
+                                  ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] shadow-md'
+                                  : 'bg-gray-100 border border-gray-200 dark:border-transparent dark:bg-[#0d1f15] text-black dark:text-[#9acb03] hover:bg-gray-200 dark:hover:bg-[#075749]/20' }}">
+                        Semua Layanan
+                    </a>
+                    @foreach($groupedServices as $catKey => $group)
+                        @if($group['items']->count() > 0)
+                        <a href="{{ route('portfolio', ['grup' => $catKey]) }}"
+                            class="px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0
+                                  {{ ($activeGroup ?? '') === $catKey && !$serviceSlug
+                                      ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] shadow-md'
+                                      : 'bg-gray-100 border border-gray-200 dark:border-transparent dark:bg-[#0d1f15] text-black dark:text-[#9acb03] hover:bg-gray-200 dark:hover:bg-[#075749]/20' }}">
+                            {{ $group['title'] }}
+                        </a>
+                        @endif
                     @endforeach
                 </div>
+
                 <div class="w-px h-5 bg-gray-200 dark:bg-gray-700 hidden sm:block"></div>
-                {{-- Layanan filter dropdown --}}
-                <form method="GET" action="{{ route('portfolio') }}" class="flex items-center gap-2 shrink-0">
-                    @if($region)<input type="hidden" name="wilayah" value="{{ $region }}">@endif
-                    @if($category)<input type="hidden" name="kategori" value="{{ $category }}">@endif
+
+                {{-- Dropdown pilih layanan spesifik --}}
+                <form method="GET" action="{{ route('portfolio') }}" class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                     <select name="layanan" onchange="this.form.submit()" aria-label="Filter berdasarkan Layanan"
-                        class="bg-gray-100 dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/25 rounded-full px-3.5 py-1.5 text-xs font-semibold text-black dark:text-[#9acb03] outline-none cursor-pointer">
-                        <option value="">Semua Layanan</option>
-                        @foreach($services as $svc)
-                            <option value="{{ $svc->slug }}" @selected(($serviceSlug ?? '') === $svc->slug)>{{ $svc->name }}
-                            </option>
+                        class="w-full sm:w-auto bg-gray-100 dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/25 rounded-full px-3.5 py-1.5 text-xs font-semibold text-black dark:text-[#9acb03] outline-none cursor-pointer">
+                        <option value="">Pilih Layanan Spesifik...</option>
+                        @foreach($groupedServices as $group)
+                            @if($group['items']->count() > 0)
+                                <optgroup label="{{ $group['title'] }}">
+                                    @foreach($group['items'] as $svc)
+                                        <option value="{{ $svc->slug }}" @selected(($serviceSlug ?? '') === $svc->slug)>
+                                            {{ $svc->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
                         @endforeach
                     </select>
                 </form>
-                <div class="w-px h-5 bg-gray-200 dark:bg-gray-700 hidden sm:block"></div>
-                {{-- Category filter --}}
-                <div class="flex items-center gap-1 flex-wrap">
-                    <span class="text-xs text-black/70 dark:text-gray-400 font-light mr-1 hidden sm:block">Kategori:</span>
-                    <a href="{{ route('portfolio', array_filter(['wilayah' => $region, 'kategori' => null, 'layanan' => $serviceSlug ?? null])) }}"
-                        class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap
-                              {{ !$category ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] shadow-md' : 'bg-gray-100 border border-gray-200 dark:border-transparent dark:bg-[#0d1f15] text-black dark:text-[#9acb03] hover:bg-gray-200 dark:hover:bg-[#9acb03]/10' }}">
-                        Semua Kategori
-                    </a>
-                    @foreach($categories as $cat)
-                        <a href="{{ route('portfolio', array_filter(['wilayah' => $region, 'kategori' => $cat, 'layanan' => $serviceSlug ?? null])) }}"
-                            class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap
-                                  {{ $category === $cat ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] shadow-md' : 'bg-gray-100 border border-gray-200 dark:border-transparent dark:bg-[#0d1f15] text-black dark:text-[#9acb03] hover:bg-gray-200 dark:hover:bg-[#9acb03]/10' }}">
-                            {{ $cat }}
-                        </a>
-                    @endforeach
-                </div>
+
                 {{-- Result count --}}
-                <div class="ml-auto shrink-0 hidden md:block">
-                    <span class="text-xs text-black/70 dark:text-gray-400 font-light">{{ $portfolios->total() }} proyek
-                        ditemukan</span>
+                <div class="ml-auto shrink-0">
+                    <span class="text-xs text-black/70 dark:text-gray-400 font-light">{{ $portfolios->total() }} proyek ditemukan</span>
                 </div>
             </div>
         </div>
@@ -113,9 +112,14 @@
                             <meta itemprop="position" content="{{ $i + 1 }}">
                             <meta itemprop="name" content="{{ $p->title }}">
                             <link itemprop="url" href="{{ route('portfolio.show', $p) }}">
+                            @php
+                                $thumbImg = $p->featured_image_thumb ?: $p->featured_image;
+                                $thumbSrc = $thumbImg ? get_image_url($thumbImg) : asset('images/portfolio/portoweb1.webp');
+                                $primarySvc = $p->services->first()?->name ?? $p->service?->name ?? $p->category;
+                            @endphp
                             {{-- Image --}}
-                            <img src="{{ asset($p->featured_image_thumb ?: $p->featured_image) }}"
-                                alt="{{ $p->title }}{{ $p->city ? ' - ' . $p->city : '' }} | Portfolio HVM Digital"
+                            <img src="{{ $thumbSrc }}"
+                                alt="{{ $p->title }}{{ $primarySvc ? ' - ' . $primarySvc : '' }} | Portfolio HVM Digital"
                                 title="{{ $p->title }}"
                                 class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                 loading="lazy" width="360" height="640"
@@ -124,17 +128,12 @@
                             <div class="absolute inset-0"
                                 style="background:linear-gradient(to top,rgba(0,0,0,0.95) 0%,rgba(0,0,0,0.6) 40%,rgba(0,0,0,0.1) 70%,transparent 100%);">
                             </div>
-                            {{-- City badge only - top-left --}}
-                            @if($p->city)
-                                <div class="absolute top-3 left-3 z-10">
+                            {{-- Service badge top-left --}}
+                            @if($primarySvc)
+                                <div class="absolute top-3 left-3 right-3 z-10">
                                     <span
-                                        class="inline-flex items-center gap-1 text-[10px] font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] px-2.5 py-1 rounded-full leading-none">
-                                        <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd"
-                                                d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                                                clip-rule="evenodd" />
-                                        </svg>
-                                        {{ $p->city }}
+                                        class="inline-flex items-center gap-1 max-w-full truncate text-[10px] font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] px-2.5 py-1 rounded-full leading-none">
+                                        {{ $primarySvc }}
                                     </span>
                                 </div>
                             @endif
