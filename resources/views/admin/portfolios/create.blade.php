@@ -71,8 +71,15 @@
             </div>
 
             <div class="space-y-6">
-                <div class="bg-[#0a1f12] p-5 rounded-xl border border-white/5">
-                    <label class="block text-white/70 text-xs font-medium mb-3">Featured Image <span class="text-white/30">(Maks 5MB)</span></label>
+                <div class="bg-[#0a1f12] p-5 rounded-xl border border-white/5 space-y-3">
+                    <label class="block text-white/70 text-xs font-medium">Screenshot / Mockup Website <span class="text-white/30">(Maks 5MB)</span></label>
+
+                    <div class="rounded-lg bg-[#0d1f15] border border-[#9acb03]/25 p-3 text-[11px] leading-relaxed text-white/70 space-y-1">
+                        <p class="font-semibold text-[#9acb03]">Panduan Ukuran Mockup Laptop (Rasio 16:10):</p>
+                        <p>&bull; Ideal: <strong class="text-white">1600 x 1000 px</strong> atau <strong class="text-white">1920 x 1200 px</strong></p>
+                        <p>&bull; Minimal: <strong class="text-white">960 x 600 px</strong> (Landscape penuh)</p>
+                        <p class="text-white/45 text-[10px]">Gunakan screenshot bersih tampilan website (tanpa teks poster) agar pas di layar mockup laptop. Otomatis dikonversi ke WebP.</p>
+                    </div>
                     
                     <div x-data="{ preview: null }" class="space-y-4">
                         <div class="border-2 border-dashed border-white/10 rounded-xl p-4 text-center hover:border-[#9acb03]/50 transition-colors relative cursor-pointer"

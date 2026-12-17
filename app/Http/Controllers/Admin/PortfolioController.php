@@ -49,6 +49,7 @@ class PortfolioController extends Controller
             'service_ids.*'     => 'integer|exists:services,id',
             'description'       => 'nullable|string',
             'tech_specs'        => 'nullable|array',
+            'tech_specs.*.icon' => 'nullable|string|max:40',
             'tech_specs.*.label'=> 'nullable|string|max:120',
             'tech_specs.*.value'=> 'nullable|string|max:255',
             'url'               => 'nullable|url|max:255',
@@ -111,6 +112,7 @@ class PortfolioController extends Controller
             'service_ids.*'     => 'integer|exists:services,id',
             'description'       => 'nullable|string',
             'tech_specs'        => 'nullable|array',
+            'tech_specs.*.icon' => 'nullable|string|max:40',
             'tech_specs.*.label'=> 'nullable|string|max:120',
             'tech_specs.*.value'=> 'nullable|string|max:255',
             'url'               => 'nullable|url|max:255',
@@ -169,6 +171,7 @@ class PortfolioController extends Controller
 
         $cleaned = collect($rows)
             ->map(fn ($r) => [
+                'icon'  => trim((string) ($r['icon'] ?? 'auto')),
                 'label' => trim((string) ($r['label'] ?? '')),
                 'value' => trim((string) ($r['value'] ?? '')),
             ])

@@ -144,8 +144,46 @@
                 </div>
             </div>
 
-            {{-- Kanan: Card Ringkasan Teknis Web (Custom Fields) (5 Kolom) --}}
+            {{-- Kanan: Card Ringkasan Teknis Web (Custom Fields ber-Icon) (5 Kolom) --}}
             <aside class="lg:col-span-5">
+                @php
+                    $visibleSpecs = collect($customSpecs)->reject(function ($row) {
+                        $lbl = strtolower((string) ($row['label'] ?? ''));
+                        return str_contains($lbl, 'hosting') || str_contains($lbl, 'jaringan');
+                    })->values();
+
+                    $resolveSpecIcon = function (array $row): string {
+                        $explicit = strtolower(trim((string) ($row['icon'] ?? '')));
+                        if ($explicit !== '' && $explicit !== 'auto') {
+                            return $explicit;
+                        }
+                        $lbl = strtolower((string) ($row['label'] ?? ''));
+                        if (str_contains($lbl, 'framework') || str_contains($lbl, 'laravel') || str_contains($lbl, 'bahasa') || str_contains($lbl, 'stack')) return 'code';
+                        if (str_contains($lbl, 'performa') || str_contains($lbl, 'kecepatan') || str_contains($lbl, 'mobile') || str_contains($lbl, 'speed')) return 'zap';
+                        if (str_contains($lbl, 'seo') || str_contains($lbl, 'aeo') || str_contains($lbl, 'geo') || str_contains($lbl, 'schema')) return 'search';
+                        if (str_contains($lbl, 'analitik') || str_contains($lbl, 'ga4') || str_contains($lbl, 'tracking')) return 'chart';
+                        if (str_contains($lbl, 'chat') || str_contains($lbl, 'whatsapp')) return 'chat';
+                        if (str_contains($lbl, 'dampak') || str_contains($lbl, 'bisnis') || str_contains($lbl, 'konversi')) return 'target';
+                        if (str_contains($lbl, 'ui') || str_contains($lbl, 'frontend') || str_contains($lbl, 'library') || str_contains($lbl, 'desain')) return 'layers';
+                        if (str_contains($lbl, 'aman') || str_contains($lbl, 'ssl') || str_contains($lbl, 'security')) return 'shield';
+                        return 'globe';
+                    };
+
+                    $specSvgPaths = [
+                        'code'     => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>',
+                        'zap'      => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/>',
+                        'search'   => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>',
+                        'chart'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>',
+                        'chat'     => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>',
+                        'target'   => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>',
+                        'layers'   => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4.354l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',
+                        'shield'   => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+                        'globe'    => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9"/>',
+                        'building' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>',
+                        'pin'      => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>',
+                        'tag'      => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>',
+                    ];
+                @endphp
                 <div class="sticky top-28 bg-white dark:bg-[#0d1f15] rounded-3xl border border-gray-200 dark:border-[#9acb03]/20 shadow-[0_18px_45px_rgba(0,0,0,0.06)] dark:shadow-xl overflow-hidden">
                     {{-- Header Card --}}
                     <div class="bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] px-6 py-5 text-white">
@@ -153,58 +191,84 @@
                         <h2 class="text-xl font-bold text-white">Ringkasan Teknis Web</h2>
                     </div>
 
-                    <div class="p-6 space-y-4">
+                    <div class="p-5 sm:p-6 space-y-4">
                         <dl class="divide-y divide-gray-100 dark:divide-white/10">
                             @if($portfolio->client)
-                            <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-                                <dt class="text-xs font-medium text-black/60 dark:text-white/50">Klien / Brand</dt>
-                                <dd class="text-sm font-semibold text-black dark:text-white sm:text-right">{{ $portfolio->client }}</dd>
+                            <div class="py-3 first:pt-0 flex items-start gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-[#0a1f12] border border-emerald-200/80 dark:border-[#9acb03]/25 text-[#009b4b] dark:text-[#9acb03] flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $specSvgPaths['building'] !!}</svg>
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <dt class="text-[11px] font-medium text-black/55 dark:text-white/50">Sektor Bisnis</dt>
+                                    <dd class="text-sm font-semibold text-black dark:text-white leading-snug mt-0.5">{{ $portfolio->client }}</dd>
+                                </div>
                             </div>
                             @endif
 
                             @if($domainHost)
-                            <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-                                <dt class="text-xs font-medium text-black/60 dark:text-white/50">Domain Website</dt>
-                                <dd class="text-sm font-semibold text-black dark:text-[#9acb03] sm:text-right break-all">
-                                    @if($liveUrl)
-                                    <a href="{{ $liveUrl }}" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ $domainHost }}</a>
-                                    @else
-                                    {{ $domainHost }}
-                                    @endif
-                                </dd>
+                            <div class="py-3 first:pt-0 flex items-start gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-[#0a1f12] border border-emerald-200/80 dark:border-[#9acb03]/25 text-[#009b4b] dark:text-[#9acb03] flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $specSvgPaths['globe'] !!}</svg>
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <dt class="text-[11px] font-medium text-black/55 dark:text-white/50">Domain Website</dt>
+                                    <dd class="text-sm font-semibold text-black dark:text-[#9acb03] leading-snug mt-0.5 break-all">
+                                        @if($liveUrl)
+                                        <a href="{{ $liveUrl }}" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ $domainHost }}</a>
+                                        @else
+                                        {{ $domainHost }}
+                                        @endif
+                                    </dd>
+                                </div>
                             </div>
                             @endif
 
-                            @if($portfolio->city)
-                            <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-                                <dt class="text-xs font-medium text-black/60 dark:text-white/50">Lokasi Klien</dt>
-                                <dd class="text-sm font-semibold text-black dark:text-white sm:text-right">{{ $portfolio->city }}</dd>
+                            @if($portfolio->city || $portfolio->category)
+                            <div class="py-3 first:pt-0 flex items-start gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-[#0a1f12] border border-emerald-200/80 dark:border-[#9acb03]/25 text-[#009b4b] dark:text-[#9acb03] flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $specSvgPaths[$portfolio->city ? 'pin' : 'tag'] !!}</svg>
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <dt class="text-[11px] font-medium text-black/55 dark:text-white/50">{{ $portfolio->city ? 'Area Layanan Klien' : 'Kategori Proyek' }}</dt>
+                                    <dd class="text-sm font-semibold text-black dark:text-white leading-snug mt-0.5">
+                                        {{ $portfolio->city ? ($portfolio->city . ($portfolio->category ? ' - ' . $portfolio->category : '')) : $portfolio->category }}
+                                    </dd>
+                                </div>
                             </div>
                             @endif
 
-                            @if($portfolio->category)
-                            <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-                                <dt class="text-xs font-medium text-black/60 dark:text-white/50">Kategori Proyek</dt>
-                                <dd class="text-sm font-semibold text-black dark:text-white sm:text-right">{{ $portfolio->category }}</dd>
-                            </div>
-                            @endif
-
-                            {{-- Custom Fields Dinamis dari Admin --}}
-                            @if(count($customSpecs) > 0)
-                                @foreach($customSpecs as $spec)
-                                <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1">
-                                    <dt class="text-xs font-medium text-black/60 dark:text-white/50 shrink-0">{{ $spec['label'] }}</dt>
-                                    <dd class="text-sm font-semibold text-black dark:text-white sm:text-right">{{ $spec['value'] }}</dd>
+                            {{-- Custom Fields Dinamis dari Admin ber-Icon --}}
+                            @if($visibleSpecs->count() > 0)
+                                @foreach($visibleSpecs as $spec)
+                                @php $iconKey = $resolveSpecIcon($spec); @endphp
+                                <div class="py-3 flex items-start gap-3">
+                                    <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-[#0a1f12] border border-emerald-200/80 dark:border-[#9acb03]/25 text-[#009b4b] dark:text-[#9acb03] flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $specSvgPaths[$iconKey] ?? $specSvgPaths['globe'] !!}</svg>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <dt class="text-[11px] font-medium text-black/55 dark:text-white/50">{{ $spec['label'] }}</dt>
+                                        <dd class="text-sm font-semibold text-black dark:text-white leading-snug mt-0.5">{{ $spec['value'] }}</dd>
+                                    </div>
                                 </div>
                                 @endforeach
                             @else
-                                <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-                                    <dt class="text-xs font-medium text-black/60 dark:text-white/50">Standar Desain</dt>
-                                    <dd class="text-sm font-semibold text-black dark:text-white sm:text-right">Responsive Mobile-First</dd>
+                                <div class="py-3 flex items-start gap-3">
+                                    <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-[#0a1f12] border border-emerald-200/80 dark:border-[#9acb03]/25 text-[#009b4b] dark:text-[#9acb03] flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $specSvgPaths['code'] !!}</svg>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <dt class="text-[11px] font-medium text-black/55 dark:text-white/50">Framework &amp; Arsitektur</dt>
+                                        <dd class="text-sm font-semibold text-black dark:text-white leading-snug mt-0.5">Laravel 13 Responsive Mobile-First</dd>
+                                    </div>
                                 </div>
-                                <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
-                                    <dt class="text-xs font-medium text-black/60 dark:text-white/50">Struktur SEO</dt>
-                                    <dd class="text-sm font-semibold text-black dark:text-white sm:text-right">Technical SEO &amp; Schema Ready</dd>
+                                <div class="py-3 flex items-start gap-3">
+                                    <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-[#0a1f12] border border-emerald-200/80 dark:border-[#9acb03]/25 text-[#009b4b] dark:text-[#9acb03] flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $specSvgPaths['search'] !!}</svg>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <dt class="text-[11px] font-medium text-black/55 dark:text-white/50">SEO, AEO &amp; GEO</dt>
+                                        <dd class="text-sm font-semibold text-black dark:text-white leading-snug mt-0.5">Technical SEO &amp; Schema JSON-LD Ready</dd>
+                                    </div>
                                 </div>
                             @endif
                         </dl>

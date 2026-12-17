@@ -104,57 +104,69 @@
         <div class="container mx-auto px-4 lg:px-8">
 
             @if($portfolios->count())
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6">
                     @foreach($portfolios as $i => $p)
-                        <article class="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl
-                                        transition-all duration-500 hover:-translate-y-2 cursor-pointer" style="aspect-ratio:9/16;"
+                        @php
+                            $thumbImg = $p->featured_image_thumb ?: $p->featured_image;
+                            $thumbSrc = $thumbImg ? get_image_url($thumbImg) : asset('images/portfolio/portoweb1.webp');
+                            $primarySvc = $p->services->first()?->name ?? $p->service?->name ?? $p->category;
+                        @endphp
+                        <article class="group bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200/90 dark:border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.07)] hover:shadow-[0_20px_45px_rgba(0,155,75,0.18)] dark:shadow-none hover:-translate-y-1 transition-all duration-300 flex flex-col"
                             itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
                             <meta itemprop="position" content="{{ $i + 1 }}">
                             <meta itemprop="name" content="{{ $p->title }}">
                             <link itemprop="url" href="{{ route('portfolio.show', $p) }}">
-                            @php
-                                $thumbImg = $p->featured_image_thumb ?: $p->featured_image;
-                                $thumbSrc = $thumbImg ? get_image_url($thumbImg) : asset('images/portfolio/portoweb1.webp');
-                                $primarySvc = $p->services->first()?->name ?? $p->service?->name ?? $p->category;
-                            @endphp
-                            {{-- Image --}}
-                            <img src="{{ $thumbSrc }}"
-                                alt="{{ $p->title }}{{ $primarySvc ? ' - ' . $primarySvc : '' }} | Portfolio HVM Digital"
-                                title="{{ $p->title }}"
-                                class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                loading="lazy" width="360" height="640"
-                                onerror="this.src='{{ asset('images/portfolio/portoweb1.webp') }}'">
-                            {{-- Gradient always-on --}}
-                            <div class="absolute inset-0"
-                                style="background:linear-gradient(to top,rgba(0,0,0,0.95) 0%,rgba(0,0,0,0.6) 40%,rgba(0,0,0,0.1) 70%,transparent 100%);">
-                            </div>
-                            {{-- Service badge top-left --}}
-                            @if($primarySvc)
-                                <div class="absolute top-3 left-3 right-3 z-10">
-                                    <span
-                                        class="inline-flex items-center gap-1 max-w-full truncate text-[10px] font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] px-2.5 py-1 rounded-full leading-none">
+
+                            {{-- Laptop Mockup 16:10 Stage --}}
+                            <a href="{{ route('portfolio.show', $p) }}" class="block bg-gray-50 dark:bg-[#11261b] px-5 pt-6 pb-8">
+                                <div class="w-full max-w-[260px] mx-auto">
+                                    <div class="bg-zinc-900 rounded-t-xl p-[6px] sm:p-[7px] border border-zinc-700/80 shadow-md relative">
+                                        <div class="w-1 h-1 rounded-full bg-zinc-600 mx-auto mb-[3px]"></div>
+                                        <div class="aspect-[16/10] w-full rounded-[4px] overflow-hidden bg-gray-100">
+                                            <img src="{{ $thumbSrc }}"
+                                                alt="{{ $p->title }}{{ $primarySvc ? ' - ' . $primarySvc : '' }} | Portfolio HVM Digital"
+                                                title="{{ $p->title }}"
+                                                class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                                                loading="lazy" width="480" height="300"
+                                                onerror="this.src='{{ asset('images/portfolio/portoweb1.webp') }}'">
+                                        </div>
+                                    </div>
+                                    <div class="relative mx-auto w-[108%] -ml-[4%] h-2.5 bg-gradient-to-b from-gray-200 via-gray-300 to-gray-400 dark:from-zinc-500 dark:via-zinc-600 dark:to-zinc-700 rounded-b-lg shadow-sm">
+                                        <div class="w-10 h-1 bg-gray-400/80 dark:bg-zinc-400/60 rounded-b mx-auto"></div>
+                                    </div>
+                                </div>
+                            </a>
+
+                            {{-- Bottom Card Info --}}
+                            <div class="p-5 pt-0 flex-1 flex flex-col justify-between bg-white dark:bg-[#0d1f15] relative">
+                                @if($primarySvc)
+                                <div class="-mt-3.5 mb-3 flex justify-center">
+                                    <span class="inline-flex items-center max-w-full truncate text-[10px] font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:from-[#075749] dark:to-[#9acb03] px-3 py-1 rounded-full shadow-xs">
                                         {{ $primarySvc }}
                                     </span>
                                 </div>
-                            @endif
-                            {{-- Bottom content --}}
-                            <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
-                                @if($p->client)
-                                    <p class="text-white/90 dark:text-[#9acb03] text-[10px] font-bold uppercase tracking-wider mb-1.5">
-                                        {{ $p->client }}</p>
                                 @endif
-                                <h2 class="font-bold text-white text-sm leading-snug mb-2 line-clamp-2">
-                                    <a href="{{ route('portfolio.show', $p) }}" class="hover:underline">{{ $p->title }}</a>
-                                </h2>
-                                <div class="flex flex-wrap items-center gap-2">
+
+                                <div class="text-center mb-4">
+                                    @if($p->client)
+                                    <p class="text-[#009b4b] dark:text-[#9acb03] text-[10px] font-bold uppercase tracking-wider mb-1">
+                                        {{ $p->client }}
+                                    </p>
+                                    @endif
+                                    <h2 class="font-bold text-black dark:text-white text-sm sm:text-base leading-snug line-clamp-2">
+                                        <a href="{{ route('portfolio.show', $p) }}" class="hover:text-[#009b4b] dark:hover:text-[#9acb03] transition-colors">{{ $p->title }}</a>
+                                    </h2>
+                                </div>
+
+                                <div class="flex items-center justify-center gap-2 pt-2 border-t border-gray-100 dark:border-white/10">
                                     <a href="{{ route('portfolio.show', $p) }}"
-                                       class="inline-flex items-center gap-1 text-[11px] font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03] dark:text-[#053d33] px-3 py-1.5 rounded-full transition-colors">
+                                       class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:from-[#075749] dark:to-[#9acb03] px-4 py-2 rounded-full hover:opacity-95 transition-opacity">
                                         <span>Lihat Detail</span>
                                     </a>
                                     @if($p->url)
                                     <a href="{{ str_starts_with($p->url, 'http') ? $p->url : 'https://' . $p->url }}"
                                        target="_blank" rel="noopener noreferrer"
-                                       class="inline-flex items-center gap-1 text-[11px] font-medium bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-full backdrop-blur-xs transition-colors">
+                                       class="inline-flex items-center justify-center gap-1 text-xs font-medium bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 text-black dark:text-white px-3 py-2 rounded-full transition-colors">
                                         <span>Live</span>
                                     </a>
                                     @endif
