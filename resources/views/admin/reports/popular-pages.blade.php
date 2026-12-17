@@ -12,7 +12,7 @@
             @forelse($pages as $i => $p)
             <tr class="hover:bg-white/2">
                 <td class="px-6 py-4"><p class="text-white/70 font-light text-xs">{{ parse_url($p->page_url,PHP_URL_PATH)?:'/' }}</p></td>
-                <td class="px-6 py-4 hidden md:table-cell text-white/40 text-xs font-light">{{ $p->page_title??'—' }}</td>
+                <td class="px-6 py-4 hidden md:table-cell text-white/40 text-xs font-light">{{ $p->page_title??'-' }}</td>
                 <td class="px-6 py-4 text-right"><span class="text-[#9acb03] font-semibold">{{ number_format($p->visits) }}</span></td>
             </tr>
             @empty

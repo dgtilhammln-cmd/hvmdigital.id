@@ -19,7 +19,7 @@
             @forelse($articles as $article)
             <tr class="hover:bg-white/2 transition-colors">
                 <td class="px-6 py-4"><p class="text-white/80 font-light text-sm line-clamp-1">{{ $article->title }}</p><p class="text-white/30 text-xs font-light mt-0.5">{{ $article->published_at?->format('d M Y') ?? 'Draft' }}</p></td>
-                <td class="px-6 py-4 hidden md:table-cell"><span class="bg-white/5 text-white/50 text-xs px-3 py-1 rounded-full">{{ $article->category ?? '—' }}</span></td>
+                <td class="px-6 py-4 hidden md:table-cell"><span class="bg-white/5 text-white/50 text-xs px-3 py-1 rounded-full">{{ $article->category ?? '-' }}</span></td>
                 <td class="px-6 py-4"><span class="text-xs px-3 py-1 rounded-full font-medium {{ $article->status==='published'?'bg-green-500/10 text-green-400':'bg-yellow-500/10 text-yellow-400' }}">{{ $article->status==='published'?'Published':'Draft' }}</span></td>
                 <td class="px-6 py-4 hidden lg:table-cell text-white/40 text-sm font-light">{{ number_format($article->views) }}</td>
                 <td class="px-6 py-4 text-right">

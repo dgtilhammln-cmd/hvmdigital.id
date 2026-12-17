@@ -71,7 +71,7 @@
                             <label class="block text-white/70 text-sm font-medium mb-2">Category</label>
                             <div class="flex gap-2">
                                 <select name="article_category_id" id="category-select" required class="flex-1 bg-white/5 border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all">
-                                    <option value="">— Pilih Kategori —</option>
+                                    <option value="">- Pilih Kategori -</option>
                                     @foreach($categories as $parent)
                                     <optgroup label="{{ $parent->name }}" class="bg-[#0d1f15] text-white">
                                         <option value="{{ $parent->id }}" {{ old('article_category_id') == $parent->id ? 'selected' : '' }} class="font-bold text-[#9acb03]">
@@ -79,7 +79,7 @@
                                         </option>
                                         @foreach($parent->children as $child)
                                         <option value="{{ $child->id }}" {{ old('article_category_id') == $child->id ? 'selected' : '' }} class="pl-4">
-                                            — {{ $child->name }}
+                                            - {{ $child->name }}
                                         </option>
                                         @endforeach
                                     </optgroup>

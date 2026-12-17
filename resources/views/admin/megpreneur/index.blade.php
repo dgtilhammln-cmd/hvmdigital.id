@@ -227,7 +227,7 @@
     <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
       <svg style="width:20px;height:20px;color:#d97706;flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
       <div>
-        <p style="font-weight:700;color:#92400e;font-size:13px;">Hasil Dikunci — Tidak Bisa Diubah</p>
+        <p style="font-weight:700;color:#92400e;font-size:13px;">Hasil Dikunci - Tidak Bisa Diubah</p>
         <p style="color:#b45309;font-size:12px;">Status: <strong>{{ strtoupper($session->status) }}</strong>. Hubungi super admin untuk reset jika diperlukan.</p>
       </div>
     </div>
@@ -357,7 +357,7 @@
                 @csrf
                 <button type="submit"
                         style="font-size:12px;padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-weight:700;background:#075749;color:#fff;">
-                  ▶ TRIGGER START — Putar Sekarang!
+                  ▶ TRIGGER START - Putar Sekarang!
                 </button>
               </form>
               @else

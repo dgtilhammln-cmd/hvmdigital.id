@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Edit SEO & FAQ - ' . $pageInfo['name'])
 @section('page-title', 'Edit SEO & FAQ')
-@section('page-subtitle', $pageInfo['name'] . ' — ' . $pageInfo['desc'])
+@section('page-subtitle', $pageInfo['name'] . ' - ' . $pageInfo['desc'])
 
 @section('content')
 <div class="max-w-4xl">

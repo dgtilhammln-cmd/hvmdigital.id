@@ -101,7 +101,7 @@
                         <span style="font-size:11px;font-weight:500;"
                               :style="primaryResult.available ? 'color:#6ab04c;' : 'color:#ccc;'"
                               x-text="primaryResult.available ? '✓ Sesuai permintaan' : '· tidak tersedia'"></span>
-                        <span x-show="!primaryResult.available" style="font-size:11px;font-weight:300;color:#e0e0e0;">— cek alternatif di bawah</span>
+                        <span x-show="!primaryResult.available" style="font-size:11px;font-weight:300;color:#e0e0e0;">- cek alternatif di bawah</span>
                     </div>
 
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
@@ -198,7 +198,7 @@
 
         <div style="text-align:center;margin-bottom:20px;">
             <h2 style="font-size:20px;font-weight:800;color:#111827;margin:0 0 6px;">Layanan Tambahan <span style="font-weight:300;color:#9ca3af;">(Opsional)</span></h2>
-            <p style="font-size:12px;font-weight:300;color:#9ca3af;margin:0;">Pilih atau lewati — bisa disesuaikan nanti.</p>
+            <p style="font-size:12px;font-weight:300;color:#9ca3af;margin:0;">Pilih atau lewati - bisa disesuaikan nanti.</p>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:24px;">

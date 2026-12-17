@@ -76,7 +76,7 @@ class ArticleCategory extends Model
 
     public function getMetaTitleAttribute($value): string
     {
-        return $value ?: $this->name . ' — Artikel HVM Digital';
+        return $value ?: $this->name . ' - Artikel HVM Digital';
     }
 
     public function getArticleCountAttribute(): int

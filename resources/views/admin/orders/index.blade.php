@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Riwayat Order — Self Service')
+@section('title', 'Riwayat Order - Self Service')
 
 @section('content')
 <div style="padding:28px 32px;">

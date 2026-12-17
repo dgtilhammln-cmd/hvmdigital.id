@@ -2,7 +2,7 @@
 @section('title','Landing Pages')
 @section('page-title','Landing Pages Kota')
 @section('content')
-<div class="mb-6"><h2 class="text-white font-semibold">Landing Pages — GEO SEO</h2><p class="text-white/30 text-xs font-light mt-1">Edit konten landing page per kota untuk optimasi SEO lokal</p></div>
+<div class="mb-6"><h2 class="text-white font-semibold">Landing Pages - GEO SEO</h2><p class="text-white/30 text-xs font-light mt-1">Edit konten landing page per kota untuk optimasi SEO lokal</p></div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     @foreach($cities as $key => $city)
     @php $lp = $landingPages[$key] ?? null; @endphp

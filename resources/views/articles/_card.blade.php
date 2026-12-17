@@ -1,7 +1,7 @@
 {{-- Reusable article card - brand colors only, no external color palette --}}
 <article class="group bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-400 dark:hover:border-[#9acb03]/40 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
 
-    {{-- Thumbnail (Sibling links — NEVER nest <a> inside <a>) --}}
+    {{-- Thumbnail (Sibling links - NEVER nest <a> inside <a>) --}}
     <div class="aspect-video overflow-hidden relative shrink-0">
         <a href="{{ route('articles.show', $article->slug) }}" class="block w-full h-full">
             @if($article->featured_image)

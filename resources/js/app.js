@@ -17,7 +17,7 @@ const applyTheme = () => {
 // Run immediately
 applyTheme();
 
-// Expose toggle globally — called via onclick="toggleTheme()"
+// Expose toggle globally - called via onclick="toggleTheme()"
 window.toggleTheme = () => {
     const isDark = document.documentElement.classList.toggle('dark');
     localStorage.setItem('hvm-theme', isDark ? 'dark' : 'light');

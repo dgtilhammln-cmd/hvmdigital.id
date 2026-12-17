@@ -23,7 +23,7 @@
             <div>
                 <label class="block text-white/40 text-xs font-medium mb-2">Kategori Induk <span class="text-white/20">(kosongkan jika ini kategori utama)</span></label>
                 <select name="parent_id" class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all">
-                    <option value="">— Tanpa induk (Kategori Utama) —</option>
+                    <option value="">- Tanpa induk (Kategori Utama) -</option>
                     @foreach($parents as $p)
                     <option value="{{ $p->id }}" {{ old('parent_id', request('parent_id')) == $p->id ? 'selected' : '' }}>
                         {{ $p->name }}

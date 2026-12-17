@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Akun — Self Service')
+@section('title', 'Data Akun - Self Service')
 
 @section('content')
 <div style="padding:28px 32px;">
@@ -164,7 +164,7 @@
 <div id="password-modal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.4);align-items:center;justify-content:center;padding:20px;">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,0.15);">
     <h3 style="font-size:16px;font-weight:700;color:#111827;margin:0 0 4px;" id="modal-title">Ganti Password</h3>
-    <p style="font-size:13px;color:#6b7280;margin:0 0 20px;" id="modal-subtitle">Akun: —</p>
+    <p style="font-size:13px;color:#6b7280;margin:0 0 20px;" id="modal-subtitle">Akun: -</p>
 
     <form id="password-form" method="POST">
       @csrf

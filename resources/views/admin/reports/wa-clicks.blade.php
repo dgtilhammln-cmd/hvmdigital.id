@@ -40,7 +40,7 @@
             @forelse($clicks as $c)
             <tr class="hover:bg-white/2">
                 <td class="px-6 py-3 text-white/60 font-light max-w-xs truncate">{{ parse_url($c->page_url,PHP_URL_PATH)?:'/' }}</td>
-                <td class="px-6 py-3 hidden md:table-cell"><span class="bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full capitalize">{{ $c->source??'—' }}</span></td>
+                <td class="px-6 py-3 hidden md:table-cell"><span class="bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full capitalize">{{ $c->source??'-' }}</span></td>
                 <td class="px-6 py-3 text-white/30">{{ $c->created_at->diffForHumans() }}</td>
             </tr>
             @empty

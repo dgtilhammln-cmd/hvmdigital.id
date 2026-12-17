@@ -46,8 +46,8 @@
                 @forelse($visitors as $v)
                 <tr class="hover:bg-white/2">
                     <td class="px-6 py-3 text-white/60 font-light max-w-xs truncate">{{ parse_url($v->page_url,PHP_URL_PATH)?:'/' }}</td>
-                    <td class="px-6 py-3 hidden md:table-cell"><span class="bg-white/5 text-white/40 px-2 py-0.5 rounded-full capitalize">{{ $v->device_type??'—' }}</span></td>
-                    <td class="px-6 py-3 hidden lg:table-cell text-white/30">{{ $v->ip_address??'—' }}</td>
+                    <td class="px-6 py-3 hidden md:table-cell"><span class="bg-white/5 text-white/40 px-2 py-0.5 rounded-full capitalize">{{ $v->device_type??'-' }}</span></td>
+                    <td class="px-6 py-3 hidden lg:table-cell text-white/30">{{ $v->ip_address??'-' }}</td>
                     <td class="px-6 py-3 text-white/30">{{ $v->created_at->diffForHumans() }}</td>
                 </tr>
                 @empty

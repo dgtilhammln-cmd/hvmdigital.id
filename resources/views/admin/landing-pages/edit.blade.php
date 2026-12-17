@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@section('title',"Edit Landing Page — {$cityConfig['name']}")
-@section('page-title',"Edit Landing Page — {$cityConfig['name']}")
+@section('title',"Edit Landing Page - {$cityConfig['name']}")
+@section('page-title',"Edit Landing Page - {$cityConfig['name']}")
 @section('content')
 <div class="max-w-3xl">
     <form method="POST" action="{{ route('admin.landing-pages.update', $cityKey) }}" enctype="multipart/form-data" class="space-y-5">

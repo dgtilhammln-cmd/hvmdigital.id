@@ -201,11 +201,6 @@
                     <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-[#7de71e]/25 blur-xl pointer-events-none group-hover:bg-[#7de71e]/40 transition-colors"></div>
                     <div class="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-[#009b4b]/30 blur-xl pointer-events-none"></div>
 
-                    {{-- Hover Pill Cue --}}
-                    <span class="absolute top-2.5 right-2.5 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-2 py-0.5 rounded-full bg-[#053d33]/90 border border-[#9acb03]/50 text-[#9acb03] text-[9px] font-bold tracking-wide shadow">
-                        Lihat Detail
-                    </span>
-
                     {{-- Bespoke Interactive Browser UI SVG per Solution --}}
                     @if($sol['id'] === 'profil')
                     <svg viewBox="0 0 260 165" fill="none" class="relative z-10 w-full h-auto drop-shadow-lg group-hover:scale-[1.03] transition-transform duration-300">

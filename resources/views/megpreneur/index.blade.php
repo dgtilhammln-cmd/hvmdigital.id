@@ -4,7 +4,7 @@
 @section('meta_description', 'Saksikan live undian Giveaway Booth HVM Digital di Megpreneur 2026. Siapa yang beruntung?')
 
 @push('head')
-  <meta property="og:title" content="Megpreneur 2026 — Undian Live by HVM Digital">
+  <meta property="og:title" content="Megpreneur 2026 - Undian Live by HVM Digital">
   <meta property="og:description"
     content="Event undian UMKM terbesar! Daftarkan usaha Anda dan saksikan putaran roda keberuntungan Megpreneur 2026.">
   <meta property="og:url" content="{{ url('/megpreneur') }}">
@@ -15,7 +15,7 @@
 
   <style>
     /* =============================================
-     MEGPRENEUR 2026 — MOBILE-FIRST STYLES
+     MEGPRENEUR 2026 - MOBILE-FIRST STYLES
      ============================================= */
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap');
 

@@ -241,7 +241,7 @@ class ArticleController extends Controller
             return "<{$tag}{$attrs}>{$inner}</{$tag}>";
         }, $parsedHtml);
 
-        // 3. AEO Key Takeaways (Ringkasan TL;DR — bukan duplikat TOC)
+        // 3. AEO Key Takeaways (Ringkasan TL;DR - bukan duplikat TOC)
         $keyTakeawaysHtml = $this->buildKeyTakeawaysBox($article, $parsedHtml);
 
         // 4. Clean Baca Juga internal link card

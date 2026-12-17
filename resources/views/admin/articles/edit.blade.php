@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title','Edit — '.$article->title)
+@section('title','Edit - '.$article->title)
 @section('page-title','Edit Artikel')
 
 @push('head')
@@ -86,7 +86,7 @@
                         <div>
                             <label class="block text-white/70 text-sm font-medium mb-2">Category</label>
                             <select name="article_category_id" required class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all">
-                                <option value="">— Pilih Kategori —</option>
+                                <option value="">- Pilih Kategori -</option>
                                 @foreach($categories as $parent)
                                 <optgroup label="{{ $parent->name }}" class="bg-[#0d1f15] text-white">
                                     <option value="{{ $parent->id }}" {{ old('article_category_id', $article->article_category_id) == $parent->id ? 'selected' : '' }} class="font-bold text-[#9acb03]">
@@ -94,7 +94,7 @@
                                     </option>
                                     @foreach($parent->children as $child)
                                     <option value="{{ $child->id }}" {{ old('article_category_id', $article->article_category_id) == $child->id ? 'selected' : '' }} class="pl-4">
-                                        — {{ $child->name }}
+                                        - {{ $child->name }}
                                     </option>
                                     @endforeach
                                 </optgroup>
@@ -235,7 +235,7 @@
                     <div class="pt-4 border-t border-white/5">
                         <label class="block text-white/70 text-sm font-medium mb-4">Google SERP Preview</label>
                         <div style="background:#1a2e23;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:20px;max-width:640px;">
-                            <div style="font-size:13px;color:rgba(255,255,255,0.3);margin-bottom:6px;letter-spacing:.08em;">PREVIEW — Tampilan di Google</div>
+                            <div style="font-size:13px;color:rgba(255,255,255,0.3);margin-bottom:6px;letter-spacing:.08em;">PREVIEW - Tampilan di Google</div>
                             <div style="color:#8ab4f8;font-size:18px;font-weight:400;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="serp-title">{{ $article->getRawOriginal('meta_title') ?: $article->title }}</div>
                             <div style="color:#4db860;font-size:13px;margin-bottom:6px;">hvm-digital.id › artikel › <span id="serp-slug">{{ $article->slug }}</span></div>
                             <div style="color:rgba(255,255,255,0.6);font-size:13px;line-height:1.6;" id="serp-desc">{{ $article->getRawOriginal('meta_description') ?: $article->excerpt }}</div>
