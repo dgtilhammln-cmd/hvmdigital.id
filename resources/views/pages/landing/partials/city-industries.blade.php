@@ -98,7 +98,8 @@
             </h2>
             <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">
                 @if(($serviceType ?? 'website') === 'seo')
-                    Dari UMKM hingga korporat - HVM Digital punya strategi SEO &amp; GEO yang tepat untuk setiap jenis bisnis.
+                    Dari UMKM hingga korporat - HVM Digital punya strategi SEO &amp; GEO yang tepat untuk setiap jenis
+                    bisnis.
                 @else
                     Dari UMKM hingga korporat - HVM Digital punya solusi website yang tepat untuk setiap jenis bisnis.
                 @endif
@@ -108,15 +109,15 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-4" id="industry-grid">
             @foreach($industries as $industry)
                 <div class="industry-card group flex items-start gap-3.5 p-4 md:p-5 rounded-2xl border
-                                    bg-gray-50 dark:bg-[#0d1f15]
-                                    border-gray-200 dark:border-[#9acb03]/10
-                                    hover:border-gray-400 dark:hover:border-[#9acb03]/50 hover:shadow-lg hover:-translate-y-1
-                                    transition-all duration-300 cursor-default">
+                                                                bg-gray-50 dark:bg-[#0d1f15]
+                                                                border-gray-200 dark:border-[#9acb03]/10
+                                                                hover:border-gray-400 dark:hover:border-[#9acb03]/50 hover:shadow-lg hover:-translate-y-1
+                                                                transition-all duration-300 cursor-default">
                     <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center
-                                        bg-gradient-to-br from-[#009b4b] to-[#7de71e]
-                                        dark:from-[#075749]/10 dark:to-[#9acb03]/15
-                                        dark:group-hover:from-[#075749] dark:group-hover:to-[#0a6d58]
-                                        transition-all duration-300 mt-0.5">
+                                                                    bg-gradient-to-br from-[#009b4b] to-[#7de71e]
+                                                                    dark:from-[#075749]/10 dark:to-[#9acb03]/15
+                                                                    dark:group-hover:from-[#075749] dark:group-hover:to-[#0a6d58]
+                                                                    transition-all duration-300 mt-0.5">
                         <svg style="width:18px;height:18px;flex-shrink:0;"
                             class="text-white dark:text-[#9acb03] dark:group-hover:text-white transition-colors" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -144,8 +145,7 @@
                     ? 'Halo HVM Digital, saya ingin konsultasi jasa SEO untuk bisnis saya di ' . $cityConfig['name']
                     : 'Halo HVM Digital, saya ingin konsultasi website untuk bisnis saya di ' . $cityConfig['name'];
             @endphp
-            <button type="button" data-wa-url="{{ wa_link($industryWaMsg) }}"
-                class="wa-btn inline-flex items-center gap-2.5 text-sm font-semibold
+            <button type="button" data-wa-url="{{ wa_link($industryWaMsg) }}" class="wa-btn inline-flex items-center gap-2.5 text-sm font-semibold
                       text-white
                       bg-gradient-to-r from-[#009b4b] to-[#7de71e]
                       dark:bg-none dark:text-[#9acb03]
@@ -154,7 +154,9 @@
                       hover:scale-105 hover:shadow-lg
                       dark:hover:bg-[#9acb03] dark:hover:text-[#053d33]
                       transition-all duration-300 cursor-pointer">
-                <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                <svg class="w-4 h-4" fill="currentColor">
+                    <use href="#icon-whatsapp" />
+                </svg>
                 Konsultasi Bidang Bisnis Anda
             </button>
         </div>

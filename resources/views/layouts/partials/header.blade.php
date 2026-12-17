@@ -1,7 +1,8 @@
 {{-- resources/views/layouts/partials/header.blade.php --}}
 @php $isHome = request()->routeIs('home'); @endphp
 <header id="navbar"
-    class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-500 {{ $isHome ? 'pt-1 sm:pt-2' : 'pt-3' }}"
+    class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-500"
+    :class="(isHome && !scrolled) ? 'pt-1 sm:pt-2' : 'pt-3'"
     x-data="{
         mobileMenu: false,
         scrolled: false,
@@ -16,20 +17,20 @@
         openAktifitas() { clearTimeout(this.aktifitasTimer); clearTimeout(this.layananTimer); this.layananOpen = false; this.aktifitasOpen = true; },
         closeAktifitas() { this.aktifitasTimer = setTimeout(() => { this.aktifitasOpen = false; }, 140); }
     }"
-    x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => scrolled = window.scrollY > 50)">
+    x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => scrolled = window.scrollY > 50, { passive: true })">
 
     <div class="max-w-7xl mx-auto relative pointer-events-auto">
         {{-- Floating Capsule Header (transparent on Home top to blend into green showcase) --}}
         <div :class="(isHome && !scrolled)
                 ? 'bg-transparent border border-transparent rounded-none shadow-none'
                 : ('bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/95 backdrop-blur-xl border border-white/25 dark:border-white/10 rounded-full ' + (scrolled ? 'shadow-[0_18px_40px_-8px_rgba(0,155,75,0.45),0_8px_20px_-6px_rgba(0,0,0,0.22)] dark:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.75)]' : 'shadow-[0_10px_28px_-6px_rgba(0,155,75,0.28)] dark:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.45)]'))"
-             class="{{ $isHome ? 'bg-transparent border border-transparent rounded-none shadow-none' : 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/95 backdrop-blur-xl border border-white/25 dark:border-white/10 rounded-full shadow-[0_10px_28px_-6px_rgba(0,155,75,0.28)] dark:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.45)]' }} transition-all duration-500">
+             class="transition-all duration-500">
 
             {{-- Top Bar (Socials & Changing Text) --}}
-            <div class="text-white dark:text-white/80 transition-all duration-500 overflow-hidden h-8 opacity-100 py-1"
+            <div class="text-white dark:text-white/80 transition-all duration-500 overflow-hidden"
                  :class="scrolled ? 'h-0 opacity-0 py-0' : 'h-8 opacity-100 py-1'">
                 <div :class="(isHome && !scrolled) ? 'px-3 sm:px-6' : 'px-7 sm:px-10 lg:px-12'"
-                     class="{{ $isHome ? 'px-3 sm:px-6' : 'px-7 sm:px-10 lg:px-12' }} flex items-center justify-between h-full text-[11px] font-light tracking-wide uppercase transition-all duration-500">
+                     class="flex items-center justify-between h-full text-[11px] font-light tracking-wide uppercase transition-all duration-500">
             {{-- Left: Socials --}}
             <div class="flex items-center gap-4">
                 <span class="text-white/85 dark:text-white/40 hidden sm:inline-block">FOLLOW US:</span>
@@ -62,14 +63,14 @@
             </div>
                 </div>
                 <div :class="(isHome && !scrolled) ? 'opacity-0' : 'opacity-100'"
-                     class="{{ $isHome ? 'opacity-0' : 'opacity-100' }} mx-7 sm:mx-10 lg:mx-12 border-b border-white/20 dark:border-white/10 transition-opacity duration-300"></div>
+                     class="mx-7 sm:mx-10 lg:mx-12 border-b border-white/20 dark:border-white/10 transition-opacity duration-300"></div>
             </div>
 
             {{-- Main Navbar --}}
             <div :class="scrolled ? 'py-2.5 lg:py-3' : 'py-2.5 lg:py-3.5'"
-                 class="py-2.5 lg:py-3.5 transition-all duration-500">
+                 class="transition-all duration-500">
                 <div :class="(isHome && !scrolled) ? 'px-3 sm:px-6' : 'px-6 sm:px-9 lg:px-12'"
-                     class="{{ $isHome ? 'px-3 sm:px-6' : 'px-6 sm:px-9 lg:px-12' }} flex items-center justify-between transition-all duration-500">
+                     class="flex items-center justify-between transition-all duration-500">
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-3 relative">
