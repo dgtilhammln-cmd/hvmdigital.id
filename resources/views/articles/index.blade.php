@@ -349,6 +349,15 @@
     </div>
 </section>
 
+{{-- SECTION PORTOFOLIO WEBSITE (Khusus Kategori Artikel Website) --}}
+@if(isset($websitePortfolios) && $websitePortfolios->count() > 0)
+@include('pages.partials.portfolio-grid', [
+    'portfolios'  => $websitePortfolios,
+    'serviceName' => 'Website HVM Digital',
+    'serviceSlug' => 'jasa-website',
+])
+@endif
+
 @push('scripts')
 <script>
 function toggleCat(id) {

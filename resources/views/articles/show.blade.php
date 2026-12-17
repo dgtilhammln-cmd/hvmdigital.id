@@ -371,6 +371,15 @@
     </div>
 </section>
 
+{{-- SECTION PORTOFOLIO WEBSITE (Khusus Artikel Kategori Website) --}}
+@if(isset($websitePortfolios) && $websitePortfolios->count() > 0)
+@include('pages.partials.portfolio-grid', [
+    'portfolios'  => $websitePortfolios,
+    'serviceName' => 'Website HVM Digital',
+    'serviceSlug' => 'jasa-website',
+])
+@endif
+
 {{-- SECTION LAYANAN HVM DIGITAL (Identik dengan Home sebelum Footer) --}}
 @include('pages.partials.about-services')
 

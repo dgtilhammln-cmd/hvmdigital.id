@@ -209,6 +209,18 @@ class ServiceController extends Controller
             ->take(8)
             ->get();
 
+        if ($portfolios->isEmpty() && (
+            str_contains($service->slug, 'web') ||
+            str_contains($service->slug, 'seo') ||
+            str_contains($service->slug, 'geo')
+        )) {
+            $portfolios = Portfolio::active()
+                ->with(['services', 'service'])
+                ->forWebsiteLanding()
+                ->take(8)
+                ->get();
+        }
+
         $testimonials         = Testimonial::active()->get();
         $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
 
@@ -256,7 +268,12 @@ class ServiceController extends Controller
         $faqs                 = collect($seoFaqsArray)->map(fn($item) => (object)$item);
         $testimonials         = Testimonial::active()->get();
         $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
+        $portfolios           = Portfolio::active()
+            ->with(['services', 'service'])
+            ->forWebsiteLanding()
+            ->take(8)
+            ->get();
 
-        return view('pages.services.seo', compact('seo', 'faqs', 'testimonials', 'googleReviewsSummary'));
+        return view('pages.services.seo', compact('seo', 'faqs', 'testimonials', 'googleReviewsSummary', 'portfolios'));
     }
 }

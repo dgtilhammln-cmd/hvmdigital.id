@@ -289,6 +289,17 @@
 @include('pages.landing.partials.city-pricing', ['pricingCategory' => 'seo'])
 
 {{-- ═══════════════════════════════════════════════════════════════
+     7C. PORTOFOLIO WEBSITE & SEO (Section Standar HVM Digital)
+════════════════════════════════════════════════════════════════════ --}}
+@if(isset($portfolios) && $portfolios->count() > 0)
+@include('pages.partials.portfolio-grid', [
+    'portfolios'  => $portfolios,
+    'serviceName' => 'Website & SEO',
+    'serviceSlug' => 'search-engine-optimization-seo',
+])
+@endif
+
+{{-- ═══════════════════════════════════════════════════════════════
      8B. COVERAGE AREA (SEO SELURUH INDONESIA)
 ════════════════════════════════════════════════════════════════════ --}}
 @include('pages.partials.map', [

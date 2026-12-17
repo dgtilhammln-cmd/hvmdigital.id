@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use App\Models\Portfolio;
 use App\Services\ImageService;
 use App\Services\SeoService;
 use App\Services\SchemaService;
@@ -144,10 +145,14 @@ class ArticleController extends Controller
         $paginationPrevUrl = $articles->previousPageUrl();
         $paginationNextUrl = $articles->nextPageUrl();
 
+        $websitePortfolios = $this->isWebsiteRelatedCategory($activeCategory)
+            ? Portfolio::active()->with(['services', 'service'])->forWebsiteLanding()->take(8)->get()
+            : collect();
+
         return view('articles.index', compact(
             'seo', 'articles', 'search',
             'parentCategories', 'activeCategory', 'sort',
-            'paginationPrevUrl', 'paginationNextUrl'
+            'paginationPrevUrl', 'paginationNextUrl', 'websitePortfolios'
         ));
     }
 
@@ -279,8 +284,35 @@ class ArticleController extends Controller
         $article->parsed_content = $parsedHtml;
         $article->toc = $toc;
         $services = \App\Models\Service::active()->take(6)->get();
+        $websitePortfolios = $this->isWebsiteRelatedCategory($article->articleCategory, $article->category)
+            ? Portfolio::active()->with(['services', 'service'])->forWebsiteLanding()->take(8)->get()
+            : collect();
 
-        return view('articles.show', compact('seo', 'article', 'related', 'services'));
+        return view('articles.show', compact('seo', 'article', 'related', 'services', 'websitePortfolios'));
+    }
+
+    private function isWebsiteRelatedCategory(?ArticleCategory $category = null, ?string $fallbackLabel = null): bool
+    {
+        $parts = array_filter([
+            $category?->slug,
+            $category?->name,
+            $category?->parent?->slug,
+            $category?->parent?->name,
+            $fallbackLabel,
+        ]);
+
+        if (empty($parts)) {
+            return false;
+        }
+
+        $haystack = strtolower(implode(' ', $parts));
+        foreach (['website', 'wordpress', 'aplikasi-web', 'aplikasi web', 'toko online', 'landing page', 'hosting-domain', 'hosting & domain'] as $kw) {
+            if (str_contains($haystack, $kw)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function incrementView(Article $article): JsonResponse

@@ -87,7 +87,7 @@
                                 <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>
-                                <span>Membaca daftar artikel &amp; kategori serta membuat/mengedit artikel sesuai role Anda.</span>
+                                <span>Membaca daftar artikel, kategori, layanan &amp; portofolio serta membuat/mengedit konten sesuai izin role Anda.</span>
                             </li>
                         @endif
                     </ul>

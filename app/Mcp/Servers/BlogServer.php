@@ -4,19 +4,25 @@ namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\CreateArticleTool;
 use App\Mcp\Tools\CreateCategoryTool;
+use App\Mcp\Tools\CreatePortfolioTool;
+use App\Mcp\Tools\DeletePortfolioTool;
 use App\Mcp\Tools\ListArticlesTool;
 use App\Mcp\Tools\ListCategoriesTool;
+use App\Mcp\Tools\ListPortfoliosTool;
+use App\Mcp\Tools\ListServicesTool;
 use App\Mcp\Tools\UpdateArticleTool;
 use App\Mcp\Tools\UpdateCategoryTool;
+use App\Mcp\Tools\UpdatePortfolioTool;
 use App\Mcp\Tools\UploadArticleImageTool;
+use App\Mcp\Tools\UploadPortfolioImageTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('HVM Digital Blog Server')]
-#[Version('1.2.0')]
-#[Instructions('Server MCP resmi untuk mengelola artikel blog, kategori artikel, dan gambar artikel pada website HVM Digital (hvm-digital.id). Sebelum membuat artikel baru, WAJIB: (1) panggil list_categories untuk mengecek atau memilih article_category_id yang valid (atau gunakan create_category / update_category bila diminta menambah/memperbarui kategori baru), dan (2) panggil list_articles dengan status="published" serta limit=50 atau search berdasarkan target keyword untuk mengecek judul, slug, dan meta_keywords yang sudah terbit agar tidak terjadi duplikasi atau kanibalisasi SEO. Untuk gambar: gunakan upload_article_image (via image_base64 atau image_url) beserta alt yang deskriptif agar mendapat URL WebP dan snippet <figure>/<img alt="..."> untuk disisipkan ke content atau digunakan di featured_image_path / featured_image_alt. Patuhi aturan SEO internal: meta_title idealnya 50-60 karakter (maks 60), meta_description idealnya 120-160 karakter (maks 160), hindari penggunaan em-dash, gunakan heading H2/H3 di dalam isi artikel, dan patuhi batasan role akun (akun Magang hanya dapat menyimpan draft).')]
+#[Version('1.3.0')]
+#[Instructions('Server MCP resmi untuk mengelola artikel blog, kategori artikel, portofolio klien, daftar layanan, dan gambar pada website HVM Digital (hvm-digital.id). Sebelum membuat artikel baru, WAJIB: (1) panggil list_categories untuk mengecek atau memilih article_category_id yang valid (atau gunakan create_category / update_category bila diminta), dan (2) panggil list_articles dengan status="published" serta limit=50 atau search untuk mencegah duplikasi atau kanibalisasi SEO. Untuk gambar artikel: gunakan upload_article_image agar mendapat URL WebP dan snippet <figure>/<img alt="...">. Untuk mengelola Portofolio: (1) panggil list_portfolios dan list_services terlebih dahulu untuk mengecek proyek eksisting serta ID/slug layanan valid, (2) untuk gambar mockup laptop (rasio ideal 16:10, 1600x1000 px atau 1920x1200 px) gunakan upload_portfolio_image lalu gunakan create_portfolio, update_portfolio, atau delete_portfolio (dengan confirm=true), (3) jaga kerahasiaan merek/domain perusahaan klien apabila diminta (gunakan label sektor bisnis di client, url=null, dan bedakan sub-sektor/fitur pada judul & slug bila industri dan kota sama), dan (4) pada deskripsi serta tech_specs portofolio berfokuslah pada solusi perusahaan, arsitektur Laravel 13, serta struktur SEO/AEO/GEO friendly tanpa mencantumkan penyedia hosting atau jaringan. Patuhi aturan internal: tanpa em-dash dan ikuti batasan izin role akun.')]
 class BlogServer extends Server
 {
     /**
@@ -30,5 +36,11 @@ class BlogServer extends Server
         UploadArticleImageTool::class,
         CreateArticleTool::class,
         UpdateArticleTool::class,
+        ListServicesTool::class,
+        ListPortfoliosTool::class,
+        UploadPortfolioImageTool::class,
+        CreatePortfolioTool::class,
+        UpdatePortfolioTool::class,
+        DeletePortfolioTool::class,
     ];
 }
