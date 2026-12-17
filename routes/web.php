@@ -394,6 +394,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/page-management',                        [PageManagementController::class, 'index'])->name('page-management.index');
             Route::get('/page-management/{pageKey}/edit-core',    [PageManagementController::class, 'editCore'])->name('page-management.edit-core');
             Route::put('/page-management/{pageKey}/update-core',  [PageManagementController::class, 'updateCore'])->name('page-management.update-core');
+            Route::get('/page-management/{pageKey}',              [PageManagementController::class, 'editCore'])->name('page-management.show-core');
 
             // Leads CRM (Full)
             Route::get('/leads',                    [\App\Http\Controllers\Admin\LeadController::class, 'index'])->name('leads.index');

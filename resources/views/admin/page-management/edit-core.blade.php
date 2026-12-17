@@ -40,6 +40,63 @@
             </div>
         </div>
 
+        @if($pageKey === 'home' && !empty($homeProcessItems))
+        <!-- Home Process Interactive Showcase Card (Auto WebP) -->
+        <div class="bg-[#0d1f15] border border-white/5 rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-white/70 text-xs font-semibold tracking-widest uppercase">Section: HVM Digital Membantu Anda</h3>
+                    <p class="text-white/40 text-xs font-light mt-1">Kelola 4 poin interaktif &amp; upload gambar tiap poin di homepage. Setiap foto otomatis dikompresi ke format WebP.</p>
+                </div>
+                <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#9acb03]/15 text-[#9acb03] border border-[#9acb03]/30">Auto WebP</span>
+            </div>
+
+            <div>
+                <label class="block text-white/40 text-xs mb-1.5">Judul Utama Section</label>
+                <input type="text" name="home_process_heading" value="{{ old('home_process_heading', $homeProcessHeading) }}" placeholder="HVM Digital membantu Anda" class="w-full bg-white/5 border border-white/10 text-white font-light text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#9acb03]/50 transition-all">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach($homeProcessItems as $idx => $item)
+                <div class="bg-black/25 border border-white/10 rounded-xl p-4 space-y-3"
+                     x-data="{ previewUrl: '{{ $item['image'] ? get_image_url($item['image']) : '' }}' }">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-[#9acb03] uppercase tracking-wider">Poin #{{ $idx }}</span>
+                        @if($item['image'])
+                        <label class="inline-flex items-center gap-1.5 text-[11px] text-red-400 cursor-pointer">
+                            <input type="checkbox" name="remove_home_process_image_{{ $idx }}" value="1" class="rounded border-white/20 bg-white/5 text-red-500">
+                            <span>Hapus foto</span>
+                        </label>
+                        @endif
+                    </div>
+
+                    <div>
+                        <label class="block text-white/35 text-[11px] mb-1">Judul Poin {{ $idx }}</label>
+                        <input type="text" name="home_process[{{ $idx }}][title]" value="{{ old("home_process.{$idx}.title", $item['title']) }}" class="w-full bg-white/5 border border-white/10 text-white text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#9acb03]/50">
+                    </div>
+
+                    <div>
+                        <label class="block text-white/35 text-[11px] mb-1">Foto Poin {{ $idx }} (Otomatis WebP)</label>
+                        <div class="mb-2 rounded-lg border border-white/10 bg-black/30 p-2 flex items-center justify-center min-h-[120px]" x-show="previewUrl !== ''" x-cloak>
+                            <img :src="previewUrl" alt="Preview Poin {{ $idx }}" class="max-h-32 w-auto object-contain rounded">
+                        </div>
+                        <input type="file"
+                               name="home_process_{{ $idx }}_image"
+                               accept="image/*"
+                               @change="const f = $event.target.files[0]; if (f) { previewUrl = URL.createObjectURL(f); }"
+                               class="w-full bg-white/5 border border-white/10 text-white font-light text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-[#9acb03]/50 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-[#9acb03] file:text-[#0a1f12] hover:file:bg-[#9acb03]/80">
+                    </div>
+
+                    <div>
+                        <label class="block text-white/35 text-[11px] mb-1">Keterangan di Bawah Foto</label>
+                        <textarea name="home_process[{{ $idx }}][caption]" rows="2" class="w-full bg-white/5 border border-white/10 text-white font-light text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-[#9acb03]/50 resize-y">{{ old("home_process.{$idx}.caption", $item['caption']) }}</textarea>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         <!-- FAQ Management Section -->
         <div class="bg-[#0d1f15] border border-white/5 rounded-2xl p-6 space-y-4" x-data="{ 
             faqs: {{ json_encode($faqs) }},

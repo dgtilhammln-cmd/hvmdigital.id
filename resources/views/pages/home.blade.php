@@ -9,6 +9,7 @@
     </div>
 </div>
 @include('pages.partials.about-services')
+@include('pages.partials.why-partner-showcase')
 @include('pages.partials.map-cta')
 
 {{-- === INSTAGRAM FEEDS (SEO FRIENDLY) === --}}

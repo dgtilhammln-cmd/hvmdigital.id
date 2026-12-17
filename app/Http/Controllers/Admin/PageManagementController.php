@@ -92,6 +92,28 @@ class PageManagementController extends Controller
         return view('admin.page-management.index', compact('corePages', 'cities', 'landingPages', 'services'));
     }
 
+    public static function defaultHomeProcessItems(): array
+    {
+        return [
+            1 => [
+                'title'   => 'Mewujudkan ide',
+                'caption' => 'Kami membantu memetakan tujuan bisnis, audiens, dan informasi yang perlu disampaikan.',
+            ],
+            2 => [
+                'title'   => 'Menciptakan desain yang menarik dan standout',
+                'caption' => 'Website didesain secara custom untuk menunjang brand identity dan kredibilitas bisnis.',
+            ],
+            3 => [
+                'title'   => 'Membuat website yang cepat, aman, dan mudah dikelola',
+                'caption' => 'Dibangun dengan performa tinggi, sistem keamanan berlapis, dan CMS yang mudah dikelola tim Anda.',
+            ],
+            4 => [
+                'title'   => 'Memberikan support yang cepat dan helpful',
+                'caption' => 'Tim teknis HVM Digital siap mendampingi pemeliharaan, optimasi, serta dukungan berkelanjutan.',
+            ],
+        ];
+    }
+
     public function editCore(string $pageKey)
     {
         if (!isset($this->corePages[$pageKey])) {
@@ -107,8 +129,22 @@ class PageManagementController extends Controller
 
         $faqs = Faq::where('category', "page:{$pageKey}")->orderBy('sort_order')->get();
 
+        $homeProcessHeading = '';
+        $homeProcessItems = [];
+        if ($pageKey === 'home') {
+            $homeProcessHeading = setting('home_process_heading', 'HVM Digital membantu Anda');
+            foreach (self::defaultHomeProcessItems() as $idx => $def) {
+                $homeProcessItems[$idx] = [
+                    'title'   => setting("home_process_{$idx}_title", $def['title']),
+                    'caption' => setting("home_process_{$idx}_caption", $def['caption']),
+                    'image'   => setting("home_process_{$idx}_image"),
+                ];
+            }
+        }
+
         return view('admin.page-management.edit-core', compact(
-            'pageKey', 'pageInfo', 'metaTitle', 'metaDescription', 'metaKeywords', 'ogImage', 'faqs'
+            'pageKey', 'pageInfo', 'metaTitle', 'metaDescription', 'metaKeywords', 'ogImage', 'faqs',
+            'homeProcessHeading', 'homeProcessItems'
         ));
     }
 
@@ -118,12 +154,23 @@ class PageManagementController extends Controller
             abort(404);
         }
 
-        $request->validate([
+        $rules = [
             'meta_title'       => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:320',
             'meta_keywords'    => 'nullable|string',
             'og_image'         => 'nullable|image|max:4096',
-        ]);
+        ];
+
+        if ($pageKey === 'home') {
+            $rules['home_process_heading'] = 'nullable|string|max:160';
+            for ($i = 1; $i <= 4; $i++) {
+                $rules["home_process.{$i}.title"]   = 'nullable|string|max:160';
+                $rules["home_process.{$i}.caption"] = 'nullable|string|max:400';
+                $rules["home_process_{$i}_image"]   = 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120';
+            }
+        }
+
+        $request->validate($rules);
 
         // 1. Save SEO Settings
         setting([
@@ -140,6 +187,46 @@ class PageManagementController extends Controller
             }
             $result = $this->img->uploadAndConvert($request->file('og_image'), 'pages/og', 1200, 80, 'og-' . $pageKey);
             setting(["{$pageKey}_og_image" => $result['path']]);
+        }
+
+        // 2b. Handle Home Process Interactive Showcase (Auto WebP)
+        if ($pageKey === 'home') {
+            $defaults = self::defaultHomeProcessItems();
+            $headingInput = trim((string) $request->input('home_process_heading', ''));
+            setting([
+                'home_process_heading' => $headingInput !== '' ? $headingInput : 'HVM Digital membantu Anda',
+            ]);
+
+            foreach ($defaults as $idx => $def) {
+                $titleInput = trim((string) $request->input("home_process.{$idx}.title", ''));
+                $captionInput = trim((string) $request->input("home_process.{$idx}.caption", ''));
+
+                setting([
+                    "home_process_{$idx}_title"   => $titleInput !== '' ? $titleInput : $def['title'],
+                    "home_process_{$idx}_caption" => $captionInput !== '' ? $captionInput : $def['caption'],
+                ]);
+
+                $oldPath = setting("home_process_{$idx}_image");
+                if ($request->boolean("remove_home_process_image_{$idx}") && $oldPath) {
+                    $this->img->delete($oldPath);
+                    setting(["home_process_{$idx}_image" => null]);
+                    $oldPath = null;
+                }
+
+                if ($request->hasFile("home_process_{$idx}_image")) {
+                    if ($oldPath) {
+                        $this->img->delete($oldPath);
+                    }
+                    $uploaded = $this->img->uploadAndConvert(
+                        $request->file("home_process_{$idx}_image"),
+                        'pages/home-process',
+                        1400,
+                        82,
+                        'home-process-' . $idx . '-' . ($titleInput ?: $def['title'])
+                    );
+                    setting(["home_process_{$idx}_image" => $uploaded['path']]);
+                }
+            }
         }
 
         // 3. Sync FAQs

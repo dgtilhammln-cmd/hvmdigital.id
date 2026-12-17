@@ -1,8 +1,7 @@
 {{-- resources/views/layouts/partials/header.blade.php --}}
 @php $isHome = request()->routeIs('home'); @endphp
 <header id="navbar"
-    class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-500"
-    :class="(isHome && !scrolled) ? 'pt-1 sm:pt-2' : 'pt-3'"
+    class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-500 {{ $isHome ? 'pt-1 sm:pt-2' : 'pt-3' }}"
     x-data="{
         mobileMenu: false,
         scrolled: false,
@@ -24,13 +23,13 @@
         <div :class="(isHome && !scrolled)
                 ? 'bg-transparent border border-transparent rounded-none shadow-none'
                 : ('bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/95 backdrop-blur-xl border border-white/25 dark:border-white/10 rounded-full ' + (scrolled ? 'shadow-[0_18px_40px_-8px_rgba(0,155,75,0.45),0_8px_20px_-6px_rgba(0,0,0,0.22)] dark:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.75)]' : 'shadow-[0_10px_28px_-6px_rgba(0,155,75,0.28)] dark:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.45)]'))"
-             class="transition-all duration-500">
+             class="{{ $isHome ? 'bg-transparent border border-transparent rounded-none shadow-none' : 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009]/95 backdrop-blur-xl border border-white/25 dark:border-white/10 rounded-full shadow-[0_10px_28px_-6px_rgba(0,155,75,0.28)] dark:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.45)]' }} transition-all duration-500">
 
             {{-- Top Bar (Socials & Changing Text) --}}
-            <div class="text-white dark:text-white/80 transition-all duration-500 overflow-hidden"
+            <div class="text-white dark:text-white/80 transition-all duration-500 overflow-hidden h-8 opacity-100 py-1"
                  :class="scrolled ? 'h-0 opacity-0 py-0' : 'h-8 opacity-100 py-1'">
                 <div :class="(isHome && !scrolled) ? 'px-3 sm:px-6' : 'px-7 sm:px-10 lg:px-12'"
-                     class="flex items-center justify-between h-full text-[11px] font-light tracking-wide uppercase transition-all duration-500">
+                     class="{{ $isHome ? 'px-3 sm:px-6' : 'px-7 sm:px-10 lg:px-12' }} flex items-center justify-between h-full text-[11px] font-light tracking-wide uppercase transition-all duration-500">
             {{-- Left: Socials --}}
             <div class="flex items-center gap-4">
                 <span class="text-white/85 dark:text-white/40 hidden sm:inline-block">FOLLOW US:</span>
@@ -63,14 +62,14 @@
             </div>
                 </div>
                 <div :class="(isHome && !scrolled) ? 'opacity-0' : 'opacity-100'"
-                     class="mx-7 sm:mx-10 lg:mx-12 border-b border-white/20 dark:border-white/10 transition-opacity duration-300"></div>
+                     class="{{ $isHome ? 'opacity-0' : 'opacity-100' }} mx-7 sm:mx-10 lg:mx-12 border-b border-white/20 dark:border-white/10 transition-opacity duration-300"></div>
             </div>
 
             {{-- Main Navbar --}}
             <div :class="scrolled ? 'py-2.5 lg:py-3' : 'py-2.5 lg:py-3.5'"
-                 class="transition-all duration-500">
+                 class="py-2.5 lg:py-3.5 transition-all duration-500">
                 <div :class="(isHome && !scrolled) ? 'px-3 sm:px-6' : 'px-6 sm:px-9 lg:px-12'"
-                     class="flex items-center justify-between transition-all duration-500">
+                     class="{{ $isHome ? 'px-3 sm:px-6' : 'px-6 sm:px-9 lg:px-12' }} flex items-center justify-between transition-all duration-500">
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-3 relative">
@@ -128,14 +127,15 @@
                     </button>
                     
                     {{-- Dropdown Menu Aktifitas (Smooth Slide-Down In / Slide-Up Out) --}}
-                    <div @mouseenter="openAktifitas()"
+                    <div x-cloak
+                         @mouseenter="openAktifitas()"
                          @mouseleave="closeAktifitas()"
                          :aria-hidden="(!aktifitasOpen).toString()"
                          :class="aktifitasOpen
                              ? 'opacity-100 translate-y-0 scale-y-100 visible pointer-events-auto'
                              : 'opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none'"
                          style="transform-origin: top center; transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 300ms cubic-bezier(0.16, 1, 0.3, 1), visibility 300ms;"
-                         class="absolute top-full left-1/2 -translate-x-1/2 mt-5 w-[260px] lg:w-[280px] bg-white dark:bg-[#0a1f12] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-gray-100 dark:border-white/10 p-3 z-50">
+                         class="opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-5 w-[260px] lg:w-[280px] bg-white dark:bg-[#0a1f12] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-gray-100 dark:border-white/10 p-3 z-50">
                          
                          <div class="absolute -top-5 left-0 right-0 h-5 bg-transparent"></div>
 
@@ -185,47 +185,15 @@
                 <svg class="w-4 h-4 block dark:hidden" fill="currentColor"><use href="#icon-moon"/></svg>
             </button>
 
-                {{-- Actions Dropdown --}}
-                <div class="relative group"
-                     x-data="{
-                        open: false,
-                        timer: null,
-                        openActions() { clearTimeout(this.timer); this.open = true; },
-                        closeActions() { this.timer = setTimeout(() => { this.open = false; }, 140); }
-                     }"
-                     @mouseenter="openActions()"
-                     @mouseleave="closeActions()">
-                    <button type="button" class="relative wa-btn flex items-center gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-6 py-2.5 rounded-full hover:scale-105 transition-all duration-300 shadow-[0_4px_15px_rgba(0,155,75,0.3)] hover:shadow-[0_8px_25px_rgba(125,231,30,0.45)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] dark:hover:shadow-[0_8px_25px_rgba(154,203,3,0.5)] border border-white/25 dark:border-transparent">
-                        <div class="absolute inset-0 bg-white/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                        <svg class="w-4 h-4 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                        <span class="relative z-10">Actions</span>
-                        <svg class="w-4 h-4 relative z-10 transition-transform duration-300" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    
-                    {{-- Dropdown Menu (Smooth Slide-Down In / Slide-Up Out) --}}
-                    <div @mouseenter="openActions()"
-                         @mouseleave="closeActions()"
-                         :aria-hidden="(!open).toString()"
-                         :class="open
-                             ? 'opacity-100 translate-y-0 scale-y-100 visible pointer-events-auto'
-                             : 'opacity-0 -translate-y-3 scale-y-95 invisible pointer-events-none'"
-                         style="transform-origin: top right; transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1), transform 280ms cubic-bezier(0.16, 1, 0.3, 1), visibility 280ms;"
-                         class="absolute right-0 mt-3 w-48 rounded-2xl bg-white dark:bg-[#0a1f12] shadow-xl border border-gray-100 dark:border-white/10 overflow-hidden py-2 z-50">
-                        <div class="absolute -top-3 left-0 right-0 h-3 bg-transparent"></div>
-                        <button type="button" data-wa-url="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" onclick="trackWaClick('navbar')" class="w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors cursor-pointer">
-                            <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
-                            Konsultasi
-                        </button>
-                        <a href="{{ route('register') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-                            Register
-                        </a>
-                        <a href="{{ route('login') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-                            Login
-                        </a>
-                    </div>
-                </div>
+                {{-- CTA Hubungi Kami (Membuka Lead CRM Popup) --}}
+                <button type="button"
+                        data-wa-url="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}"
+                        onclick="trackWaClick('navbar')"
+                        class="relative wa-btn group flex items-center gap-2 whitespace-nowrap bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-5 xl:px-6 py-2.5 rounded-full hover:scale-105 transition-all duration-300 shadow-[0_4px_15px_rgba(0,155,75,0.3)] hover:shadow-[0_8px_25px_rgba(125,231,30,0.45)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] dark:hover:shadow-[0_8px_25px_rgba(154,203,3,0.5)] border border-white/25 dark:border-transparent cursor-pointer">
+                    <span class="absolute inset-0 bg-white/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                    <svg class="w-4 h-4 relative z-10" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                    <span class="relative z-10">Hubungi Kami</span>
+                </button>
             </div>
 
             {{-- Mobile: dark toggle + hamburger --}}
@@ -236,7 +204,7 @@
                 </button>
                 <button @click="mobileMenu = !mobileMenu" aria-label="Menu Navigasi Mobile" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">
                     <svg x-show="!mobileMenu" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                    <svg x-show="mobileMenu" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <svg x-cloak x-show="mobileMenu" style="display: none;" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
                 </div>
@@ -244,14 +212,15 @@
         </div>
 
         {{-- Desktop Mega-Menu Layanan (Hostinger-style 3-column full layout, Smooth Slide-Down In / Slide-Up Out) --}}
-        <div @mouseenter="openLayanan()"
+        <div x-cloak
+             @mouseenter="openLayanan()"
              @mouseleave="closeLayanan()"
              :aria-hidden="(!layananOpen).toString()"
              :class="layananOpen
                  ? 'opacity-100 translate-y-0 scale-y-100 visible pointer-events-auto'
                  : 'opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none'"
              style="transform-origin: top center; transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 320ms cubic-bezier(0.16, 1, 0.3, 1), visibility 320ms;"
-             class="hidden lg:block absolute top-full left-0 right-0 pt-3 z-50">
+             class="hidden lg:block opacity-0 -translate-y-4 scale-y-95 invisible pointer-events-none absolute top-full left-0 right-0 pt-3 z-50">
             <div class="bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:from-[#07160e] dark:via-[#06120b] dark:to-[#040c07] rounded-3xl shadow-[0_28px_70px_rgba(0,0,0,0.18)] dark:shadow-[0_28px_80px_rgba(0,0,0,0.75)] border border-gray-200 dark:border-white/10 p-5 xl:p-6">
                 <div class="grid grid-cols-12 gap-5 xl:gap-6 items-stretch">
 
@@ -300,7 +269,7 @@
                     <div class="col-span-9 flex flex-col justify-between">
                         @foreach($headerGroupedServices as $catKey => $group)
                             @if($group['items']->count() > 0)
-                            <div x-show="layananCat === '{{ $catKey }}'" data-nav-group="{{ $catKey }}" data-nav-title="{{ $group['title'] }}" class="flex-1 flex flex-col justify-between">
+                            <div x-cloak x-show="layananCat === '{{ $catKey }}'" @if($catKey !== 'digital-marketing') style="display: none;" @endif data-nav-group="{{ $catKey }}" data-nav-title="{{ $group['title'] }}" class="flex-1 flex flex-col justify-between">
                                 <div>
                                     <div class="flex items-center justify-between mb-3 px-2">
                                         <span class="text-[10px] font-bold tracking-widest uppercase text-black/55 dark:text-white/45">
@@ -353,7 +322,9 @@
         </div>
 
         {{-- Mobile Menu --}}
-        <div x-show="mobileMenu"
+        <div x-cloak
+             x-show="mobileMenu"
+             style="display: none;"
              x-transition:enter="transition ease-out duration-300"
              x-transition:enter-start="opacity-0 -translate-y-4"
              x-transition:enter-end="opacity-100 translate-y-0"
@@ -382,7 +353,7 @@
                     Layanan
                     <svg class="w-4 h-4 transition-transform duration-300" :class="openMobile ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div x-show="openMobile" x-collapse class="pl-2 pb-3 space-y-2 max-h-[58vh] overflow-y-auto pr-1">
+                <div x-cloak x-show="openMobile" style="display: none;" x-collapse class="pl-2 pb-3 space-y-2 max-h-[58vh] overflow-y-auto pr-1">
                     <a href="{{ route('services') }}" @click="mobileMenu=false" class="flex items-center justify-between py-2 px-2 text-white/95 dark:text-white/80 hover:text-white transition-colors border-b border-white/15 dark:border-white/5 mb-2">
                         <span class="text-xs font-semibold uppercase tracking-wide">Lihat Semua ({{ $headerServices->count() }})</span>
                         <svg class="w-4 h-4 text-white dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -415,7 +386,7 @@
                     Aktifitas
                     <svg class="w-4 h-4 transition-transform duration-300" :class="openMobileAktifitas ? 'rotate-180 text-white dark:text-[#9acb03]' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div x-show="openMobileAktifitas" x-collapse class="pl-4 pb-2 space-y-2">
+                <div x-cloak x-show="openMobileAktifitas" style="display: none;" x-collapse class="pl-4 pb-2 space-y-2">
                     <a href="{{ route('career.index') }}" @click="mobileMenu=false" class="flex items-center gap-3 py-2 text-white/90 dark:text-white/60 hover:text-white transition-colors group">
                         <div class="w-6 h-6 rounded flex items-center justify-center text-white bg-white/20 dark:bg-gradient-to-r dark:from-[#075749]/40 dark:to-[#9acb03]/40 dark:group-hover:from-[#075749] dark:group-hover:to-[#9acb03] transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -435,27 +406,16 @@
             <a href="{{ route('articles') }}" @click="mobileMenu=false" class="block text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light border-b border-white/15 dark:border-white/5 transition-colors">Artikel</a>
             <a href="{{ route('contact') }}" @click="mobileMenu=false" class="block text-white/95 dark:text-white/80 hover:text-white dark:hover:text-[#9acb03] py-3 text-sm font-light border-b border-white/15 dark:border-white/5 transition-colors">Kontak</a>
         </div>
-        <div x-data="{ openMobileActions: false }" class="mt-6">
-            <button @click="openMobileActions = !openMobileActions" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-5 py-3.5 rounded-xl shadow-[0_4px_15px_rgba(0,155,75,0.3)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] border border-white/25 dark:border-transparent">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                <span>Actions</span>
-                <svg class="w-4 h-4 transition-transform duration-300" :class="openMobileActions ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        <div class="mt-6">
+            <button type="button"
+                    data-wa-url="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}"
+                    @click="mobileMenu = false"
+                    onclick="trackWaClick('mobile-menu')"
+                    class="wa-btn w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-5 py-3.5 rounded-xl shadow-[0_4px_15px_rgba(0,155,75,0.3)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] border border-white/25 dark:border-transparent cursor-pointer">
+                <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
+                <span>Hubungi Kami</span>
             </button>
-            <div x-show="openMobileActions" x-collapse class="mt-2 bg-black/10 dark:bg-black/30 rounded-xl overflow-hidden border border-white/5">
-                <button type="button" data-wa-url="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" onclick="trackWaClick('mobile-menu')" class="w-full text-left flex items-center gap-3 px-5 py-3 text-sm text-white/80 hover:text-white hover:bg-white/5 border-b border-white/5 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
-                    Konsultasi
-                </button>
-                <a href="{{ route('register') }}" class="flex items-center gap-3 px-5 py-3 text-sm text-white/80 hover:text-white hover:bg-white/5 border-b border-white/5 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-                    Register
-                </a>
-                <a href="{{ route('login') }}" class="flex items-center gap-3 px-5 py-3 text-sm text-white/80 hover:text-white hover:bg-white/5 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-                    Login
-                </a>
-            </div>
-            </div>
+        </div>
         </div>
     </div>
 </header>
