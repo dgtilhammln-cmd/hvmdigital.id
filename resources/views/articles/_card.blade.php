@@ -37,9 +37,9 @@
     </div>
 
     {{-- Content --}}
-    <div class="p-5 flex flex-col flex-1">
+    <div class="p-4 xl:p-5 flex flex-col flex-1">
         {{-- Meta --}}
-        <div class="flex items-center gap-3 mb-3 text-xs text-black/70 dark:text-gray-500 font-light">
+        <div class="flex items-center gap-3 mb-2 text-[11px] text-black/70 dark:text-gray-500 font-light">
             <span class="flex items-center gap-1">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 {{ $article->published_at?->format('d M Y') }}
@@ -51,16 +51,16 @@
         </div>
 
         {{-- Title --}}
-        <h2 class="font-semibold text-black dark:text-white text-base leading-snug mb-2.5 dark:group-hover:text-[#9acb03] transition-colors flex-1">
+        <h2 class="font-semibold text-black dark:text-white text-sm xl:text-[15px] leading-snug mb-2 dark:group-hover:text-[#9acb03] transition-colors flex-1">
             <a href="{{ route('articles.show', $article->slug) }}" class="line-clamp-2">{{ $article->title }}</a>
         </h2>
 
         @if($article->excerpt)
-        <p class="text-black/80 dark:text-gray-400 text-xs font-light line-clamp-2 leading-relaxed mb-4">{{ $article->excerpt }}</p>
+        <p class="text-black/80 dark:text-gray-400 text-xs font-light line-clamp-2 leading-relaxed mb-3">{{ $article->excerpt }}</p>
         @endif
 
         <a href="{{ route('articles.show', $article->slug) }}"
-           class="inline-flex items-center gap-1.5 text-black dark:text-[#9acb03] text-sm font-medium mt-auto hover:gap-3 transition-all">
+           class="inline-flex items-center gap-1.5 text-black dark:text-[#9acb03] text-xs xl:text-[13px] font-medium mt-auto hover:gap-3 transition-all">
             Baca Selengkapnya
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
         </a>

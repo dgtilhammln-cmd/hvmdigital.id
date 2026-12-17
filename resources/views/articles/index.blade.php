@@ -10,7 +10,7 @@
 @section('content')
 
 {{-- HERO - matches services page style exactly --}}
-<section class="relative pt-40 pb-20 overflow-hidden bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
+<section class="relative pt-32 pb-14 lg:pt-36 lg:pb-16 overflow-hidden bg-gradient-to-br from-gray-300 via-gray-100 to-gray-200 dark:bg-gradient-to-br dark:from-[#053d33] dark:via-[#075749] dark:to-[#0a6d58]">
     <div class="hidden dark:block absolute inset-0 opacity-[0.07]" style="background-image:linear-gradient(rgba(154,203,3,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(154,203,3,0.4) 1px,transparent 1px);background-size:48px 48px;"></div>
     <div class="hidden dark:block absolute top-0 right-0 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9acb03,transparent);"></div>
 
@@ -89,12 +89,12 @@
 {{-- ═══════════════════════════════════════════════════════════════
      MAIN - Sidebar Filter + Article Grid
 ════════════════════════════════════════════════════════════════════ --}}
-<section class="py-16 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]">
-    <div class="container mx-auto px-4 lg:px-8">
-        <div class="flex flex-col lg:flex-row gap-10">
+<section class="py-10 lg:py-12 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row gap-6 xl:gap-7">
 
             {{-- ───── SIDEBAR ───── --}}
-            <aside class="lg:w-72 shrink-0" x-data="{ openFilter: false }">
+            <aside class="lg:w-60 xl:w-64 shrink-0" x-data="{ openFilter: false }">
                 
                 {{-- Mobile toggle button --}}
                 <button @click="openFilter = !openFilter" class="lg:hidden w-full flex items-center justify-between px-5 py-4 bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/10 rounded-2xl shadow-sm mb-4">
@@ -105,18 +105,18 @@
                     <svg class="w-5 h-5 text-black/60 dark:text-gray-400 transition-transform duration-300" :class="openFilter ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
 
-                <div class="sticky top-24 space-y-4" :class="openFilter ? 'block' : 'hidden lg:block'">
+                <div class="sticky top-24 space-y-3" :class="openFilter ? 'block' : 'hidden lg:block'">
 
                     {{-- Sort --}}
-                    <div class="bg-white dark:bg-[#0d1f15] rounded-2xl p-5 border border-gray-200 dark:border-[#9acb03]/10 shadow-sm">
-                        <p class="text-black dark:text-white text-xs font-semibold tracking-widest uppercase mb-4 flex items-center gap-2">
+                    <div class="bg-white dark:bg-[#0d1f15] rounded-2xl p-4 border border-gray-200 dark:border-[#9acb03]/10 shadow-sm">
+                        <p class="text-black dark:text-white text-[11px] font-semibold tracking-widest uppercase mb-3 flex items-center gap-2">
                             <svg class="w-3.5 h-3.5 text-black dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4"/></svg>
                             Urutkan
                         </p>
-                        <div class="space-y-1.5">
+                        <div class="space-y-1">
                             @foreach(['newest'=>'Terbaru','popular'=>'Terpopuler','oldest'=>'Terlama'] as $val=>$label)
                             <a href="{{ request()->fullUrlWithQuery(['sort'=>$val]) }}"
-                               class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $sort===$val ? 'font-semibold text-white bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] shadow-sm' : 'font-light text-black/75 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#9acb03]/10' }}">
+                               class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all {{ $sort===$val ? 'font-semibold text-white bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] shadow-sm' : 'font-light text-black/75 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#9acb03]/10' }}">
                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $sort===$val ? 'bg-white' : 'bg-gray-300 dark:bg-gray-700' }}"></span>
                                 {{ $label }}
                             </a>
@@ -126,8 +126,8 @@
 
                     {{-- All articles --}}
                     <a href="{{ route('articles', array_filter(['q'=>$search,'sort'=>$sort!='newest'?$sort:null])) }}"
-                       class="flex items-center justify-between px-5 py-3.5 rounded-2xl border transition-all {{ !$activeCategory ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] border-transparent text-white shadow-md' : 'bg-white dark:bg-[#0d1f15] border-gray-200 dark:border-[#9acb03]/10 hover:border-[#009b4b]/50 dark:hover:border-[#9acb03]/30' }}">
-                        <span class="flex items-center gap-2.5 text-sm {{ !$activeCategory ? 'font-semibold text-white' : 'font-light text-black/80 dark:text-gray-400' }}">
+                       class="flex items-center justify-between px-4 py-3 rounded-2xl border transition-all {{ !$activeCategory ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] border-transparent text-white shadow-md' : 'bg-white dark:bg-[#0d1f15] border-gray-200 dark:border-[#9acb03]/10 hover:border-[#009b4b]/50 dark:hover:border-[#9acb03]/30' }}">
+                        <span class="flex items-center gap-2.5 text-[13px] {{ !$activeCategory ? 'font-semibold text-white' : 'font-light text-black/80 dark:text-gray-400' }}">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                             Semua Artikel
                         </span>
@@ -141,18 +141,18 @@
                         $isParentActive = $activeCategory && ($activeCategory->id === $parent->id || $activeCategory->parent_id === $parent->id);
                     @endphp
                     <div class="bg-white dark:bg-[#0d1f15] rounded-2xl border {{ $isParentActive ? 'border-[#009b4b]/60 dark:border-[#9acb03]/40' : 'border-gray-200 dark:border-[#9acb03]/10' }} overflow-hidden shadow-sm transition-all">
-                        <div class="w-full flex items-center justify-between px-5 py-3.5 transition-all {{ $isExactParent ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white' : 'hover:bg-gray-50 dark:hover:bg-[#9acb03]/5' }}">
-                            <div class="flex items-center gap-3 min-w-0 flex-1">
-                                <span class="w-1 h-5 rounded-full shrink-0 {{ $isExactParent ? 'bg-white' : ($isParentActive ? 'bg-[#009b4b] dark:bg-[#9acb03]' : 'bg-gray-300 dark:bg-[#9acb03]/20') }}"></span>
+                        <div class="w-full flex items-center justify-between px-4 py-2.5 transition-all {{ $isExactParent ? 'bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white' : 'hover:bg-gray-50 dark:hover:bg-[#9acb03]/5' }}">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <span class="w-1 h-4 rounded-full shrink-0 {{ $isExactParent ? 'bg-white' : ($isParentActive ? 'bg-[#009b4b] dark:bg-[#9acb03]' : 'bg-gray-300 dark:bg-[#9acb03]/20') }}"></span>
                                 <a href="{{ route('articles.category', array_merge(['category' => $parent->slug], array_filter(['q'=>$search,'sort'=>$sort!='newest'?$sort:null]))) }}"
-                                   class="text-sm truncate {{ $isExactParent ? 'font-semibold text-white' : ($isParentActive ? 'font-semibold text-[#009b4b] dark:text-[#9acb03]' : 'font-medium text-black dark:text-white dark:hover:text-[#9acb03]') }} transition-colors">
+                                   class="text-[13px] truncate {{ $isExactParent ? 'font-semibold text-white' : ($isParentActive ? 'font-semibold text-[#009b4b] dark:text-[#9acb03]' : 'font-medium text-black dark:text-white dark:hover:text-[#9acb03]') }} transition-colors">
                                     {{ $parent->name }}
                                 </a>
                             </div>
                             <button type="button"
                                     onclick="toggleCat('cat-{{ $parent->id }}')"
                                     aria-label="Buka subkategori {{ $parent->name }}"
-                                    class="flex items-center gap-2 shrink-0 ml-2 p-1 cursor-pointer">
+                                    class="flex items-center gap-1.5 shrink-0 ml-2 p-1 cursor-pointer">
                                 @if($parent->articles_count > 0)
                                 <span class="text-[10px] font-medium {{ $isExactParent ? 'text-white/95' : ($isParentActive ? 'text-[#009b4b] dark:text-[#9acb03]' : 'text-black/60 dark:text-gray-400') }} tabular-nums">{{ $parent->articles_count }}</span>
                                 @endif
@@ -170,7 +170,7 @@
                             @foreach($parent->children->sortBy('sort_order') as $child)
                             @php $isChildActive = $activeCategory && $activeCategory->id === $child->id; @endphp
                             <a href="{{ route('articles.category', array_merge(['category' => $child->slug], array_filter(['q'=>$search,'sort'=>$sort!='newest'?$sort:null]))) }}"
-                               class="flex items-center justify-between pl-10 pr-5 py-2.5 text-sm transition-all {{ $isChildActive ? 'text-white font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]' : 'text-black/75 dark:text-gray-400 font-light hover:bg-gray-50 dark:hover:bg-[#9acb03]/10 hover:text-black dark:hover:text-[#9acb03]' }}">
+                               class="flex items-center justify-between pl-8 pr-4 py-2 text-xs transition-all {{ $isChildActive ? 'text-white font-semibold bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]' : 'text-black/75 dark:text-gray-400 font-light hover:bg-gray-50 dark:hover:bg-[#9acb03]/10 hover:text-black dark:hover:text-[#9acb03]' }}">
                                 <span class="flex items-center gap-2 truncate">
                                     <svg class="w-3 h-3 shrink-0 {{ $isChildActive ? 'text-white' : 'text-gray-400 dark:text-gray-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                     <span class="truncate">{{ $child->name }}</span>
@@ -246,7 +246,7 @@
                     <span class="text-black/70 dark:text-gray-400 text-xs font-light ml-auto">{{ $articles->total() }} ditemukan</span>
                 </div>
                 @else
-                <div class="flex items-center justify-end mb-6">
+                <div class="flex items-center justify-end mb-4">
                     <span class="text-black/70 dark:text-gray-400 text-xs font-light">{{ $articles->total() }} artikel tersedia</span>
                 </div>
                 @endif
@@ -257,14 +257,14 @@
                 @if($articles->currentPage() === 1 && !$activeCategory && !$search)
                 @php $featured = $articles->first(); @endphp
                 <a href="{{ route('articles.show', $featured->slug) }}"
-                   class="group block bg-white dark:bg-[#0d1f15] rounded-3xl overflow-hidden border border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-400 dark:hover:border-[#9acb03]/40 hover:shadow-2xl transition-all duration-300 mb-8">
-                    <div class="grid grid-cols-1 md:grid-cols-2">
-                        <div class="aspect-video md:aspect-auto overflow-hidden relative">
+                   class="group block bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-400 dark:hover:border-[#9acb03]/40 hover:shadow-xl transition-all duration-300 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
+                        <div class="md:col-span-7 aspect-video overflow-hidden relative bg-[#072617]">
                             @if($featured->featured_image)
                             <img src="{{ get_image_url($featured->featured_image) }}"
                                  alt="{{ $featured->featured_image_alt ?: $featured->title }}"
                                  width="640" height="360"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                 class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
                                  loading="eager" fetchpriority="high" decoding="async">
                             @else
                             <div class="w-full h-full min-h-[200px] flex items-center justify-center bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
@@ -272,25 +272,25 @@
                             </div>
                             @endif
                             @if($featured->articleCategory)
-                            <div class="absolute top-4 right-4 z-10">
-                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-white/95 text-black border border-gray-200 dark:border-transparent dark:bg-[#053d33]/90 dark:text-[#9acb03] backdrop-blur-sm">
+                            <div class="absolute top-3 left-3 z-10">
+                                <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/95 text-black border border-gray-200 dark:border-transparent dark:bg-[#053d33]/90 dark:text-[#9acb03] backdrop-blur-sm shadow-xs">
                                     {{ $featured->articleCategory->name }}
                                 </span>
                             </div>
                             @endif
-                            <div class="absolute inset-0 bg-gradient-to-r from-transparent to-black/10 md:block hidden"></div>
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent to-black/5 md:block hidden pointer-events-none"></div>
                         </div>
-                        <div class="p-8 flex flex-col justify-center">
-                            <span class="text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Artikel Pilihan</span>
-                            <h2 class="font-bold text-black dark:text-white text-xl md:text-2xl leading-snug mb-4 dark:group-hover:text-[#9acb03] transition-colors">
+                        <div class="md:col-span-5 p-5 lg:p-6 xl:p-7 flex flex-col justify-center">
+                            <span class="text-black/80 dark:text-[#9acb03] text-[11px] font-semibold tracking-widest uppercase mb-2">Artikel Pilihan</span>
+                            <h2 class="font-bold text-black dark:text-white text-lg lg:text-xl leading-snug mb-2.5 line-clamp-3 dark:group-hover:text-[#9acb03] transition-colors">
                                 {{ $featured->title }}
                             </h2>
                             @if($featured->excerpt)
-                            <p class="text-black/80 dark:text-gray-400 text-sm font-light leading-relaxed mb-6 line-clamp-3">
+                            <p class="text-black/75 dark:text-gray-400 text-xs lg:text-[13px] font-light leading-relaxed mb-4 line-clamp-3">
                                 {{ $featured->excerpt }}
                             </p>
                             @endif
-                            <div class="flex items-center gap-4 text-xs text-black/70 dark:text-gray-400 font-light mb-6">
+                            <div class="flex items-center gap-4 text-[11px] text-black/65 dark:text-gray-400 font-light mb-4">
                                 <span class="flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                     {{ $featured->published_at?->format('d M Y') }}
@@ -300,7 +300,7 @@
                                     {{ number_format($featured->views) }} views
                                 </span>
                             </div>
-                            <span class="inline-flex items-center gap-2 text-sm font-semibold text-black dark:text-[#9acb03] group-hover:gap-3 transition-all">
+                            <span class="inline-flex items-center gap-2 text-xs lg:text-sm font-semibold text-black dark:text-[#9acb03] group-hover:gap-3 transition-all">
                                 Baca Selengkapnya
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                             </span>
@@ -309,14 +309,14 @@
                 </a>
 
                 {{-- Rest of articles --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     @foreach($articles->slice(1) as $article)
                     @include('articles._card', ['article' => $article])
                     @endforeach
                 </div>
 
                 @else
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     @foreach($articles as $article)
                     @include('articles._card', ['article' => $article])
                     @endforeach
