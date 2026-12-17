@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             ArticleSeeder::class,
             InternshipSeeder::class,
             PricingPackagesSeeder::class,
+            PortfolioSeeder::class,
         ]);
     }
 }
