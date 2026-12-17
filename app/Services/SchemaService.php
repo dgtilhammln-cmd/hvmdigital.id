@@ -24,7 +24,7 @@ class SchemaService
 
     private const BASE_URL  = 'https://hvm-digital.id';
     public const LOGO_URL   = 'https://hvm-digital.id/images/logohvm.png';
-    private const ORG_ID    = 'https://hvm-digital.id/#organization';
+    public const ORG_ID     = 'https://hvm-digital.id/#organization';
     private const SITE_ID   = 'https://hvm-digital.id/#website';
     private const HQ_ID     = 'https://hvm-digital.id/#hq';
     private const BEKASI_ID = 'https://hvm-digital.id/#branch-bekasi';

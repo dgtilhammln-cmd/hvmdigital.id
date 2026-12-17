@@ -20,7 +20,7 @@
             <div class="lg:col-span-2 space-y-5">
                 <div>
                     <label class="block text-white/70 text-xs font-medium mb-2">Judul Proyek <span class="text-red-400">*</span></label>
-                    <input type="text" name="title" value="{{ old('title', $portfolio->title) }}" required class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none">
+                    <input type="text" id="portfolio-title-input" name="title" value="{{ old('title', $portfolio->title) }}" required class="w-full bg-[#0a1f12] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-[#9acb03] focus:ring-1 focus:ring-[#9acb03] transition-all outline-none">
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -53,14 +53,18 @@
                 </div>
 
                 <div class="bg-[#0a1f12] border border-white/10 rounded-xl p-4">
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <label class="block text-white/75 text-xs font-medium">Slug Dedicated Page <span class="text-white/35">(mis: portofolio/alfamultiteknindo-co-id)</span></label>
-                        <button type="button" onclick="generateDomainSlug()" class="text-[11px] font-semibold text-[#9acb03] hover:underline cursor-pointer">Generate dari Domain URL</button>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label class="block text-white/75 text-xs font-medium">Slug Dedicated Page <span class="text-white/35">(mis: website-kontraktor-plts-surabaya)</span></label>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="generateTitleSlug()" class="text-[11px] font-semibold text-[#9acb03] hover:underline cursor-pointer">Generate dari Judul</button>
+                            <button type="button" onclick="generateDomainSlug()" class="text-[11px] font-medium text-white/55 hover:text-[#9acb03] hover:underline cursor-pointer">Generate dari Domain</button>
+                        </div>
                     </div>
                     <div class="flex items-center bg-[#0d1f15] border border-white/10 rounded-xl overflow-hidden focus-within:border-[#9acb03]">
                         <span class="px-3 py-2.5 text-xs text-white/40 bg-white/5 border-r border-white/10 shrink-0">/portofolio/</span>
-                        <input type="text" id="portfolio-slug-input" name="slug" value="{{ old('slug', $portfolio->slug) }}" placeholder="kosongkan agar otomatis dari domain URL" class="w-full bg-transparent px-3 py-2.5 text-white text-sm outline-none">
+                        <input type="text" id="portfolio-slug-input" name="slug" value="{{ old('slug', $portfolio->slug) }}" placeholder="kosongkan agar otomatis dari judul / domain" class="w-full bg-transparent px-3 py-2.5 text-white text-sm outline-none">
                     </div>
+                    <p class="text-[10px] text-white/40 mt-2">Jika ada proyek kedua di industri dan kota sama tanpa menyebut merek, bedakan fokus sub-sektornya pada Judul &amp; Slug (mis: -atap-gudang atau -skala-pabrik).</p>
                 </div>
 
                 @include('admin.portfolios._tech_specs_editor', ['portfolio' => $portfolio])
@@ -70,7 +74,7 @@
                 <div class="bg-[#0a1f12] p-5 rounded-xl border border-white/5">
                     <label class="block text-white/70 text-xs font-medium mb-3">Featured Image <span class="text-white/30">(Maks 5MB)</span></label>
                     
-                    <div x-data="{ preview: '{{ $portfolio->featured_image_thumb ? asset($portfolio->featured_image_thumb) : '' }}' }" class="space-y-4">
+                    <div x-data="{ preview: '{{ ($portfolio->featured_image_thumb || $portfolio->featured_image) ? get_image_url($portfolio->featured_image_thumb ?: $portfolio->featured_image) : '' }}' }" class="space-y-4">
                         <div class="border-2 border-dashed border-white/10 rounded-xl p-4 text-center hover:border-[#9acb03]/50 transition-colors relative cursor-pointer"
                              @click="$refs.file.click()">
                             <template x-if="!preview">
@@ -119,6 +123,13 @@
     </form>
 </div>
 <script>
+function generateTitleSlug() {
+    const titleVal = (document.getElementById('portfolio-title-input')?.value || '').trim();
+    const slugEl = document.getElementById('portfolio-slug-input');
+    if (!slugEl || !titleVal) return;
+    const clean = titleVal.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (clean) slugEl.value = clean;
+}
 function generateDomainSlug() {
     const urlVal = (document.getElementById('portfolio-url-input')?.value || '').trim();
     const slugEl = document.getElementById('portfolio-slug-input');
