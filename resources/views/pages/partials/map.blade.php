@@ -115,39 +115,38 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
                 @foreach($cityItems as $idx => $c)
                     @php
-                        $matchesExpr = "(tab === 'all' || tab === '{$c['region']}') && (search.trim() === '' || '" . addslashes($c['search_text']) . "'.includes(search.toLowerCase().trim()))";
+                        $matchesExpr = "(tab==='all'||tab==='{$c['region']}')&&(search.trim()===''||'" . addslashes($c['search_text']) . "'.includes(search.toLowerCase().trim()))";
                         $mobileCollapseClass = $idx >= 10
-                            ? "(!showAllMobile && tab === 'all' && search.trim() === '') ? 'hidden sm:flex' : 'flex'"
+                            ? "(!showAllMobile&&tab==='all'&&search.trim()==='')?'hidden sm:flex':'flex'"
                             : "'flex'";
-                        $cardClasses = "group items-center justify-between gap-2 bg-gradient-to-br from-gray-50 to-white dark:from-white/[0.06] dark:to-white/[0.02] hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:from-[#075749] dark:hover:to-[#9acb03] border border-gray-200/90 dark:border-white/10 hover:border-transparent dark:hover:border-[#9acb03]/50 rounded-xl px-3.5 py-2.5 sm:py-3 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5";
                     @endphp
 
                     @if(isset($waLinks) && $waLinks)
-                    <a href="{{ wa_link('Halo HVM Digital, saya tertarik dengan layanan ' . ($itemTitlePrefix ?? 'Jasa Website') . ' untuk wilayah ' . $c['name'] . '. Mohon informasi dan konsultasi lebih lanjut.') }}"
-                       target="_blank" rel="noopener"
+                    <button type="button"
+                       data-wa-url="{{ wa_link('Halo HVM Digital, saya tertarik dengan layanan ' . ($itemTitlePrefix ?? 'Jasa Website') . ' untuk wilayah ' . $c['name'] . '. Mohon informasi dan konsultasi lebih lanjut.') }}"
                        x-show="{{ $matchesExpr }}"
                        :class="{{ $mobileCollapseClass }}"
                        title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} - HVM Digital"
-                       class="{{ $cardClasses }}">
+                       class="hvm-map-card cursor-pointer text-left">
                         <div class="min-w-0 flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03] dark:group-hover:bg-white shrink-0"></span>
+                            <span class="hvm-map-dot"></span>
                             <div class="min-w-0">
-                                <p class="text-xs sm:text-sm font-semibold text-black group-hover:text-white dark:text-white truncate">{{ $c['name'] }}</p>
-                                <p class="text-[10px] font-normal text-black/55 group-hover:text-white/85 dark:text-white/45 dark:group-hover:text-white/90 truncate">{{ $c['province'] }}</p>
+                                <p class="hvm-map-city">{{ $c['name'] }}</p>
+                                <p class="hvm-map-prov">{{ $c['province'] }}</p>
                             </div>
                         </div>
-                        <svg class="w-3.5 h-3.5 text-black/40 dark:text-white/40 group-hover:text-white shrink-0 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </a>
+                        <svg class="hvm-map-arrow"><use href="#icon-chevron-right"/></svg>
+                    </button>
                     @elseif(isset($noLinks) && $noLinks)
                     <div x-show="{{ $matchesExpr }}"
                          :class="{{ $mobileCollapseClass }}"
                          title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} - HVM Digital"
-                         class="{{ $cardClasses }} cursor-default">
+                         class="hvm-map-card cursor-default">
                         <div class="min-w-0 flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03] dark:group-hover:bg-white shrink-0"></span>
+                            <span class="hvm-map-dot"></span>
                             <div class="min-w-0">
-                                <p class="text-xs sm:text-sm font-semibold text-black group-hover:text-white dark:text-white truncate">{{ $c['name'] }}</p>
-                                <p class="text-[10px] font-normal text-black/55 group-hover:text-white/85 dark:text-white/45 dark:group-hover:text-white/90 truncate">{{ $c['province'] }}</p>
+                                <p class="hvm-map-city">{{ $c['name'] }}</p>
+                                <p class="hvm-map-prov">{{ $c['province'] }}</p>
                             </div>
                         </div>
                     </div>
@@ -161,20 +160,20 @@
                        x-show="{{ $matchesExpr }}"
                        :class="{{ $mobileCollapseClass }}"
                        title="{{ $itemTitlePrefix ?? 'Jasa Website' }} {{ $c['name'] }} - HVM Digital"
-                       class="{{ $cardClasses }}">
+                       class="hvm-map-card">
                         <div class="min-w-0 flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#009b4b] group-hover:bg-white dark:bg-[#9acb03] dark:group-hover:bg-white shrink-0"></span>
+                            <span class="hvm-map-dot"></span>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
-                                    <p class="text-xs sm:text-sm font-semibold text-black group-hover:text-white dark:text-white truncate">{{ $c['name'] }}</p>
+                                    <p class="hvm-map-city">{{ $c['name'] }}</p>
                                     @if(!empty($c['is_hq']))
-                                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#009b4b]/10 text-[#009b4b] group-hover:bg-white/25 group-hover:text-white dark:bg-[#9acb03]/20 dark:text-[#9acb03]">HQ</span>
+                                    <span class="hvm-map-hq">HQ</span>
                                     @endif
                                 </div>
-                                <p class="text-[10px] font-normal text-black/55 group-hover:text-white/85 dark:text-white/45 dark:group-hover:text-white/90 truncate">{{ $c['province'] }}</p>
+                                <p class="hvm-map-prov">{{ $c['province'] }}</p>
                             </div>
                         </div>
-                        <svg class="w-3.5 h-3.5 text-black/40 dark:text-white/40 group-hover:text-white shrink-0 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <svg class="hvm-map-arrow"><use href="#icon-chevron-right"/></svg>
                     </a>
                     @endif
                 @endforeach
@@ -197,14 +196,12 @@
                 <p class="text-xs text-black/65 dark:text-white/50 font-light">
                     Tidak menemukan kota Anda? Kami melayani konsultasi &amp; pengerjaan secara online untuk seluruh Indonesia.
                 </p>
-                <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan untuk wilayah saya') }}"
-                   target="_blank"
-                   rel="noopener"
+                <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan untuk wilayah saya') }}"
                    onclick="trackWaClick('map-directory')"
-                   class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-black dark:text-[#9acb03] hover:underline underline-offset-4">
+                   class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-black dark:text-[#9acb03] hover:underline underline-offset-4 cursor-pointer">
                     <span>Konsultasi Wilayah Lain</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </a>
+                </button>
             </div>
         </div>
     </div>

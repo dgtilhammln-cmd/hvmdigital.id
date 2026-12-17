@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'HVM Digital') }} - Auth</title>
+    <meta name="robots" content="@yield('robots', 'noindex, nofollow')">
+    <title>@yield('title', config('app.name', 'HVM Digital') . ' - Portal Klien')</title>
+    <meta name="description" content="@yield('meta_description', 'Portal klien HVM Digital untuk mengelola proyek website, domain, dan layanan pemasaran digital bisnis Anda.')">
 
     @php
         $faviconUrl = setting('favicon') ? get_image_url(setting('favicon')) : asset('favicon.ico');

@@ -158,25 +158,8 @@
         }));
     });
 
-    // Helper to trigger Lead CRM Popup
-    function triggerLeadPopup(needsText) {
+    // Helper to trigger Lead CRM Popup (click interceptor handled in resources/js/app.js)
+    window.triggerLeadPopup = function(needsText) {
         window.dispatchEvent(new CustomEvent('open-lead-popup', { detail: { needs: needsText } }));
-    }
-
-    // Intercept clicks on wa.me links with a target phone (keeps crawlable https://wa.me/... URLs, opens Lead Popup on click)
-    document.addEventListener('click', function(e) {
-        const link = e.target.closest('a');
-        if (!link) return;
-        const href = link.getAttribute('href') || '';
-        if (link.hasAttribute('data-direct-wa')) return;
-
-        if (/^https:\/\/wa\.me\/\d+/i.test(href)) {
-            e.preventDefault();
-            let msg = '';
-            try {
-                msg = new URL(href).searchParams.get('text') || '';
-            } catch (err) {}
-            triggerLeadPopup(msg);
-        }
-    });
+    };
 </script>

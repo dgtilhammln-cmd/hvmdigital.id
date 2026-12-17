@@ -43,7 +43,7 @@
         </div>
 
         {{-- 4 Feeds Grid (Desktop Grid, Mobile Swipe Carousel) --}}
-        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pt-2 pb-6 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar sm:mx-0 sm:px-0 sm:scroll-px-0 sm:py-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 md:gap-8 sm:overflow-visible" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pt-2 pb-6 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar sm:mx-0 sm:px-0 sm:scroll-px-0 sm:py-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 md:gap-8 sm:overflow-visible">
             @for($i = 1; $i <= 4; $i++)
             @php
                 $img  = setting("feed_{$i}_image");
@@ -52,10 +52,10 @@
                 // Fallback image if not yet uploaded in admin
                 $fallback = asset("images/portfolio/portoweb{$i}.webp");
             @endphp
-            <article class="group relative w-[72vw] max-w-[285px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#0d1f15] shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-200 dark:border-[#9acb03]/10" itemprop="item" itemscope itemtype="https://schema.org/CreativeWork" style="aspect-ratio: 4/5;">
+            <article class="group relative w-[72vw] max-w-[285px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#0d1f15] shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-200 dark:border-[#9acb03]/10" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" style="aspect-ratio: 4/5;">
                 <meta itemprop="position" content="{{ $i }}">
                 <meta itemprop="name" content="{{ $alt }}">
-                <meta itemprop="url" content="{{ $link }}">
+                <link itemprop="url" href="{{ $link }}">
                 
                 <a href="{{ $link }}" target="_blank" rel="noopener" class="absolute inset-0 z-20" title="{{ $alt }}">
                     <span class="sr-only">Lihat postingan Instagram: {{ $alt }}</span>

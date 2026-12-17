@@ -179,15 +179,11 @@
                 {{-- Dark mode toggle --}}
                 <button onclick="toggleTheme()" title="Toggle dark/light mode" aria-label="Ubah Tema Gelap Terang"
                         class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-all">
-                    {{-- Sun icon (visible in dark mode) --}}
-                    <svg class="w-4 h-4 hidden dark:block" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.166 17.834a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06l-1.59-1.591zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.166 6.166a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06L6.166 6.166z"/>
-                    </svg>
-                    {{-- Moon icon (visible in light mode) --}}
-                    <svg class="w-4 h-4 block dark:hidden" fill="currentColor" viewBox="0 0 24 24">
-                        <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
-                    </svg>
-                </button>
+                {{-- Sun icon (visible in dark mode) --}}
+                <svg class="w-4 h-4 hidden dark:block" fill="currentColor"><use href="#icon-sun"/></svg>
+                {{-- Moon icon (visible in light mode) --}}
+                <svg class="w-4 h-4 block dark:hidden" fill="currentColor"><use href="#icon-moon"/></svg>
+            </button>
 
                 {{-- Actions Dropdown --}}
                 <div class="relative group"
@@ -216,10 +212,10 @@
                          style="transform-origin: top right; transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1), transform 280ms cubic-bezier(0.16, 1, 0.3, 1), visibility 280ms;"
                          class="absolute right-0 mt-3 w-48 rounded-2xl bg-white dark:bg-[#0a1f12] shadow-xl border border-gray-100 dark:border-white/10 overflow-hidden py-2 z-50">
                         <div class="absolute -top-3 left-0 right-0 h-3 bg-transparent"></div>
-                        <a href="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" target="_blank" onclick="trackWaClick('navbar')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
+                        <button type="button" data-wa-url="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" onclick="trackWaClick('navbar')" class="w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors cursor-pointer">
                             <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                             Konsultasi
-                        </a>
+                        </button>
                         <a href="{{ route('register') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#075749]/50 dark:hover:text-[#9acb03] transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                             Register
@@ -235,8 +231,8 @@
             {{-- Mobile: dark toggle + hamburger --}}
             <div class="lg:hidden flex items-center gap-2">
                 <button onclick="toggleTheme()" aria-label="Ubah Tema Gelap Terang" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">
-                    <svg class="w-4 h-4 hidden dark:block" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.166 17.834a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06l-1.59-1.591zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.166 6.166a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06L6.166 6.166z"/></svg>
-                    <svg class="w-4 h-4 block dark:hidden" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/></svg>
+                    <svg class="w-4 h-4 hidden dark:block" fill="currentColor"><use href="#icon-sun"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden" fill="currentColor"><use href="#icon-moon"/></svg>
                 </button>
                 <button @click="mobileMenu = !mobileMenu" aria-label="Menu Navigasi Mobile" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">
                     <svg x-show="!mobileMenu" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -322,21 +318,16 @@
                                         <a href="{{ route('services.show', $svc) }}"
                                            data-nav-svc="1"
                                            @click="layananOpen = false"
-                                           class="group/item block p-2 rounded-xl hover:bg-gray-200/70 dark:hover:bg-white/5 transition-colors">
+                                           class="hvm-nav-svc">
                                             <div class="flex items-center gap-1.5 mb-0.5">
-                                                <span data-nav-name="1" class="font-bold text-black dark:text-white group-hover/item:text-[#009b4b] dark:group-hover/item:text-[#9acb03] transition-colors text-[12.5px] leading-snug">{{ $svc->name }}</span>
+                                                <span data-nav-name="1" class="hvm-nav-svc-name">{{ $svc->name }}</span>
                                                 @if(in_array($svc->slug, $featuredHeaderSlugs))
-                                                <span title="Rekomendasi" aria-label="Rekomendasi"
-                                                      class="inline-flex items-center justify-center w-4 h-4 rounded bg-gradient-to-r from-[#009b4b] to-[#7de71e] text-white dark:bg-none dark:bg-[#9acb03]/20 dark:text-[#9acb03] shrink-0 shadow-xs">
-                                                    <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                                        <path d="M12 2l2.39 6.62L21 9.27l-5 4.41 1.48 6.82L12 17.07l-5.48 3.43L8 13.68 3 9.27l6.61-.65L12 2z"/>
-                                                    </svg>
+                                                <span title="Rekomendasi" aria-label="Rekomendasi" class="hvm-nav-star">
+                                                    <svg class="w-2.5 h-2.5" fill="currentColor"><use href="#icon-star"/></svg>
                                                 </span>
                                                 @endif
                                             </div>
-                                            <p class="text-[11px] text-black/65 dark:text-white/50 line-clamp-2 font-light leading-snug">
-                                                {{ $svc->short_description }}
-                                            </p>
+                                            <p class="hvm-nav-svc-desc">{{ $svc->short_description }}</p>
                                         </a>
                                         @endforeach
                                     </div>
@@ -344,12 +335,13 @@
 
                                 <div class="mt-3 pt-3 border-t border-gray-200 dark:border-white/10 flex items-center justify-between px-2">
                                     <p class="text-[11px] text-black/65 dark:text-white/50 font-light">Butuh strategi kombinasi antar layanan?</p>
-                                    <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan ' . $group['title']) }}"
-                                       target="_blank"
-                                       class="text-black dark:text-[#9acb03] text-[11px] font-semibold hover:underline flex items-center gap-1">
+                                    <button type="button"
+                                       data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan ' . $group['title']) }}"
+                                       onclick="trackWaClick('navbar-mega')"
+                                       class="text-black dark:text-[#9acb03] text-[11px] font-semibold hover:underline flex items-center gap-1 cursor-pointer">
                                         Konsultasi Kustom
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                    </a>
+                                        <svg class="w-3 h-3"><use href="#icon-chevron-right"/></svg>
+                                    </button>
                                 </div>
                             </div>
                             @endif
@@ -450,10 +442,10 @@
                 <svg class="w-4 h-4 transition-transform duration-300" :class="openMobileActions ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <div x-show="openMobileActions" x-collapse class="mt-2 bg-black/10 dark:bg-black/30 rounded-xl overflow-hidden border border-white/5">
-                <a href="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" target="_blank" onclick="trackWaClick('mobile-menu')" class="flex items-center gap-3 px-5 py-3 text-sm text-white/80 hover:text-white hover:bg-white/5 border-b border-white/5 transition-colors">
+                <button type="button" data-wa-url="{{ wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi')) }}" onclick="trackWaClick('mobile-menu')" class="w-full text-left flex items-center gap-3 px-5 py-3 text-sm text-white/80 hover:text-white hover:bg-white/5 border-b border-white/5 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                     Konsultasi
-                </a>
+                </button>
                 <a href="{{ route('register') }}" class="flex items-center gap-3 px-5 py-3 text-sm text-white/80 hover:text-white hover:bg-white/5 border-b border-white/5 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                     Register

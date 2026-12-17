@@ -6,6 +6,12 @@
     RewriteEngine On
 
     # -------------------------------------------------------
+    # REDIRECT /public/* ke root URL (mencegah duplikasi /public/)
+    # -------------------------------------------------------
+    RewriteCond %{THE_REQUEST} \s/+public(?:/([^\s?]*))?(?:\?[^\s]*)?\s [NC]
+    RewriteRule ^ https://hvm-digital.id/%1 [R=301,L,NE]
+
+    # -------------------------------------------------------
     # REDIRECT www ke non-www (WAJIB UNTUK SEO - CANONICAL)
     # Tanpa ini Google menganggap ada 2 website identik (duplicate content)
     # -------------------------------------------------------

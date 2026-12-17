@@ -154,9 +154,9 @@
             @php
                 $waText = $pkg->wa_message ?: "Halo HVM Digital, saya tertarik paket {$pkg->name} ({$pricingMeta['heading']})";
             @endphp
-            <a href="{{ wa_link($waText) }}" target="_blank" rel="noopener" onclick="trackWaClick('pricing-{{ $pricingCategory }}-{{ Str::slug($pkg->name) }}')" class="wa-btn block w-full text-center font-semibold py-3 rounded-xl text-sm transition-all {{ $btnClass }}">
+            <button type="button" data-wa-url="{{ wa_link($waText) }}" onclick="trackWaClick('pricing-{{ $pricingCategory }}-{{ Str::slug($pkg->name) }}')" class="wa-btn block w-full text-center font-semibold py-3 rounded-xl text-sm transition-all cursor-pointer {{ $btnClass }}">
                 {{ $pkg->button_text }}
-            </a>
+            </button>
         </div>
     @empty
         <div class="p-8 text-center w-full text-black/75 dark:text-gray-500 text-sm">Paket harga belum tersedia.</div>

@@ -6,8 +6,8 @@
     RewriteRule ^(app|bootstrap|config|database|resources|routes|storage/logs|storage/framework|storage/app/private|tests|vendor)/ - [F,L,NC]
 
     # --- HILANGKAN /public/ JIKA DIAKSES LANGSUNG DARI BROWSER ---
-    RewriteCond %{THE_REQUEST} \s/+public/([^\s?]*) [NC]
-    RewriteRule ^ /%1 [R=301,L,NE]
+    RewriteCond %{THE_REQUEST} \s/+public(?:/([^\s?]*))?(?:\?[^\s]*)?\s [NC]
+    RewriteRule ^ https://hvm-digital.id/%1 [R=301,L,NE]
 
     # --- PENGALIHAN OTOMATIS KE FOLDER PUBLIC (TANPA UBAH STRUKTUR) ---
     RewriteCond %{REQUEST_URI} !^/public/

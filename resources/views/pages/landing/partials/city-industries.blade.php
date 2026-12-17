@@ -144,8 +144,8 @@
                     ? 'Halo HVM Digital, saya ingin konsultasi jasa SEO untuk bisnis saya di ' . $cityConfig['name']
                     : 'Halo HVM Digital, saya ingin konsultasi website untuk bisnis saya di ' . $cityConfig['name'];
             @endphp
-            <a href="{{ wa_link($industryWaMsg) }}"
-                target="_blank" rel="noopener" class="wa-btn inline-flex items-center gap-2.5 text-sm font-semibold
+            <button type="button" data-wa-url="{{ wa_link($industryWaMsg) }}"
+                class="wa-btn inline-flex items-center gap-2.5 text-sm font-semibold
                       text-white
                       bg-gradient-to-r from-[#009b4b] to-[#7de71e]
                       dark:bg-none dark:text-[#9acb03]
@@ -153,10 +153,10 @@
                       px-7 py-3.5 rounded-full
                       hover:scale-105 hover:shadow-lg
                       dark:hover:bg-[#9acb03] dark:hover:text-[#053d33]
-                      transition-all duration-300">
+                      transition-all duration-300 cursor-pointer">
                 <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                 Konsultasi Bidang Bisnis Anda
-            </a>
+            </button>
         </div>
     </div>
 </section>

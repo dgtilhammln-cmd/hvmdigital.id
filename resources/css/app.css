@@ -264,3 +264,211 @@
 *, *::before, *::after {
     transition: background-color 0.25s ease, border-color 0.25s ease, color 0.1s ease;
 }
+
+/* =====================
+   LEAN SHARED UI COMPONENTS (Reduces HTML Bloat & Improves Text-HTML Ratio)
+===================== */
+@layer components {
+    /* Header Mega-Menu Items */
+    .hvm-nav-svc {
+        display: block;
+        padding: 0.5rem;
+        border-radius: 0.75rem;
+        transition: background-color 0.15s ease;
+    }
+    .hvm-nav-svc:hover { background-color: rgb(229 231 235 / 0.7); }
+    .dark .hvm-nav-svc:hover { background-color: rgb(255 255 255 / 0.05); }
+    .hvm-nav-svc-name {
+        font-weight: 700;
+        color: #000000;
+        font-size: 12.5px;
+        line-height: 1.375;
+        transition: color 0.15s ease;
+    }
+    .dark .hvm-nav-svc-name { color: #ffffff; }
+    .hvm-nav-svc:hover .hvm-nav-svc-name { color: #009b4b; }
+    .dark .hvm-nav-svc:hover .hvm-nav-svc-name { color: #9acb03; }
+    .hvm-nav-svc-desc {
+        font-size: 11px;
+        color: rgb(0 0 0 / 0.65);
+        font-weight: 300;
+        line-height: 1.375;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .dark .hvm-nav-svc-desc { color: rgb(255 255 255 / 0.5); }
+    .hvm-nav-star {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 0.25rem;
+        background-image: linear-gradient(to right, #009b4b, #7de71e);
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+    .dark .hvm-nav-star {
+        background-image: none;
+        background-color: rgb(154 203 3 / 0.2);
+        color: #9acb03;
+    }
+
+    /* Map City Directory Cards */
+    .hvm-map-card {
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        background-image: linear-gradient(to bottom right, #f9fafb, #ffffff);
+        border: 1px solid rgb(229 231 235 / 0.9);
+        border-radius: 0.75rem;
+        padding: 0.625rem 0.875rem;
+        transition: all 0.2s ease;
+    }
+    @media (min-width: 640px) { .hvm-map-card { padding-top: 0.75rem; padding-bottom: 0.75rem; } }
+    .dark .hvm-map-card {
+        background-image: linear-gradient(to bottom right, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+        border-color: rgb(255 255 255 / 0.1);
+    }
+    .hvm-map-card:hover {
+        background-image: linear-gradient(to bottom right, #009b4b, #7de71e);
+        border-color: transparent;
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        transform: translateY(-2px);
+    }
+    .dark .hvm-map-card:hover {
+        background-image: linear-gradient(to bottom right, #075749, #9acb03);
+        border-color: rgb(154 203 3 / 0.5);
+    }
+    .hvm-map-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background-color: #009b4b;
+        flex-shrink: 0;
+    }
+    .dark .hvm-map-dot { background-color: #9acb03; }
+    .hvm-map-card:hover .hvm-map-dot { background-color: #ffffff; }
+    .hvm-map-city {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+        color: #000000;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    @media (min-width: 640px) { .hvm-map-city { font-size: 0.875rem; line-height: 1.25rem; } }
+    .dark .hvm-map-city, .hvm-map-card:hover .hvm-map-city { color: #ffffff; }
+    .hvm-map-prov {
+        font-size: 10px;
+        font-weight: 400;
+        color: rgb(0 0 0 / 0.55);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .dark .hvm-map-prov { color: rgb(255 255 255 / 0.45); }
+    .hvm-map-card:hover .hvm-map-prov { color: rgb(255 255 255 / 0.9); }
+    .hvm-map-hq {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 0.125rem 0.375rem;
+        border-radius: 0.25rem;
+        background-color: rgb(0 155 75 / 0.1);
+        color: #009b4b;
+    }
+    .dark .hvm-map-hq { background-color: rgb(154 203 3 / 0.2); color: #9acb03; }
+    .hvm-map-card:hover .hvm-map-hq { background-color: rgb(255 255 255 / 0.25); color: #ffffff; }
+    .hvm-map-arrow {
+        width: 0.875rem;
+        height: 0.875rem;
+        color: rgb(0 0 0 / 0.4);
+        flex-shrink: 0;
+        opacity: 0;
+        transform: translateX(-4px);
+        transition: all 0.2s ease;
+    }
+    .dark .hvm-map-arrow { color: rgb(255 255 255 / 0.4); }
+    .hvm-map-card:hover .hvm-map-arrow { color: #ffffff; opacity: 1; transform: translateX(0); }
+
+    /* Testimonial Review Cards */
+    .hvm-review-card {
+        flex-shrink: 0;
+        width: 85vw;
+        scroll-snap-align: center;
+        border-radius: 1rem;
+        padding: 1.75rem;
+        border: 1px solid #e5e7eb;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.3s ease;
+    }
+    @media (min-width: 768px) { .hvm-review-card { width: calc(33.333% - 1rem); } }
+    .dark .hvm-review-card { border-color: rgb(154 203 3 / 0.1); }
+    .hvm-review-card:hover {
+        border-color: #9ca3af;
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+    }
+    .dark .hvm-review-card:hover { border-color: rgb(154 203 3 / 0.4); }
+    .hvm-review-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 10px;
+        font-weight: 500;
+        color: rgb(0 0 0 / 0.7);
+        background-color: #ffffff;
+        border: 1px solid #e5e7eb;
+        padding: 0.25rem 0.625rem;
+        border-radius: 9999px;
+    }
+    .dark .hvm-review-badge {
+        color: rgb(255 255 255 / 0.6);
+        background-color: rgb(255 255 255 / 0.05);
+        border-color: rgb(255 255 255 / 0.1);
+    }
+}
+
+/* =====================
+   WA DUAL AGENT FLOATING WIDGET
+===================== */
+#hvm-wa-widget { position:fixed; bottom:16px; right:16px; z-index:45; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+#hvm-wa-panel  { display:none; flex-direction:column; gap:10px; margin-bottom:4px; width:min(300px, calc(100vw - 32px)); }
+#hvm-wa-panel.open { display:flex; }
+.wa-agent-card { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:14px 16px; box-shadow:0 8px 32px rgba(0,0,0,0.15); text-decoration:none; text-align:left; width:100%; border:1px solid #e5e7eb; transition:all .2s; cursor:pointer; }
+.wa-agent-card:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(0,0,0,0.2); border-color:#009b4b; }
+.wa-agent-card .img { width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid #009b4b; flex-shrink:0; }
+.wa-agent-card .info p { margin:0; line-height:1.3; }
+.wa-agent-card .info .name { font-weight:700; font-size:13px; color:#000000; }
+.wa-agent-card .info .role { font-size:11px; color:#000000; opacity:0.7; font-weight:400; }
+.wa-agent-card .info .num  { font-size:10px; color:#000000; font-weight:700; margin-top:2px; }
+.wa-agent-card .wa-ico { flex-shrink:0; color:#009b4b; }
+.wa-online-dot { width:10px; height:10px; background:#009b4b; border-radius:50%; border:2px solid #fff; position:absolute; bottom:0; right:0; }
+.wa-agent-img-wrap { position:relative; flex-shrink:0; }
+.wa-toggle-new-btn { display:flex; align-items:center; gap:10px; background:transparent; border:none; cursor:pointer; padding:0; outline:none; font-family:inherit; }
+.wa-pill-bubble { background:#fff; color:#000000; font-weight:600; font-size:13px; padding:9px 16px; border-radius:30px; box-shadow:0 8px 24px rgba(0,0,0,0.12); white-space:nowrap; border:1px solid #e5e7eb; transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.wa-img-wrapper { position:relative; width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg, #009b4b, #7de71e); padding:2.5px; box-shadow:0 8px 24px rgba(0,155,75,0.3); transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.wa-img-wrapper img { width:100%; height:100%; object-fit:cover; border-radius:50%; border:2px solid #fff; background-color:#ffffff; }
+.wa-pulse-dot { position:absolute; bottom:1px; right:1px; width:13px; height:13px; background:#009b4b; border-radius:50%; border:2px solid #fff; animation:wa-kembang-kempis 2s infinite; }
+@media (max-width: 640px) { .wa-pill-bubble { display:none; } }
+.wa-toggle-new-btn:hover .wa-img-wrapper { transform:scale(1.08) translateY(-2px); box-shadow:0 12px 30px rgba(0,155,75,0.4); }
+.wa-toggle-new-btn:hover .wa-pill-bubble { border-color:#009b4b; box-shadow:0 8px 24px rgba(0,155,75,0.2); }
+@keyframes wa-kembang-kempis {
+    0% { transform:scale(0.95); box-shadow:0 0 0 0 rgba(0,155,75,0.7); }
+    70% { transform:scale(1); box-shadow:0 0 0 12px rgba(0,155,75,0); }
+    100% { transform:scale(0.95); box-shadow:0 0 0 0 rgba(0,155,75,0); }
+}
+.wa-header-bubble { background:linear-gradient(135deg,#009b4b,#7de71e); border-radius:16px; padding:12px 18px; box-shadow:0 8px 24px rgba(0,0,0,0.2); }
+.wa-header-bubble p { margin:0; line-height:1.4; }
+.dark .wa-agent-card { background:#0d1f15; border-color:rgba(154,203,3,0.2); }
+.dark .wa-agent-card .info .name { color:#fff; }
+.dark .wa-agent-card .info .role { color:#9ca3af; opacity:1; }
+.dark .wa-agent-card .info .num { color:#9acb03; }
+.dark .wa-agent-card .wa-ico { color:#25d366; }
+.dark .wa-pill-bubble { background:#0d1f15; color:#fff; border-color:rgba(255,255,255,0.1); }
+.dark .wa-header-bubble { background:linear-gradient(135deg,#053d33,#075749); }

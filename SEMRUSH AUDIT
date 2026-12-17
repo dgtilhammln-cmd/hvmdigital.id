@@ -1,0 +1,425 @@
+{
+  "meta": {
+    "laporan": "Semrush Site Audit: Full Report",
+    "domain": "hvm-digital.id",
+    "tanggal_generate": "2026-12-17",
+    "project": "hvm-digital",
+    "catatan_sumber": [
+      "Angka 530 dan 4620 di halaman 4 adalah 53 dan 462 dengan delta 0 yang tercetak menempel. Nilai aslinya: errors 53, warnings 462.",
+      "Detail broken internal images tertulis 41, tetapi hanya 40 baris yang terbaca di laporan. Cek ulang di Site Audit.",
+      "Detail low text-HTML ratio: laporan menampilkan 50 baris pertama dari 58. Daftar yang terbaca di bawah dicantumkan semua; sisanya ada di export CSV/Excel Site Audit.",
+      "Halaman 26 memuat tabel 'Invalid structured data items' yang isinya identik dengan tabel duplicate meta descriptions. Yang valid untuk structured data hanya /portfolio."
+    ]
+  },
+  "ringkasan": {
+    "site_health_persen": 85,
+    "ai_search_health_persen": 99,
+    "total_errors": 53,
+    "total_warnings": 462,
+    "total_notices": 43
+  },
+  "crawled_pages": {
+    "total": 100,
+    "blocked": {"jumlah": 38, "persen": 38},
+    "redirect": {"jumlah": 1, "persen": 1},
+    "have_issues": {"jumlah": 58, "persen": 58},
+    "broken": {"jumlah": 0, "persen": 0},
+    "healthy": {"jumlah": 3, "persen": 3}
+  },
+  "ai_bots_blocked_pages": {
+    "ChatGPT-User": 0,
+    "OAI-SearchBot": 0,
+    "Googlebot": 0,
+    "Google-Extended": 0,
+    "PerplexityBot": 0,
+    "Perplexity-User": 0,
+    "Claude-User": 0,
+    "Claude-SearchBot": 0
+  },
+  "top_issues": [
+    {"issue": "3 pages have duplicate content issues", "status": "Error", "jumlah": 3},
+    {"issue": "5 issues with duplicate title tags", "status": "Error", "jumlah": 5},
+    {"issue": "400 external links are broken", "status": "Warning", "jumlah": 400},
+    {"issue": "41 internal images are broken", "status": "Error", "jumlah": 41},
+    {"issue": "58 pages have low text-HTML ratio", "status": "Warning", "jumlah": 58}
+  ],
+  "errors": {
+    "total": 53,
+    "items": [
+      {
+        "nama": "41 internal images are broken",
+        "jumlah": 41,
+        "penjelasan": "Gambar internal tidak bisa ditampilkan karena sudah tidak ada, URL salah eja, atau path file tidak valid. Bisa merugikan ranking dan pengalaman pengguna.",
+        "cara_perbaikan": [
+          "Jika gambar pindah lokasi, ubah URL-nya",
+          "Jika gambar terhapus atau rusak, ganti dengan gambar baru",
+          "Jika gambar tidak dibutuhkan, hapus dari kode halaman"
+        ],
+        "detail": {
+          "status_http": 404,
+          "nama_file_gambar_terbaca": "...-mandiri.webp (URL dipotong di laporan)",
+          "waktu_ditemukan": "2026-12-17 09:43",
+          "status": "new",
+          "halaman_terdampak": [
+            "https://hvm-digital.id",
+            "https://hvm-digital.id/",
+            "https://hvmdigital.id/layanan",
+            "https://hvmdigital.id/layanan/aichatbot-customerservice-otomatis",
+            "https://hvmdigital.id/layanan/aiprediksi-analisisdata-bisnis",
+            "https://hvmdigital.id/layanan/aplikasi-custom-itsolution",
+            "https://hvmdigital.id/layanan/aplikasi-kasir-inventorypos",
+            "https://hvmdigital.id/layanan/content-creator",
+            "https://hvmdigital.id/layanan/content-writing-b2b",
+            "https://hvmdigital.id/layanan/conversion-rateoptimization-cro",
+            "https://hvmdigital.id/layanan/desain-brandingperusahaan",
+            "https://hvmdigital.id/layanan/digital-ads-googlemeta-ads",
+            "https://hvmdigital.id/layanan/digital-marketing",
+            "https://hvmdigital.id/layanan/digital-marketing-audit",
+            "https://hvmdigital.id/layanan/email-marketingautomation",
+            "https://hvmdigital.id/layanan/facebook-instagram-ads",
+            "https://hvmdigital.id/layanan/generative-engineoptimization-geo",
+            "https://hvmdigital.id/layanan/influencer-kol-marketing",
+            "https://hvmdigital.id/layanan/integrasi-ai-openai-api",
+            "https://hvmdigital.id/layanan/jasa-google-ads",
+            "https://hvmdigital.id/layanan/jasa-linkedin-ads-b2b",
+            "https://hvmdigital.id/layanan/jasa-seo/jasa-seo-gresik",
+            "https://hvmdigital.id/layanan/jasa-seo/jasa-seo-lamongan",
+            "https://hvmdigital.id/layanan/jasa-tiktok-ads",
+            "https://hvmdigital.id/layanan/jasa-website",
+            "https://hvmdigital.id/layanan/jasa-website/jasapembuatan-website-bali",
+            "https://hvmdigital.id/layanan/jasa-website/jasapembuatan-website-gresik",
+            "https://hvmdigital.id/layanan/jasa-website/jasapembuatan-website-lamongan",
+            "https://hvmdigital.id/layanan/jasa-website/jasapembuatan-website-sidoarjo",
+            "https://hvmdigital.id/layanan/jasa-website/jasapembuatan-website-solo",
+            "https://hvmdigital.id/layanan/jasa-website/jasapembuatan-website-surabaya",
+            "https://hvmdigital.id/layanan/jasa-whatsapp-marketing",
+            "https://hvmdigital.id/layanan/konsultan-digital-marketing",
+            "https://hvmdigital.id/layanan/pembuatan-aplikasi-mobile-android-ios",
+            "https://hvmdigital.id/layanan/pembuatan-sistem-erp-crm",
+            "https://hvmdigital.id/layanan/retargeting-campaign",
+            "https://hvmdigital.id/layanan/search-engine-optimization-seo",
+            "https://hvmdigital.id/layanan/sistem-ai-pengembanganaplikasi",
+            "https://hvmdigital.id/layanan/social-media-management",
+            "https://hvmdigital.id/layanan/workflow-automation-rpa"
+          ]
+        }
+      },
+      {
+        "nama": "5 issues with duplicate title tags",
+        "jumlah": 5,
+        "penjelasan": "Title tag identik membuat mesin pencari sulit menentukan halaman mana yang relevan dan membingungkan pengguna.",
+        "cara_perbaikan": "Buat title unik dan ringkas untuk tiap halaman yang memuat kata kunci utama.",
+        "detail": [
+          {"title": "HVM Digital - Digital Solution Pengusaha Indonesia", "url": "https://hvmdigital.id/public/", "duplikat": "homepage title (1 halaman)", "status_http": 404, "waktu": "2026-12-17 09:43"},
+          {"title": "HVM Digital - Auth", "url": "https://hvm-digital.id/login", "duplikat": "2 halaman"},
+          {"title": "HVM Digital - Auth", "url": "https://hvm-digital.id/register", "duplikat": "2 halaman"},
+          {"title": "Blog & Insight - HVM Digital | Tips Digital Marketing", "url": "https://hvmdigital.id/artikel/kategori/properti-konstruksi", "duplikat": "3 halaman"},
+          {"title": "Blog & Insight - HVM Digital | Tips Digital Marketing", "url": "https://hvm-digital.id/artikel", "duplikat": "3 halaman"},
+          {"title": "Blog & Insight - HVM Digital | Tips Digital Marketing", "url": "https://hvmdigital.id/artikel/kategori/developer-perumahan-apartemen", "duplikat": "3 halaman"}
+        ]
+      },
+      {
+        "nama": "3 pages have duplicate content issues",
+        "jumlah": 3,
+        "penjelasan": "Halaman dianggap duplikat jika kontennya 85% identik. Bisa menurunkan performa SEO dan membuat Google memilih halaman yang bukan prioritas.",
+        "cara_perbaikan": [
+          "Tambahkan rel=\"canonical\" ke salah satu halaman duplikat",
+          "Gunakan 301 redirect dari halaman duplikat ke halaman asli",
+          "Gunakan rel=\"next\" dan rel=\"prev\" untuk duplikat pagination",
+          "Atur penanganan parameter URL lewat Google Search Console",
+          "Berikan konten unik di halaman"
+        ],
+        "detail": [
+          "https://hvmdigital.id/artikel/kategori/properti-konstruksi (3 halaman)",
+          "https://hvm-digital.id/artikel (3 halaman)",
+          "https://hvmdigital.id/artikel/kategori/developer-perumahan-apartemen (3 halaman)"
+        ]
+      },
+      {
+        "nama": "3 pages have duplicate meta descriptions",
+        "jumlah": 3,
+        "penjelasan": "Meta description identik kehilangan peluang kata kunci dan membuat halaman sulit dibedakan. Lebih baik tidak punya meta description daripada duplikat.",
+        "cara_perbaikan": "Buat meta description unik dan relevan untuk tiap halaman.",
+        "detail": [
+          "https://hvm-digital.id/artikel (2 halaman duplikat)",
+          "https://hvmdigital.id/artikel/kategori/developer-perumahan-apartemen (2 halaman duplikat)",
+          "https://hvmdigital.id/artikel/kategori/properti-konstruksi (2 halaman duplikat)"
+        ]
+      },
+      {
+        "nama": "1 structured data item is invalid",
+        "jumlah": 1,
+        "penjelasan": "Structured data tidak memenuhi pedoman Google sehingga berisiko kehilangan rich snippet.",
+        "cara_perbaikan": "Validasi dengan Rich Results Test dari Google.",
+        "detail": {
+          "halaman": "Portfolio Klien - HVM Digital | Bukti Nyata Hasil Kerja Kami",
+          "url": "https://hvmdigital.id/portfolio",
+          "tipe_structured_data": "CAROUSEL",
+          "field_bermasalah": "1 field: itemListElement",
+          "waktu": "2026-12-17 09:43"
+        }
+      }
+    ],
+    "cek_bernilai_0_lolos": [
+      "0 pages returned 5XX status code",
+      "0 pages returned 4XX status code",
+      "0 pages don't have title tags",
+      "0 internal links are broken",
+      "0 pages couldn't be crawled",
+      "0 pages couldn't be crawled (DNS resolution issues)",
+      "0 pages couldn't be crawled (incorrect URL formats)",
+      "Invalid robots.txt format",
+      "0 sitemap.xml files have format errors",
+      "0 incorrect pages found in sitemap.xml",
+      "0 pages have a WWW resolve issue",
+      "Viewport not configured",
+      "0 pages have too large HTML size",
+      "0 AMP pages have no canonical tag",
+      "0 issues with hreflang values",
+      "0 hreflang conflicts within page source code",
+      "0 issues with incorrect hreflang links",
+      "0 non-secure pages",
+      "0 issues with expiring or expired certificate",
+      "0 issues with old security protocol"
+    ]
+  },
+  "warnings": {
+    "total": 462,
+    "items": [
+      {
+        "nama": "400 external links are broken",
+        "jumlah": 400,
+        "penjelasan": "Link eksternal rusak membuat pengguna ke halaman tidak ada dan bisa menurunkan kualitas website di mata mesin pencari. Catatan: crawler kadang menandai link yang sebenarnya berfungsi sebagai rusak jika server pemilik situs memblokir crawler.",
+        "cara_perbaikan": [
+          "Ikuti semua link yang dilaporkan",
+          "Hapus atau ganti link yang mengarah ke halaman error",
+          "Jika link berfungsi di browser, hubungi pemilik situs tujuan"
+        ],
+        "detail": {
+          "status_http_dominan": 429,
+          "arti_429": "Too Many Requests, yaitu rate limit. Link wa.me kemungkinan membatasi crawler.",
+          "tipe_link_rusak": "Semua link tujuan terbaca adalah wa.me (WhatsApp)",
+          "catatan": "URL link tujuan dipotong di laporan.",
+          "halaman_sumber_terbaca": [
+            "https://hvm-digital.id",
+            "https://hvm-digital.id/",
+            "https://hvmdigital.id/artikel",
+            "https://hvm-digital.id/artikel/bi-rate-naik-6-25-persen-dampak-strategi-pengusaha-2027",
+            "https://hvmdigital.id/artikel/chat-tanya-brosur-perumahan-ramai-survei-lokasi-sepi-penyebab",
+            "https://hvmdigital.id/artikel/kalah-tender-penawaran-ditolak-klien-besar-kredibilitas-digital",
+            "https://hvmdigital.id/artikel/karyawan-sales-resign-kontak-pelanggan-ikut-hilang-penyebab",
+            "https://hvmdigital.id/artikel/kategori/developer-perumahan-apartemen"
+          ],
+          "jumlah_baris_terbaca": 50,
+          "catatan_tampilan": "Laporan hanya menampilkan 50 baris pertama dari 400."
+        }
+      },
+      {
+        "nama": "58 pages have low text-HTML ratio",
+        "jumlah": 58,
+        "penjelasan": "Rasio teks terhadap HTML di bawah atau sama dengan 10%. Kode yang terlalu banyak memperlambat loading dan menurunkan peluang ranking. Kurangi script dan style inline, serta pisahkan konten dari kode.",
+        "rasio_terkecil_terbaca": "0.03",
+        "rasio_terbesar_terbaca": "0.09",
+        "catatan": "Laporan hanya menampilkan 50 baris pertama dari 58.",
+        "halaman_terbaca": [
+          {"url": "https://hvm-digital.id", "ratio": 0.03},
+          {"url": "https://hvm-digital.id/", "ratio": 0.03},
+          {"url": "https://hvm-digital.id/artikel", "ratio": 0.04},
+          {"url": "https://hvm-digital.id/artikel/bi-rate-naik-6-25-persen-dampak-strategi-pengusaha-2027", "ratio": 0.09},
+          {"url": "https://hvmdigital.id/artikel/chat-tanya-brosur-perumahan-ramai-survei-lokasi-sepi-penyebab", "ratio": 0.07},
+          {"url": "https://hvmdigital.id/artikel/kalah-tender-penawaran-ditolak-klien-besar-kredibilitas-digital", "ratio": 0.07},
+          {"url": "https://hvmdigital.id/artikel/karyawan-sales-resign-kontak-pelanggan-ikut-hilang-penyebab", "ratio": 0.07},
+          {"url": "https://hvmdigital.id/artikel/kategori/developer-perumahan-apartemen", "ratio": 0.03},
+          {"url": "https://hvmdigital.id/artikel/kategori/properti-konstruksi", "ratio": 0.03},
+          {"url": "https://hvmdigital.id/artikel/kenapa-usaha-sebelah-muncul-paling-atas-di-google-maps", "ratio": 0.07},
+          {"url": "https://hvmdigital.id/artikel/konten-instagram-tiktok-ramai-views-sepi-pembeli-penyebab", "ratio": 0.07},
+          {"url": "https://hvm-digital.id/internship", "ratio": 0.05},
+          {"url": "https://hvm-digital.id/karir", "ratio": 0.05},
+          {"url": "https://hvm-digital.id/kebijakan-privasi", "ratio": 0.06},
+          {"url": "https://hvm-digital.id/kontak", "ratio": 0.05},
+          {"url": "https://hvm-digital.id/layanan", "ratio": 0.05},
+          {"url": "https://hvm-digital.id/layanan/ai-chatbot-customer-service-otomatis", "ratio": 0.05},
+          {"url": "https://hvm-digital.id/layanan/ai-prediksi-analisis-data-bisnis", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/aplikasi-custom-it-solution", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/aplikasi-kasir-inventory-pos", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/content-creator", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/content-writing-b2b", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/conversion-rate-optimization-cro", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/desain-branding-perusahaan", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/digital-ads-google-meta-ads", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/digital-marketing", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/digital-marketing-audit", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/email-marketing-automation", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/facebook-instagram-ads", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/generative-engine-optimization-geo", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/influencer-kol-marketing", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/integrasi-ai-openai-api", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/jasa-google-ads", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/jasa-linkedin-ads-b2b", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/jasa-seo/jasa-seo-gresik", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/jasa-seo/jasa-seo-lamongan", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/jasa-tiktok-ads", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/jasa-website", "ratio": 0.04},
+          {"url": "https://hvmdigital.id/layanan/jasa-website/jasa-pembuatan-website-bali", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/jasa-website/jasa-pembuatan-website-gresik", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/jasa-website/jasa-pembuatan-website-lamongan", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/jasa-website/jasa-pembuatan-website-sidoarjo", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/jasa-website/jasa-pembuatan-website-solo", "ratio": 0.05},
+          {"url": "https://hvmdigital.id/layanan/jasa-website/jasa-pembuatan-website-surabaya", "ratio": 0.05}
+        ]
+      },
+      {
+        "nama": "2 pages don't have meta descriptions",
+        "jumlah": 2,
+        "penjelasan": "Tanpa meta description, mesin pencari menampilkan kalimat pertama halaman yang mungkin tidak relevan dan kurang menarik untuk diklik.",
+        "cara_perbaikan": "Tambahkan meta description relevan dengan kata kunci di semua halaman.",
+        "detail": [
+          "https://hvmdigital.id/artikel/kategori/developer-perumahan-apartemen (status 429)",
+          "https://hvm-digital.id/artikel/kategori/developer-perumahan-apartemen (status 429)"
+        ]
+      },
+      {
+        "nama": "2 pages have a low word count",
+        "jumlah": 2,
+        "penjelasan": "Halaman dengan kurang dari 200 kata dianggap berkualitas rendah oleh mesin pencari.",
+        "cara_perbaikan": "Perkaya konten hingga lebih dari 200 kata yang bermakna.",
+        "detail": [
+          {"halaman": "HVM Digital - Auth", "url": "https://hvm-digital.id/login", "jumlah_kata": 42},
+          {"halaman": "HVM Digital - Auth", "url": "https://hvm-digital.id/register", "jumlah_kata": 53}
+        ]
+      }
+    ],
+    "cek_bernilai_0_lolos": [
+      "0 external images are broken",
+      "0 links on HTTPS pages lead to HTTP page",
+      "0 pages don't have enough text within the title tags",
+      "0 pages have too much text within the title tags",
+      "0 pages don't have an h1 heading",
+      "0 pages have duplicate H1 and title tags",
+      "0 pages have too many on-page links",
+      "0 URLs with a temporary redirect",
+      "0 images don't have alt attributes",
+      "0 pages have too many parameters in their URLs",
+      "0 pages have no hreflang and lang attributes",
+      "0 pages don't have character encoding declared",
+      "0 pages don't have doctype declared",
+      "0 pages have incompatible plugin content",
+      "0 pages contain frames",
+      "0 pages have underscores in the URL",
+      "0 outgoing internal links contain nofollow attribute",
+      "Sitemap.xml not indicated in robots.txt",
+      "Sitemap.xml not found",
+      "Homepage does not use HTTPS encryption",
+      "0 subdomains don't support SNI"
+    ]
+  },
+  "notices": {
+    "total": 43,
+    "items": [
+      {
+        "nama": "38 pages are blocked from crawling",
+        "jumlah": 38,
+        "penjelasan": "Halaman yang diblokir dari crawling tidak akan muncul di hasil pencarian. Pemblokiran bisa lewat robots.txt atau meta noindex. Pastikan halaman bernilai tidak terblokir secara tidak sengaja.",
+        "cara_perbaikan": "Pastikan halaman bernilai tidak terblokir secara tidak sengaja.",
+        "detail": {
+          "ditemukan": "2026-12-17 09:43",
+          "status": "new",
+          "halaman_terblokir": [
+            "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-bandung",
+            "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-bogor",
+            "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-manado",
+            "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-mataram",
+            "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-medan",
+            "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-ngawi",
+            "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-palembang",
+            "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-samarinda",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-balikpapan",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-bandung",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-banjarmasin",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-banyuwangi",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-batam",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-bekasi",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-bogor",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-cirebon",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-depok",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-jakarta",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-jayapura",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-jember",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-kediri",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-kupang",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-madiun",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-makassar",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-malang",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-manado",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-mataram",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-medan",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-ngawi",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-padang",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-palembang",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-pekanbaru",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-pontianak",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-purwokerto",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-samarinda",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-semarang",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-tangerang",
+            "https://hvm-digital.id/layanan/jasa-website/jasa-pembuatan-website-yogyakarta"
+          ]
+        }
+      },
+      {
+        "nama": "5 pages have only one incoming internal link",
+        "jumlah": 5,
+        "penjelasan": "Halaman dengan sedikit link internal masuk jarang dikunjungi dan sulit masuk hasil pencarian. Tambahkan link internal ke halaman penting.",
+        "cara_perbaikan": "Tambahkan link internal masuk ke halaman yang berisi konten penting.",
+        "detail": [
+          "https://hvm-digital.id/ (homepage)",
+          "https://hvm-digital.id/artikel/kalah-tender-penawaran-ditolak-klien-besar-kredibilitas-digital",
+          "https://hvm-digital.id/artikel/kenapa-usaha-sebelah-muncul-paling-atas-di-google-maps",
+          "https://hvm-digital.id/layanan/jasa-seo/jasa-seo-lamongan",
+          "https://hvm-digital.id/public/"
+        ]
+      }
+    ],
+    "cek_bernilai_0_lolos": [
+      "0 pages have more than one H1 tag",
+      "Llms.txt not found",
+      "0 page URLs are longer than 200 characters",
+      "0 outgoing external links contain nofollow attributes",
+      "Robots.txt not found",
+      "0 pages have hreflang language mismatch issues",
+      "0 subdomains don't support HSTS",
+      "0 orphaned pages in Google Analytics",
+      "0 orphaned pages in sitemaps",
+      "Unknown issue",
+      "0 pages blocked by X-Robots-Tag: noindex HTTP header",
+      "0 issues with blocked external resources in robots.txt",
+      "0 issues with broken external JavaScript and CSS files",
+      "0 pages need more than 3 clicks to be reached",
+      "0 URLs with a permanent redirect",
+      "0 resources are formatted as page link",
+      "0 links on this page have no anchor text",
+      "0 links have non-descriptive anchor text",
+      "0 links to external pages or resources returned a 403 HTTP status code",
+      "Llms.txt has formatting issues",
+      "0 pages contain too much content",
+      "0 pages have outdated content",
+      "0 pages have low semantic HTML usage"
+    ]
+  },
+  "detail_tambahan": {
+    "invalid_structured_data": {
+      "halaman": "https://hvmdigital.id/portfolio",
+      "tipe": "CAROUSEL",
+      "field": "itemListElement",
+      "catatan": "Halaman 26 menampilkan tabel blog yang identik dengan tabel duplicate meta descriptions. Tidak ada blog yang tercatat invalid structured data."
+    },
+    "duplicate_content": {
+      "aturan": "Konten dianggap duplikat jika 85% identik",
+      "halaman": [
+        "https://hvmdigital.id/artikel/kategori/properti-konstruksi",
+        "https://hvm-digital.id/artikel",
+        "https://hvmdigital.id/artikel/kategori/developer-perumahan-apartemen"
+      ]
+    }
+  }
+}

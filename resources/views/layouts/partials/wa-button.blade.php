@@ -1,67 +1,28 @@
 {{-- ===== WA DUAL AGENT BUTTON - Bottom RIGHT ===== --}}
-<style>
-#hvm-wa-widget { position:fixed; bottom:16px; right:16px; z-index:45; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
-#hvm-wa-panel  { display:none; flex-direction:column; gap:10px; margin-bottom:4px; width:min(300px, calc(100vw - 32px)); }
-#hvm-wa-panel.open { display:flex; }
-.wa-agent-card { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:14px 16px; box-shadow:0 8px 32px rgba(0,0,0,0.15); text-decoration:none; border:1px solid #e5e7eb; transition:all .2s; }
-.wa-agent-card:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(0,0,0,0.2); border-color:#009b4b; }
-.wa-agent-card .img { width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid #009b4b; flex-shrink:0; }
-.wa-agent-card .info p { margin:0; line-height:1.3; }
-.wa-agent-card .info .name { font-weight:700; font-size:13px; color:#000000; }
-.wa-agent-card .info .role { font-size:11px; color:#000000; opacity:0.7; font-weight:400; }
-.wa-agent-card .info .num  { font-size:10px; color:#000000; font-weight:700; margin-top:2px; }
-.wa-agent-card .wa-ico { flex-shrink:0; color:#009b4b; }
-.wa-online-dot { width:10px; height:10px; background:#009b4b; border-radius:50%; border:2px solid #fff; position:absolute; bottom:0; right:0; }
-.wa-agent-img-wrap { position:relative; flex-shrink:0; }
-
-/* New Custom Agent Toggle Button */
-.wa-toggle-new-btn { display:flex; align-items:center; gap:10px; background:transparent; border:none; cursor:pointer; padding:0; outline:none; font-family:inherit; }
-.wa-pill-bubble { background:#fff; color:#000000; font-weight:600; font-size:13px; padding:9px 16px; border-radius:30px; box-shadow:0 8px 24px rgba(0,0,0,0.12); white-space:nowrap; border:1px solid #e5e7eb; transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-.wa-img-wrapper { position:relative; width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg, #009b4b, #7de71e); padding:2.5px; box-shadow:0 8px 24px rgba(0,155,75,0.3); transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-.wa-img-wrapper img { width:100%; height:100%; object-fit:cover; border-radius:50%; border:2px solid #fff; background-color:#ffffff; }
-.wa-pulse-dot { position:absolute; bottom:1px; right:1px; width:13px; height:13px; background:#009b4b; border-radius:50%; border:2px solid #fff; animation:wa-kembang-kempis 2s infinite; }
-@media (max-width: 640px) { .wa-pill-bubble { display:none; } }
-
-.wa-toggle-new-btn:hover .wa-img-wrapper { transform:scale(1.08) translateY(-2px); box-shadow:0 12px 30px rgba(0,155,75,0.4); }
-.wa-toggle-new-btn:hover .wa-pill-bubble { border-color:#009b4b; box-shadow:0 8px 24px rgba(0,155,75,0.2); }
-
-@keyframes wa-kembang-kempis {
-    0% { transform:scale(0.95); box-shadow:0 0 0 0 rgba(0,155,75,0.7); }
-    70% { transform:scale(1); box-shadow:0 0 0 12px rgba(0,155,75,0); }
-    100% { transform:scale(0.95); box-shadow:0 0 0 0 rgba(0,155,75,0); }
-}
-
-.wa-header-bubble { background:linear-gradient(135deg,#009b4b,#7de71e); border-radius:16px; padding:12px 18px; box-shadow:0 8px 24px rgba(0,0,0,0.2); }
-.wa-header-bubble p { margin:0; line-height:1.4; }
-.dark .wa-agent-card { background:#0d1f15; border-color:rgba(154,203,3,0.2); }
-.dark .wa-agent-card .info .name { color:#fff; }
-.dark .wa-agent-card .info .role { color:#9ca3af; opacity:1; }
-.dark .wa-agent-card .info .num { color:#9acb03; }
-.dark .wa-agent-card .wa-ico { color:#25d366; }
-.dark .wa-pill-bubble { background:#0d1f15; color:#fff; border-color:rgba(255,255,255,0.1); }
-.dark .wa-header-bubble { background:linear-gradient(135deg,#053d33,#075749); }
-</style>
-
 <div id="hvm-wa-widget">
     <div id="hvm-wa-panel">
-        {{-- Header --}}
         <div class="wa-header-bubble">
             <p class="text-white dark:text-[#9acb03]" style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">HVM Digital - Chat Langsung</p>
             <p style="color:rgba(255,255,255,.85);font-size:12px;font-weight:300;margin-top:2px;">Pilih siapa yang ingin Anda hubungi</p>
         </div>
 
-        {{-- Agent 1 --}}
         @php
             $agent1Name = setting('cs_agent_1_name', 'Ilham');
             $agent1Role = setting('cs_agent_1_role', 'Business Development');
             $agent1Wa   = setting('cs_agent_1_wa', '6285162612373');
+            $agent1Av   = setting('cs_agent_1_avatar');
             $agent1Init = strtoupper(substr($agent1Name, 0, 1));
+            $agent1Ok   = $agent1Av && (str_starts_with($agent1Av, 'http') || (str_starts_with($agent1Av, 'images/') ? file_exists(public_path($agent1Av)) : \Illuminate\Support\Facades\Storage::disk('public')->exists($agent1Av)));
         @endphp
-        <a href="{{ wa_link('Halo ' . $agent1Name . ', saya ingin konsultasi jasa website HVM Digital', $agent1Wa) }}"
-           onclick="trackWaClick('agent-1')" class="wa-agent-card">
+        <button type="button"
+                data-wa-url="{{ wa_link('Halo ' . $agent1Name . ', saya ingin konsultasi jasa website HVM Digital', $agent1Wa) }}"
+                onclick="trackWaClick('agent-1')" class="wa-agent-card">
             <div class="wa-agent-img-wrap">
-                <img src="{{ setting('cs_agent_1_avatar') ? get_image_url(setting('cs_agent_1_avatar')) : '' }}" alt="{{ $agent1Name }}" class="img"
-                     onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22><rect fill=%22%23009b4b%22 rx=%2224%22 width=%2248%22 height=%2248%22/><text x=%2224%22 y=%2229%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2220%22>{{ $agent1Init }}</text></svg>'">
+                @if($agent1Ok)
+                <img src="{{ get_image_url($agent1Av) }}" alt="{{ $agent1Name }}" class="img" width="48" height="48" loading="lazy">
+                @else
+                <span class="img flex items-center justify-center bg-[#009b4b] text-white font-bold text-base">{{ $agent1Init }}</span>
+                @endif
                 <span class="wa-online-dot"></span>
             </div>
             <div class="info" style="flex:1;min-width:0;">
@@ -70,20 +31,25 @@
                 <p class="num">+{{ $agent1Wa }}</p>
             </div>
             <svg class="wa-ico" width="28" height="28" fill="currentColor"><use href="#icon-whatsapp"/></svg>
-        </a>
+        </button>
 
-        {{-- Agent 2 --}}
         @php
             $agent2Name = setting('cs_agent_2_name', 'HVM Digital Office');
             $agent2Role = setting('cs_agent_2_role', 'General Inquiry & Sales');
             $agent2Wa   = setting('cs_agent_2_wa', '6285179982373');
+            $agent2Av   = setting('cs_agent_2_avatar');
             $agent2Init = strtoupper(substr($agent2Name, 0, 1));
+            $agent2Ok   = $agent2Av && (str_starts_with($agent2Av, 'http') || (str_starts_with($agent2Av, 'images/') ? file_exists(public_path($agent2Av)) : \Illuminate\Support\Facades\Storage::disk('public')->exists($agent2Av)));
         @endphp
-        <a href="{{ wa_link('Halo ' . $agent2Name . ', saya ingin konsultasi jasa website', $agent2Wa) }}"
-           onclick="trackWaClick('agent-2')" class="wa-agent-card">
+        <button type="button"
+                data-wa-url="{{ wa_link('Halo ' . $agent2Name . ', saya ingin konsultasi jasa website', $agent2Wa) }}"
+                onclick="trackWaClick('agent-2')" class="wa-agent-card">
             <div class="wa-agent-img-wrap">
-                <img src="{{ setting('cs_agent_2_avatar') ? get_image_url(setting('cs_agent_2_avatar')) : '' }}" alt="{{ $agent2Name }}" class="img"
-                     onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22><rect fill=%22%23009b4b%22 rx=%2224%22 width=%2248%22 height=%2248%22/><text x=%2224%22 y=%2229%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>{{ $agent2Init }}</text></svg>'">
+                @if($agent2Ok)
+                <img src="{{ get_image_url($agent2Av) }}" alt="{{ $agent2Name }}" class="img" width="48" height="48" loading="lazy">
+                @else
+                <span class="img flex items-center justify-center bg-[#009b4b] text-white font-bold text-base">{{ $agent2Init }}</span>
+                @endif
                 <span class="wa-online-dot"></span>
             </div>
             <div class="info" style="flex:1;min-width:0;">
@@ -92,40 +58,19 @@
                 <p class="num">+{{ $agent2Wa }}</p>
             </div>
             <svg class="wa-ico" width="28" height="28" fill="currentColor"><use href="#icon-whatsapp"/></svg>
-        </a>
+        </button>
 
         <p class="text-black/70 dark:text-[#999]" style="text-align:center;font-size:10px;font-weight:400;">Senin–Sabtu, 08.00–21.00 WIB</p>
     </div>
 
-    {{-- New Toggle Button --}}
-    <button class="wa-toggle-new-btn" onclick="toggleWaPanel()" aria-label="Konsultasi HVM Digital">
+    <button type="button" class="wa-toggle-new-btn" onclick="toggleWaPanel()" aria-label="Konsultasi HVM Digital">
         <div class="wa-pill-bubble" id="wa-btn-label">Konsultasi Gratis</div>
         <div class="wa-img-wrapper">
             @php $toggleAvatar = setting('cs_toggle_avatar'); @endphp
-            <img src="{{ $toggleAvatar ? get_image_url($toggleAvatar) : asset('images/whatsapp/office.webp') }}" alt="CS HVM Digital" width="54" height="54" loading="lazy"
-                 onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2254%22 height=%2254%22><rect fill=%22%23009b4b%22 rx=%2227%22 width=%2254%22 height=%2254%22/><text x=%2227%22 y=%2233%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2216%22>HVM</text></svg>'">
+            <img src="{{ $toggleAvatar ? get_image_url($toggleAvatar) : asset('images/whatsapp/office.webp') }}" alt="CS HVM Digital" width="54" height="54" loading="lazy">
             <span class="wa-pulse-dot"></span>
         </div>
     </button>
 
-    {{-- Optional Stacked Floating Action Below WA Button (e.g. Article Interactive Scroll-to-Top) --}}
     @yield('floating_bottom')
 </div>
-
-<script>
-function toggleWaPanel() {
-    var panel = document.getElementById('hvm-wa-panel');
-    var label = document.getElementById('wa-btn-label');
-    var isOpen = panel.classList.contains('open');
-    panel.classList.toggle('open', !isOpen);
-    label.textContent = isOpen ? 'Konsultasi Gratis' : 'Tutup';
-}
-// Close when clicking outside
-document.addEventListener('click', function(e) {
-    var widget = document.getElementById('hvm-wa-widget');
-    if (widget && !widget.contains(e.target)) {
-        document.getElementById('hvm-wa-panel').classList.remove('open');
-        document.getElementById('wa-btn-label').textContent = 'Konsultasi Gratis';
-    }
-});
-</script>

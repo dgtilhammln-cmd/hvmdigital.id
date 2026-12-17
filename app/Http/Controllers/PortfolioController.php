@@ -68,8 +68,8 @@ class PortfolioController extends Controller
             'schemas'     => [
                 $this->schema->organization(),
                 $this->schema->breadcrumb([
-                    ['name' => 'Home',       'url' => url('/')],
-                    ['name' => 'Portfolio',  'url' => route('portfolio')],
+                    ['name' => 'Beranda',   'url' => url('/')],
+                    ['name' => 'Portfolio', 'url' => route('portfolio')],
                 ]),
             ],
         ]);

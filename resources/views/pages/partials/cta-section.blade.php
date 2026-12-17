@@ -43,11 +43,11 @@ $waOffice = 'https://wa.me/'.setting('whatsapp','6285179982373').'?text='.urlenc
 
                 {{-- Right: Single Office Button --}}
                 <div class="flex w-full sm:w-auto shrink-0 justify-center">
-                    <a href="{{ $waOffice }}" target="_blank" rel="noopener" onclick="trackWaClick('cta-office')"
-                       class="wa-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 font-bold px-8 py-4 rounded-xl bg-white text-black dark:text-[#075749] hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_10px_25px_rgba(0,0,0,0.25)] text-base">
+                    <button type="button" data-wa-url="{{ $waOffice }}" onclick="trackWaClick('cta-office')"
+                       class="wa-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 font-bold px-8 py-4 rounded-xl bg-white text-black dark:text-[#075749] hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_10px_25px_rgba(0,0,0,0.25)] text-base cursor-pointer">
                         <svg class="w-6 h-6 fill-current text-black dark:text-[#075749]"><use href="#icon-whatsapp"/></svg>
                         Chat WhatsApp Office
-                    </a>
+                    </button>
                 </div>
 
             </div>

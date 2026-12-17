@@ -28,17 +28,17 @@
                         Bangun Brand Anda<br>
                         Bersama HVM Digital
                     </p>
-                    <a href="{{ wa_link(setting('wa_message_default', 'Halo HVM Digital, saya ingin konsultasi layanan digital')) }}"
-                       target="_blank"
+                    <button type="button"
+                       data-wa-url="{{ wa_link(setting('wa_message_default', 'Halo HVM Digital, saya ingin konsultasi layanan digital')) }}"
                        onclick="trackWaClick('services-header')"
-                       class="group inline-flex items-center gap-3 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-xs sm:text-sm pl-5 pr-2 py-2 rounded-full shadow-[0_10px_25px_rgba(0,155,75,0.3)] dark:shadow-[0_10px_25px_rgba(154,203,3,0.25)] hover:scale-105 transition-all duration-300">
+                       class="group inline-flex items-center gap-3 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-xs sm:text-sm pl-5 pr-2 py-2 rounded-full shadow-[0_10px_25px_rgba(0,155,75,0.3)] dark:shadow-[0_10px_25px_rgba(154,203,3,0.25)] hover:scale-105 transition-all duration-300 cursor-pointer">
                         <span>Konsultasi Gratis</span>
                         <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-[#009b4b] dark:text-[#075749] flex items-center justify-center shadow-sm group-hover:translate-x-0.5 transition-transform">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </span>
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>

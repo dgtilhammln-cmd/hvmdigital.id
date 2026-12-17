@@ -14,11 +14,11 @@
                 : 'Halo HVM Digital, saya ingin konsultasi jasa website di ' . $cityConfig['name'];
             $waCta = 'https://wa.me/' . setting('whatsapp', '6285179982373') . '?text=' . urlencode($waCtaMsg);
         @endphp
-        <a href="{{ $waCta }}" target="_blank" onclick="trackWaClick('landing-cta-bottom')"
-            class="wa-btn inline-flex items-center gap-3 bg-white text-black font-semibold px-10 py-4 rounded-full text-lg hover:scale-105 hover:shadow-2xl transition-all duration-300">
+        <button type="button" data-wa-url="{{ $waCta }}" onclick="trackWaClick('landing-cta-bottom')"
+            class="wa-btn inline-flex items-center gap-3 bg-white text-black font-semibold px-10 py-4 rounded-full text-lg hover:scale-105 hover:shadow-2xl transition-all duration-300 cursor-pointer">
             <svg class="w-6 h-6 text-[#009b4b]" fill="currentColor"><use href="#icon-whatsapp"/></svg>
             Konsultasi Gratis!
-        </a>
+        </button>
         {{-- phone number removed per user request --}}
     </div>
 </section>

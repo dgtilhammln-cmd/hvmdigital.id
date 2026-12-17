@@ -353,12 +353,12 @@
 
                 {{-- Right: Single WhatsApp Button --}}
                 <div class="flex w-full sm:w-auto shrink-0 justify-center">
-                    <a href="{{ wa_link('Halo HVM Digital, saya ingin jadwal Free Private Discussion Offline/Online (Slot 1x Sebulan) untuk strategi SEO bisnis saya.') }}"
-                       target="_blank" rel="noopener" onclick="trackWaClick('seo-30min-cta')"
-                       class="wa-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 font-bold px-8 py-4 rounded-xl bg-white text-black dark:text-[#075749] hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_10px_25px_rgba(0,0,0,0.25)] text-base">
+                    <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin jadwal Free Private Discussion Offline/Online (Slot 1x Sebulan) untuk strategi SEO bisnis saya.') }}"
+                       onclick="trackWaClick('seo-30min-cta')"
+                       class="wa-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 font-bold px-8 py-4 rounded-xl bg-white text-black dark:text-[#075749] hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_10px_25px_rgba(0,0,0,0.25)] text-base cursor-pointer">
                         <svg class="w-6 h-6 fill-current text-black dark:text-[#25D366]"><use href="#icon-whatsapp"/></svg>
                         Booking via WhatsApp
-                    </a>
+                    </button>
                 </div>
 
             </div>

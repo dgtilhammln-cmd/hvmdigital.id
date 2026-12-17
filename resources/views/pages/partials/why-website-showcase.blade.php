@@ -84,13 +84,13 @@
                             </svg>
                             <span>{{ $phoneRaw }}</span>
                         </a>
-                        <a href="{{ $waHref }}"
-                           target="_blank" rel="noopener"
+                        <button type="button"
+                           data-wa-url="{{ $waHref }}"
                            onclick="trackWaClick('why-website-support')"
-                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white text-xs font-semibold hover:opacity-95 transition-opacity shadow-sm">
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white text-xs font-semibold hover:opacity-95 transition-opacity shadow-sm cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                             <span>WhatsApp Official</span>
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>

@@ -29,20 +29,11 @@
                     {{-- Google Rating Agency Card --}}
                     <a href="{{ $gMapsUrl }}" target="_blank" rel="noopener"
                         class="group flex flex-wrap sm:flex-nowrap items-center gap-4 bg-gradient-to-r from-gray-100 via-gray-50 to-white dark:bg-none dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/20 hover:border-gray-300 dark:hover:border-[#9acb03]/50 rounded-2xl px-5 py-4 shadow-md hover:shadow-xl transition-all duration-300">
-                        {{-- Official Google "G" Logo --}}
-                        <div
-                            class="w-11 h-11 rounded-xl bg-white dark:bg-white/10 border border-gray-200 dark:border-white/10 flex items-center justify-center shrink-0 shadow-xs">
-                            <svg class="w-6 h-6" viewBox="0 0 24 24" aria-hidden="true">
-                                <path fill="#4285F4"
-                                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-                                <path fill="#34A853"
-                                    d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24Z" />
-                                <path fill="#FBBC05"
-                                    d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01A11.98 11.98 0 0 0 0 11.67c0 1.94.46 3.77 1.01 5.5l4.01-3.14Z" />
-                                <path fill="#EA4335"
-                                    d="M12 4.86c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.05 8.75 4.86 12 4.86Z" />
-                            </svg>
-                        </div>
+                    {{-- Official Google "G" Logo --}}
+                    <div
+                        class="w-11 h-11 rounded-xl bg-white dark:bg-white/10 border border-gray-200 dark:border-white/10 flex items-center justify-center shrink-0 shadow-xs">
+                        <svg class="w-6 h-6" aria-hidden="true"><use href="#icon-google-g"/></svg>
+                    </div>
 
                         <div>
                             <div class="flex items-center gap-2 mb-1">
@@ -60,10 +51,7 @@
                                     class="text-xl font-extrabold text-black dark:text-white leading-none">{{ $gRating }}</span>
                                 <div class="flex items-center gap-0.5">
                                     @for($star = 1; $star <= 5; $star++)
-                                        <svg class="w-4 h-4 text-[#FBBC05]" fill="currentColor" viewBox="0 0 20 20">
-                                            <path
-                                                d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                        </svg>
+                                        <svg class="w-4 h-4 text-[#FBBC05]" fill="currentColor"><use href="#icon-star"/></svg>
                                     @endfor
                                 </div>
                             </div>
@@ -103,31 +91,16 @@
                     class="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-6 scroll-smooth cursor-grab active:cursor-grabbing"
                     style="scrollbar-width: none;">
                     @foreach($gReviews as $t)
-                        <div
-                            class="shrink-0 w-[85vw] md:w-[calc(33.333%-1rem)] lg:w-[calc(33.333%-1rem)] snap-center {{ $cardClass ?? 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15]' }} rounded-2xl p-7 border border-gray-200 dark:border-[#9acb03]/10 hover:border-gray-400 dark:hover:border-[#9acb03]/40 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                        <div class="hvm-review-card {{ $cardClass ?? 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15]' }}">
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-4">
                                     <div class="flex gap-1">
                                         @for($star = 1; $star <= 5; $star++)
-                                            <svg class="w-4 h-4 {{ $star <= ($t->rating ?? 5) ? 'text-[#FBBC05]' : 'text-gray-200 dark:text-gray-600' }}"
-                                                fill="currentColor" viewBox="0 0 20 20">
-                                                <path
-                                                    d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                            </svg>
+                                            <svg class="w-4 h-4 {{ $star <= ($t->rating ?? 5) ? 'text-[#FBBC05]' : 'text-gray-200 dark:text-gray-600' }}" fill="currentColor"><use href="#icon-star"/></svg>
                                         @endfor
                                     </div>
-                                    <span
-                                        class="inline-flex items-center gap-1.5 text-[10px] font-medium text-black/70 dark:text-white/60 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 px-2.5 py-1 rounded-full">
-                                        <svg class="w-3 h-3" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path fill="#4285F4"
-                                                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-                                            <path fill="#34A853"
-                                                d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24Z" />
-                                            <path fill="#FBBC05"
-                                                d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01A11.98 11.98 0 0 0 0 11.67c0 1.94.46 3.77 1.01 5.5l4.01-3.14Z" />
-                                            <path fill="#EA4335"
-                                                d="M12 4.86c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.05 8.75 4.86 12 4.86Z" />
-                                        </svg>
+                                    <span class="hvm-review-badge">
+                                        <svg class="w-3 h-3" aria-hidden="true"><use href="#icon-google-g"/></svg>
                                         Google
                                     </span>
                                 </div>
@@ -145,9 +118,21 @@
                             </div>
 
                             @php
-                                $photoUrl = !empty($t->photo)
-                                    ? (str_starts_with((string) $t->photo, 'http') ? $t->photo : get_image_url($t->photo))
-                                    : null;
+                                $rawPhoto = trim((string) ($t->photo ?? ''));
+                                $photoUrl = null;
+                                if ($rawPhoto !== '') {
+                                    if (str_starts_with($rawPhoto, 'http://') || str_starts_with($rawPhoto, 'https://')) {
+                                        $photoUrl = $rawPhoto;
+                                    } else {
+                                        $cleanPhoto = ltrim($rawPhoto, '/');
+                                        $photoExists = str_starts_with($cleanPhoto, 'images/')
+                                            ? file_exists(public_path($cleanPhoto))
+                                            : \Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPhoto);
+                                        if ($photoExists) {
+                                            $photoUrl = get_image_url($cleanPhoto);
+                                        }
+                                    }
+                                }
                                 $profileTag = !empty($t->author_url) ? 'a' : 'div';
                             @endphp
                             <{{ $profileTag }} @if(!empty($t->author_url)) href="{{ $t->author_url }}" target="_blank"

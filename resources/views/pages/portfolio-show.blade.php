@@ -65,11 +65,11 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
             </a>
             @endif
-            <a href="{{ wa_link('Halo HVM Digital, saya tertarik membuat project serupa portofolio: '.$portfolio->title) }}" target="_blank" rel="noopener"
-               class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-2 font-semibold px-7 py-3.5 rounded-full bg-white dark:bg-white/10 text-black dark:text-white border border-gray-300 dark:border-white/25 hover:bg-gray-100 dark:hover:bg-white/15 transition-all text-sm">
+            <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya tertarik membuat project serupa portofolio: '.$portfolio->title) }}"
+               class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-2 font-semibold px-7 py-3.5 rounded-full bg-white dark:bg-white/10 text-black dark:text-white border border-gray-300 dark:border-white/25 hover:bg-gray-100 dark:hover:bg-white/15 transition-all text-sm cursor-pointer">
                 <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                 <span>Konsultasi Project Serupa</span>
-            </a>
+            </button>
         </div>
     </div>
 </section>
@@ -210,12 +210,11 @@
                         </dl>
 
                         <div class="pt-3 border-t border-gray-100 dark:border-white/10 space-y-2.5">
-                            <a href="{{ wa_link('Halo HVM Digital, saya ingin membangun project dengan spesifikasi seperti ' . $portfolio->title) }}"
-                               target="_blank" rel="noopener"
-                               class="wa-btn w-full inline-flex items-center justify-center gap-2 font-bold px-5 py-3.5 rounded-xl text-white bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] hover:scale-[1.02] transition-all shadow-md text-sm">
+                            <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin membangun project dengan spesifikasi seperti ' . $portfolio->title) }}"
+                               class="wa-btn w-full inline-flex items-center justify-center gap-2 font-bold px-5 py-3.5 rounded-xl text-white bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] hover:scale-[1.02] transition-all shadow-md text-sm cursor-pointer">
                                 <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                                 <span>Ingin Hasil Seperti Ini? Konsultasi</span>
-                            </a>
+                            </button>
                             <a href="{{ route('portfolio') }}"
                                class="w-full inline-flex items-center justify-center gap-2 font-medium px-5 py-3 rounded-xl bg-gray-100 dark:bg-white/5 text-black dark:text-white hover:bg-gray-200 dark:hover:bg-white/10 transition-colors text-xs">
                                 <span>Lihat Semua Portofolio</span>
@@ -254,12 +253,11 @@
         <p class="text-white/90 dark:text-white/80 font-light mb-7 text-sm sm:text-base">
             Konsultasi gratis bersama tim engineer dan strategist HVM Digital untuk solusi yang tepat guna.
         </p>
-        <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi pembuatan project digital setelah melihat portofolio '.$portfolio->title) }}"
-           target="_blank" rel="noopener"
-           class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all">
+        <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin konsultasi pembuatan project digital setelah melihat portofolio '.$portfolio->title) }}"
+           class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all cursor-pointer">
             <svg class="w-5 h-5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
             <span>Mulai Konsultasi Gratis</span>
-        </a>
+        </button>
     </div>
 </section>
 

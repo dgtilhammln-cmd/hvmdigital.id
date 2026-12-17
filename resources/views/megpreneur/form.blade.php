@@ -450,8 +450,8 @@
       <div class="mt-6 text-center">
         <p class="text-white/40 text-sm">
           Butuh bantuan? 
-          <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('whatsapp', '6281234567890')) }}" target="_blank"
-             class="text-[#9acb03] hover:underline font-medium">Hubungi tim HVM Digital</a>
+          <button type="button" data-direct-wa="1" data-wa-url="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('whatsapp', '6281234567890')) }}"
+             class="text-[#9acb03] hover:underline font-medium cursor-pointer bg-transparent border-0 p-0">Hubungi tim HVM Digital</button>
         </p>
       </div>
     </div>

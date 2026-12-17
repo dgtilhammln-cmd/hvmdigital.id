@@ -54,8 +54,8 @@
 
                         <div class="space-y-4">
                             {{-- WhatsApp --}}
-                            <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi') }}" target="_blank" rel="noopener"
-                               class="flex items-center gap-4 bg-white dark:bg-[#0d1f15] rounded-2xl p-4 sm:p-5 border border-gray-200 dark:border-white/10 hover:border-gray-400 dark:hover:border-[#9acb03]/50 hover:shadow-lg transition-all group">
+                            <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin konsultasi') }}"
+                               class="w-full text-left flex items-center gap-4 bg-white dark:bg-[#0d1f15] rounded-2xl p-4 sm:p-5 border border-gray-200 dark:border-white/10 hover:border-gray-400 dark:hover:border-[#9acb03]/50 hover:shadow-lg transition-all group cursor-pointer">
                                 <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
                                     <svg class="w-5 h-5 text-white" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                                 </div>
@@ -65,7 +65,7 @@
                                         {{ setting('whatsapp_display', '+62851-7998-2373') }}
                                     </p>
                                 </div>
-                            </a>
+                            </button>
 
                             {{-- Email --}}
                             <a href="mailto:{{ $contactEmail }}"

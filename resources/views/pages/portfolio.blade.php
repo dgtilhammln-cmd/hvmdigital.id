@@ -109,9 +109,10 @@
                     @foreach($portfolios as $i => $p)
                         <article class="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl
                                         transition-all duration-500 hover:-translate-y-2 cursor-pointer" style="aspect-ratio:9/16;"
-                            itemprop="itemListElement" itemscope itemtype="https://schema.org/CreativeWork">
+                            itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
                             <meta itemprop="position" content="{{ $i + 1 }}">
                             <meta itemprop="name" content="{{ $p->title }}">
+                            <link itemprop="url" href="{{ route('portfolio.show', $p) }}">
                             {{-- Image --}}
                             <img src="{{ asset($p->featured_image_thumb ?: $p->featured_image) }}"
                                 alt="{{ $p->title }}{{ $p->city ? ' - ' . $p->city : '' }} | Portfolio HVM Digital"
@@ -143,7 +144,7 @@
                                     <p class="text-white/90 dark:text-[#9acb03] text-[10px] font-bold uppercase tracking-wider mb-1.5">
                                         {{ $p->client }}</p>
                                 @endif
-                                <h2 class="font-bold text-white text-sm leading-snug mb-2 line-clamp-2" itemprop="description">
+                                <h2 class="font-bold text-white text-sm leading-snug mb-2 line-clamp-2">
                                     <a href="{{ route('portfolio.show', $p) }}" class="hover:underline">{{ $p->title }}</a>
                                 </h2>
                                 <div class="flex flex-wrap items-center gap-2">
@@ -187,12 +188,11 @@
         <div class="container mx-auto px-4 lg:px-8 text-center max-w-xl">
             <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Siap Membangun Website Anda?</h2>
             <p class="text-white/90 dark:text-white/75 font-light mb-7 text-sm">Konsultasi gratis - ceritakan kebutuhan Anda, kami siapkan solusinya.</p>
-            <a href="{{ wa_link('Halo HVM Digital, saya melihat portfolio Anda dan ingin konsultasi') }}"
-               target="_blank" rel="noopener"
-               class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all">
+            <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya melihat portfolio Anda dan ingin konsultasi') }}"
+               class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all cursor-pointer">
                 <svg class="w-5 h-5" aria-hidden="true" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                 Mulai Konsultasi Gratis
-            </a>
+            </button>
         </div>
     </section>
 @endsection

@@ -111,12 +111,21 @@
                         <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 mt-1">
                             @php
                                 $btnLink = $slide->button_link ?: wa_link(setting('wa_message_default','Halo HVM Digital, saya ingin konsultasi gratis'));
+                                $isWaBtnLink = str_contains((string) $btnLink, 'wa.me');
                             @endphp
+                            @if($isWaBtnLink)
+                            <button type="button" data-wa-url="{{ $btnLink }}"
+                               onclick="trackWaClick('hero')"
+                               class="w-full sm:w-auto text-center inline-block bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-bold text-base px-6 py-3.5 rounded-full shadow-[0_10px_30px_rgba(0,155,75,0.3)] hover:shadow-[0_15px_40px_rgba(125,231,30,0.45)] dark:shadow-[0_10px_30px_rgba(154,203,3,0.3)] dark:hover:shadow-[0_15px_40px_rgba(154,203,3,0.5)] hover:scale-105 transition-all duration-300 whitespace-nowrap cursor-pointer">
+                               {{ $slide->button_text ?: 'Konsultasi Gratis Sekarang' }}
+                            </button>
+                            @else
                             <a href="{{ $btnLink }}"
-                               target="_blank" onclick="trackWaClick('hero')"
+                               onclick="trackWaClick('hero')"
                                class="w-full sm:w-auto text-center inline-block bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-bold text-base px-6 py-3.5 rounded-full shadow-[0_10px_30px_rgba(0,155,75,0.3)] hover:shadow-[0_15px_40px_rgba(125,231,30,0.45)] dark:shadow-[0_10px_30px_rgba(154,203,3,0.3)] dark:hover:shadow-[0_15px_40px_rgba(154,203,3,0.5)] hover:scale-105 transition-all duration-300 whitespace-nowrap">
                                {{ $slide->button_text ?: 'Konsultasi Gratis Sekarang' }}
                             </a>
+                            @endif
 
                             {{-- Avatars & Stars --}}
                             @if(($slide->rating_text ?? null) || ($slide->avatar_1 ?? null) || ($slide->avatar_2 ?? null) || ($slide->avatar_3 ?? null))

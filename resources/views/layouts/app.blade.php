@@ -121,6 +121,27 @@
         <symbol id="icon-whatsapp" viewBox="0 0 24 24">
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
         </symbol>
+        <symbol id="icon-star" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+        </symbol>
+        <symbol id="icon-google-g" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.22 7.21 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01A11.98 11.98 0 0 0 0 11.67c0 1.94.46 3.77 1.01 5.5l4.01-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.86c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.78 1.01 6.83l4.01 3.14C6 7.05 8.75 4.86 12 4.86Z"/>
+        </symbol>
+        <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+            <path stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+            <path stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </symbol>
+        <symbol id="icon-sun" viewBox="0 0 24 24">
+            <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.166 17.834a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06l-1.59-1.591zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.166 6.166a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 001.061-1.06L6.166 6.166z"/>
+        </symbol>
+        <symbol id="icon-moon" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+        </symbol>
     </svg>
     {{-- GTM noscript --}}
     @if($gtmId ?? null)
@@ -146,99 +167,6 @@
 
     {{-- Cookie Consent Banner & Attribution --}}
     @include('layouts.partials.cookie-banner')
-
-    {{-- Tracking Script & Lazy CSRF Fetch (Full-Page Cache Friendly) --}}
-    <script>
-        window.__hvmCsrfToken = null;
-        window.getHvmCsrfToken = async function () {
-            if (window.__hvmCsrfToken) return window.__hvmCsrfToken;
-            const meta = document.querySelector('meta[name="csrf-token"]');
-            if (meta && meta.content) {
-                window.__hvmCsrfToken = meta.content;
-                return window.__hvmCsrfToken;
-            }
-            try {
-                const res = await fetch('/csrf-token', { credentials: 'same-origin' });
-                if (res.ok) {
-                    const data = await res.json();
-                    window.__hvmCsrfToken = data.token || '';
-                }
-            } catch (e) {}
-            return window.__hvmCsrfToken || '';
-        };
-
-        // Auto-track pageview on first interaction or 5.5s fallback (keeps critical path clean)
-        document.addEventListener('DOMContentLoaded', function () {
-            let visitorSent = false;
-            function triggerVisitorTrack() {
-                if (visitorSent) return;
-                visitorSent = true;
-                ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'].forEach(ev => {
-                    window.removeEventListener(ev, triggerVisitorTrack, { passive: true });
-                });
-                if (typeof window.requestIdleCallback === 'function') {
-                    window.requestIdleCallback(sendTrackingData, { timeout: 2000 });
-                } else {
-                    sendTrackingData();
-                }
-            }
-
-            ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'].forEach(ev => {
-                window.addEventListener(ev, triggerVisitorTrack, { passive: true, once: true });
-            });
-            setTimeout(triggerVisitorTrack, 1800);
-
-            async function sendTrackingData() {
-                try {
-                    const attr = window.getHvmLeadAttribution ? window.getHvmLeadAttribution() : {};
-                    const params = new URLSearchParams(window.location.search);
-                    const token = await window.getHvmCsrfToken();
-                    await fetch('/track/visitor', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': token
-                        },
-                        body: JSON.stringify({
-                            page_url: window.location.href,
-                            page_title: document.title,
-                            referer: document.referrer || attr.referrer_url || '',
-                            utm_source: params.get('utm_source') || params.get('ref') || attr.utm_source || '',
-                            utm_medium: params.get('utm_medium') || attr.utm_medium || '',
-                            utm_campaign: params.get('utm_campaign') || attr.utm_campaign || '',
-                            cookie_consent: attr.cookie_consent || 'unset'
-                        })
-                    });
-                } catch (e) {}
-            }
-        });
-
-        // Track WA Click - attach to all .wa-btn elements
-        async function trackWaClick(source) {
-            try {
-                const attr = window.getHvmLeadAttribution ? window.getHvmLeadAttribution() : {};
-                const token = await window.getHvmCsrfToken();
-                await fetch('/track/wa-click', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': token
-                    },
-                    body: JSON.stringify({
-                        page_url: window.location.href,
-                        page_title: document.title,
-                        source: source || 'unknown',
-                        first_landing_url: attr.first_landing_url || '',
-                        referrer_url: attr.referrer_url || document.referrer || '',
-                        utm_source: attr.utm_source || '',
-                        utm_medium: attr.utm_medium || '',
-                        utm_campaign: attr.utm_campaign || '',
-                        cookie_consent: attr.cookie_consent || 'unset'
-                    })
-                });
-            } catch (e) {}
-        }
-    </script>
 
     @stack('scripts')
 </body>

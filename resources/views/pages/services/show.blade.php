@@ -52,12 +52,11 @@ $isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 
                 @endif
 
                 <div class="flex flex-wrap gap-3">
-                    <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan '.$service->name) }}"
-                       target="_blank" rel="noopener"
-                       class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-2 font-semibold px-7 py-3.5 rounded-full text-white hover:scale-105 transition-all shadow-lg bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
+                    <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan '.$service->name) }}"
+                       class="w-full sm:w-auto justify-center wa-btn inline-flex items-center gap-2 font-semibold px-7 py-3.5 rounded-full text-white hover:scale-105 transition-all shadow-lg bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] cursor-pointer">
                         <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                         Konsultasi Gratis
-                    </a>
+                    </button>
                     <a href="{{ route('services') }}"
                        class="w-full sm:w-auto justify-center inline-flex items-center gap-2 bg-white/80 dark:bg-white/5 border border-gray-300 dark:border-white/25 text-black dark:text-white font-medium px-7 py-3.5 rounded-full hover:bg-white dark:hover:bg-white/10 transition-all text-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -261,11 +260,11 @@ $isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 
     <div class="container mx-auto px-4 lg:px-8 text-center max-w-xl">
         <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Tertarik dengan {{ $service->name }}?</h2>
         <p class="text-white/90 dark:text-white/75 font-light mb-7 text-sm">Konsultasi gratis - tidak ada komitmen, tidak ada tekanan.</p>
-        <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan '.$service->name) }}" target="_blank" rel="noopener"
-           class="wa-btn inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all">
+        <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan '.$service->name) }}"
+           class="wa-btn inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all cursor-pointer">
             <svg class="w-5 h-5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
             Mulai Konsultasi Gratis
-        </a>
+        </button>
     </div>
 </section>
 

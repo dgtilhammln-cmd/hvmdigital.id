@@ -1,4 +1,6 @@
 @extends('layouts.auth')
+@section('title', 'Daftar Akun Gratis & Setup Website UMKM | HVM Digital')
+@section('meta_description', 'Buat akun gratis di HVM Digital untuk memulai pembuatan website bisnis profesional, konfigurasi domain, serta pengelolaan layanan digital UMKM Anda.')
 
 @section('content')
 <section class="min-h-screen flex items-center justify-center bg-[#f0fdf4] dark:bg-[#0a1510] relative overflow-hidden p-4 sm:p-8">
@@ -30,8 +32,17 @@
                     Mulai <br>
                     <span class="text-[#9acb03]">Sekarang.</span>
                 </h1>
-                <p class="text-white/80 text-sm leading-relaxed font-light">
-                    Bergabunglah dengan ratusan UMKM lainnya untuk mendigitalkan bisnis Anda. Buat akun gratis dan eksplorasi dashboard inovatif HVM Digital.
+                <p class="text-white/80 text-sm leading-relaxed font-light mb-5">
+                    Bergabunglah bersama ratusan perusahaan dan pelaku UMKM di seluruh Indonesia untuk membangun kehadiran digital yang kredibel bersama HVM Digital. Daftarkan akun Anda untuk memulai proses setup website, pengecekan domain, dan akses dashboard manajemen bisnis terpadu dengan pendampingan tim ahli kami.
+                </p>
+                <ul class="space-y-2 text-white/75 text-xs font-light mb-5">
+                    <li>&bull; Langkah 1: Daftarkan akun menggunakan nama bisnis dan alamat email aktif Anda dalam hitungan detik tanpa biaya pendaftaran.</li>
+                    <li>&bull; Langkah 2: Lengkapi profil usaha, pilih kategori layanan digital yang dibutuhkan, dan tentukan nama domain profesional merek Anda.</li>
+                    <li>&bull; Langkah 3: Dapatkan pendampingan tim HVM Digital mulai dari perancangan desain UI/UX, struktur SEO teknis, hingga siap menerima prospek pelanggan.</li>
+                    <li>&bull; Didukung penuh konsultasi strategis, garansi keamanan SSL, optimasi kecepatan akses mobile, serta sistem manajemen konten yang ramah pengguna.</li>
+                </ul>
+                <p class="text-white/65 text-xs leading-relaxed font-light">
+                    Seluruh data pendaftaran Anda dilindungi kebijakan privasi HVM Digital dan hanya digunakan untuk keperluan aktivasi layanan, konfigurasi domain, serta koordinasi proyek resmi perusahaan.
                 </p>
             </div>
             

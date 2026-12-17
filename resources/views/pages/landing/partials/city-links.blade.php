@@ -16,9 +16,15 @@
             </a>
         </div>
         <div class="flex flex-wrap gap-2">
-            @php $count = 0; @endphp
-            @foreach(config('cities') as $cityKey => $cityItem)
-                @if($cityKey !== $city && $count < 12)
+            @php
+                $priorityKeys = ['surabaya', 'lamongan', 'gresik', 'denpasar', 'sidoarjo', 'solo'];
+                $allCitiesCfg = config('cities', []);
+                $orderedKeys = array_unique(array_merge($priorityKeys, array_keys($allCitiesCfg)));
+                $count = 0;
+            @endphp
+            @foreach($orderedKeys as $cityKey)
+                @php $cityItem = $allCitiesCfg[$cityKey] ?? null; @endphp
+                @if($cityItem && $cityKey !== $city && $count < 12)
                 <a href="{{ url($isSeoLinks ? $cityItem['seo_slug'] : $cityItem['slug']) }}"
                    class="bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/15 text-black/80 dark:text-gray-400 text-xs font-light px-4 py-2 rounded-full hover:border-black dark:hover:border-[#9acb03] hover:text-black dark:hover:text-[#9acb03] transition-all">
                     {{ $isSeoLinks ? 'SEO' : 'Website' }} {{ $cityItem['name'] }}
@@ -26,6 +32,12 @@
                 @php $count++; @endphp
                 @endif
             @endforeach
+            @if(!empty($cityConfig))
+            <a href="{{ url($isSeoLinks ? $cityConfig['slug'] : $cityConfig['seo_slug']) }}"
+               class="bg-[#009b4b]/10 dark:bg-[#9acb03]/15 border border-[#009b4b]/30 dark:border-[#9acb03]/30 text-[#007a3b] dark:text-[#9acb03] text-xs font-semibold px-4 py-2 rounded-full hover:opacity-85 transition-opacity">
+                {{ $isSeoLinks ? 'Jasa Website ' . $cityConfig['name'] : 'Jasa SEO ' . $cityConfig['name'] }} &rarr;
+            </a>
+            @endif
         </div>
     </div>
 </section>

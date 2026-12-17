@@ -1,4 +1,12 @@
 @extends('layouts.app')
+
+@if(!empty($paginationPrevUrl) || !empty($paginationNextUrl))
+@push('head')
+    @if(!empty($paginationPrevUrl))<link rel="prev" href="{{ $paginationPrevUrl }}">@endif
+    @if(!empty($paginationNextUrl))<link rel="next" href="{{ $paginationNextUrl }}">@endif
+@endpush
+@endif
+
 @section('content')
 
 {{-- HERO - matches services page style exactly --}}
@@ -38,7 +46,11 @@
         </h1>
 
         <p class="text-black/80 dark:text-white/60 text-base md:text-lg font-light leading-relaxed mb-8">
-            {{ $activeCategory?->description ?: 'Strategi, panduan, dan insight dari tim HVM Digital untuk membantu bisnis Anda tumbuh di era digital.' }}
+            @if($activeCategory)
+                {{ $activeCategory->description ?: "Panduan praktis, strategi pemasaran digital, dan solusi pertumbuhan bisnis khusus sektor {$activeCategory->name} dari tim praktisi HVM Digital." }}
+            @else
+                Strategi, panduan, dan insight dari tim HVM Digital untuk membantu bisnis Anda tumbuh di era digital.
+            @endif
         </p>
 
         {{-- Search --}}
@@ -174,6 +186,40 @@
 
             {{-- ───── ARTICLE GRID ───── --}}
             <div class="flex-1 min-w-0">
+
+                {{-- Category Editorial Context (prevents category duplicate-content overlap) --}}
+                @if($activeCategory && !$search)
+                <div class="mb-6 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/15 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-[#009b4b] dark:text-[#9acb03]">
+                            Fokus Topik: {{ $activeCategory->name }}
+                        </span>
+                        @if($activeCategory->parent)
+                        <a href="{{ route('articles.category', $activeCategory->parent->slug) }}"
+                           class="text-xs font-medium text-black/70 dark:text-gray-300 hover:underline">
+                            Induk Kategori: {{ $activeCategory->parent->name }} &rarr;
+                        </a>
+                        @endif
+                    </div>
+                    <p class="text-xs sm:text-sm text-black/80 dark:text-gray-300 font-light leading-relaxed">
+                        @if($activeCategory->parent)
+                            Sub-topik <strong class="font-semibold text-black dark:text-white">{{ $activeCategory->name }}</strong> berada dalam klaster <strong class="font-semibold text-black dark:text-white">{{ $activeCategory->parent->name }}</strong>. Materi di sini membahas studi kasus, kendala prospek, serta langkah taktis untuk mengoptimalkan website, iklan digital, dan konversi penjualan bagi pelaku usaha di segmen {{ strtolower($activeCategory->name) }}.
+                        @else
+                            Klaster <strong class="font-semibold text-black dark:text-white">{{ $activeCategory->name }}</strong> merangkum {{ $articles->total() }} panduan strategis dari HVM Digital untuk membantu bisnis di industri ini membangun otoritas digital, memperbaiki funnel akuisisi prospek, dan meningkatkan closing rate secara berkelanjutan.
+                        @endif
+                    </p>
+                    @if($activeCategory->isParent() && $activeCategory->children && $activeCategory->children->count() > 0)
+                    <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-gray-100 dark:border-white/10">
+                        @foreach($activeCategory->children as $childCat)
+                        <a href="{{ route('articles.category', $childCat->slug) }}"
+                           class="text-[11px] px-2.5 py-1 rounded-full bg-gray-100 dark:bg-white/5 text-black/75 dark:text-gray-300 hover:bg-[#009b4b]/10 hover:text-[#009b4b] dark:hover:text-[#9acb03] transition-colors">
+                            {{ $childCat->name }}
+                        </a>
+                        @endforeach
+                    </div>
+                    @endif
+                </div>
+                @endif
 
                 {{-- Active filters bar --}}
                 @if($activeCategory || $search)

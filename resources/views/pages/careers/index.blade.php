@@ -87,12 +87,18 @@
                     <div class="mt-4 md:mt-0 shrink-0 border-t md:border-t-0 border-gray-200 dark:border-white/5 pt-6 md:pt-0">
                         @php
                             $waMessage = "Halo HVM Digital, saya tertarik melamar posisi Karir: *" . $career->title . "*. Saya ingin mengetahui informasi lebih lanjut mengenai proses pendaftarannya.";
-                            $applyLink = !empty($career->custom_link) ? $career->custom_link : wa_link($waMessage);
                         @endphp
-                        <a href="{{ $applyLink }}" target="_blank" onclick="trackWaClick('career_apply')" class="inline-flex items-center justify-center w-full md:w-auto gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-8 py-4 rounded-xl hover:scale-105 transition-all shadow-[0_4px_15px_rgba(0,155,75,0.3)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)]">
+                        @if(!empty($career->custom_link))
+                        <a href="{{ $career->custom_link }}" target="_blank" rel="noopener" onclick="trackWaClick('career_apply')" class="inline-flex items-center justify-center w-full md:w-auto gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-8 py-4 rounded-xl hover:scale-105 transition-all shadow-[0_4px_15px_rgba(0,155,75,0.3)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)]">
                             Apply Sekarang
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                         </a>
+                        @else
+                        <button type="button" data-wa-url="{{ wa_link($waMessage) }}" onclick="trackWaClick('career_apply')" class="inline-flex items-center justify-center w-full md:w-auto gap-2 bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm px-8 py-4 rounded-xl hover:scale-105 transition-all shadow-[0_4px_15px_rgba(0,155,75,0.3)] dark:shadow-[0_4px_15px_rgba(154,203,3,0.3)] cursor-pointer">
+                            Apply Sekarang
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </button>
+                        @endif
                     </div>
                 </div>
             </div>

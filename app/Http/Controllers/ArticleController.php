@@ -78,21 +78,76 @@ class ArticleController extends Controller
             ? route('articles.category', $activeCategory->slug)
             : route('articles');
 
-        $seo = $this->seo->forPage('articles', [
-            'title'       => $activeCategory
-                ? ($activeCategory->meta_title ?: $activeCategory->name) . ' - ' . setting('articles_meta_title', 'Artikel HVM Digital')
-                : setting('articles_meta_title', 'Blog & Artikel Digital Marketing | HVM Digital'),
-            'description' => $activeCategory?->meta_description
-                ?: setting('articles_meta_description', 'Tips, strategi, dan insight digital marketing, pembuatan website, dan IT solution dari tim HVM Digital.'),
-            'canonical'   => $canonical,
-            'schemas'     => [
-                $this->schema->organization(),
-            ],
-        ]);
+        if ($articles->currentPage() > 1 && !$search && $sort === 'newest') {
+            $canonical .= '?page=' . $articles->currentPage();
+        }
+
+        $pageSuffix = $articles->currentPage() > 1 ? " - Halaman {$articles->currentPage()}" : '';
+        $isFilteredQuery = (bool) ($search || $sort !== 'newest' || $request->has('kategori'));
+
+        // Build exact BreadcrumbList matching articles/index.blade.php
+        $breadcrumbItems = [
+            ['name' => 'Beranda', 'url' => route('home')],
+            ['name' => 'Artikel', 'url' => route('articles')],
+        ];
+        if ($activeCategory) {
+            if ($activeCategory->parent) {
+                $breadcrumbItems[] = [
+                    'name' => $activeCategory->parent->name,
+                    'url'  => route('articles.category', $activeCategory->parent->slug),
+                ];
+            }
+            $breadcrumbItems[] = [
+                'name' => $activeCategory->name,
+                'url'  => route('articles.category', $activeCategory->slug),
+            ];
+        }
+
+        if ($activeCategory || $isFilteredQuery || $articles->currentPage() > 1) {
+            if ($activeCategory) {
+                $title = ($activeCategory->meta_title ?: "{$activeCategory->name} - Blog & Insight | HVM Digital") . $pageSuffix;
+                $description = $activeCategory->meta_description
+                    ?: ($activeCategory->description ?: "Pelajari strategi digital marketing, website, dan optimasi SEO khusus kategori {$activeCategory->name} ({$articles->total()} artikel tersedia) bersama HVM Digital.") . ($pageSuffix ? " Halaman {$articles->currentPage()}." : '');
+            } elseif ($search) {
+                $title = "Hasil Pencarian: {$search} - Artikel | HVM Digital{$pageSuffix}";
+                $description = "Daftar artikel dan panduan digital marketing untuk kata kunci {$search} dari tim HVM Digital.";
+            } else {
+                $baseTitle = setting('articles_meta_title', 'Blog & Insight - HVM Digital | Tips Digital Marketing');
+                $baseDesc  = setting('articles_meta_description', 'Kumpulan artikel edukatif, insight terbaru seputar digital marketing, teknologi, dan panduan optimasi bisnis.');
+                $title = "{$baseTitle}{$pageSuffix}";
+                $description = "{$baseDesc} (Halaman {$articles->currentPage()}).";
+            }
+
+            $seo = $this->seo->generate([
+                'title'       => $title,
+                'description' => $description,
+                'canonical'   => $canonical,
+                'robots'      => $isFilteredQuery ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1',
+                'schemas'     => [
+                    $this->schema->organization(),
+                    $this->schema->webPage($canonical, $title, $description, $breadcrumbItems),
+                    $this->schema->breadcrumb($breadcrumbItems),
+                ],
+            ]);
+        } else {
+            $seo = $this->seo->forPage('articles', [
+                'title'       => setting('articles_meta_title', 'Blog & Insight - HVM Digital | Tips Digital Marketing'),
+                'description' => setting('articles_meta_description', 'Tips, strategi, dan insight digital marketing, pembuatan website, dan IT solution dari tim HVM Digital.'),
+                'canonical'   => $canonical,
+                'schemas'     => [
+                    $this->schema->organization(),
+                    $this->schema->breadcrumb($breadcrumbItems),
+                ],
+            ]);
+        }
+
+        $paginationPrevUrl = $articles->previousPageUrl();
+        $paginationNextUrl = $articles->nextPageUrl();
 
         return view('articles.index', compact(
             'seo', 'articles', 'search',
-            'parentCategories', 'activeCategory', 'sort'
+            'parentCategories', 'activeCategory', 'sort',
+            'paginationPrevUrl', 'paginationNextUrl'
         ));
     }
 

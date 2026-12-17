@@ -82,11 +82,11 @@
             @php $eu = urlencode(url()->current()); $et = urlencode($article->title); @endphp
             <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
                 <span class="text-black/70 dark:text-white/40 text-[11px] font-semibold uppercase tracking-wider mr-0.5">Bagikan:</span>
-                <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank" rel="noopener noreferrer"
-                   class="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110"
+                <button type="button" data-direct-wa="1" data-wa-url="https://wa.me/?text={{ $et }}%20{{ $eu }}"
+                   class="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110 cursor-pointer"
                    title="Share ke WhatsApp" aria-label="Share ke WhatsApp">
                     <svg class="w-4 h-4" aria-hidden="true" fill="currentColor"><use href="#icon-whatsapp"/></svg>
-                </a>
+                </button>
                 <a href="https://www.facebook.com/sharer/sharer.php?u={{ $eu }}" target="_blank" rel="noopener noreferrer"
                    class="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/5 hover:bg-gradient-to-br hover:from-[#009b4b] hover:to-[#7de71e] dark:hover:bg-none dark:hover:bg-[#9acb03] flex items-center justify-center text-black hover:text-white dark:text-white dark:hover:text-[#053d33] transition-all border border-gray-200 dark:border-white/10 dark:hover:border-[#9acb03] hover:scale-110" title="Share ke Facebook" aria-label="Share ke Facebook">
                     <svg class="w-4 h-4" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
@@ -261,11 +261,11 @@
                                 </p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2 pt-1">
-                                <a href="https://wa.me/?text={{ $et }}%20{{ $eu }}" target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full border border-gray-300 text-black hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white hover:border-transparent dark:border-[#9acb03]/30 dark:text-[#9acb03] dark:hover:bg-none dark:hover:bg-[#9acb03] dark:hover:text-[#053d33] transition-all">
+                                <button type="button" data-direct-wa="1" data-wa-url="https://wa.me/?text={{ $et }}%20{{ $eu }}"
+                                   class="inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full border border-gray-300 text-black hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white hover:border-transparent dark:border-[#9acb03]/30 dark:text-[#9acb03] dark:hover:bg-none dark:hover:bg-[#9acb03] dark:hover:text-[#053d33] transition-all cursor-pointer">
                                     <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                                     <span>Bagikan WhatsApp</span>
-                                </a>
+                                </button>
                                 <button type="button" onclick="copyArticleLink(this)"
                                         class="inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3.5 py-2.5 rounded-full border border-gray-300 dark:border-white/15 text-black/80 dark:text-gray-300 hover:border-black dark:hover:border-[#9acb03] transition-colors cursor-pointer"
                                         title="Salin tautan artikel">
@@ -324,13 +324,13 @@
                             </p>
                         </div>
                         <div class="relative z-10">
-                            <a href="{{ wa_link('Halo HVM Digital, saya pengusaha yang baru membaca artikel "'.$article->title.'" dan ingin konsultasi scale up bisnis') }}"
-                               target="_blank" rel="noopener"
+                            <button type="button"
+                               data-wa-url="{{ wa_link('Halo HVM Digital, saya pengusaha yang baru membaca artikel "'.$article->title.'" dan ingin konsultasi scale up bisnis') }}"
                                onclick="trackWaClick('article-sidebar-cta')"
-                               class="group flex items-center justify-between w-full bg-white text-black dark:text-[#053d33] dark:bg-gradient-to-r dark:from-[#9acb03] dark:to-[#b8e832] font-bold text-xs sm:text-sm px-4 py-2.5 sm:py-3 rounded-xl hover:scale-[1.02] transition-all shadow-md">
+                               class="group flex items-center justify-between w-full bg-white text-black dark:text-[#053d33] dark:bg-gradient-to-r dark:from-[#9acb03] dark:to-[#b8e832] font-bold text-xs sm:text-sm px-4 py-2.5 sm:py-3 rounded-xl hover:scale-[1.02] transition-all shadow-md cursor-pointer">
                                 <span>Konsultasi Gratis Sekarang</span>
                                 <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </a>
+                            </button>
                         </div>
                     </div>
 

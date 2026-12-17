@@ -31,6 +31,7 @@ use App\Http\Controllers\Admin\OrderController;
 // ========================================
 // PUBLIC ROUTES
 // ========================================
+Route::get('/public/{any?}', fn (string $any = '') => redirect('/' . ltrim($any, '/'), 301))->where('any', '.*');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/tentang-kami', [PageController::class, 'about'])->name('about');
 Route::get('/penulis/tim-hvm-digital', [PageController::class, 'author'])->name('author.hvm');

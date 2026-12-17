@@ -1,4 +1,6 @@
 @extends('layouts.auth')
+@section('title', 'Masuk Akun Klien & Dashboard | HVM Digital')
+@section('meta_description', 'Masuk ke portal klien HVM Digital untuk memantau progres website, layanan digital marketing, domain aktif, dan status pesanan bisnis Anda.')
 
 @section('content')
 <section class="min-h-screen flex items-center justify-center bg-[#f0fdf4] dark:bg-[#0a1510] relative overflow-hidden p-4 sm:p-8">
@@ -30,8 +32,18 @@
                     Kelola Bisnis <br>
                     <span class="text-[#9acb03]">Lebih Mudah.</span>
                 </h1>
-                <p class="text-white/80 text-sm leading-relaxed font-light">
-                    Masuk ke dashboard untuk mengelola konten website, melihat pesanan, dan memantau perkembangan UMKM Anda bersama HVM Digital.
+                <p class="text-white/80 text-sm leading-relaxed font-light mb-5">
+                    Masuk ke dashboard portal klien HVM Digital untuk mengelola konten website, memantau performa layanan digital marketing, memeriksa tagihan serta status domain aktif, dan berkoordinasi langsung dengan tim teknis kami dari satu panel terpusat yang aman dan mudah diakses kapan saja.
+                </p>
+                <ul class="space-y-2 text-white/75 text-xs font-light mb-5">
+                    <li>&bull; Pantau status pengerjaan website, optimasi SEO, dan kampanye iklan digital secara transparan dan real-time.</li>
+                    <li>&bull; Kelola pembaruan domain, hosting tahunan, sertifikat keamanan SSL, dan riwayat invoice perusahaan dengan rapi.</li>
+                    <li>&bull; Akses dokumentasi panduan pengelolaan konten mandiri serta dukungan teknis prioritas tim HVM Digital.</li>
+                    <li>&bull; Terintegrasi langsung dengan laporan performa prospek (leads) serta evaluasi pertumbuhan trafik dan konversi bisnis berkala.</li>
+                    <li>&bull; Keamanan akun terjaga dengan enkripsi sesi terverifikasi untuk seluruh anggota tim yang memiliki akses resmi perusahaan.</li>
+                </ul>
+                <p class="text-white/65 text-xs leading-relaxed font-light">
+                    Mengalami kendala masuk atau lupa akses akun klien Anda? Hubungi tim support resmi HVM Digital melalui email atau halaman kontak utama kami untuk verifikasi dan pemulihan akses akun secara cepat di jam operasional.
                 </p>
             </div>
             

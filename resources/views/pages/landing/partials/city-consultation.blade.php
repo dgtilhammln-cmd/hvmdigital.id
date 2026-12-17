@@ -131,12 +131,11 @@
                         @endforeach
                     </ul>
 
-                    <a href="{{ wa_link($consultWaMsg) }}"
-                       target="_blank" rel="noopener"
-                       class="wa-btn inline-flex items-center gap-2.5 font-semibold px-8 py-4 rounded-full text-white hover:scale-105 transition-all shadow-lg bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
+                    <button type="button" data-wa-url="{{ wa_link($consultWaMsg) }}"
+                       class="wa-btn inline-flex items-center gap-2.5 font-semibold px-8 py-4 rounded-full text-white hover:scale-105 transition-all shadow-lg bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] cursor-pointer">
                         <svg class="w-5 h-5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                         Mulai Konsultasi Gratis Sekarang
-                    </a>
+                    </button>
                     <p class="text-black/70 dark:text-gray-600 text-xs mt-3 font-light">
                         Atau hubungi: {{ setting('whatsapp_display', '+62851-7998-2373') }}
                     </p>

@@ -52,11 +52,11 @@
                             : 'Halo HVM Digital, saya ingin melihat portfolio website untuk bisnis saya di ' . $cityConfig['name'];
                         $waPortfolio = 'https://wa.me/'.setting('whatsapp','6285179982373').'?text='.urlencode($waPortfolioMsg);
                     @endphp
-                    <a href="{{ $waPortfolio }}" target="_blank" onclick="trackWaClick('portfolio-cta')"
-                       class="wa-btn flex items-center justify-center gap-2.5 bg-white text-black dark:text-[#075749] font-semibold text-sm px-5 py-3.5 rounded-full hover:scale-[1.02] hover:shadow-xl transition-all duration-200">
+                    <button type="button" data-wa-url="{{ $waPortfolio }}" onclick="trackWaClick('portfolio-cta')"
+                       class="wa-btn w-full flex items-center justify-center gap-2.5 bg-white text-black dark:text-[#075749] font-semibold text-sm px-5 py-3.5 rounded-full hover:scale-[1.02] hover:shadow-xl transition-all duration-200 cursor-pointer">
                         <svg class="w-4 h-4 shrink-0 text-black dark:text-green-600" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                         Cek Portfolio via WhatsApp
-                    </a>
+                    </button>
                     <a href="{{ route('portfolio') }}"
                        class="flex items-center justify-center gap-2 border-2 border-white/50 text-white font-light px-5 py-3 rounded-full hover:border-white hover:bg-white/10 transition-all text-sm">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>

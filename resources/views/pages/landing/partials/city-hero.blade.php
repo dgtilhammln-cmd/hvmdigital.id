@@ -94,11 +94,11 @@
                         : 'Halo HVM Digital, saya butuh jasa website di ' . $cityConfig['name'];
                     $waHero = 'https://wa.me/' . setting('whatsapp', '6285179982373') . '?text=' . urlencode($waHeroMsg);
                 @endphp
-                <a href="{{ $waHero }}" target="_blank" rel="noopener" onclick="trackWaClick('landing-hero')"
-                   class="wa-btn inline-flex items-center justify-center gap-2 font-semibold px-7 py-4 rounded-full text-white hover:scale-105 active:scale-95 transition-all shadow-xl text-sm md:text-base whitespace-nowrap bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03]">
+                <button type="button" data-wa-url="{{ $waHero }}" onclick="trackWaClick('landing-hero')"
+                   class="wa-btn inline-flex items-center justify-center gap-2 font-semibold px-7 py-4 rounded-full text-white hover:scale-105 active:scale-95 transition-all shadow-xl text-sm md:text-base whitespace-nowrap bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] cursor-pointer">
                     <svg class="w-5 h-5 shrink-0" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                     Konsultasi Gratis - {{ $cityConfig['name'] }}
-                </a>
+                </button>
 
                 {{-- Avatars & Stars (Connected to Homepage Slide) --}}
                 @php $slide = \App\Models\HeroSlide::where('is_active', true)->orderBy('order')->first(); @endphp

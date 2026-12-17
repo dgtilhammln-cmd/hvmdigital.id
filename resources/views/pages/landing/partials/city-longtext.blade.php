@@ -155,13 +155,12 @@ foreach ($longtextFaqs as $l) {
                     ? 'Halo HVM Digital, saya ingin tanya tentang jasa SEO di ' . $kota
                     : 'Halo HVM Digital, saya ingin tanya tentang jasa website di ' . $kota;
             @endphp
-            <a href="{{ wa_link($faqWaMsg) }}"
-               target="_blank" rel="noopener"
-               class="wa-btn inline-flex items-center gap-2 text-white font-semibold px-6 py-3 rounded-full hover:scale-105 transition-all text-sm"
+            <button type="button" data-wa-url="{{ wa_link($faqWaMsg) }}"
+               class="wa-btn inline-flex items-center gap-2 text-white font-semibold px-6 py-3 rounded-full hover:scale-105 transition-all text-sm cursor-pointer"
                style="background:linear-gradient(135deg,#009b4b,#7de71e);">
                 <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                 Tanya via WhatsApp
-            </a>
+            </button>
         </div>
     </div>
 </section>

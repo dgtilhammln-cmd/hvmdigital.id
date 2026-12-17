@@ -517,12 +517,11 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                    <a :href="'https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('whatsapp', '6285179982373')) }}?text=' + encodeURIComponent('Halo HVM Digital, saya tertarik membuat website ' + (selectedItem?.title || '') + ' di {{ $kotaName }}')"
-                       target="_blank" rel="noopener"
-                       class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm shadow-md hover:opacity-95 transition-opacity">
+                    <button type="button" :data-wa-url="'https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('whatsapp', '6285179982373')) }}?text=' + encodeURIComponent('Halo HVM Digital, saya tertarik membuat website ' + (selectedItem?.title || '') + ' di {{ $kotaName }}')"
+                       class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] text-white font-semibold text-sm shadow-md hover:opacity-95 transition-opacity cursor-pointer">
                         <svg class="w-4 h-4" fill="currentColor"><use href="#icon-whatsapp"/></svg>
                         <span>Konsultasi Fitur Ini</span>
-                    </a>
+                    </button>
                     <a href="#harga-website"
                        @click="closeModal()"
                        class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-gray-300 dark:border-white/15 text-black dark:text-white text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">

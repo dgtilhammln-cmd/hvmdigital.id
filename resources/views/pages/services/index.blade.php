@@ -20,11 +20,11 @@
         <p class="text-black/80 dark:text-white/70 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-8 max-w-2xl mx-auto">
             Ekosistem layanan lengkap untuk perusahaan dan UMKM di Surabaya, Bekasi, Jakarta, serta seluruh Indonesia: akuisisi pelanggan via Digital Marketing, efisiensi lewat AI &amp; Otomasi, hingga fondasi Website &amp; SEO.
         </p>
-        <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan digital dan AI') }}" target="_blank" rel="noopener"
-           class="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 font-semibold px-8 py-4 rounded-full text-white dark:text-[#053d33] bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#9acb03] dark:to-[#b8e832] hover:scale-105 transition-all shadow-xl">
+        <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin konsultasi layanan digital dan AI') }}"
+           class="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 font-semibold px-8 py-4 rounded-full text-white dark:text-[#053d33] bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#9acb03] dark:to-[#b8e832] hover:scale-105 transition-all shadow-xl cursor-pointer">
             <svg class="w-5 h-5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
             Konsultasi Gratis via WhatsApp
-        </a>
+        </button>
     </div>
 </section>
 
@@ -163,11 +163,11 @@
         <p class="text-white/90 dark:text-white/80 font-light leading-relaxed mb-8 text-sm sm:text-base">
             Konsultasi gratis 30 menit bersama tim strategis HVM Digital di Surabaya dan Bekasi untuk merancang solusi paling efisien bagi bisnis Anda.
         </p>
-        <a href="{{ wa_link('Halo HVM Digital, saya ingin konsultasi gratis mengenai layanan Digital Marketing dan AI') }}" target="_blank" rel="noopener"
-           class="w-full sm:w-auto justify-center inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-8 sm:px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all text-sm sm:text-base">
+        <button type="button" data-wa-url="{{ wa_link('Halo HVM Digital, saya ingin konsultasi gratis mengenai layanan Digital Marketing dan AI') }}"
+           class="w-full sm:w-auto justify-center inline-flex items-center gap-3 bg-white text-black dark:text-[#075749] font-bold px-8 sm:px-10 py-4 rounded-full hover:scale-105 hover:shadow-2xl transition-all text-sm sm:text-base cursor-pointer">
             <svg class="w-5 h-5" fill="currentColor"><use href="#icon-whatsapp"/></svg>
             Mulai Konsultasi Gratis
-        </a>
+        </button>
     </div>
 </section>
 
