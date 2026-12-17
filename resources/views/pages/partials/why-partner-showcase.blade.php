@@ -83,235 +83,183 @@
                     </div>
                 </div>
 
-                {{-- Right Column: Smooth Crossfade Showcase inside Uniform 16:10 Ratio Stage --}}
+                {{-- Right Column: Single Uniform Deep Forest Showcase Stage + Smooth SVG Crossfade --}}
                 <div class="lg:col-span-7">
-                    <div class="relative w-full aspect-[16/10] overflow-hidden rounded-2xl">
+                    <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-gradient-to-br from-[#053d33] via-[#042b23] to-[#021b16] dark:from-[#0a2d21] dark:via-[#071f17] dark:to-[#04120d] border border-emerald-900/20 dark:border-[#9acb03]/20 shadow-xl flex items-center justify-center p-4 sm:p-6">
+                        {{-- Soft Ambient Glow (identical to city-services showcase cards) --}}
+                        <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#7de71e]/25 blur-2xl pointer-events-none"></div>
+                        <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-[#009b4b]/30 blur-2xl pointer-events-none"></div>
+
                         @foreach($processItems as $idx => $item)
                         <div :class="active === {{ $idx }}
-                                ? 'opacity-100 translate-y-0 scale-100 z-10 pointer-events-auto'
-                                : 'opacity-0 translate-y-2 scale-[0.985] z-0 pointer-events-none'"
-                             class="absolute inset-0 w-full h-full transition-all duration-500 ease-out flex items-center justify-center">
+                                ? 'opacity-100 scale-100 z-10 pointer-events-auto'
+                                : 'opacity-0 scale-[0.985] z-0 pointer-events-none'"
+                             class="absolute inset-0 p-4 sm:p-6 transition-all duration-500 ease-out flex items-center justify-center">
                             @if($item['image'])
                                 <img src="{{ $item['image'] }}"
                                      alt="{{ $item['title'] }}"
                                      loading="{{ $idx === 1 ? 'eager' : 'lazy' }}"
                                      decoding="async"
-                                     class="w-full h-full object-contain rounded-2xl">
+                                     class="relative z-10 w-full h-full object-contain rounded-xl drop-shadow-xl">
                             @elseif($idx === 1)
-                                {{-- Poin 1: Wireframe & Architecture Sketch Board (Uniform Canvas) --}}
-                                <div class="w-full h-full rounded-2xl bg-[#fbfaf6] dark:bg-[#0e1e16] border border-gray-200/90 dark:border-white/10 shadow-[0_12px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.45)] p-4 sm:p-6 flex flex-col justify-between">
-                                    <div class="flex items-center justify-between text-[10px] sm:text-xs font-medium text-slate-500 dark:text-white/50 pb-2 border-b border-dashed border-slate-300 dark:border-white/10">
-                                        <span>Wireframe &amp; Arsitektur Bisnis</span>
-                                        <span>01 / Blueprint</span>
-                                    </div>
-                                    <div class="grid grid-cols-12 gap-3 my-auto items-center">
-                                        <div class="col-span-4 space-y-2">
-                                            <div class="p-2 sm:p-2.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5">
-                                                <p class="text-[10px] sm:text-[11px] font-semibold text-slate-800 dark:text-white leading-tight">Modern / Corporate</p>
-                                                <p class="text-[8px] sm:text-[9px] text-slate-500 dark:text-white/50 mt-0.5">Karakter Visual Brand</p>
-                                            </div>
-                                            <div class="p-2 sm:p-2.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5">
-                                                <p class="text-[10px] sm:text-[11px] font-semibold text-slate-800 dark:text-white leading-tight">Target Audiens &amp; CTA</p>
-                                                <p class="text-[8px] sm:text-[9px] text-slate-500 dark:text-white/50 mt-0.5">Fokus Pengunjung &rarr; Leads</p>
-                                            </div>
-                                            <div class="p-2 sm:p-2.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 hidden sm:block">
-                                                <p class="text-[10px] font-semibold text-slate-800 dark:text-white leading-tight">Desktop &amp; Mobile</p>
-                                                <p class="text-[9px] text-slate-500 dark:text-white/50 mt-0.5">1440px / 768px / 375px</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-span-5 bg-white dark:bg-[#09150f] rounded-xl border border-slate-300 dark:border-white/15 p-2.5 space-y-1.5 shadow-2xs">
-                                            <div class="h-10 sm:h-12 rounded-lg bg-slate-100 dark:bg-white/10 p-2 flex items-center justify-between">
-                                                <div class="space-y-1 w-2/3">
-                                                    <div class="h-2 w-4/5 rounded bg-slate-700 dark:bg-white/75"></div>
-                                                    <div class="h-1.5 w-3/5 rounded bg-slate-300 dark:bg-white/30"></div>
-                                                </div>
-                                                <span class="h-3 w-7 rounded-full bg-slate-700 dark:bg-[#9acb03]"></span>
-                                            </div>
-                                            <div class="grid grid-cols-3 gap-1.5">
-                                                <div class="h-8 rounded border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
-                                                <div class="h-8 rounded border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
-                                                <div class="h-8 rounded border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
-                                            </div>
-                                            <div class="h-7 rounded border border-dashed border-slate-300 dark:border-white/15 flex items-center justify-center text-[8px] sm:text-[9px] text-slate-500 dark:text-white/50">
-                                                Portfolio &bull; Testimoni &bull; FAQ
-                                            </div>
-                                        </div>
-                                        <div class="col-span-3 space-y-1.5 text-[9px] sm:text-[10px] text-slate-600 dark:text-white/60">
-                                            <div class="p-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1">
-                                                <div class="font-semibold text-slate-800 dark:text-white text-[9px]">Struktur Halaman</div>
-                                                <div>Hero Banner</div>
-                                                <div>Layanan</div>
-                                                <div>Testimoni</div>
-                                                <div>Konversi CTA</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center justify-between text-[10px] text-slate-500 dark:text-white/45 pt-2 border-t border-slate-200/80 dark:border-white/10">
-                                        <span>Pemetaan User Flow &amp; Copywriting</span>
-                                        <span class="font-medium text-slate-700 dark:text-white/75">Siap Masuk Tahap Desain</span>
-                                    </div>
-                                </div>
+                                {{-- Poin 1: Wireframe & Perencanaan Strategi --}}
+                                <svg viewBox="0 0 260 165" fill="none" class="relative z-10 w-full h-auto max-h-full drop-shadow-xl">
+                                    <rect x="6" y="6" width="224" height="150" rx="9" fill="#ffffff"/>
+                                    <rect x="6" y="6" width="224" height="18" rx="9" fill="#f8fafc"/>
+                                    <rect x="6" y="16" width="224" height="8" fill="#f8fafc"/>
+                                    <circle cx="16" cy="15" r="2.2" fill="#cbd5e1"/><circle cx="23" cy="15" r="2.2" fill="#cbd5e1"/><circle cx="30" cy="15" r="2.2" fill="#009b4b"/>
+                                    <text x="42" y="17.5" font-size="6.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">Perencanaan &amp; Wireframe</text>
+                                    <rect x="148" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/><rect x="173" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/><rect x="198" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/>
+                                    {{-- Left Strategy Flow --}}
+                                    <rect x="15" y="32" width="60" height="30" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+                                    <rect x="21" y="39" width="32" height="4" rx="2" fill="#053d33"/>
+                                    <rect x="21" y="47" width="44" height="3.5" rx="1.75" fill="#94a3b8" fill-opacity=".6"/>
+                                    <path d="M45 62V69" stroke="#009b4b" stroke-width="1.4" stroke-linecap="round"/>
+                                    <rect x="15" y="70" width="60" height="30" rx="5" fill="#e6f4ee"/>
+                                    <rect x="21" y="77" width="38" height="4" rx="2" fill="#053d33"/>
+                                    <rect x="21" y="85" width="42" height="3.5" rx="1.75" fill="#009b4b" fill-opacity=".4"/>
+                                    <path d="M45 100V107" stroke="#009b4b" stroke-width="1.4" stroke-linecap="round"/>
+                                    <rect x="15" y="108" width="60" height="34" rx="5" fill="#f1f5f9"/>
+                                    <rect x="21" y="116" width="30" height="4" rx="2" fill="#0f172a"/>
+                                    <rect x="21" y="125" width="36" height="6" rx="3" fill="#009b4b"/>
+                                    {{-- Main Wireframe Canvas --}}
+                                    <rect x="84" y="32" width="136" height="110" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+                                    <rect x="92" y="40" width="120" height="36" rx="4" fill="#e6f4ee"/>
+                                    <rect x="100" y="48" width="48" height="5" rx="2.5" fill="#053d33"/>
+                                    <rect x="100" y="57" width="64" height="4" rx="2" fill="#009b4b" fill-opacity=".35"/>
+                                    <rect x="92" y="83" width="36" height="28" rx="3" fill="#ffffff" stroke="#e2e8f0"/>
+                                    <rect x="134" y="83" width="36" height="28" rx="3" fill="#dcfce7"/>
+                                    <rect x="176" y="83" width="36" height="28" rx="3" fill="#ffffff" stroke="#e2e8f0"/>
+                                    <rect x="92" y="118" width="120" height="16" rx="4" fill="#cbd5e1" fill-opacity=".45"/>
+                                    {{-- Right Floating Badge --}}
+                                    <rect x="184" y="48" width="68" height="40" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+                                    <circle cx="218" cy="61" r="6.5" fill="#ecfdf5" stroke="#009b4b" stroke-width="1.3"/>
+                                    <text x="218" y="77" font-size="5.8" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Montserrat, sans-serif">Sitemap Siap</text>
+                                </svg>
                             @elseif($idx === 2)
-                                {{-- Poin 2: Clean 3-Mockup Standout Design Gallery (Soft Harmonious Palette) --}}
-                                <div class="w-full h-full rounded-2xl bg-gradient-to-br from-slate-50 to-gray-100 dark:from-[#0e1e16] dark:to-[#08120d] border border-gray-200/90 dark:border-white/10 shadow-[0_12px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.45)] p-4 sm:p-6 flex items-center justify-center">
-                                    <div class="grid grid-cols-12 w-full h-full items-center relative">
-                                        {{-- Left Website Preview --}}
-                                        <div class="col-span-4 h-[78%] -mr-3 rounded-xl bg-white dark:bg-[#13261c] border border-gray-200 dark:border-white/10 shadow-md overflow-hidden flex flex-col">
-                                            <div class="h-1/2 bg-[#0f2922] p-3 flex flex-col justify-between text-white">
-                                                <span class="text-[8px] tracking-widest uppercase text-white/70">Corporate Profile</span>
-                                                <p class="text-[11px] font-bold leading-tight">Akbar &amp; Partners</p>
-                                            </div>
-                                            <div class="flex-1 p-2.5 space-y-1.5">
-                                                <div class="h-2 w-2/3 rounded bg-gray-200 dark:bg-white/15"></div>
-                                                <div class="h-1.5 w-full rounded bg-gray-100 dark:bg-white/10"></div>
-                                                <div class="h-1.5 w-4/5 rounded bg-gray-100 dark:bg-white/10"></div>
-                                            </div>
-                                        </div>
-                                        {{-- Center Standout Website Preview --}}
-                                        <div class="col-span-5 h-[92%] z-10 rounded-xl bg-white dark:bg-[#162d21] border border-gray-200 dark:border-white/15 shadow-xl overflow-hidden flex flex-col">
-                                            <div class="h-[52%] bg-gradient-to-br from-[#0d4d38] to-[#1a7a52] p-3.5 text-white flex flex-col justify-between">
-                                                <div class="flex items-center justify-between text-[8px] text-white/80">
-                                                    <span class="font-semibold">EXCLUSIVE UI</span>
-                                                    <span class="px-2 py-0.5 rounded-full bg-white/15">Custom Design</span>
-                                                </div>
-                                                <div>
-                                                    <p class="text-xs sm:text-sm font-bold leading-snug">Identitas Brand Kredibel</p>
-                                                    <p class="text-[9px] text-white/80 mt-0.5">Visual eksklusif, bukan template pasaran</p>
-                                                </div>
-                                            </div>
-                                            <div class="flex-1 p-3 flex flex-col justify-between">
-                                                <div class="grid grid-cols-3 gap-1.5">
-                                                    <div class="h-9 sm:h-10 rounded-lg bg-gray-100 dark:bg-white/10"></div>
-                                                    <div class="h-9 sm:h-10 rounded-lg bg-gray-100 dark:bg-white/10"></div>
-                                                    <div class="h-9 sm:h-10 rounded-lg bg-gray-100 dark:bg-white/10"></div>
-                                                </div>
-                                                <div class="flex items-center justify-between text-[9px] text-gray-500 dark:text-white/55">
-                                                    <span>UI/UX Responsif</span>
-                                                    <span class="font-semibold text-[#007a3b] dark:text-[#9acb03]">Brand Authority</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        {{-- Right Website Preview --}}
-                                        <div class="col-span-4 col-start-9 h-[78%] -ml-3 rounded-xl bg-white dark:bg-[#13261c] border border-gray-200 dark:border-white/10 shadow-md overflow-hidden flex flex-col">
-                                            <div class="h-1/2 bg-slate-100 dark:bg-white/5 p-3 flex flex-col justify-between">
-                                                <span class="text-[8px] font-semibold text-slate-500 dark:text-white/50">B2B Landing Page</span>
-                                                <p class="text-[11px] font-bold text-slate-800 dark:text-white leading-tight">Industrial Solutions</p>
-                                            </div>
-                                            <div class="flex-1 p-2.5 flex flex-col justify-between">
-                                                <div class="h-2 w-3/4 rounded bg-gray-200 dark:bg-white/15"></div>
-                                                <div class="h-5 rounded-md bg-[#0d4d38] dark:bg-[#9acb03] text-white dark:text-[#075749] text-[8px] font-semibold flex items-center justify-center">Minta Penawaran</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                {{-- Poin 2: Desain Custom Menarik & Standout --}}
+                                <svg viewBox="0 0 260 165" fill="none" class="relative z-10 w-full h-auto max-h-full drop-shadow-xl">
+                                    <rect x="6" y="6" width="224" height="150" rx="9" fill="#ffffff"/>
+                                    <rect x="6" y="6" width="224" height="18" rx="9" fill="#f8fafc"/>
+                                    <rect x="6" y="16" width="224" height="8" fill="#f8fafc"/>
+                                    <circle cx="16" cy="15" r="2.2" fill="#cbd5e1"/><circle cx="23" cy="15" r="2.2" fill="#cbd5e1"/><circle cx="30" cy="15" r="2.2" fill="#009b4b"/>
+                                    <text x="42" y="17.5" font-size="6.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">Custom Brand Design</text>
+                                    <rect x="148" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/><rect x="173" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/><rect x="198" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/>
+                                    {{-- Hero Banner Artwork --}}
+                                    <rect x="14" y="30" width="208" height="66" rx="6" fill="#e6f4ee"/>
+                                    <rect x="24" y="39" width="84" height="48" rx="5" fill="#053d33"/>
+                                    <rect x="32" y="49" width="46" height="5" rx="2.5" fill="#ffffff"/>
+                                    <rect x="32" y="58" width="38" height="4" rx="2" fill="#7de71e"/>
+                                    <rect x="32" y="69" width="30" height="8" rx="4" fill="#009b4b"/>
+                                    <rect x="116" y="39" width="96" height="48" rx="5" fill="#009b4b" fill-opacity=".2"/>
+                                    <rect x="124" y="47" width="22" height="20" rx="3" fill="#ffffff" fill-opacity=".8"/>
+                                    <rect x="152" y="47" width="22" height="20" rx="3" fill="#ffffff" fill-opacity=".8"/>
+                                    <rect x="180" y="47" width="22" height="20" rx="3" fill="#ffffff" fill-opacity=".8"/>
+                                    {{-- Bottom 3 Feature Blocks --}}
+                                    <rect x="14" y="104" width="64" height="42" rx="5" fill="#f1f5f9"/>
+                                    <rect x="86" y="104" width="64" height="42" rx="5" fill="#f1f5f9"/>
+                                    <rect x="158" y="104" width="64" height="42" rx="5" fill="#f1f5f9"/>
+                                    <rect x="21" y="111" width="28" height="3.5" rx="1.75" fill="#053d33"/>
+                                    <rect x="93" y="111" width="28" height="3.5" rx="1.75" fill="#053d33"/>
+                                    <rect x="165" y="111" width="28" height="3.5" rx="1.75" fill="#053d33"/>
+                                    <rect x="21" y="120" width="50" height="18" rx="3" fill="#cbd5e1" fill-opacity=".5"/>
+                                    <rect x="93" y="120" width="50" height="18" rx="3" fill="#009b4b" fill-opacity=".2"/>
+                                    <rect x="165" y="120" width="50" height="18" rx="3" fill="#075749" fill-opacity=".2"/>
+                                    {{-- Floating Badge Card --}}
+                                    <rect x="184" y="46" width="68" height="40" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+                                    <circle cx="218" cy="59" r="6.5" fill="#ecfdf5" stroke="#009b4b" stroke-width="1.3"/>
+                                    <text x="218" y="75" font-size="5.8" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Montserrat, sans-serif">Custom UI/UX</text>
+                                </svg>
                             @elseif($idx === 3)
-                                {{-- Poin 3: Monitor Preview + 3 Glass Badges ("Cepat", "Aman", "Mudah Dikelola") --}}
-                                <div class="w-full h-full rounded-2xl bg-gradient-to-br from-slate-50 to-gray-100 dark:from-[#0e1e16] dark:to-[#08120d] border border-gray-200/90 dark:border-white/10 shadow-[0_12px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.45)] p-4 sm:p-6 relative flex items-center justify-center">
-                                    {{-- Center Clean Monitor Browser Frame --}}
-                                    <div class="w-[76%] h-[82%] rounded-xl bg-white dark:bg-[#09150f] border-2 border-slate-800 dark:border-white/25 shadow-lg overflow-hidden flex flex-col">
-                                        <div class="px-3 py-1.5 bg-slate-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/10 flex items-center justify-between text-[8px] text-slate-500 dark:text-white/50">
-                                            <span class="font-semibold text-slate-800 dark:text-white">CLIENT WEBSITE</span>
-                                            <span>Home &bull; Produk &bull; Artikel &bull; Kontak</span>
-                                        </div>
-                                        <div class="flex-1 p-4 flex flex-col justify-between bg-gradient-to-b from-white to-slate-50 dark:from-[#09150f] dark:to-[#0d1f15]">
-                                            <div class="text-center max-w-[85%] mx-auto space-y-1">
-                                                <p class="text-[11px] sm:text-xs font-bold text-slate-900 dark:text-white uppercase tracking-tight">Performa Website Bisnis Optimal</p>
-                                                <p class="text-[8px] sm:text-[9px] text-slate-500 dark:text-white/50">Arsitektur ringan, keamanan SSL, dan kontrol CMS mandiri</p>
-                                            </div>
-                                            <div class="h-14 sm:h-16 rounded-lg bg-gradient-to-r from-[#0d4d38]/10 via-[#009b4b]/15 to-[#0d4d38]/10 border border-[#009b4b]/20 flex items-center justify-around px-3 text-center">
-                                                <div><div class="text-xs font-bold text-[#075749] dark:text-[#9acb03]">96+</div><div class="text-[8px] text-slate-500 dark:text-white/50">Speed</div></div>
-                                                <div><div class="text-xs font-bold text-slate-800 dark:text-white">SSL</div><div class="text-[8px] text-slate-500 dark:text-white/50">Proteksi</div></div>
-                                                <div><div class="text-xs font-bold text-slate-800 dark:text-white">CMS</div><div class="text-[8px] text-slate-500 dark:text-white/50">1 Klik Edit</div></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{-- Floating Soft Glass Pills Matching Reference #3 --}}
-                                    <div class="absolute top-5 left-4 sm:left-6 flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-full bg-white/95 dark:bg-[#13291e]/95 border border-emerald-200/80 dark:border-[#9acb03]/30 shadow-md backdrop-blur-sm">
-                                        <span class="w-6 h-6 rounded-full bg-emerald-50 dark:bg-[#9acb03]/15 text-[#007a3b] dark:text-[#9acb03] flex items-center justify-center shrink-0">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                        </span>
-                                        <span class="text-[11px] font-semibold text-slate-800 dark:text-white">Cepat</span>
-                                    </div>
-                                    <div class="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-full bg-white/95 dark:bg-[#13291e]/95 border border-emerald-200/80 dark:border-[#9acb03]/30 shadow-md backdrop-blur-sm">
-                                        <span class="w-6 h-6 rounded-full bg-emerald-50 dark:bg-[#9acb03]/15 text-[#007a3b] dark:text-[#9acb03] flex items-center justify-center shrink-0">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                        </span>
-                                        <span class="text-[11px] font-semibold text-slate-800 dark:text-white">Aman</span>
-                                    </div>
-                                    <div class="absolute bottom-5 left-5 sm:left-8 flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-full bg-white/95 dark:bg-[#13291e]/95 border border-emerald-200/80 dark:border-[#9acb03]/30 shadow-md backdrop-blur-sm">
-                                        <span class="w-6 h-6 rounded-full bg-emerald-50 dark:bg-[#9acb03]/15 text-[#007a3b] dark:text-[#9acb03] flex items-center justify-center shrink-0">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                        </span>
-                                        <span class="text-[11px] font-semibold text-slate-800 dark:text-white">Mudah Dikelola</span>
-                                    </div>
-                                </div>
+                                {{-- Poin 3: Cepat, Aman & Mudah Dikelola --}}
+                                <svg viewBox="0 0 260 165" fill="none" class="relative z-10 w-full h-auto max-h-full drop-shadow-xl">
+                                    <rect x="6" y="6" width="224" height="150" rx="9" fill="#ffffff"/>
+                                    <rect x="6" y="6" width="224" height="18" rx="9" fill="#f8fafc"/>
+                                    <rect x="6" y="16" width="224" height="8" fill="#f8fafc"/>
+                                    <circle cx="16" cy="15" r="2.2" fill="#cbd5e1"/><circle cx="23" cy="15" r="2.2" fill="#cbd5e1"/><circle cx="30" cy="15" r="2.2" fill="#009b4b"/>
+                                    <text x="42" y="17.5" font-size="6.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">Performa &amp; CMS Admin</text>
+                                    <rect x="148" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/><rect x="173" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/><rect x="198" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/>
+                                    {{-- Speed & Security Overview --}}
+                                    <rect x="14" y="30" width="208" height="66" rx="6" fill="#e6f4ee"/>
+                                    <circle cx="54" cy="63" r="20" fill="#ffffff" stroke="#009b4b" stroke-width="2.2"/>
+                                    <text x="54" y="66" font-size="10" font-weight="800" fill="#053d33" text-anchor="middle" font-family="Montserrat, sans-serif">96+</text>
+                                    <rect x="86" y="47" width="76" height="5.5" rx="2.75" fill="#053d33"/>
+                                    <rect x="86" y="57" width="92" height="4" rx="2" fill="#009b4b" fill-opacity=".35"/>
+                                    <rect x="86" y="67" width="54" height="11" rx="5.5" fill="#009b4b"/>
+                                    {{-- Bottom 3 Pillar Blocks --}}
+                                    <rect x="14" y="104" width="64" height="42" rx="5" fill="#f1f5f9"/>
+                                    <rect x="86" y="104" width="64" height="42" rx="5" fill="#f1f5f9"/>
+                                    <rect x="158" y="104" width="64" height="42" rx="5" fill="#f1f5f9"/>
+                                    <text x="22" y="118" font-size="5.8" font-weight="700" fill="#053d33" font-family="Montserrat, sans-serif">Cepat</text>
+                                    <text x="94" y="118" font-size="5.8" font-weight="700" fill="#053d33" font-family="Montserrat, sans-serif">Aman</text>
+                                    <text x="166" y="118" font-size="5.8" font-weight="700" fill="#053d33" font-family="Montserrat, sans-serif">Mudah Edit</text>
+                                    <rect x="22" y="125" width="48" height="12" rx="3" fill="#009b4b" fill-opacity=".2"/>
+                                    <rect x="94" y="125" width="48" height="12" rx="3" fill="#075749" fill-opacity=".2"/>
+                                    <rect x="166" y="125" width="48" height="12" rx="3" fill="#009b4b" fill-opacity=".2"/>
+                                    {{-- Floating Badge Card --}}
+                                    <rect x="184" y="46" width="68" height="40" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+                                    <circle cx="218" cy="59" r="6.5" fill="#ecfdf5" stroke="#009b4b" stroke-width="1.3"/>
+                                    <rect x="214.5" y="57.5" width="7" height="5" rx="1" fill="#053d33"/>
+                                    <text x="218" y="75" font-size="5.8" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Montserrat, sans-serif">SSL &amp; CMS</text>
+                                </svg>
                             @elseif($idx === 4)
-                                {{-- Poin 4: Mobile WhatsApp Support UI (Harmonious Frame) --}}
-                                <div class="w-full h-full rounded-2xl bg-gradient-to-br from-slate-50 to-gray-100 dark:from-[#0e1e16] dark:to-[#08120d] border border-gray-200/90 dark:border-white/10 shadow-[0_12px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.45)] p-4 sm:p-6 flex items-center justify-center gap-5 sm:gap-7">
-                                    {{-- Phone Mockup --}}
-                                    <div class="w-[56%] sm:w-[50%] h-full rounded-2xl bg-white dark:bg-[#0b1811] border-2 border-slate-800 dark:border-white/25 shadow-lg overflow-hidden flex flex-col">
-                                        <div class="px-3 py-2 bg-slate-100 dark:bg-white/5 border-b border-gray-200 dark:border-white/10 flex items-center justify-between text-[10px]">
-                                            <span class="font-semibold text-slate-800 dark:text-white">Tim Support HVM</span>
-                                            <span class="text-[#007a3b] dark:text-[#9acb03] font-medium">Online</span>
-                                        </div>
-                                        <div class="flex-1 p-2.5 sm:p-3 space-y-2 text-[9px] sm:text-[10px] bg-[#f6f5f0] dark:bg-[#08120d]">
-                                            <div class="bg-white dark:bg-white/10 rounded-xl rounded-tl-xs p-2 text-slate-700 dark:text-white/90 shadow-2xs max-w-[90%]">
-                                                Selamat sore, Tim HVM. Kami mau update halaman produk &amp; banner promo baru, bisa dibantu?
-                                            </div>
-                                            <div class="ml-auto bg-[#dcf8c6] dark:bg-[#134e38] rounded-xl rounded-tr-xs p-2 text-slate-800 dark:text-white shadow-2xs max-w-[90%]">
-                                                Siap Pak! Update produk &amp; banner promo sudah dipublish beserta gambar WebP terbaru ya.
-                                            </div>
-                                            <div class="bg-white dark:bg-white/10 rounded-xl rounded-tl-xs px-2.5 py-1.5 text-slate-700 dark:text-white/90 shadow-2xs w-fit">
-                                                Mantap, langsung rapi &amp; cepat!
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{-- Support SLA Card Beside Phone --}}
-                                    <div class="hidden sm:flex flex-col justify-center space-y-2.5 w-[38%]">
-                                        <div class="p-3.5 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-xs">
-                                            <p class="text-[10px] font-medium text-slate-500 dark:text-white/50">Respon Tim Teknis</p>
-                                            <p class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">&lt; 15 Menit</p>
-                                        </div>
-                                        <div class="p-3.5 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-xs">
-                                            <p class="text-[10px] font-medium text-slate-500 dark:text-white/50">Monitoring &amp; Backup</p>
-                                            <p class="text-sm font-semibold text-[#007a3b] dark:text-[#9acb03] mt-0.5">Uptime 99.9% Aktif</p>
-                                        </div>
-                                    </div>
-                                </div>
+                                {{-- Poin 4: Support Cepat & Helpful --}}
+                                <svg viewBox="0 0 260 165" fill="none" class="relative z-10 w-full h-auto max-h-full drop-shadow-xl">
+                                    <rect x="6" y="6" width="224" height="150" rx="9" fill="#ffffff"/>
+                                    <rect x="6" y="6" width="224" height="18" rx="9" fill="#f8fafc"/>
+                                    <rect x="6" y="16" width="224" height="8" fill="#f8fafc"/>
+                                    <circle cx="16" cy="15" r="2.2" fill="#cbd5e1"/><circle cx="23" cy="15" r="2.2" fill="#cbd5e1"/><circle cx="30" cy="15" r="2.2" fill="#009b4b"/>
+                                    <text x="42" y="17.5" font-size="6.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">Priority Support &amp; Care</text>
+                                    <rect x="148" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/><rect x="173" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/><rect x="198" y="13" width="20" height="3" rx="1.5" fill="#cbd5e1"/>
+                                    {{-- Chat Thread Window --}}
+                                    <rect x="16" y="30" width="204" height="114" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+                                    <rect x="26" y="39" width="110" height="23" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+                                    <rect x="33" y="46" width="76" height="4" rx="2" fill="#0f172a"/>
+                                    <rect x="33" y="53" width="54" height="3.5" rx="1.75" fill="#94a3b8" fill-opacity=".6"/>
+                                    <rect x="58" y="69" width="124" height="27" rx="6" fill="#e6f4ee" stroke="#009b4b" stroke-opacity=".3"/>
+                                    <rect x="66" y="77" width="88" height="4" rx="2" fill="#053d33"/>
+                                    <rect x="66" y="85" width="64" height="3.5" rx="1.75" fill="#009b4b" fill-opacity=".45"/>
+                                    <rect x="26" y="103" width="86" height="22" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+                                    <rect x="33" y="112" width="52" height="4" rx="2" fill="#009b4b"/>
+                                    {{-- Floating SLA Pop-Out Card --}}
+                                    <rect x="180" y="46" width="72" height="66" rx="8" fill="#ffffff" stroke="#009b4b" stroke-width="1.2"/>
+                                    <circle cx="216" cy="64" r="8" fill="#ecfdf5" stroke="#009b4b" stroke-width="1.3"/>
+                                    <path d="M213 64L215 66L219.5 61.5" stroke="#009b4b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <text x="216" y="83" font-size="6" font-weight="800" fill="#0f172a" text-anchor="middle" font-family="Montserrat, sans-serif">Respon &lt; 15m</text>
+                                    <rect x="192" y="90" width="48" height="14" rx="4" fill="#009b4b"/>
+                                    <text x="216" y="99" font-size="5.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Montserrat, sans-serif">Support Aktif</text>
+                                </svg>
                             @else
-                                {{-- Poin 5: Business Productivity, System Efficiency & Revenue Growth --}}
-                                <div class="w-full h-full rounded-2xl bg-white dark:bg-[#0e1e16] border border-gray-200/90 dark:border-white/10 shadow-[0_12px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.45)] p-4 sm:p-6 flex flex-col justify-between">
-                                    <div class="flex items-center justify-between border-b border-gray-100 dark:border-white/10 pb-2.5">
-                                        <span class="text-xs font-semibold text-slate-900 dark:text-white">Dampak Produktivitas &amp; Omzet Bisnis</span>
-                                        <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#007a3b] dark:bg-[#9acb03]/15 dark:text-[#9acb03]">+148% Pertumbuhan Leads</span>
-                                    </div>
-                                    <div class="grid grid-cols-12 gap-3 my-auto items-end">
-                                        <div class="col-span-7 bg-slate-50 dark:bg-white/5 rounded-xl border border-gray-200/70 dark:border-white/10 p-3">
-                                            <div class="flex items-end justify-between gap-2 h-20 sm:h-24 pt-2">
-                                                <div class="w-full rounded-t bg-slate-200 dark:bg-white/15 h-[32%]"></div>
-                                                <div class="w-full rounded-t bg-slate-300 dark:bg-white/25 h-[48%]"></div>
-                                                <div class="w-full rounded-t bg-emerald-300 dark:bg-[#9acb03]/45 h-[64%]"></div>
-                                                <div class="w-full rounded-t bg-emerald-500 dark:bg-[#9acb03]/75 h-[80%]"></div>
-                                                <div class="w-full rounded-t bg-[#075749] dark:bg-[#9acb03] h-full"></div>
-                                            </div>
-                                            <p class="text-[10px] text-slate-500 dark:text-white/55 mt-2">Tren Pertumbuhan Prospek &amp; Closing</p>
-                                        </div>
-                                        <div class="col-span-5 space-y-2">
-                                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-gray-200/70 dark:border-white/10">
-                                                <p class="text-[10px] text-slate-500 dark:text-white/50">Efisiensi Kerja</p>
-                                                <p class="text-sm font-bold text-slate-900 dark:text-white">3x Lebih Cepat</p>
-                                            </div>
-                                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-gray-200/70 dark:border-white/10">
-                                                <p class="text-[10px] text-slate-500 dark:text-white/50">CRM &amp; WhatsApp</p>
-                                                <p class="text-sm font-bold text-[#007a3b] dark:text-[#9acb03]">Tercatat Otomatis</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center justify-between text-[10px] text-slate-500 dark:text-white/50 pt-2 border-t border-gray-100 dark:border-white/10">
-                                        <span>Integrasi GA4, Pixel, CRM Leads &amp; Katalog RFQ</span>
-                                        <span class="font-semibold text-slate-800 dark:text-white">Terukur 24/7</span>
-                                    </div>
-                                </div>
+                                {{-- Poin 5: Produktivitas, Efisiensi & Omzet --}}
+                                <svg viewBox="0 0 260 165" fill="none" class="relative z-10 w-full h-auto max-h-full drop-shadow-xl">
+                                    <rect x="6" y="6" width="224" height="148" rx="9" fill="#ffffff"/>
+                                    <circle cx="16" cy="14" r="2" fill="#cbd5e1"/><circle cx="22" cy="14" r="2" fill="#cbd5e1"/><circle cx="28" cy="14" r="2" fill="#009b4b"/>
+                                    <text x="38" y="16.5" font-size="6.5" font-weight="700" fill="#0f172a" font-family="Montserrat, sans-serif">Produktivitas &amp; Omzet</text>
+                                    {{-- Dark Forest Sidebar --}}
+                                    <rect x="14" y="24" width="36" height="122" rx="5" fill="#053d33"/>
+                                    <rect x="19" y="34" width="26" height="5" rx="2.5" fill="#009b4b"/>
+                                    <rect x="19" y="45" width="22" height="3.5" rx="1.75" fill="#ffffff" fill-opacity=".4"/>
+                                    <rect x="19" y="54" width="24" height="3.5" rx="1.75" fill="#ffffff" fill-opacity=".4"/>
+                                    <rect x="19" y="63" width="18" height="3.5" rx="1.75" fill="#ffffff" fill-opacity=".4"/>
+                                    {{-- Growth Line Chart --}}
+                                    <rect x="58" y="24" width="162" height="60" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+                                    <path d="M70 72L102 58L130 62L162 40L202 32" stroke="#009b4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="202" cy="32" r="3" fill="#009b4b"/>
+                                    {{-- Bottom Metric Blocks --}}
+                                    <rect x="58" y="92" width="77" height="52" rx="5" fill="#e6f4ee"/>
+                                    <rect x="143" y="92" width="77" height="52" rx="5" fill="#f1f5f9"/>
+                                    <rect x="66" y="101" width="40" height="4" rx="2" fill="#053d33"/>
+                                    <rect x="66" y="112" width="52" height="12" rx="3" fill="#009b4b" fill-opacity=".3"/>
+                                    <rect x="151" y="101" width="40" height="4" rx="2" fill="#0f172a"/>
+                                    <rect x="151" y="112" width="52" height="12" rx="3" fill="#94a3b8" fill-opacity=".3"/>
+                                    {{-- Floating CRM Pop-Out Card --}}
+                                    <rect x="172" y="62" width="80" height="80" rx="8" fill="#ffffff" stroke="#009b4b" stroke-width="1.2"/>
+                                    <text x="212" y="77" font-size="6.2" font-weight="800" fill="#0f172a" text-anchor="middle" font-family="Montserrat, sans-serif">Efisiensi &amp; CRM</text>
+                                    @foreach([86, 102, 118] as $ry)
+                                    <rect x="181" y="{{ $ry }}" width="10" height="10" rx="2.5" fill="#009b4b"/>
+                                    <rect x="196" y="{{ $ry + 3 }}" width="46" height="4" rx="2" fill="#cbd5e1"/>
+                                    @endforeach
+                                </svg>
                             @endif
                         </div>
                         @endforeach
