@@ -97,19 +97,23 @@ class PageManagementController extends Controller
         return [
             1 => [
                 'title'   => 'Mewujudkan ide',
-                'caption' => 'Kami membantu memetakan tujuan bisnis, audiens, dan informasi yang perlu disampaikan.',
+                'caption' => 'Kami membantu memetakan tujuan bisnis, audiens, dan struktur informasi yang perlu disampaikan.',
             ],
             2 => [
                 'title'   => 'Menciptakan desain yang menarik dan standout',
-                'caption' => 'Website didesain secara custom untuk menunjang brand identity dan kredibilitas bisnis.',
+                'caption' => 'Website didesain secara custom untuk menunjang brand identity dan kredibilitas bisnis Anda.',
             ],
             3 => [
                 'title'   => 'Membuat website yang cepat, aman, dan mudah dikelola',
-                'caption' => 'Dibangun dengan performa tinggi, sistem keamanan berlapis, dan CMS yang mudah dikelola tim Anda.',
+                'caption' => 'Dibangun dengan performa tinggi, keamanan berlapis, dan CMS yang praktis dikelola oleh tim internal.',
             ],
             4 => [
                 'title'   => 'Memberikan support yang cepat dan helpful',
-                'caption' => 'Tim teknis HVM Digital siap mendampingi pemeliharaan, optimasi, serta dukungan berkelanjutan.',
+                'caption' => 'Tim teknis HVM Digital siap mendampingi pemeliharaan, optimasi, dan solusi kendala secara responsif.',
+            ],
+            5 => [
+                'title'   => 'Mendorong produktivitas, efisiensi sistem, dan omzet',
+                'caption' => 'Integrasi CRM, analitik konversi, dan alur otomasi membantu tim bekerja lebih efektif sekaligus meningkatkan omzet bisnis.',
             ],
         ];
     }
@@ -163,7 +167,7 @@ class PageManagementController extends Controller
 
         if ($pageKey === 'home') {
             $rules['home_process_heading'] = 'nullable|string|max:160';
-            for ($i = 1; $i <= 4; $i++) {
+            foreach (array_keys(self::defaultHomeProcessItems()) as $i) {
                 $rules["home_process.{$i}.title"]   = 'nullable|string|max:160';
                 $rules["home_process.{$i}.caption"] = 'nullable|string|max:400';
                 $rules["home_process_{$i}_image"]   = 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120';

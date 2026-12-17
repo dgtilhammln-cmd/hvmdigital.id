@@ -46,7 +46,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h3 class="text-white/70 text-xs font-semibold tracking-widest uppercase">Section: HVM Digital Membantu Anda</h3>
-                    <p class="text-white/40 text-xs font-light mt-1">Kelola 4 poin interaktif &amp; upload gambar tiap poin di homepage. Setiap foto otomatis dikompresi ke format WebP.</p>
+                    <p class="text-white/40 text-xs font-light mt-1">Kelola 5 poin interaktif &amp; upload gambar tiap poin di homepage. Setiap foto otomatis dikompresi ke format WebP.</p>
                 </div>
                 <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#9acb03]/15 text-[#9acb03] border border-[#9acb03]/30">Auto WebP</span>
             </div>
