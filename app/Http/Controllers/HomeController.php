@@ -25,7 +25,7 @@ class HomeController extends Controller
         $services             = Service::active()->take(6)->get();
         $testimonials         = Testimonial::active()->get();
         $googleReviewsSummary = $this->googleReviews->getSummary($testimonials);
-        $portfolios           = Portfolio::active()->take(8)->get();
+        $portfolios           = Portfolio::active()->with(['services', 'service'])->take(8)->get();
         $articles             = Article::published()->latest()->take(3)->get();
 
         $schemaReviews = $googleReviewsSummary['is_live'] ? $googleReviewsSummary['reviews'] : $testimonials;
