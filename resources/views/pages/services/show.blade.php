@@ -8,6 +8,7 @@ $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App
 $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
 $isSeoPage = in_array($service->slug, ['search-engine-optimization-seo', 'jasa-optimasi-seo-halaman-1', 'seo-sem']);
 $isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']);
+$isCustomAppPage = in_array($service->slug, ['aplikasi-custom-it-solution', 'jasa-pembuatan-aplikasi-mobile']);
 @endphp
 
 {{-- HERO --}}
@@ -41,6 +42,13 @@ $isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 
                 </h1>
                 <p class="text-black/80 dark:text-white/75 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-7 max-w-xl">
                     Ubah pencarian calon pembeli di Google menjadi chat WhatsApp, pengisian formulir penawaran, dan closing penjualan terukur tanpa membuang anggaran pada klik yang tidak relevan.
+                </p>
+                @elseif($isCustomAppPage)
+                <h1 class="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-5xl font-bold text-black dark:text-white leading-[1.12] mb-5">
+                    Aplikasi Custom untuk <span class="text-[#009b4b] dark:text-[#9acb03]">Sistem Kerja Terpusat</span>
+                </h1>
+                <p class="text-black/80 dark:text-white/75 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-7 max-w-xl">
+                    Bangun sistem ERP, kasir POS, CRM, HRIS, dan aplikasi mobile sesuai 100% SOP perusahaan Anda tanpa biaya langganan per user bulanan.
                 </p>
                 @else
                 <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-black dark:text-white leading-[1.12] mb-5">
@@ -79,6 +87,21 @@ $isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 
                         Laporan ROAS Transparan
                     </span>
                 </div>
+                @elseif($isCustomAppPage)
+                <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-black/70 dark:text-white/70 font-medium">
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                        100% Sesuai SOP Bisnis
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                        Integrasi WhatsApp &amp; Payment
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#009b4b] dark:text-[#9acb03]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                        Hak Milik Penuh Source Code
+                    </span>
+                </div>
                 @endif
             </div>
 
@@ -99,8 +122,8 @@ $isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 
 @include('pages.services.partials.google-ads-comparison')
 @endif
 
-{{-- AEO RINGKASAN + DESCRIPTION + DELIVERABLES (Dihapus pada halaman Website karena sudah ada Why Website Showcase) --}}
-@if(!$isWebsitePage)
+{{-- AEO RINGKASAN + DESCRIPTION + DELIVERABLES (Dihapus pada halaman Website & Aplikasi Custom karena sudah memiliki Showcase khusus) --}}
+@if(!$isWebsitePage && !$isCustomAppPage)
 <section class="py-14 md:py-16 bg-gradient-to-b from-gray-100 via-white to-gray-50 dark:bg-none dark:bg-[#061009]">
     <div class="container mx-auto px-4 lg:px-8 max-w-4xl space-y-8">
         @if(!empty($aeoAnswer))
@@ -178,6 +201,11 @@ $isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 
 {{-- SEO SPECIAL EDUCATION, COMPARISON & BENEFITS --}}
 @if($isSeoPage)
 @include('pages.services.partials.seo-education')
+@endif
+
+{{-- CUSTOM APP & IT SOLUTION SPECIAL SHOWCASE (Seragam dengan Surabaya Landing Page) --}}
+@if($isCustomAppPage)
+@include('pages.services.partials.custom-app-education')
 @endif
 
 {{-- CLIENTS (before pricing for website builder) --}}

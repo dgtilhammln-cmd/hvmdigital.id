@@ -102,23 +102,36 @@
                     </p>
 
                     @php
-                        $isSeoConsult = ($serviceType ?? 'website') === 'seo';
-                        $consultBullets = $isSeoConsult
-                            ? [
+                        $consultKota = $cityConfig['name'] ?? 'Indonesia';
+                        $consultType = $serviceType ?? 'website';
+                        $isSeoConsult = $consultType === 'seo';
+                        $isAppConsult = $consultType === 'app';
+
+                        if ($isSeoConsult) {
+                            $consultBullets = [
                                 'Audit kondisi SEO website & kompetitor Anda saat ini',
                                 'Rekomendasi strategi kata kunci buyer intent & target halaman 1 Google',
                                 'Estimasi timeline ranking dan paket SEO yang paling efisien',
                                 'Konsultasi bisa online (WA/Zoom) maupun offline di Surabaya',
-                            ]
-                            : [
+                            ];
+                            $consultWaMsg = 'Halo HVM Digital, saya ingin konsultasi gratis jasa SEO untuk bisnis saya di ' . $consultKota;
+                        } elseif ($isAppConsult) {
+                            $consultBullets = [
+                                'Bedah alur kerja SOP divisi & titik masalah operasional Anda',
+                                'Rekomendasi arsitektur modul, role user, & integrasi API yang tepat',
+                                'Estimasi timeline sprint pengerjaan & penawaran biaya transparan',
+                                'Konsultasi bisa online (WA/Zoom) maupun offline di Surabaya',
+                            ];
+                            $consultWaMsg = 'Halo HVM Digital, saya ingin konsultasi gratis pembuatan Aplikasi Custom / IT Solution untuk bisnis saya';
+                        } else {
+                            $consultBullets = [
                                 'Analisis kebutuhan digital bisnis Anda secara mendalam',
                                 'Rekomendasi strategi website yang sesuai budget & target',
                                 'Estimasi timeline dan harga yang transparan',
                                 'Konsultasi bisa online (WA/Zoom) maupun offline di Surabaya',
                             ];
-                        $consultWaMsg = $isSeoConsult
-                            ? 'Halo HVM Digital, saya ingin konsultasi gratis jasa SEO untuk bisnis saya di ' . $cityConfig['name']
-                            : 'Halo HVM Digital, saya ingin konsultasi gratis untuk website bisnis saya di ' . $cityConfig['name'];
+                            $consultWaMsg = 'Halo HVM Digital, saya ingin konsultasi gratis untuk website bisnis saya di ' . $consultKota;
+                        }
                     @endphp
                     <ul class="space-y-3 mb-8">
                         @foreach($consultBullets as $item)
