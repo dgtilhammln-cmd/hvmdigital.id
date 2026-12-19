@@ -290,12 +290,105 @@ class PricingPackagesSeeder extends Seeder
         ];
     }
 
+    public static function metaAdsPackages(): array
+    {
+        return [
+            [
+                'category'       => 'meta-ads',
+                'name'           => 'Starter Meta',
+                'original_price' => 'Rp 2.200.000',
+                'discount_badge' => 'Hemat 30%',
+                'price'          => 'Rp 1.500.000',
+                'price_unit'     => '/bulan',
+                'price_note'     => 'Cocok untuk UMKM, F&B, & jasa lokal',
+                'description'    => 'Mulai datangkan chat WhatsApp & calon pelanggan sekitar area bisnis lewat Facebook & Instagram Ads.',
+                'features'       => [
+                    'Setup 1-2 Kampanye (Click-to-WhatsApp / Traffic)',
+                    'Riset Audiens Lokal, Minat & Perilaku',
+                    'Arahan & Copywriting 3 Variasi Ad Creative',
+                    'Setup Akun Meta Business Manager & Pixel Dasar',
+                    'Monitoring Harian & Laporan Bulanan Transparan',
+                ],
+                'is_popular'     => false,
+                'button_text'    => 'Mulai Starter Meta',
+                'wa_message'     => 'Halo HVM Digital, saya tertarik paket Starter Meta Ads (Rp 1.500.000/bulan)',
+                'theme_style'    => 'starter',
+                'order'          => 1,
+            ],
+            [
+                'category'       => 'meta-ads',
+                'name'           => 'Growth Meta',
+                'original_price' => 'Rp 4.000.000',
+                'discount_badge' => 'Hemat 30%',
+                'price'          => 'Rp 2.800.000',
+                'price_unit'     => '/bulan',
+                'price_note'     => 'Favorit Brand, Distributor & Klinik',
+                'description'    => 'Optimasi funnel penuh (Prospecting + Retargeting) dengan A/B testing materi untuk tekan biaya per leads.',
+                'features'       => [
+                    'Semua fitur Starter Meta, plus:',
+                    'Hingga 4 Kampanye (WA, Instant Lead Form & Web)',
+                    'Instalasi Meta Pixel & Conversions API (CAPI)',
+                    'Segmentasi Custom Audience & Lookalike 1%-3%',
+                    'A/B Testing Angle Copywriting, Reels & Carousel',
+                    'Laporan Cost Per Lead (CPL) & ROAS 2 Mingguan',
+                ],
+                'is_popular'     => true,
+                'button_text'    => 'Pilih Growth Meta',
+                'wa_message'     => 'Halo HVM Digital, saya tertarik paket Growth Meta Ads (Rp 2.800.000/bulan)',
+                'theme_style'    => 'professional',
+                'order'          => 2,
+            ],
+            [
+                'category'       => 'meta-ads',
+                'name'           => 'Scale Meta',
+                'original_price' => 'Rp 7.200.000',
+                'discount_badge' => 'Hemat 30%',
+                'price'          => 'Rp 5.000.000',
+                'price_unit'     => '/bulan',
+                'price_note'     => 'Untuk E-Commerce, Supplier & Manufaktur',
+                'description'    => 'Skalabilitas penuh untuk mengejar volume transaksi harian atau RFQ B2B lintas kota dan provinsi.',
+                'features'       => [
+                    'Semua fitur Growth Meta, plus:',
+                    'Full-Funnel TOFU, MOFU & BOFU Retargeting',
+                    'Dynamic Product Catalog & Marketplace Retargeting',
+                    'Optimasi Hook Creative Video Mingguan Anti Ad-Fatigue',
+                    'Integrasi UTM Tracking ke GA4 & CRM Leads',
+                    'Dedicated Ads Specialist & Review Mingguan',
+                ],
+                'is_popular'     => false,
+                'button_text'    => 'Diskusi Scale Meta',
+                'wa_message'     => 'Halo HVM Digital, saya tertarik paket Scale Meta Ads (Rp 5.000.000/bulan)',
+                'theme_style'    => 'enterprise',
+                'order'          => 3,
+            ],
+            [
+                'category'    => 'meta-ads',
+                'name'        => 'Custom Funnel',
+                'price'       => 'Sesuai Kebutuhan',
+                'description' => 'Kelola anggaran iklan skala besar, multi-cabang, atau kombinasi Meta Ads + Google Ads + Landing Page.',
+                'features'    => [
+                    'Strategi Multi-Channel (Meta + Google + TikTok)',
+                    'Penargetan Multi-Cabang & Wilayah Industri',
+                    'Pembuatan Landing Page Konversi Tinggi',
+                    'Kualifikasi Lead Form B2B & Integrasi WhatsApp',
+                    'Dashboard Analitik Realtime & Senior Strategist',
+                ],
+                'is_popular'  => false,
+                'button_text' => 'Diskusi Custom Meta',
+                'wa_message'  => 'Halo HVM Digital, saya ingin diskusi paket Custom Meta Ads',
+                'theme_style' => 'custom',
+                'order'       => 4,
+            ],
+        ];
+    }
+
     public function run(): void
     {
         $all = array_merge(
             self::websitePackages(),
             self::seoPackages(),
-            self::adsPackages()
+            self::adsPackages(),
+            self::metaAdsPackages()
         );
 
         PricingPackage::truncate();

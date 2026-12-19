@@ -18,6 +18,13 @@
             'note'     => 'Saldo iklan 100% dibayarkan langsung ke akun Google Ads milik klien. Konsultasi gratis untuk estimasi anggaran CPC industri Anda.',
             'sectionId'=> 'harga-ads',
         ],
+        'meta-ads' => [
+            'eyebrow'  => 'Investasi Meta Ads Terukur',
+            'heading'  => 'Paket Harga Jasa Facebook & Instagram Ads',
+            'subtitle' => 'Kelola kampanye FB & IG Ads fokus leads WhatsApp, Instant Form, & penjualan website dengan setup Pixel + CAPI.',
+            'note'     => 'Saldo iklan dibayar langsung ke akun Meta Business Manager milik klien (100% transparan). Bisa menyesuaikan target budget bulanan bisnis Anda.',
+            'sectionId'=> 'harga-meta-ads',
+        ],
         default => [
             'eyebrow'  => 'Harga Transparan',
             'heading'  => "Paket Harga Website {$kota}",

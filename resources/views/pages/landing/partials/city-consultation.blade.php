@@ -106,6 +106,7 @@
                         $consultType = $serviceType ?? 'website';
                         $isSeoConsult = $consultType === 'seo';
                         $isAppConsult = $consultType === 'app';
+                        $isMetaConsult = $consultType === 'meta-ads';
 
                         if ($isSeoConsult) {
                             $consultBullets = [
@@ -123,6 +124,14 @@
                                 'Konsultasi bisa online (WA/Zoom) maupun offline di Surabaya',
                             ];
                             $consultWaMsg = 'Halo HVM Digital, saya ingin konsultasi gratis pembuatan Aplikasi Custom / IT Solution untuk bisnis saya';
+                        } elseif ($isMetaConsult) {
+                            $consultBullets = [
+                                'Review akun iklan, struktur audiens, & materi konten FB/IG Anda',
+                                'Pemetaan funnel tepat: Click-to-WhatsApp, Lead Form, atau Website Conversion',
+                                'Estimasi budget iklan harian & setup Pixel + Conversions API (CAPI)',
+                                'Konsultasi bisa online (WA/Zoom) maupun offline di Surabaya',
+                            ];
+                            $consultWaMsg = 'Halo HVM Digital, saya ingin konsultasi gratis kampanye Facebook & Instagram Ads untuk bisnis saya';
                         } else {
                             $consultBullets = [
                                 'Analisis kebutuhan digital bisnis Anda secara mendalam',

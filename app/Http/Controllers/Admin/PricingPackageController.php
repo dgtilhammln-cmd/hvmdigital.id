@@ -14,7 +14,7 @@ class PricingPackageController extends Controller
         $categories     = PricingPackage::CATEGORIES;
 
         $query = PricingPackage::query()
-            ->orderByRaw("CASE category WHEN 'website' THEN 1 WHEN 'seo' THEN 2 WHEN 'ads' THEN 3 ELSE 4 END")
+            ->orderByRaw("CASE category WHEN 'website' THEN 1 WHEN 'seo' THEN 2 WHEN 'ads' THEN 3 WHEN 'meta-ads' THEN 4 ELSE 5 END")
             ->orderBy('order');
 
         if ($activeCategory !== 'all' && array_key_exists($activeCategory, $categories)) {
@@ -83,7 +83,7 @@ class PricingPackageController extends Controller
     private function validatePackage(Request $request): array
     {
         $validated = $request->validate([
-            'category'       => 'required|in:website,seo,ads',
+            'category'       => 'required|in:website,seo,ads,meta-ads',
             'name'           => 'required|string|max:255',
             'price'          => 'required|string|max:255',
             'original_price' => 'nullable|string|max:255',

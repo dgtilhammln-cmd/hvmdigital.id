@@ -6,7 +6,7 @@
 <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
         <h2 class="text-white text-lg font-medium">Daftar Paket Harga</h2>
-        <p class="text-white/40 text-sm font-light">Kelola paket harga Website, SEO, dan Google Ads yang tampil di halaman layanan.</p>
+        <p class="text-white/40 text-sm font-light">Kelola paket harga Website, SEO, Google Ads, dan Meta Ads yang tampil di halaman layanan.</p>
     </div>
     @php
         $createUrl = $activeCategory !== 'all'
@@ -55,9 +55,10 @@
                     <td class="px-6 py-4">
                         @php
                             $catColors = match($p->category ?? 'website') {
-                                'seo' => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-                                'ads' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-                                default => 'bg-[#9acb03]/15 text-[#9acb03] border-[#9acb03]/30',
+                                'seo'      => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                                'ads'      => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                                'meta-ads' => 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+                                default    => 'bg-[#9acb03]/15 text-[#9acb03] border-[#9acb03]/30',
                             };
                         @endphp
                         <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border {{ $catColors }}">

@@ -11,9 +11,10 @@ class PricingPackage extends Model
     use HasFactory;
 
     public const CATEGORIES = [
-        'website' => 'Pembuatan Website',
-        'seo'     => 'SEO (Search Engine Optimization)',
-        'ads'     => 'Google Ads',
+        'website'  => 'Pembuatan Website',
+        'seo'      => 'SEO (Search Engine Optimization)',
+        'ads'      => 'Google Ads',
+        'meta-ads' => 'Meta Ads (FB & IG Ads)',
     ];
 
     protected $fillable = [
