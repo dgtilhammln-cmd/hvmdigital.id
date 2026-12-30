@@ -11,7 +11,7 @@ const CHARACTER_SPECS = [
         skin: 0xc99672,
         hair: 0x18181b,
         hijab: false,
-        x: 162, z: -28, yaw: 1.1,
+        x: 124.2, z: -72.0, yaw: 1.1,
     },
     {
         id: 'hijab',
@@ -23,7 +23,7 @@ const CHARACTER_SPECS = [
         skin: 0xe3b89b,
         hair: 0xd6cfc7,
         hijab: true,
-        x: 163.5, z: -34, yaw: 0.7,
+        x: 141.0, z: -64.5, yaw: -1.8,
     },
     {
         id: 'npc_01',
@@ -35,7 +35,7 @@ const CHARACTER_SPECS = [
         skin: 0xc68e68,
         hair: 0x2b2420,
         hijab: false,
-        x: 158, z: -39, yaw: 0.5,
+        x: 138.0, z: -58.0, yaw: -2.0,
     },
     {
         id: 'npc_02',
@@ -47,7 +47,7 @@ const CHARACTER_SPECS = [
         skin: 0xc89270,
         hair: 0x171717,
         hijab: false,
-        x: 154, z: -33, yaw: 1.4,
+        x: 127.0, z: -64.0, yaw: 1.2,
     },
     {
         id: 'npc_03',
@@ -59,7 +59,7 @@ const CHARACTER_SPECS = [
         skin: 0xd8a888,
         hair: 0x171717,
         hijab: false,
-        x: 156, z: -26, yaw: 1.8,
+        x: 145.5, z: -53.0, yaw: -1.9,
     },
     {
         id: 'npc_04',
@@ -71,7 +71,7 @@ const CHARACTER_SPECS = [
         skin: 0xc28a66,
         hair: 0x1c1917,
         hijab: false,
-        x: 165, z: -42, yaw: 0.3,
+        x: 131.5, z: -53.0, yaw: 1.3,
     },
 ];
 

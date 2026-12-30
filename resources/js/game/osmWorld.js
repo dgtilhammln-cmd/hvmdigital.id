@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const TELEPORT_POINTS = {
-    tunjungan: { label: 'Jl. Tunjungan', x: 168, z: -32, yaw: -0.45 },
-    siola: { label: 'Siola', x: 35, z: -292, yaw: -1.1 },
+    tunjungan: { label: 'Jl. Tunjungan', x: 131.2, z: -76.0, yaw: -2.678 },
+    siola: { label: 'Siola', x: -13.0, z: -340.0, yaw: -2.62 },
     bgj: { label: 'BG Junction', x: -348, z: -380, yaw: 2.35 },
     marriott: { label: 'JW Marriott', x: -232, z: 68, yaw: 1.95 },
-    tp: { label: 'Tunjungan Plaza', x: 248, z: 298, yaw: 0.25 },
+    tp: { label: 'Tunjungan Plaza', x: 280.0, z: 195.0, yaw: -2.55 },
 };
 
 // LRT elevated corridor matching uploaded "Jalur LRT Surabaya (Fase 2)" map
@@ -249,9 +249,10 @@ function makeRoadRibbon(pts, width, y, withUv = true) {
             const v1 = (dist + len) / 14;
             uvs.push(0, v0, 1, v0, 0, v1, 1, v1);
         }
+        // CCW upward-facing (+Y) winding so FrontSide is NEVER culled from above!
         indices.push(
-            vertOffset, vertOffset + 1, vertOffset + 2,
-            vertOffset + 1, vertOffset + 3, vertOffset + 2
+            vertOffset, vertOffset + 2, vertOffset + 1,
+            vertOffset + 1, vertOffset + 2, vertOffset + 3
         );
         vertOffset += 4;
         dist += len;
@@ -392,17 +393,19 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         bumpMap: asphaltTex,
         bumpScale: 0.09,
         roughnessMap: asphaltRough,
-        color: 0xd9dfdc,
+        color: 0xffffff,
         roughness: 0.72,
         metalness: 0.18,
+        side: THREE.DoubleSide,
     });
     const subRoadMat = new THREE.MeshStandardMaterial({
         map: asphaltTex,
         bumpMap: asphaltTex,
         bumpScale: 0.05,
-        color: 0xbfc7c3,
+        color: 0xcbd2cf,
         roughness: 0.88,
         metalness: 0.05,
+        side: THREE.DoubleSide,
     });
 
     if (curbGeos.length) {
@@ -412,7 +415,7 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         trotoarTex.colorSpace = THREE.SRGBColorSpace;
         const curbMesh = new THREE.Mesh(
             mergeGeometries(curbGeos, false),
-            new THREE.MeshStandardMaterial({ map: trotoarTex, color: 0xd8deda, roughness: 0.9 })
+            new THREE.MeshStandardMaterial({ map: trotoarTex, color: 0xe6ebe8, roughness: 0.9, side: THREE.DoubleSide })
         );
         curbMesh.receiveShadow = true;
         worldGroup.add(curbMesh);
@@ -430,7 +433,7 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     if (lineGeos.length) {
         const linesMesh = new THREE.Mesh(
             mergeGeometries(lineGeos, false),
-            new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.78 })
+            new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
         );
         worldGroup.add(linesMesh);
     }
@@ -619,8 +622,8 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         metalness: 0.45,
     });
     const monumen = new THREE.Mesh(makeFlatGeo(11.5, 4.6), monumenMat);
-    monumen.position.set(158, 0.05, -45);
-    monumen.rotation.y = -0.45;
+    monumen.position.set(148, 0.05, -52);
+    monumen.rotation.y = 0.46;
     worldGroup.add(monumen);
 
     // Glowing ground light pools under every Jl. Tunjungan lamp (zero heavy PointLights!)
