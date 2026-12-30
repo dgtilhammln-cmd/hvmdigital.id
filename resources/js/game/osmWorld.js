@@ -611,6 +611,49 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     addInstancedProp(makeFlatGeo(3.8, 1.15), '/game/props/bollard_emas.webp', bollardSpots);
     addInstancedProp(makeFlatGeo(2.2, 1.35), '/game/props/rak_sepeda.webp', bikeSpots);
 
+    // 3D Concrete seating cubes (dudukan kubus beton) along Jl. Tunjungan sidewalk
+    const cubeSpots = [];
+    for (const r of tunjRoads) {
+        for (let i = 0; i < r.pts.length - 1; i++) {
+            const [ax, az] = r.pts[i];
+            const [bx, bz] = r.pts[i + 1];
+            const dx = bx - ax, dz = bz - az;
+            const segLen = Math.hypot(dx, dz);
+            if (segLen < 6) continue;
+            const nx = -dz / segLen;
+            const nz = dx / segLen;
+            const yaw = Math.atan2(dx, dz);
+            const steps = Math.max(1, Math.floor(segLen / 14));
+            for (let s = 0; s < steps; s++) {
+                const t = (s + 0.25) / steps;
+                const cx = ax + dx * t;
+                const cz = az + dz * t;
+                for (const side of [-1, 1]) {
+                    cubeSpots.push({ x: cx + nx * 7.85 * side, z: cz + nz * 7.85 * side, yaw });
+                }
+            }
+        }
+    }
+    if (cubeSpots.length > 0) {
+        const cubeGeo = new THREE.BoxGeometry(0.62, 0.56, 0.62);
+        const cubeMat = new THREE.MeshStandardMaterial({
+            map: loadPropTex('/game/props/kubus_beton.webp'),
+            roughness: 0.88,
+            metalness: 0.04,
+        });
+        const cubes = new THREE.InstancedMesh(cubeGeo, cubeMat, cubeSpots.length);
+        cubes.castShadow = true;
+        cubes.receiveShadow = true;
+        const dummy = new THREE.Object3D();
+        cubeSpots.forEach((p, idx) => {
+            dummy.position.set(p.x, 0.31, p.z);
+            dummy.rotation.set(0, p.yaw, 0);
+            dummy.updateMatrix();
+            cubes.setMatrixAt(idx, dummy.matrix);
+        });
+        worldGroup.add(cubes);
+    }
+
     // Hero Monument: Golden "TUNJUNGAN" sign near player spawn on Jl. Tunjungan
     const monumenMat = new THREE.MeshStandardMaterial({
         map: loadPropTex('/game/props/monumen_tunjungan.webp'),

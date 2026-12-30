@@ -54,9 +54,13 @@ $SshPort = 65002
 $localHead = (& git rev-parse HEAD).Trim()
 
 if (Test-Path ".\public\build") {
-    Write-Host "`n[4/5] Mengemas & mengunggah public/build ke Hostinger..." -ForegroundColor Cyan
+    Write-Host "`n[4/5] Mengemas & mengunggah public/build + public/game ke Hostinger..." -ForegroundColor Cyan
     $tmpBuildTar = Join-Path $env:TEMP "hvm-build-$(Get-Date -Format 'yyyyMMddHHmmss').tar.gz"
-    & tar -czf $tmpBuildTar -C public build
+    if (Test-Path ".\public\game") {
+        & tar -czf $tmpBuildTar -C public build game
+    } else {
+        & tar -czf $tmpBuildTar -C public build
+    }
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "Gagal membuat arsip build."
         exit $LASTEXITCODE
@@ -127,13 +131,20 @@ if [ -d "`$APP_DIR/public/build" ]; then
   ls -la "`$APP_DIR/public/build"
 fi
 
+if [ -d "`$APP_DIR/public/game" ]; then
+  find "`$APP_DIR/public/game" -type d -exec chmod 755 {} +
+  find "`$APP_DIR/public/game" -type f -exec chmod 644 {} +
+  echo "--- PUBLIC GAME PROPS CHECK ---"
+  ls -la "`$APP_DIR/public/game/props" 2>/dev/null || true
+fi
+
 if [ -d ".git" ]; then
   SERVER_HEAD=`$(git rev-parse HEAD 2>/dev/null || echo "")
   if [ "`$SERVER_HEAD" = "`$LOCAL_HEAD" ]; then
     echo "Git server sudah sinkron (`$SERVER_HEAD)."
   else
-    echo "Menjalankan git pull origin main..."
-    if ! GIT_TERMINAL_PROMPT=0 git pull origin main; then
+    echo "Menjalankan git fetch & reset --hard origin/main..."
+    if ! (GIT_TERMINAL_PROMPT=0 git fetch origin main && git reset --hard origin/main); then
       echo "WARN_PULL_FAILED"
     fi
   fi
