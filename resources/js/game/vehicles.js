@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildScooterRider } from './characters.js';
 
 export const VEHICLE_SPECS = {
     beat: {
@@ -95,6 +96,13 @@ export function setupVehicle(key, gltfScene) {
     });
 
     wrapper.add(model);
+
+    // Mount realistic seated 3D rider on Honda Beat scooter!
+    let rider = null;
+    if (key === 'beat') {
+        rider = buildScooterRider();
+        wrapper.add(rider.group);
+    }
 
     // Collect lamp materials by both node name and material name for full compatibility
     const matMap = new Map();
@@ -244,6 +252,10 @@ export function setupVehicle(key, gltfScene) {
             }
             for (const s of frontSteerNodes) {
                 s.rotation.y = THREE.MathUtils.lerp(s.rotation.y, steerInput * 0.55, 0.2);
+            }
+            if (rider) {
+                rider.headPivot.rotation.y = THREE.MathUtils.lerp(rider.headPivot.rotation.y, steerInput * 0.32, 0.16);
+                rider.group.rotation.z = THREE.MathUtils.lerp(rider.group.rotation.z, -steerInput * 0.08, 0.14);
             }
 
             const blink = (t * 1.5) % 1 < 0.5;

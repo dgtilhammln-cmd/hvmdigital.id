@@ -69,35 +69,87 @@ function updateFog() {
     }
 }
 
-// Atmospheric GLSL Gradient Sky Dome
+// Atmospheric GLSL Gradient Sky Dome with drifting procedural clouds & night stars!
 const skyUniforms = {
-    topColor: { value: new THREE.Color(0x4b6a8a) },
-    bottomColor: { value: new THREE.Color(0xe6a173) },
+    topColor: { value: new THREE.Color(0x3e4c73) },
+    bottomColor: { value: new THREE.Color(0xf0a06b) },
+    cloudColor: { value: new THREE.Color(0xffd7ba) },
+    cloudAmount: { value: 0.55 },
+    starAmount: { value: 0.0 },
+    uTime: { value: 0.0 },
 };
 const skyMat = new THREE.ShaderMaterial({
     uniforms: skyUniforms,
     vertexShader: `
-        varying vec3 vWorldPos;
+        varying vec3 vWorldDir;
         void main() {
+            vWorldDir = normalize(position);
             vec4 wp = modelMatrix * vec4(position, 1.0);
-            vWorldPos = wp.xyz;
             gl_Position = projectionMatrix * viewMatrix * wp;
         }
     `,
     fragmentShader: `
         uniform vec3 topColor;
         uniform vec3 bottomColor;
-        varying vec3 vWorldPos;
+        uniform vec3 cloudColor;
+        uniform float cloudAmount;
+        uniform float starAmount;
+        uniform float uTime;
+        varying vec3 vWorldDir;
+
+        float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash(i);
+            float b = hash(i + vec2(1.0, 0.0));
+            float c = hash(i + vec2(0.0, 1.0));
+            float d = hash(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+        float fbm(vec2 p) {
+            float v = 0.0;
+            float amp = 0.5;
+            for (int i = 0; i < 4; i++) {
+                v += amp * noise(p);
+                p *= 2.03;
+                amp *= 0.5;
+            }
+            return v;
+        }
+
         void main() {
-            float h = normalize(vWorldPos).y;
-            float t = clamp(pow(max(h, 0.0), 0.55), 0.0, 1.0);
-            gl_FragColor = vec4(mix(bottomColor, topColor, t), 1.0);
+            float h = clamp(vWorldDir.y, 0.0, 1.0);
+            vec3 sky = mix(bottomColor, topColor, pow(h, 0.55));
+
+            // Soft drifting cumulus clouds on upper dome
+            if (h > 0.03) {
+                vec2 uv = (vWorldDir.xz / (h + 0.16)) * 1.45 + vec2(uTime * 0.014, uTime * 0.005);
+                float c = fbm(uv);
+                float mask = smoothstep(0.46, 0.78, c) * smoothstep(0.03, 0.28, h);
+                sky = mix(sky, cloudColor, mask * cloudAmount);
+            }
+
+            // Crisp twinkling stars at night
+            if (starAmount > 0.01 && h > 0.08) {
+                vec2 suv = floor(vWorldDir.xz / (h + 0.2) * 140.0);
+                float st = hash(suv);
+                if (st > 0.996) {
+                    float tw = 0.6 + 0.4 * sin(uTime * 2.5 + st * 40.0);
+                    sky += vec3(0.85, 0.92, 1.0) * tw * starAmount;
+                }
+            }
+
+            gl_FragColor = vec4(sky, 1.0);
         }
     `,
     side: THREE.BackSide,
     depthWrite: false,
 });
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(760, 20, 12), skyMat);
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(760, 24, 16), skyMat);
 scene.add(skyDome);
 
 // Day/Sunset/Night presets
@@ -106,8 +158,11 @@ let worldRef = null;
 function applyTimeMode(mode) {
     timeMode = mode;
     if (mode === 'day') {
-        skyUniforms.topColor.value.setHex(0x3b82f6);
+        skyUniforms.topColor.value.setHex(0x2563eb);
         skyUniforms.bottomColor.value.setHex(0xdbeafe);
+        skyUniforms.cloudColor.value.setHex(0xffffff);
+        skyUniforms.cloudAmount.value = 0.78;
+        skyUniforms.starAmount.value = 0.0;
         scene.background = new THREE.Color(0xdbeafe);
         scene.environmentIntensity = 0.65;
         hemi.color.setHex(0xffffff);
@@ -120,6 +175,9 @@ function applyTimeMode(mode) {
     } else if (mode === 'night') {
         skyUniforms.topColor.value.setHex(0x091021);
         skyUniforms.bottomColor.value.setHex(0x1f304a);
+        skyUniforms.cloudColor.value.setHex(0x263854);
+        skyUniforms.cloudAmount.value = 0.32;
+        skyUniforms.starAmount.value = 1.0;
         scene.background = new THREE.Color(0x142033);
         scene.environmentIntensity = 0.42;
         hemi.color.setHex(0x6d8fc2);
@@ -132,6 +190,9 @@ function applyTimeMode(mode) {
     } else {
         skyUniforms.topColor.value.setHex(0x3e4c73);
         skyUniforms.bottomColor.value.setHex(0xf0a06b);
+        skyUniforms.cloudColor.value.setHex(0xffd7ba);
+        skyUniforms.cloudAmount.value = 0.68;
+        skyUniforms.starAmount.value = 0.0;
         scene.background = new THREE.Color(0xe6a173);
         scene.environmentIntensity = 0.5;
         hemi.color.setHex(0xffd6b0);
@@ -484,6 +545,7 @@ async function init() {
         worldRef?.update(dt, camera, player.x, player.z, viewDistance);
         npcGroup?.update(t);
         trafficGroup?.update(dt, player.x, player.z, viewDistance);
+        skyUniforms.uTime.value = t;
 
         if (activeVehicle) {
             const spec = activeVehicle.spec;
@@ -509,13 +571,16 @@ async function init() {
             const nextX = Math.max(-520, Math.min(520, player.x - Math.sin(player.yaw) * player.speed * dt));
             const nextZ = Math.max(-520, Math.min(520, player.z - Math.cos(player.yaw) * player.speed * dt));
 
-            // Building collision check so vehicle never clips inside buildings
-            const colRadius = activeVehicle.key === 'bus' ? 2.8 : activeVehicle.key === 'beat' ? 0.9 : 1.7;
+            // Building collision check (2-pass + tighter radius so vehicle NEVER clips inside walls!)
+            const colRadius = activeVehicle.key === 'bus' ? 3.1 : activeVehicle.key === 'beat' ? 1.2 : 1.9;
             if (worldRef?.resolveCollision) {
-                const res = worldRef.resolveCollision(nextX, nextZ, colRadius);
+                let res = worldRef.resolveCollision(nextX, nextZ, colRadius);
+                if (res.hit) {
+                    res = worldRef.resolveCollision(res.x, res.z, colRadius);
+                    player.speed *= 0.15;
+                }
                 player.x = res.x;
                 player.z = res.z;
-                if (res.hit) player.speed *= 0.25;
             } else {
                 player.x = nextX;
                 player.z = nextZ;

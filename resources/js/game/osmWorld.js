@@ -461,9 +461,9 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         const gz = Math.floor(cz / CHUNK_SIZE);
         const key = `${gx},${gz}`;
 
-        // Save shrunken AABB collider so diagonal building corners never create invisible road walls
-        const pad = 1.6;
-        if ((maxX - minX) > pad * 2.2 && (maxZ - minZ) > pad * 2.2) {
+        // Tight AABB collider (0.35m inset) so vehicles NEVER poke inside walls!
+        const pad = 0.35;
+        if ((maxX - minX) > pad * 2.5 && (maxZ - minZ) > pad * 2.5) {
             if (!colliderBuckets.has(key)) colliderBuckets.set(key, []);
             colliderBuckets.get(key).push({
                 minX: minX + pad,
@@ -526,12 +526,15 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     };
 
     const makeCrossGeo = (w, h) => {
-        const p1 = new THREE.PlaneGeometry(w, h);
-        p1.translate(0, h / 2, 0);
-        const p2 = new THREE.PlaneGeometry(w, h);
-        p2.rotateY(Math.PI / 2);
-        p2.translate(0, h / 2, 0);
-        return mergeGeometries([p1, p2], false);
+        // 3 crossed planes (0°, 60°, 120°) so trees look full & lush from every angle!
+        const planes = [];
+        for (let k = 0; k < 3; k++) {
+            const p = new THREE.PlaneGeometry(w, h);
+            p.rotateY((k * Math.PI) / 3);
+            p.translate(0, h / 2, 0);
+            planes.push(p);
+        }
+        return mergeGeometries(planes, false);
     };
     const makeFlatGeo = (w, h) => {
         const p = new THREE.PlaneGeometry(w, h);
@@ -613,29 +616,145 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     // Tall Pink Tabebuya (8.8m base) & Lush Green Trees (9.6m base)
     addInstancedProp(makeCrossGeo(6.8, 8.8), '/game/props/tabebuya.webp', tabebuyaSpots);
     addInstancedProp(makeCrossGeo(7.6, 9.6), '/game/props/pohon_hijau.webp', greenTreeSpots);
-    // Antique 3-lantern lamp posts (6.8m tall) — NO emissive washout so dark iron post stays crisp!
-    addInstancedProp(makeCrossGeo(2.8, 6.8), '/game/props/lampu_antik.webp', lampPosts, false);
-    // Warm glowing lantern bulbs placed inside the 3 top lanterns of each lamp post
+    // REAL SOLID 3D Antique 3-lantern lamp posts (zero paper-thin edges!)
     const bulbMat = new THREE.MeshStandardMaterial({
         color: 0xffe4b5,
         emissive: 0xffb84d,
         emissiveIntensity: 0.9,
     });
     if (lampPosts.length > 0) {
-        const bulbGeo = new THREE.SphereGeometry(0.18, 6, 6);
-        const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, lampPosts.length);
-        const bDummy = new THREE.Object3D();
+        const ironMat = new THREE.MeshStandardMaterial({ color: 0x262928, roughness: 0.55, metalness: 0.65 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.38, metalness: 0.72 });
+
+        const lampBase = new THREE.CylinderGeometry(0.16, 0.28, 0.75, 8);
+        lampBase.translate(0, 0.375, 0);
+        const lampPole = new THREE.CylinderGeometry(0.065, 0.11, 5.1, 8);
+        lampPole.translate(0, 3.3, 0);
+        const armL = new THREE.BoxGeometry(1.15, 0.065, 0.065);
+        armL.translate(0, 5.55, 0);
+        const poleMerged = mergeGeometries([lampBase, lampPole, armL], false);
+
+        const capC = new THREE.ConeGeometry(0.2, 0.22, 6);
+        capC.translate(0, 6.22, 0);
+        const capL = new THREE.ConeGeometry(0.16, 0.18, 6);
+        capL.translate(-0.56, 5.95, 0);
+        const capR = new THREE.ConeGeometry(0.16, 0.18, 6);
+        capR.translate(0.56, 5.95, 0);
+        const capsMerged = mergeGeometries([capC, capL, capR], false);
+
+        const glassC = new THREE.CylinderGeometry(0.16, 0.11, 0.42, 6);
+        glassC.translate(0, 5.92, 0);
+        const glassL = new THREE.CylinderGeometry(0.13, 0.09, 0.34, 6);
+        glassL.translate(-0.56, 5.68, 0);
+        const glassR = new THREE.CylinderGeometry(0.13, 0.09, 0.34, 6);
+        glassR.translate(0.56, 5.68, 0);
+        const bulbsMerged = mergeGeometries([glassC, glassL, glassR], false);
+
+        const instPoles = new THREE.InstancedMesh(poleMerged, ironMat, lampPosts.length);
+        const instCaps = new THREE.InstancedMesh(capsMerged, goldMat, lampPosts.length);
+        const instBulbs = new THREE.InstancedMesh(bulbsMerged, bulbMat, lampPosts.length);
+        instPoles.castShadow = true;
+        const dummy = new THREE.Object3D();
         lampPosts.forEach((p, idx) => {
-            bDummy.position.set(p.x, 5.75, p.z);
-            bDummy.updateMatrix();
-            bulbs.setMatrixAt(idx, bDummy.matrix);
+            dummy.position.set(p.x, 0.04, p.z);
+            dummy.rotation.set(0, p.yaw || 0, 0);
+            dummy.updateMatrix();
+            instPoles.setMatrixAt(idx, dummy.matrix);
+            instCaps.setMatrixAt(idx, dummy.matrix);
+            instBulbs.setMatrixAt(idx, dummy.matrix);
         });
-        worldGroup.add(bulbs);
+        worldGroup.add(instPoles, instCaps, instBulbs);
     }
-    // White antique benches, black/gold bollards, twin bike racks
-    addInstancedProp(makeFlatGeo(2.9, 1.5), '/game/props/bangku_antik.webp', benchSpots);
-    addInstancedProp(makeFlatGeo(3.8, 1.15), '/game/props/bollard_emas.webp', bollardSpots);
-    addInstancedProp(makeFlatGeo(2.2, 1.35), '/game/props/rak_sepeda.webp', bikeSpots);
+
+    // REAL SOLID 3D Antique White Park Benches (seat slats + backrest + dark cast-iron legs)
+    if (benchSpots.length > 0) {
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 });
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x2a2e2c, roughness: 0.55, metalness: 0.6 });
+        const seat = new THREE.BoxGeometry(1.75, 0.08, 0.48);
+        seat.translate(0, 0.48, 0);
+        const back = new THREE.BoxGeometry(1.75, 0.48, 0.07);
+        back.rotateX(-0.18);
+        back.translate(0, 0.78, -0.22);
+        const slats = mergeGeometries([seat, back], false);
+
+        const legL = new THREE.BoxGeometry(0.08, 0.48, 0.46);
+        legL.translate(-0.78, 0.24, 0);
+        const legR = new THREE.BoxGeometry(0.08, 0.48, 0.46);
+        legR.translate(0.78, 0.24, 0);
+        const armL = new THREE.BoxGeometry(0.08, 0.22, 0.46);
+        armL.translate(-0.78, 0.6, 0);
+        const armR = new THREE.BoxGeometry(0.08, 0.22, 0.46);
+        armR.translate(0.78, 0.6, 0);
+        const legs = mergeGeometries([legL, legR, armL, armR], false);
+
+        const instSlats = new THREE.InstancedMesh(slats, whiteMat, benchSpots.length);
+        const instLegs = new THREE.InstancedMesh(legs, frameMat, benchSpots.length);
+        instSlats.castShadow = true;
+        instLegs.castShadow = true;
+        const dummy = new THREE.Object3D();
+        benchSpots.forEach((p, idx) => {
+            dummy.position.set(p.x, 0.04, p.z);
+            dummy.rotation.set(0, p.yaw || 0, 0);
+            dummy.updateMatrix();
+            instSlats.setMatrixAt(idx, dummy.matrix);
+            instLegs.setMatrixAt(idx, dummy.matrix);
+        });
+        worldGroup.add(instSlats, instLegs);
+    }
+
+    // REAL SOLID 3D Black Bollards with Gold Caps & Sagging Chains
+    if (bollardSpots.length > 0) {
+        const blackMat = new THREE.MeshStandardMaterial({ color: 0x1b1e1d, roughness: 0.48, metalness: 0.65 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.3, metalness: 0.85 });
+        const postA = new THREE.CylinderGeometry(0.075, 0.1, 0.88, 8); postA.translate(-1.2, 0.44, 0);
+        const postB = new THREE.CylinderGeometry(0.075, 0.1, 0.88, 8); postB.translate(0, 0.44, 0);
+        const postC = new THREE.CylinderGeometry(0.075, 0.1, 0.88, 8); postC.translate(1.2, 0.44, 0);
+        const posts = mergeGeometries([postA, postB, postC], false);
+
+        const c1 = new THREE.SphereGeometry(0.095, 8, 6); c1.translate(-1.2, 0.9, 0);
+        const c2 = new THREE.SphereGeometry(0.095, 8, 6); c2.translate(0, 0.9, 0);
+        const c3 = new THREE.SphereGeometry(0.095, 8, 6); c3.translate(1.2, 0.9, 0);
+        const chain1 = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1.2, 0.72, 0), new THREE.Vector3(-0.6, 0.46, 0), new THREE.Vector3(0, 0.72, 0)), 10, 0.025, 6, false);
+        const chain2 = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0.72, 0), new THREE.Vector3(0.6, 0.46, 0), new THREE.Vector3(1.2, 0.72, 0)), 10, 0.025, 6, false);
+        const goldMerged = mergeGeometries([c1, c2, c3, chain1, chain2], false);
+
+        const instPosts = new THREE.InstancedMesh(posts, blackMat, bollardSpots.length);
+        const instGold = new THREE.InstancedMesh(goldMerged, goldMat, bollardSpots.length);
+        instPosts.castShadow = true;
+        const dummy = new THREE.Object3D();
+        bollardSpots.forEach((p, idx) => {
+            dummy.position.set(p.x, 0.04, p.z);
+            dummy.rotation.set(0, p.yaw || 0, 0);
+            dummy.updateMatrix();
+            instPosts.setMatrixAt(idx, dummy.matrix);
+            instGold.setMatrixAt(idx, dummy.matrix);
+        });
+        worldGroup.add(instPosts, instGold);
+    }
+
+    // REAL SOLID 3D Steel U-Shape Bike Racks (twin racks on concrete plinth!)
+    if (bikeSpots.length > 0) {
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x8b9599, roughness: 0.45, metalness: 0.75 });
+        const hoop = new THREE.TorusGeometry(0.32, 0.038, 6, 12, Math.PI);
+        hoop.translate(0, 0.62, 0);
+        const l1 = new THREE.CylinderGeometry(0.038, 0.038, 0.62, 6); l1.translate(-0.32, 0.31, 0);
+        const l2 = new THREE.CylinderGeometry(0.038, 0.038, 0.62, 6); l2.translate(0.32, 0.31, 0);
+        const hoop2 = hoop.clone(); hoop2.translate(0, 0, 0.72);
+        const l3 = l1.clone(); l3.translate(0, 0, 0.72);
+        const l4 = l2.clone(); l4.translate(0, 0, 0.72);
+        const rackGeo = mergeGeometries([hoop, l1, l2, hoop2, l3, l4], false);
+
+        const instRacks = new THREE.InstancedMesh(rackGeo, steelMat, bikeSpots.length);
+        instRacks.castShadow = true;
+        const dummy = new THREE.Object3D();
+        bikeSpots.forEach((p, idx) => {
+            dummy.position.set(p.x, 0.04, p.z);
+            dummy.rotation.set(0, p.yaw || 0, 0);
+            dummy.updateMatrix();
+            instRacks.setMatrixAt(idx, dummy.matrix);
+        });
+        worldGroup.add(instRacks);
+    }
 
     // Clean solid 3D Concrete seating cubes (matching real Jl. Tunjungan Capture 5!)
     const cubeSpots = [];
