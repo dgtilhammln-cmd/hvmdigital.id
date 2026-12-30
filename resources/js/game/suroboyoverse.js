@@ -483,7 +483,7 @@ async function init() {
 
         worldRef?.update(dt, camera, player.x, player.z, viewDistance);
         npcGroup?.update(t);
-        trafficGroup?.update(dt);
+        trafficGroup?.update(dt, player.x, player.z, viewDistance);
 
         if (activeVehicle) {
             const spec = activeVehicle.spec;
