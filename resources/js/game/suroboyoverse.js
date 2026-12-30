@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { buildOsmWorld, TELEPORT_POINTS, LRT_WAYPOINTS } from './osmWorld.js';
 import { VEHICLE_SPECS, setupVehicle } from './vehicles.js';
 import { spawnStreetCharacters } from './characters.js';
@@ -36,6 +40,18 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.4, 900);
 
+// Selective Cinematic Bloom (sbysim-style glowing lamps, brake lights, windows, chevron arrows!)
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    0.16, // very subtle filmic glow (never glares asphalt or walls!)
+    0.42,
+    0.94  // strict threshold: only lamp bulbs, brake lights & bright window panes bloom
+);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
 // Environment reflections for metallic vehicles & glossy night asphalt
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -61,11 +77,11 @@ scene.add(sun);
 let viewDistance = 300;
 function updateFog() {
     if (timeMode === 'day') {
-        scene.fog = new THREE.Fog(0xbad7e9, viewDistance * 0.32, viewDistance * 0.96);
+        scene.fog = new THREE.Fog(0xbad7e9, viewDistance * 0.34, viewDistance * 0.96);
     } else if (timeMode === 'night') {
-        scene.fog = new THREE.Fog(0x0c1420, viewDistance * 0.22, viewDistance * 0.88);
+        scene.fog = new THREE.Fog(0x162236, viewDistance * 0.24, viewDistance * 0.9);
     } else {
-        scene.fog = new THREE.Fog(0xdc9f7b, viewDistance * 0.28, viewDistance * 0.92);
+        scene.fog = new THREE.Fog(0xdfb3a4, viewDistance * 0.28, viewDistance * 0.94); // dusty peach-lavender dusk haze!
     }
 }
 
@@ -163,6 +179,7 @@ function applyTimeMode(mode) {
         skyUniforms.cloudColor.value.setHex(0xffffff);
         skyUniforms.cloudAmount.value = 0.78;
         skyUniforms.starAmount.value = 0.0;
+        bloomPass.strength = 0.14;
         scene.background = new THREE.Color(0xdbeafe);
         scene.environmentIntensity = 0.65;
         hemi.color.setHex(0xffffff);
@@ -178,6 +195,7 @@ function applyTimeMode(mode) {
         skyUniforms.cloudColor.value.setHex(0x263854);
         skyUniforms.cloudAmount.value = 0.32;
         skyUniforms.starAmount.value = 1.0;
+        bloomPass.strength = 0.24;
         scene.background = new THREE.Color(0x142033);
         scene.environmentIntensity = 0.42;
         hemi.color.setHex(0x6d8fc2);
@@ -188,20 +206,21 @@ function applyTimeMode(mode) {
         sun.position.set(-120, 180, 90);
         renderer.toneMappingExposure = 1.28;
     } else {
-        skyUniforms.topColor.value.setHex(0x3e4c73);
-        skyUniforms.bottomColor.value.setHex(0xf0a06b);
-        skyUniforms.cloudColor.value.setHex(0xffd7ba);
-        skyUniforms.cloudAmount.value = 0.68;
+        skyUniforms.topColor.value.setHex(0x6b6f94); // soft dusty lavender twilight
+        skyUniforms.bottomColor.value.setHex(0xf0b29b); // warm peach-pink horizon (sbysim dusk!)
+        skyUniforms.cloudColor.value.setHex(0xffcdb8);
+        skyUniforms.cloudAmount.value = 0.72;
         skyUniforms.starAmount.value = 0.0;
-        scene.background = new THREE.Color(0xe6a173);
-        scene.environmentIntensity = 0.5;
-        hemi.color.setHex(0xffd6b0);
-        hemi.groundColor.setHex(0x39453f);
-        hemi.intensity = 0.9;
-        sun.color.setHex(0xff9f5c);
-        sun.intensity = 2.25;
-        sun.position.set(-220, 95, 130);
-        renderer.toneMappingExposure = 1.12;
+        bloomPass.strength = 0.18;
+        scene.background = new THREE.Color(0xdfb3a4);
+        scene.environmentIntensity = 0.42;
+        hemi.color.setHex(0xe8cfd6);
+        hemi.groundColor.setHex(0x4b4a54);
+        hemi.intensity = 0.96;
+        sun.color.setHex(0xffbe8a);
+        sun.intensity = 1.85;
+        sun.position.set(-220, 82, 125);
+        renderer.toneMappingExposure = 1.04;
     }
     updateFog();
     worldRef?.setNightMode(mode);
@@ -437,16 +456,16 @@ btnBrake.addEventListener('pointerleave', () => { keys.brake = false; btnBrake.c
 function drawRadar() {
     if (!worldRef) return;
     const W = radarCanvas.width, H = radarCanvas.height;
+    // Subtle crisp dark translucent radar with bright white loop lines (sbysim style)
     radarCtx.clearRect(0, 0, W, H);
-    radarCtx.fillStyle = '#0e1915';
+    radarCtx.fillStyle = 'rgba(8, 14, 12, 0.72)';
     radarCtx.fillRect(0, 0, W, H);
 
     const mapX = (x) => ((x + 560) / 1120) * W;
     const mapZ = (z) => ((z + 560) / 1120) * H;
 
-    // OSM Roads
-    radarCtx.strokeStyle = 'rgba(203, 213, 209, 0.35)';
-    radarCtx.lineWidth = 2;
+    radarCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    radarCtx.lineWidth = 2.2;
     for (const r of worldRef.osm.roads) {
         radarCtx.beginPath();
         r.pts.forEach(([x, z], i) => {
@@ -499,6 +518,8 @@ window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    composer.setSize(window.innerWidth, window.innerHeight);
+    bloomPass.resolution.set(window.innerWidth, window.innerHeight);
 });
 
 // Main boot
@@ -636,7 +657,7 @@ async function init() {
         }
 
         drawRadar();
-        renderer.render(scene, camera);
+        composer.render();
     }
 
     requestAnimationFrame(animate);
