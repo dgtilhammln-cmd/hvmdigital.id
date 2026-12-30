@@ -8,9 +8,10 @@
         @include('pages.partials.clients')
     </div>
 </div>
-@include('pages.partials.about-services')
 @include('pages.partials.why-partner-showcase')
-@include('pages.partials.map-cta')
+@include('pages.partials.about-services')
+{{-- Jangkauan Layanan (map) disembunyikan sementara dari Home --}}
+@include('pages.partials.cta-section')
 
 {{-- === INSTAGRAM FEEDS (SEO FRIENDLY) === --}}
 @if(setting('instagram_feed_enabled', '1') == '1')
