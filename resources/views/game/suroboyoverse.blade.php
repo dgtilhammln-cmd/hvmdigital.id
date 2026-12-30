@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <title>Suroboyo Verse - Eksplorasi 3D Jl. Tunjungan | HVM Digital</title>
-    @vite(['resources/js/game/suroboyoverse.js'])
+    @php
+        $gameEntry = '/build/assets/suroboyoverse.js';
+        $manifestPath = public_path('build/manifest.json');
+        if (file_exists($manifestPath)) {
+            $manifest = json_decode(file_get_contents($manifestPath), true);
+            if (!empty($manifest['resources/js/game/suroboyoverse.js']['file'])) {
+                $gameEntry = '/build/' . ltrim($manifest['resources/js/game/suroboyoverse.js']['file'], '/');
+            }
+        }
+    @endphp
+    <script type="module" src="{{ $gameEntry }}"></script>
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
         html, body {

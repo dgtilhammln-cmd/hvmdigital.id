@@ -196,11 +196,7 @@ function buildHumanoid(spec, texLoader) {
     }
     group.add(headPivot);
 
-    // Floating nameplate
-    const plate = makeNameplate(spec.label);
-    plate.position.y = 2.02;
-    group.add(plate);
-
+    // NPC without floating nameplate for clean GTA-lite look
     group.position.set(spec.x, 0, spec.z);
     group.rotation.y = spec.yaw;
 

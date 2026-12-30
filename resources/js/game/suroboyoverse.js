@@ -129,6 +129,33 @@ let activeVehicle = null;
 let npcGroup = null;
 const vehicleCache = new Map();
 let cameraMode = 'chase'; // chase | top
+let camYawOffset = 0;
+let camPitchOffset = 0;
+let camZoom = 1.0;
+let isDraggingCam = false;
+let lastDragX = 0, lastDragY = 0;
+
+// Drag-to-orbit camera on canvas (mouse & touch)
+canvas.addEventListener('pointerdown', (e) => {
+    isDraggingCam = true;
+    lastDragX = e.clientX;
+    lastDragY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+    if (!isDraggingCam) return;
+    const dx = e.clientX - lastDragX;
+    const dy = e.clientY - lastDragY;
+    lastDragX = e.clientX;
+    lastDragY = e.clientY;
+    camYawOffset -= dx * 0.007;
+    camPitchOffset = Math.max(-0.25, Math.min(0.65, camPitchOffset + dy * 0.005));
+});
+canvas.addEventListener('pointerup', () => { isDraggingCam = false; });
+canvas.addEventListener('pointercancel', () => { isDraggingCam = false; });
+canvas.addEventListener('wheel', (e) => {
+    camZoom = Math.max(0.65, Math.min(2.2, camZoom + e.deltaY * 0.0009));
+}, { passive: true });
 
 // Controls state
 const keys = { f: false, b: false, l: false, r: false, brake: false };
@@ -430,13 +457,21 @@ async function init() {
             player.steer = THREE.MathUtils.lerp(player.steer, clampedSteer, 0.16);
             player.yaw += player.steer * spec.turnRate * turnFactor * Math.min(1, Math.abs(player.speed) / 4) * dt;
 
-            // Forward direction in Three.js for vehicles facing -Z
-            player.x -= Math.sin(player.yaw) * player.speed * dt;
-            player.z -= Math.cos(player.yaw) * player.speed * dt;
+            // Forward direction in Three.js for flipped vehicles facing -Z
+            const nextX = Math.max(-520, Math.min(520, player.x - Math.sin(player.yaw) * player.speed * dt));
+            const nextZ = Math.max(-520, Math.min(520, player.z - Math.cos(player.yaw) * player.speed * dt));
 
-            // Keep inside world bounds
-            player.x = Math.max(-520, Math.min(520, player.x));
-            player.z = Math.max(-520, Math.min(520, player.z));
+            // Building collision check so vehicle never clips inside buildings
+            const colRadius = activeVehicle.key === 'bus' ? 2.8 : activeVehicle.key === 'beat' ? 0.9 : 1.7;
+            if (worldRef?.resolveCollision) {
+                const res = worldRef.resolveCollision(nextX, nextZ, colRadius);
+                player.x = res.x;
+                player.z = res.z;
+                if (res.hit) player.speed *= 0.25;
+            } else {
+                player.x = nextX;
+                player.z = nextZ;
+            }
 
             activeVehicle.root.position.set(player.x, 0, player.z);
             activeVehicle.root.rotation.y = player.yaw;
@@ -445,20 +480,23 @@ async function init() {
 
             hudSpeed.textContent = Math.round(Math.abs(player.speed) * 3.6);
 
-            // Smooth camera
+            // Smooth orbitable chase / overhead camera
             if (cameraMode === 'top') {
-                camPos.set(player.x, 65, player.z + 28);
+                camPos.set(player.x, 65 * camZoom, player.z + 28 * camZoom);
                 camLook.set(player.x, 0, player.z);
             } else {
+                const orbitYaw = player.yaw + camYawOffset;
+                const dist = spec.camDist * camZoom;
+                const height = spec.camHeight * camZoom + camPitchOffset * dist;
                 camPos.set(
-                    player.x + Math.sin(player.yaw) * spec.camDist,
-                    spec.camHeight,
-                    player.z + Math.cos(player.yaw) * spec.camDist
+                    player.x + Math.sin(orbitYaw) * dist,
+                    Math.max(1.4, height),
+                    player.z + Math.cos(orbitYaw) * dist
                 );
                 camLook.set(
-                    player.x - Math.sin(player.yaw) * 4,
+                    player.x - Math.sin(orbitYaw) * 2.5,
                     1.3,
-                    player.z - Math.cos(player.yaw) * 4
+                    player.z - Math.cos(orbitYaw) * 2.5
                 );
             }
             camera.position.lerp(camPos, 1 - Math.exp(-dt * 7));

@@ -76,6 +76,9 @@ export function setupVehicle(key, gltfScene) {
     const wrapper = new THREE.Group();
     const model = gltfScene;
 
+    // All exported GLBs face +Z; flip model PI so vehicle forward aligns with -Z (behind-the-car chase cam)
+    model.rotation.y = spec.facingOffset ?? Math.PI;
+
     // Ground cleanly to y = 0
     model.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model);

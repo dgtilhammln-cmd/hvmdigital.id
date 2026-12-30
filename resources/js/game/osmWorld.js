@@ -38,44 +38,47 @@ const LANDMARK_HEIGHT_OVERRIDES = {
 const CHUNK_SIZE = 140; // meters per spatial chunk
 
 function createAsphaltTextures() {
-    // 1. Color/albedo seamless asphalt
+    // 1. Color/albedo seamless asphalt with crisp curbs & dashed feel
     const c = document.createElement('canvas');
     c.width = 512;
     c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#323837';
+    ctx.fillStyle = '#363d3b';
     ctx.fillRect(0, 0, 512, 512);
 
     // Fine aggregate grain
     const img = ctx.getImageData(0, 0, 512, 512);
     const d = img.data;
     for (let i = 0; i < d.length; i += 4) {
-        const n = (Math.random() - 0.5) * 28;
-        d[i] = Math.max(0, Math.min(255, 48 + n));
-        d[i + 1] = Math.max(0, Math.min(255, 53 + n));
-        d[i + 2] = Math.max(0, Math.min(255, 52 + n));
+        const n = (Math.random() - 0.5) * 34;
+        d[i] = Math.max(0, Math.min(255, 56 + n));
+        d[i + 1] = Math.max(0, Math.min(255, 62 + n));
+        d[i + 2] = Math.max(0, Math.min(255, 61 + n));
     }
     ctx.putImageData(img, 0, 0);
 
-    // Subtle tire wear tracks
+    // Tire wear tracks
     const gradL = ctx.createLinearGradient(90, 0, 170, 0);
     gradL.addColorStop(0, 'rgba(0,0,0,0)');
-    gradL.addColorStop(0.5, 'rgba(18,22,21,0.34)');
+    gradL.addColorStop(0.5, 'rgba(18,22,21,0.42)');
     gradL.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gradL;
     ctx.fillRect(90, 0, 80, 512);
 
     const gradR = ctx.createLinearGradient(340, 0, 420, 0);
     gradR.addColorStop(0, 'rgba(0,0,0,0)');
-    gradR.addColorStop(0.5, 'rgba(18,22,21,0.34)');
+    gradR.addColorStop(0.5, 'rgba(18,22,21,0.42)');
     gradR.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gradR;
     ctx.fillRect(340, 0, 80, 512);
 
-    // Subtle kerb/edge lines
-    ctx.fillStyle = 'rgba(235, 240, 238, 0.35)';
-    ctx.fillRect(10, 0, 8, 512);
-    ctx.fillRect(494, 0, 8, 512);
+    // Crisp side edge lines + dashed center lane mark
+    ctx.fillStyle = 'rgba(245, 248, 246, 0.78)';
+    ctx.fillRect(14, 0, 10, 512);
+    ctx.fillRect(488, 0, 10, 512);
+    for (let y = 20; y < 512; y += 128) {
+        ctx.fillRect(250, y, 12, 72);
+    }
 
     const colorTex = new THREE.CanvasTexture(c);
     colorTex.wrapS = THREE.RepeatWrapping;
@@ -83,20 +86,20 @@ function createAsphaltTextures() {
     colorTex.colorSpace = THREE.SRGBColorSpace;
     colorTex.anisotropy = 4;
 
-    // 2. Roughness map (glossy puddles/tire polish for night lamp reflections!)
+    // 2. Roughness map (glossy spots for realistic night lamp reflections)
     const r = document.createElement('canvas');
     r.width = 256;
     r.height = 256;
     const rctx = r.getContext('2d');
-    rctx.fillStyle = '#cfcfcf';
+    rctx.fillStyle = '#c8c8c8';
     rctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 20; i++) {
         const px = Math.random() * 256;
         const py = Math.random() * 256;
         const rad = 18 + Math.random() * 44;
         const rg = rctx.createRadialGradient(px, py, 2, px, py, rad);
-        rg.addColorStop(0, 'rgba(58,58,58,0.65)'); // smoother/shinier spot
-        rg.addColorStop(1, 'rgba(210,210,210,0)');
+        rg.addColorStop(0, 'rgba(42,42,42,0.72)');
+        rg.addColorStop(1, 'rgba(205,205,205,0)');
         rctx.fillStyle = rg;
         rctx.beginPath();
         rctx.arc(px, py, rad, 0, Math.PI * 2);
@@ -109,14 +112,85 @@ function createAsphaltTextures() {
     return { colorTex, roughTex };
 }
 
+function createBuildingFacadeTextures() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+
+    const ec = document.createElement('canvas');
+    ec.width = 512;
+    ec.height = 512;
+    const ectx = ec.getContext('2d');
+
+    // Warm concrete/plaster wall base
+    ctx.fillStyle = '#d5dcd7';
+    ctx.fillRect(0, 0, 512, 512);
+    ectx.fillStyle = '#000000';
+    ectx.fillRect(0, 0, 512, 512);
+
+    // Subtle horizontal floor bands
+    const rows = 4;
+    const cols = 4;
+    const cellW = 512 / cols;
+    const cellH = 512 / rows;
+
+    for (let r = 0; r < rows; r++) {
+        // Cornice/floor ledge
+        ctx.fillStyle = '#b4c0b9';
+        ctx.fillRect(0, r * cellH, 512, 10);
+        for (let col = 0; col < cols; col++) {
+            const x = col * cellW + 22;
+            const y = r * cellH + 28;
+            const w = cellW - 44;
+            const h = cellH - 48;
+
+            // Window frame
+            ctx.fillStyle = '#475552';
+            ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+            // Glass pane
+            const grad = ctx.createLinearGradient(x, y, x, y + h);
+            grad.addColorStop(0, '#5d7c86');
+            grad.addColorStop(1, '#2f434a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, y, w, h);
+
+            // Mullion divider
+            ctx.fillStyle = '#9aa8a1';
+            ctx.fillRect(x + w / 2 - 2, y, 4, h);
+            ctx.fillRect(x, y + h * 0.55 - 2, w, 4);
+
+            // Lit windows at night (emissive map)
+            const seed = (r * 7 + col * 13 + 3) % 10;
+            if (seed < 6) {
+                ectx.fillStyle = seed < 2 ? '#ffd28a' : seed < 4 ? '#fff0c4' : '#9ee7ff';
+                ectx.fillRect(x, y, w, h);
+            }
+        }
+    }
+
+    const map = new THREE.CanvasTexture(c);
+    map.wrapS = THREE.RepeatWrapping;
+    map.wrapT = THREE.RepeatWrapping;
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+
+    const emissiveMap = new THREE.CanvasTexture(ec);
+    emissiveMap.wrapS = THREE.RepeatWrapping;
+    emissiveMap.wrapT = THREE.RepeatWrapping;
+    emissiveMap.colorSpace = THREE.SRGBColorSpace;
+
+    return { map, emissiveMap };
+}
+
 function createLampPoolTexture() {
     const c = document.createElement('canvas');
     c.width = 128;
     c.height = 128;
     const ctx = c.getContext('2d');
     const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-    g.addColorStop(0, 'rgba(255, 200, 110, 0.72)');
-    g.addColorStop(0.35, 'rgba(255, 168, 72, 0.30)');
+    g.addColorStop(0, 'rgba(255, 204, 118, 0.8)');
+    g.addColorStop(0.38, 'rgba(255, 168, 72, 0.34)');
     g.addColorStop(1, 'rgba(255, 140, 40, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
@@ -130,10 +204,10 @@ function createGroundTexture() {
     c.width = 256;
     c.height = 256;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#aeb9b2';
+    ctx.fillStyle = '#9ea9a2';
     ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = 'rgba(70, 82, 76, 0.14)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(55, 68, 62, 0.22)';
+    ctx.lineWidth = 1.5;
     for (let i = 0; i <= 256; i += 32) {
         ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
@@ -141,7 +215,7 @@ function createGroundTexture() {
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(90, 90);
+    tex.repeat.set(110, 110);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
 }
@@ -171,8 +245,8 @@ function makeRoadRibbon(pts, width, y, withUv = true) {
         );
         for (let k = 0; k < 4; k++) normals.push(0, 1, 0);
         if (withUv) {
-            const v0 = dist / 10;
-            const v1 = (dist + len) / 10;
+            const v0 = dist / 14;
+            const v1 = (dist + len) / 14;
             uvs.push(0, v0, 1, v0, 0, v1, 1, v1);
         }
         indices.push(
@@ -214,24 +288,42 @@ function makeBuildingGeometry(pts, height, isLandmark) {
 
     geo.rotateX(-Math.PI / 2);
     const nonIdx = geo.index ? geo.toNonIndexed() : geo;
+    nonIdx.computeVertexNormals();
 
-    // Subtle vertex coloring by height + landmark flag (warm Surabaya urban palette)
+    // Box-projected wall UVs so EVERY building displays real facade windows & floors!
     const pos = nonIdx.attributes.position;
+    const norm = nonIdx.attributes.normal;
+    const uvs = new Float32Array(pos.count * 2);
     const colors = new Float32Array(pos.count * 3);
     const c = new THREE.Color();
-    const baseHue = isLandmark ? 0x9cb8a8 : height > 20 ? 0xcad6d1 : 0xe2e6e3;
-    const roofHue = isLandmark ? 0x4b7f6c : height > 20 ? 0x8ba399 : 0xbac5bf;
+    const baseHue = isLandmark ? 0xb4d1c2 : height > 20 ? 0xd2ddd7 : 0xe5e0d5;
+    const roofHue = isLandmark ? 0x457363 : 0x7e8e88;
+
     for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
         const y = pos.getY(i);
-        const t = Math.min(1, y / Math.max(height, 1));
-        c.setHex(t > 0.92 ? roofHue : baseHue);
-        const ao = 0.68 + 0.32 * t;
-        colors[i * 3] = c.r * ao;
-        colors[i * 3 + 1] = c.g * ao;
-        colors[i * 3 + 2] = c.b * ao;
+        const z = pos.getZ(i);
+        const ny = Math.abs(norm.getY(i));
+        const nx = Math.abs(norm.getX(i));
+
+        if (ny > 0.7) {
+            // Roof
+            uvs[i * 2] = 0.01;
+            uvs[i * 2 + 1] = 0.01;
+            c.setHex(roofHue);
+        } else {
+            // Side wall tiled cleanly (1 tile = 14m wide x 14m tall ~ 4 floors)
+            uvs[i * 2] = (nx > 0.5 ? z : x) / 14;
+            uvs[i * 2 + 1] = y / 14;
+            const ao = 0.74 + 0.26 * Math.min(1, y / Math.max(height, 1));
+            c.setHex(baseHue).multiplyScalar(ao);
+        }
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
     }
+    nonIdx.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     nonIdx.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    if (nonIdx.attributes.uv) nonIdx.deleteAttribute('uv');
     return nonIdx;
 }
 
@@ -243,13 +335,13 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
-    // 1. Ground plane with subtle paving grid
+    // 1. Ground plane
     const groundGeo = new THREE.PlaneGeometry(2400, 2400);
     groundGeo.rotateX(-Math.PI / 2);
     const groundTex = createGroundTexture();
     const groundMat = new THREE.MeshStandardMaterial({
         map: groundTex,
-        color: 0xd0dad4,
+        color: 0xc9d2cc,
         roughness: 0.94,
         metalness: 0.0,
     });
@@ -257,12 +349,12 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     ground.receiveShadow = true;
     worldGroup.add(ground);
 
-    // 2. Textured asphalt roads with roughness map for night lamp reflections
+    // 2. Textured asphalt roads with raised curbs & roughness map for night lamp reflections
     onProgress?.(32, 'Membuat tekstur aspal & 100 ruas jalan nyata...');
     const { colorTex: asphaltTex, roughTex: asphaltRough } = createAsphaltTextures();
     const mainRoadGeos = [];
     const subRoadGeos = [];
-    const lineGeos = [];
+    const curbGeos = [];
 
     const mainNames = [
         'Jalan Tunjungan', 'Jalan Embong Malang', 'Jalan Blauran',
@@ -273,12 +365,12 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     for (const r of osm.roads) {
         const isMain = mainNames.includes(r.name) || r.type === 'primary' || r.type === 'trunk';
         const w = r.name === 'Jalan Tunjungan' ? 14 : isMain ? 16 : r.type === 'secondary' || r.type === 'tertiary' ? 10 : 6.5;
-        const g = makeRoadRibbon(r.pts, w, isMain ? 0.06 : 0.04, true);
+        const g = makeRoadRibbon(r.pts, w, isMain ? 0.09 : 0.06, true);
         if (!g) continue;
         if (isMain) {
             mainRoadGeos.push(g);
-            const dash = makeRoadRibbon(r.pts, 0.3, 0.088, false);
-            if (dash) lineGeos.push(dash);
+            const curb = makeRoadRibbon(r.pts, w + 4.4, 0.035, true);
+            if (curb) curbGeos.push(curb);
         } else {
             subRoadGeos.push(g);
         }
@@ -287,16 +379,28 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     const mainRoadMat = new THREE.MeshStandardMaterial({
         map: asphaltTex,
         roughnessMap: asphaltRough,
-        roughness: 0.78,
-        metalness: 0.16,
+        roughness: 0.72,
+        metalness: 0.18,
     });
     const subRoadMat = new THREE.MeshStandardMaterial({
         map: asphaltTex,
-        color: 0x9aa4a0,
-        roughness: 0.9,
+        color: 0xaab4b0,
+        roughness: 0.88,
         metalness: 0.05,
     });
 
+    if (curbGeos.length) {
+        const trotoarTex = new THREE.TextureLoader().load('/game/props/trotoar_batu.webp');
+        trotoarTex.wrapS = THREE.RepeatWrapping;
+        trotoarTex.wrapT = THREE.RepeatWrapping;
+        trotoarTex.colorSpace = THREE.SRGBColorSpace;
+        const curbMesh = new THREE.Mesh(
+            mergeGeometries(curbGeos, false),
+            new THREE.MeshStandardMaterial({ map: trotoarTex, color: 0xd8deda, roughness: 0.9 })
+        );
+        curbMesh.receiveShadow = true;
+        worldGroup.add(curbMesh);
+    }
     if (mainRoadGeos.length) {
         const mainRoadMesh = new THREE.Mesh(mergeGeometries(mainRoadGeos, false), mainRoadMat);
         mainRoadMesh.receiveShadow = true;
@@ -307,25 +411,32 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         subRoadMesh.receiveShadow = true;
         worldGroup.add(subRoadMesh);
     }
-    if (lineGeos.length) {
-        const linesMesh = new THREE.Mesh(
-            mergeGeometries(lineGeos, false),
-            new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.62 })
-        );
-        worldGroup.add(linesMesh);
-    }
 
-    // 3. Spatial Chunked Buildings (140m x 140m per chunk -> true frustum & distance culling!)
-    onProgress?.(52, 'Menyusun 3.706 bangunan ke dalam sistem Chunk View...');
+    // 3. Spatial Chunked Textured Buildings + Fast AABB Collision Grid!
+    onProgress?.(52, 'Menyusun 3.706 bangunan bertekstur, jendela & collider...');
+    const { map: facadeMap, emissiveMap: facadeEmissive } = createBuildingFacadeTextures();
     const chunkBuckets = new Map();
+    const colliderBuckets = new Map();
+
     for (const b of osm.buildings) {
         let cx = 0, cz = 0;
-        for (const p of b.pts) { cx += p[0]; cz += p[1]; }
+        let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+        for (const p of b.pts) {
+            cx += p[0]; cz += p[1];
+            if (p[0] < minX) minX = p[0];
+            if (p[0] > maxX) maxX = p[0];
+            if (p[1] < minZ) minZ = p[1];
+            if (p[1] > maxZ) maxZ = p[1];
+        }
         cx /= b.pts.length;
         cz /= b.pts.length;
         const gx = Math.floor(cx / CHUNK_SIZE);
         const gz = Math.floor(cz / CHUNK_SIZE);
         const key = `${gx},${gz}`;
+
+        // Save lightweight AABB collider in the same spatial bucket
+        if (!colliderBuckets.has(key)) colliderBuckets.set(key, []);
+        colliderBuckets.get(key).push({ minX, maxX, minZ, maxZ });
 
         let h = b.h || 7.5;
         const ln = (b.n || '').toLowerCase();
@@ -346,9 +457,13 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     }
 
     const buildingsMat = new THREE.MeshStandardMaterial({
+        map: facadeMap,
+        emissive: 0xffffff,
+        emissiveMap: facadeEmissive,
+        emissiveIntensity: 0.45,
         vertexColors: true,
-        roughness: 0.84,
-        metalness: 0.06,
+        roughness: 0.82,
+        metalness: 0.08,
     });
 
     const buildingChunks = [];
@@ -367,20 +482,126 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         buildingChunks.push({ mesh, box, center });
     }
 
-    // 4. Heritage street lamps along Jl. Tunjungan + glowing ground light pools (fast fake reflections!)
+    // 4. Signature Jl. Tunjungan Props (Tabebuya, lush green trees, antique 3-lantern lamps, benches, bollards, bike racks, Tunjungan Monument)
+    const texLoader = new THREE.TextureLoader();
+    const loadPropTex = (url) => {
+        const t = texLoader.load(url);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+    };
+
+    const makeCrossGeo = (w, h) => {
+        const p1 = new THREE.PlaneGeometry(w, h);
+        p1.translate(0, h / 2, 0);
+        const p2 = new THREE.PlaneGeometry(w, h);
+        p2.rotateY(Math.PI / 2);
+        p2.translate(0, h / 2, 0);
+        return mergeGeometries([p1, p2], false);
+    };
+    const makeFlatGeo = (w, h) => {
+        const p = new THREE.PlaneGeometry(w, h);
+        p.translate(0, h / 2, 0);
+        return p;
+    };
+
+    const tabebuyaSpots = [];
+    const greenTreeSpots = [];
     const lampPosts = [];
+    const benchSpots = [];
+    const bollardSpots = [];
+    const bikeSpots = [];
+
     const tunjRoads = osm.roads.filter((r) => r.name === 'Jalan Tunjungan');
     for (const r of tunjRoads) {
-        for (let i = 0; i < r.pts.length - 1; i += 2) {
-            lampPosts.push([r.pts[i][0] + 6.5, r.pts[i][1]]);
-            lampPosts.push([r.pts[i][0] - 6.5, r.pts[i][1]]);
+        for (let i = 0; i < r.pts.length - 1; i++) {
+            const [ax, az] = r.pts[i];
+            const [bx, bz] = r.pts[i + 1];
+            const dx = bx - ax, dz = bz - az;
+            const segLen = Math.hypot(dx, dz);
+            if (segLen < 2) continue;
+            const nx = -dz / segLen;
+            const nz = dx / segLen;
+            const yaw = Math.atan2(dx, dz);
+            const steps = Math.max(1, Math.floor(segLen / 18));
+
+            for (let s = 0; s < steps; s++) {
+                const t = (s + 0.5) / steps;
+                const cx = ax + dx * t;
+                const cz = az + dz * t;
+                for (const side of [-1, 1]) {
+                    const idx = i * 7 + s + (side > 0 ? 1 : 0);
+                    // Antique 3-lantern lamp every ~18m
+                    lampPosts.push({ x: cx + nx * 7.5 * side, z: cz + nz * 7.5 * side, yaw });
+                    // Bollards lining kerb edge
+                    bollardSpots.push({ x: cx + nx * 7.15 * side, z: cz + nz * 7.15 * side, yaw: yaw + Math.PI / 2 });
+                    // Alternate tall Tabebuya & lush green trees
+                    if (idx % 2 === 0) {
+                        tabebuyaSpots.push({ x: cx + nx * 8.6 * side, z: cz + nz * 8.6 * side, s: 0.9 + (idx % 3) * 0.14 });
+                    } else {
+                        greenTreeSpots.push({ x: cx + nx * 8.7 * side, z: cz + nz * 8.7 * side, s: 0.95 + (idx % 3) * 0.14 });
+                    }
+                    // Park benches & bike racks along sidewalk
+                    if (idx % 3 === 0) {
+                        benchSpots.push({ x: cx + nx * 8.1 * side, z: cz + nz * 8.1 * side, yaw: yaw + (side > 0 ? -Math.PI / 2 : Math.PI / 2) });
+                    }
+                    if (idx % 5 === 1) {
+                        bikeSpots.push({ x: cx + nx * 8.0 * side, z: cz + nz * 8.0 * side, yaw });
+                    }
+                }
+            }
         }
     }
-    const bulbMat = new THREE.MeshStandardMaterial({
-        color: 0xffe4b5,
-        emissive: 0xffb347,
-        emissiveIntensity: 0.4,
+
+    const addInstancedProp = (geo, url, spots, useEmissive = false) => {
+        if (!spots.length) return null;
+        const mat = new THREE.MeshStandardMaterial({
+            map: loadPropTex(url),
+            alphaTest: 0.38,
+            side: THREE.DoubleSide,
+            roughness: 0.85,
+            ...(useEmissive ? { emissive: 0xffd27d, emissiveIntensity: 0.35 } : {}),
+        });
+        const inst = new THREE.InstancedMesh(geo, mat, spots.length);
+        const dummy = new THREE.Object3D();
+        spots.forEach((p, idx) => {
+            dummy.position.set(p.x, 0.04, p.z);
+            dummy.rotation.set(0, p.yaw || (idx * 1.1), 0);
+            const sc = p.s || 1;
+            dummy.scale.set(sc, sc, sc);
+            dummy.updateMatrix();
+            inst.setMatrixAt(idx, dummy.matrix);
+        });
+        worldGroup.add(inst);
+        return mat;
+    };
+
+    // Tall Pink Tabebuya (8.8m base) & Lush Green Trees (9.6m base)
+    addInstancedProp(makeCrossGeo(6.8, 8.8), '/game/props/tabebuya.webp', tabebuyaSpots);
+    addInstancedProp(makeCrossGeo(7.6, 9.6), '/game/props/pohon_hijau.webp', greenTreeSpots);
+    // Antique 3-lantern lamp posts (6.8m tall)
+    const lampSpriteMat = addInstancedProp(makeCrossGeo(2.8, 6.8), '/game/props/lampu_antik.webp', lampPosts, true);
+    // White antique benches, black/gold bollards, twin bike racks
+    addInstancedProp(makeFlatGeo(2.9, 1.5), '/game/props/bangku_antik.webp', benchSpots);
+    addInstancedProp(makeFlatGeo(3.8, 1.15), '/game/props/bollard_emas.webp', bollardSpots);
+    addInstancedProp(makeFlatGeo(2.2, 1.35), '/game/props/rak_sepeda.webp', bikeSpots);
+
+    // Hero Monument: Golden "TUNJUNGAN" sign near player spawn on Jl. Tunjungan
+    const monumenMat = new THREE.MeshStandardMaterial({
+        map: loadPropTex('/game/props/monumen_tunjungan.webp'),
+        alphaTest: 0.35,
+        side: THREE.DoubleSide,
+        emissive: 0xffc857,
+        emissiveIntensity: 0.45,
+        roughness: 0.35,
+        metalness: 0.45,
     });
+    const monumen = new THREE.Mesh(makeFlatGeo(11.5, 4.6), monumenMat);
+    monumen.position.set(158, 0.05, -45);
+    monumen.rotation.y = -0.45;
+    worldGroup.add(monumen);
+
+    // Glowing ground light pools under every Jl. Tunjungan lamp (zero heavy PointLights!)
+    const bulbMat = lampSpriteMat || new THREE.MeshStandardMaterial({ color: 0xffe4b5, emissive: 0xffb347, emissiveIntensity: 0.5 });
     const poolMat = new THREE.MeshBasicMaterial({
         map: createLampPoolTexture(),
         transparent: true,
@@ -389,27 +610,16 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         depthWrite: false,
     });
     if (lampPosts.length > 0) {
-        const poleGeo = new THREE.CylinderGeometry(0.12, 0.16, 6, 6);
-        const bulbGeo = new THREE.SphereGeometry(0.32, 6, 6);
-        const poolGeo = new THREE.PlaneGeometry(14, 14);
+        const poolGeo = new THREE.PlaneGeometry(15, 15);
         poolGeo.rotateX(-Math.PI / 2);
-
-        const poles = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ color: 0x1f2937 }), lampPosts.length);
-        const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, lampPosts.length);
         const pools = new THREE.InstancedMesh(poolGeo, poolMat, lampPosts.length);
         const dummy = new THREE.Object3D();
-        lampPosts.forEach(([x, z], idx) => {
-            dummy.position.set(x, 3, z);
-            dummy.updateMatrix();
-            poles.setMatrixAt(idx, dummy.matrix);
-            dummy.position.set(x, 6.2, z);
-            dummy.updateMatrix();
-            bulbs.setMatrixAt(idx, dummy.matrix);
-            dummy.position.set(x, 0.11, z);
+        lampPosts.forEach((p, idx) => {
+            dummy.position.set(p.x, 0.13, p.z);
             dummy.updateMatrix();
             pools.setMatrixAt(idx, dummy.matrix);
         });
-        worldGroup.add(poles, bulbs, pools);
+        worldGroup.add(pools);
     }
 
     // 5. Elevated LRT Viaduct (Fase 2) + 4 station canopies + moving train
@@ -491,15 +701,58 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     let lrtProgress = 0.25;
     let lrtDir = 1;
 
-    // Frustum culling helpers (zero per-frame GC allocation)
     const frustum = new THREE.Frustum();
     const projScreenMatrix = new THREE.Matrix4();
     let visibleChunks = buildingChunks.length;
     const totalChunks = buildingChunks.length;
 
+    // Fast spatial circle-vs-AABB collision resolver (prevents clipping into buildings)
+    function resolveCollision(x, z, radius) {
+        const gx = Math.floor(x / CHUNK_SIZE);
+        const gz = Math.floor(z / CHUNK_SIZE);
+        let nx = x, nz = z, hit = false;
+
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dz = -1; dz <= 1; dz++) {
+                const list = colliderBuckets.get(`${gx + dx},${gz + dz}`);
+                if (!list) continue;
+                for (let i = 0; i < list.length; i++) {
+                    const b = list[i];
+                    const closestX = Math.max(b.minX, Math.min(nx, b.maxX));
+                    const closestZ = Math.max(b.minZ, Math.min(nz, b.maxZ));
+                    const diffX = nx - closestX;
+                    const diffZ = nz - closestZ;
+                    const d2 = diffX * diffX + diffZ * diffZ;
+                    if (d2 < radius * radius) {
+                        hit = true;
+                        if (d2 > 0.0001) {
+                            const d = Math.sqrt(d2);
+                            const push = radius - d;
+                            nx += (diffX / d) * push;
+                            nz += (diffZ / d) * push;
+                        } else {
+                            // Inside box fallback: push out along nearest face
+                            const left = Math.abs(nx - b.minX);
+                            const right = Math.abs(b.maxX - nx);
+                            const top = Math.abs(nz - b.minZ);
+                            const bot = Math.abs(b.maxZ - nz);
+                            const m = Math.min(left, right, top, bot);
+                            if (m === left) nx = b.minX - radius;
+                            else if (m === right) nx = b.maxX + radius;
+                            else if (m === top) nz = b.minZ - radius;
+                            else nz = b.maxZ + radius;
+                        }
+                    }
+                }
+            }
+        }
+        return { x: nx, z: nz, hit };
+    }
+
     return {
         osm,
         lrtPos,
+        resolveCollision,
         getChunkStats: () => ({ visible: visibleChunks, total: totalChunks }),
         update(dt, camera, px, pz, viewDist) {
             lrtProgress += dt * 0.022 * lrtDir;
@@ -512,7 +765,6 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
             lrtPos.x = pt.x;
             lrtPos.z = pt.z;
 
-            // Real frustum + distance chunk culling!
             camera.updateMatrixWorld();
             projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
             frustum.setFromProjectionMatrix(projScreenMatrix);
@@ -525,8 +777,7 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
                 const dx = ch.center.x - px;
                 const dz = ch.center.z - pz;
                 const d2 = dx * dx + dz * dz;
-                const inDist = d2 <= maxDistSq;
-                const show = inDist && frustum.intersectsBox(ch.box);
+                const show = d2 <= maxDistSq && frustum.intersectsBox(ch.box);
                 ch.mesh.visible = show;
                 if (show) {
                     ch.mesh.castShadow = d2 <= shadowDistSq;
@@ -538,25 +789,25 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         setNightMode(mode) {
             if (mode === 'night') {
                 bulbMat.emissiveIntensity = 3.2;
-                poolMat.opacity = 0.85;
-                mainRoadMat.roughness = 0.42; // wet reflective asphalt at night!
-                mainRoadMat.metalness = 0.34;
-                groundMat.color.setHex(0x283631);
-                buildingsMat.roughness = 0.72;
+                poolMat.opacity = 0.88;
+                mainRoadMat.roughness = 0.36;
+                mainRoadMat.metalness = 0.38;
+                buildingsMat.emissiveIntensity = 0.95; // glowing lit windows at night!
+                groundMat.color.setHex(0x2d3a35);
             } else if (mode === 'sunset') {
                 bulbMat.emissiveIntensity = 1.6;
-                poolMat.opacity = 0.42;
-                mainRoadMat.roughness = 0.62;
-                mainRoadMat.metalness = 0.22;
+                poolMat.opacity = 0.46;
+                mainRoadMat.roughness = 0.58;
+                mainRoadMat.metalness = 0.24;
+                buildingsMat.emissiveIntensity = 0.42;
                 groundMat.color.setHex(0xb4aca5);
-                buildingsMat.roughness = 0.82;
             } else {
                 bulbMat.emissiveIntensity = 0.0;
                 poolMat.opacity = 0.0;
-                mainRoadMat.roughness = 0.84;
+                mainRoadMat.roughness = 0.82;
                 mainRoadMat.metalness = 0.1;
+                buildingsMat.emissiveIntensity = 0.0;
                 groundMat.color.setHex(0xd0dad4);
-                buildingsMat.roughness = 0.92;
             }
         },
     };
