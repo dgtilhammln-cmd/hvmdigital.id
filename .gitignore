@@ -48,3 +48,7 @@ companyprofile.txt
 
 # File blade yang tidak sengaja dibuat di root
 replacement.blade.php
+
+# Aset 3D mentah Suroboyo Game (JANGAN push ke GitHub - hanya public/game/ yang dipakai live)
+/Suroboyo Game/
+/storage/framework/lsp-*.php

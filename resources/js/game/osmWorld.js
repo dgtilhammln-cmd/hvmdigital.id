@@ -1,0 +1,563 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+export const TELEPORT_POINTS = {
+    tunjungan: { label: 'Jl. Tunjungan', x: 168, z: -32, yaw: -0.45 },
+    siola: { label: 'Siola', x: 35, z: -292, yaw: -1.1 },
+    bgj: { label: 'BG Junction', x: -348, z: -380, yaw: 2.35 },
+    marriott: { label: 'JW Marriott', x: -232, z: 68, yaw: 1.95 },
+    tp: { label: 'Tunjungan Plaza', x: 248, z: 298, yaw: 0.25 },
+};
+
+// LRT elevated corridor matching uploaded "Jalur LRT Surabaya (Fase 2)" map
+// Keeps Jl. Tunjungan Heritage completely free of pillars!
+export const LRT_WAYPOINTS = [
+    new THREE.Vector3(35, 8.6, -540),   // Utara (Tugu Pahlawan / Perak)
+    new THREE.Vector3(32, 8.6, -345),   // Stasiun Siola
+    new THREE.Vector3(-140, 8.6, -365),
+    new THREE.Vector3(-348, 8.6, -395), // Stasiun BG Junction Mall
+    new THREE.Vector3(-315, 8.6, -150),
+    new THREE.Vector3(-255, 8.6, 85),   // Stasiun JW Marriott
+    new THREE.Vector3(-165, 8.6, 200),
+    new THREE.Vector3(120, 8.6, 300),
+    new THREE.Vector3(295, 8.6, 360),   // Stasiun Tunjungan Plaza (Embong Malang)
+    new THREE.Vector3(320, 8.6, 560),   // Selatan (Gubeng / Wonokromo)
+];
+
+const LANDMARK_HEIGHT_OVERRIDES = {
+    'jw marriott': 92,
+    'bg junction': 28,
+    'tunjungan hotel': 42,
+    'inna simpang': 34,
+    'doubletree': 38,
+    'gedung siola': 14,
+    'pasar tunjungan': 14,
+    'bekizaar': 34,
+};
+
+const CHUNK_SIZE = 140; // meters per spatial chunk
+
+function createAsphaltTextures() {
+    // 1. Color/albedo seamless asphalt
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#323837';
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Fine aggregate grain
+    const img = ctx.getImageData(0, 0, 512, 512);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+        const n = (Math.random() - 0.5) * 28;
+        d[i] = Math.max(0, Math.min(255, 48 + n));
+        d[i + 1] = Math.max(0, Math.min(255, 53 + n));
+        d[i + 2] = Math.max(0, Math.min(255, 52 + n));
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // Subtle tire wear tracks
+    const gradL = ctx.createLinearGradient(90, 0, 170, 0);
+    gradL.addColorStop(0, 'rgba(0,0,0,0)');
+    gradL.addColorStop(0.5, 'rgba(18,22,21,0.34)');
+    gradL.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradL;
+    ctx.fillRect(90, 0, 80, 512);
+
+    const gradR = ctx.createLinearGradient(340, 0, 420, 0);
+    gradR.addColorStop(0, 'rgba(0,0,0,0)');
+    gradR.addColorStop(0.5, 'rgba(18,22,21,0.34)');
+    gradR.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradR;
+    ctx.fillRect(340, 0, 80, 512);
+
+    // Subtle kerb/edge lines
+    ctx.fillStyle = 'rgba(235, 240, 238, 0.35)';
+    ctx.fillRect(10, 0, 8, 512);
+    ctx.fillRect(494, 0, 8, 512);
+
+    const colorTex = new THREE.CanvasTexture(c);
+    colorTex.wrapS = THREE.RepeatWrapping;
+    colorTex.wrapT = THREE.RepeatWrapping;
+    colorTex.colorSpace = THREE.SRGBColorSpace;
+    colorTex.anisotropy = 4;
+
+    // 2. Roughness map (glossy puddles/tire polish for night lamp reflections!)
+    const r = document.createElement('canvas');
+    r.width = 256;
+    r.height = 256;
+    const rctx = r.getContext('2d');
+    rctx.fillStyle = '#cfcfcf';
+    rctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 18; i++) {
+        const px = Math.random() * 256;
+        const py = Math.random() * 256;
+        const rad = 18 + Math.random() * 44;
+        const rg = rctx.createRadialGradient(px, py, 2, px, py, rad);
+        rg.addColorStop(0, 'rgba(58,58,58,0.65)'); // smoother/shinier spot
+        rg.addColorStop(1, 'rgba(210,210,210,0)');
+        rctx.fillStyle = rg;
+        rctx.beginPath();
+        rctx.arc(px, py, rad, 0, Math.PI * 2);
+        rctx.fill();
+    }
+    const roughTex = new THREE.CanvasTexture(r);
+    roughTex.wrapS = THREE.RepeatWrapping;
+    roughTex.wrapT = THREE.RepeatWrapping;
+
+    return { colorTex, roughTex };
+}
+
+function createLampPoolTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    g.addColorStop(0, 'rgba(255, 200, 110, 0.72)');
+    g.addColorStop(0.35, 'rgba(255, 168, 72, 0.30)');
+    g.addColorStop(1, 'rgba(255, 140, 40, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+function createGroundTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#aeb9b2';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = 'rgba(70, 82, 76, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 256; i += 32) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(90, 90);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+function makeRoadRibbon(pts, width, y, withUv = true) {
+    const positions = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+    let vertOffset = 0;
+    let dist = 0;
+
+    for (let i = 0; i < pts.length - 1; i++) {
+        const ax = pts[i][0], az = pts[i][1];
+        const bx = pts[i + 1][0], bz = pts[i + 1][1];
+        const dx = bx - ax, dz = bz - az;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.2) continue;
+        const nx = (-dz / len) * (width * 0.5);
+        const nz = (dx / len) * (width * 0.5);
+
+        positions.push(
+            ax + nx, y, az + nz,
+            ax - nx, y, az - nz,
+            bx + nx, y, bz + nz,
+            bx - nx, y, bz - nz
+        );
+        for (let k = 0; k < 4; k++) normals.push(0, 1, 0);
+        if (withUv) {
+            const v0 = dist / 10;
+            const v1 = (dist + len) / 10;
+            uvs.push(0, v0, 1, v0, 0, v1, 1, v1);
+        }
+        indices.push(
+            vertOffset, vertOffset + 1, vertOffset + 2,
+            vertOffset + 1, vertOffset + 3, vertOffset + 2
+        );
+        vertOffset += 4;
+        dist += len;
+    }
+
+    if (positions.length === 0) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    if (withUv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(indices);
+    return g;
+}
+
+function makeBuildingGeometry(pts, height, isLandmark) {
+    if (pts.length < 3) return null;
+    const shape = new THREE.Shape();
+    shape.moveTo(pts[0][0], -pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+        shape.lineTo(pts[i][0], -pts[i][1]);
+    }
+    shape.closePath();
+
+    let geo;
+    try {
+        geo = new THREE.ExtrudeGeometry(shape, {
+            depth: height,
+            bevelEnabled: false,
+            curveSegments: 1,
+        });
+    } catch {
+        return null;
+    }
+
+    geo.rotateX(-Math.PI / 2);
+    const nonIdx = geo.index ? geo.toNonIndexed() : geo;
+
+    // Subtle vertex coloring by height + landmark flag (warm Surabaya urban palette)
+    const pos = nonIdx.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+    const c = new THREE.Color();
+    const baseHue = isLandmark ? 0x9cb8a8 : height > 20 ? 0xcad6d1 : 0xe2e6e3;
+    const roofHue = isLandmark ? 0x4b7f6c : height > 20 ? 0x8ba399 : 0xbac5bf;
+    for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        const t = Math.min(1, y / Math.max(height, 1));
+        c.setHex(t > 0.92 ? roofHue : baseHue);
+        const ao = 0.68 + 0.32 * t;
+        colors[i * 3] = c.r * ao;
+        colors[i * 3 + 1] = c.g * ao;
+        colors[i * 3 + 2] = c.b * ao;
+    }
+    nonIdx.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    if (nonIdx.attributes.uv) nonIdx.deleteAttribute('uv');
+    return nonIdx;
+}
+
+export async function buildOsmWorld(scene, gltfLoader, onProgress) {
+    onProgress?.(18, 'Memuat peta nyata OpenStreetMap Jl. Tunjungan...');
+    const res = await fetch('/game/data/tunjungan-osm.json');
+    const osm = await res.json();
+
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // 1. Ground plane with subtle paving grid
+    const groundGeo = new THREE.PlaneGeometry(2400, 2400);
+    groundGeo.rotateX(-Math.PI / 2);
+    const groundTex = createGroundTexture();
+    const groundMat = new THREE.MeshStandardMaterial({
+        map: groundTex,
+        color: 0xd0dad4,
+        roughness: 0.94,
+        metalness: 0.0,
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.receiveShadow = true;
+    worldGroup.add(ground);
+
+    // 2. Textured asphalt roads with roughness map for night lamp reflections
+    onProgress?.(32, 'Membuat tekstur aspal & 100 ruas jalan nyata...');
+    const { colorTex: asphaltTex, roughTex: asphaltRough } = createAsphaltTextures();
+    const mainRoadGeos = [];
+    const subRoadGeos = [];
+    const lineGeos = [];
+
+    const mainNames = [
+        'Jalan Tunjungan', 'Jalan Embong Malang', 'Jalan Blauran',
+        'Jalan Praban', 'Jalan Jenderal Basuki Rachmat', 'Jalan Bubutan',
+        'Jalan Genteng Kali', 'Jalan Kedungdoro',
+    ];
+
+    for (const r of osm.roads) {
+        const isMain = mainNames.includes(r.name) || r.type === 'primary' || r.type === 'trunk';
+        const w = r.name === 'Jalan Tunjungan' ? 14 : isMain ? 16 : r.type === 'secondary' || r.type === 'tertiary' ? 10 : 6.5;
+        const g = makeRoadRibbon(r.pts, w, isMain ? 0.06 : 0.04, true);
+        if (!g) continue;
+        if (isMain) {
+            mainRoadGeos.push(g);
+            const dash = makeRoadRibbon(r.pts, 0.3, 0.088, false);
+            if (dash) lineGeos.push(dash);
+        } else {
+            subRoadGeos.push(g);
+        }
+    }
+
+    const mainRoadMat = new THREE.MeshStandardMaterial({
+        map: asphaltTex,
+        roughnessMap: asphaltRough,
+        roughness: 0.78,
+        metalness: 0.16,
+    });
+    const subRoadMat = new THREE.MeshStandardMaterial({
+        map: asphaltTex,
+        color: 0x9aa4a0,
+        roughness: 0.9,
+        metalness: 0.05,
+    });
+
+    if (mainRoadGeos.length) {
+        const mainRoadMesh = new THREE.Mesh(mergeGeometries(mainRoadGeos, false), mainRoadMat);
+        mainRoadMesh.receiveShadow = true;
+        worldGroup.add(mainRoadMesh);
+    }
+    if (subRoadGeos.length) {
+        const subRoadMesh = new THREE.Mesh(mergeGeometries(subRoadGeos, false), subRoadMat);
+        subRoadMesh.receiveShadow = true;
+        worldGroup.add(subRoadMesh);
+    }
+    if (lineGeos.length) {
+        const linesMesh = new THREE.Mesh(
+            mergeGeometries(lineGeos, false),
+            new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.62 })
+        );
+        worldGroup.add(linesMesh);
+    }
+
+    // 3. Spatial Chunked Buildings (140m x 140m per chunk -> true frustum & distance culling!)
+    onProgress?.(52, 'Menyusun 3.706 bangunan ke dalam sistem Chunk View...');
+    const chunkBuckets = new Map();
+    for (const b of osm.buildings) {
+        let cx = 0, cz = 0;
+        for (const p of b.pts) { cx += p[0]; cz += p[1]; }
+        cx /= b.pts.length;
+        cz /= b.pts.length;
+        const gx = Math.floor(cx / CHUNK_SIZE);
+        const gz = Math.floor(cz / CHUNK_SIZE);
+        const key = `${gx},${gz}`;
+
+        let h = b.h || 7.5;
+        const ln = (b.n || '').toLowerCase();
+        let isLandmark = false;
+        if (ln) {
+            for (const [kw, ovH] of Object.entries(LANDMARK_HEIGHT_OVERRIDES)) {
+                if (ln.includes(kw)) {
+                    h = Math.max(h, ovH);
+                    isLandmark = true;
+                    break;
+                }
+            }
+        }
+        const g = makeBuildingGeometry(b.pts, h, isLandmark);
+        if (!g) continue;
+        if (!chunkBuckets.has(key)) chunkBuckets.set(key, { geos: [], gx, gz });
+        chunkBuckets.get(key).geos.push(g);
+    }
+
+    const buildingsMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.84,
+        metalness: 0.06,
+    });
+
+    const buildingChunks = [];
+    for (const bucket of chunkBuckets.values()) {
+        if (!bucket.geos.length) continue;
+        const merged = mergeGeometries(bucket.geos, false);
+        merged.computeBoundingBox();
+        const mesh = new THREE.Mesh(merged, buildingsMat);
+        mesh.receiveShadow = true;
+        mesh.castShadow = true;
+        worldGroup.add(mesh);
+
+        const box = merged.boundingBox.clone();
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        buildingChunks.push({ mesh, box, center });
+    }
+
+    // 4. Heritage street lamps along Jl. Tunjungan + glowing ground light pools (fast fake reflections!)
+    const lampPosts = [];
+    const tunjRoads = osm.roads.filter((r) => r.name === 'Jalan Tunjungan');
+    for (const r of tunjRoads) {
+        for (let i = 0; i < r.pts.length - 1; i += 2) {
+            lampPosts.push([r.pts[i][0] + 6.5, r.pts[i][1]]);
+            lampPosts.push([r.pts[i][0] - 6.5, r.pts[i][1]]);
+        }
+    }
+    const bulbMat = new THREE.MeshStandardMaterial({
+        color: 0xffe4b5,
+        emissive: 0xffb347,
+        emissiveIntensity: 0.4,
+    });
+    const poolMat = new THREE.MeshBasicMaterial({
+        map: createLampPoolTexture(),
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+    });
+    if (lampPosts.length > 0) {
+        const poleGeo = new THREE.CylinderGeometry(0.12, 0.16, 6, 6);
+        const bulbGeo = new THREE.SphereGeometry(0.32, 6, 6);
+        const poolGeo = new THREE.PlaneGeometry(14, 14);
+        poolGeo.rotateX(-Math.PI / 2);
+
+        const poles = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ color: 0x1f2937 }), lampPosts.length);
+        const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, lampPosts.length);
+        const pools = new THREE.InstancedMesh(poolGeo, poolMat, lampPosts.length);
+        const dummy = new THREE.Object3D();
+        lampPosts.forEach(([x, z], idx) => {
+            dummy.position.set(x, 3, z);
+            dummy.updateMatrix();
+            poles.setMatrixAt(idx, dummy.matrix);
+            dummy.position.set(x, 6.2, z);
+            dummy.updateMatrix();
+            bulbs.setMatrixAt(idx, dummy.matrix);
+            dummy.position.set(x, 0.11, z);
+            dummy.updateMatrix();
+            pools.setMatrixAt(idx, dummy.matrix);
+        });
+        worldGroup.add(poles, bulbs, pools);
+    }
+
+    // 5. Elevated LRT Viaduct (Fase 2) + 4 station canopies + moving train
+    onProgress?.(70, 'Membangun jalur layang LRT Surabaya...');
+    const lrtCurve = new THREE.CatmullRomCurve3(LRT_WAYPOINTS, false, 'catmullrom', 0.35);
+    const tubeGeo = new THREE.TubeGeometry(lrtCurve, 110, 2.1, 6, false);
+    tubeGeo.scale(1, 0.35, 1);
+    const viaduct = new THREE.Mesh(
+        tubeGeo,
+        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 })
+    );
+    viaduct.position.y = 8.6 * (1 - 0.35) - 0.8;
+    viaduct.castShadow = true;
+    worldGroup.add(viaduct);
+
+    const pillarGeo = new THREE.CylinderGeometry(0.65, 0.85, 8.2, 8);
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+    const pillars = new THREE.InstancedMesh(pillarGeo, pillarMat, 24);
+    pillars.castShadow = true;
+    const pDummy = new THREE.Object3D();
+    for (let i = 0; i < 24; i++) {
+        const pt = lrtCurve.getPoint(i / 23);
+        pDummy.position.set(pt.x, 4.0, pt.z);
+        pDummy.updateMatrix();
+        pillars.setMatrixAt(i, pDummy.matrix);
+    }
+    worldGroup.add(pillars);
+
+    const stationMat = new THREE.MeshStandardMaterial({
+        color: 0x0f766e,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.35,
+        roughness: 0.4,
+    });
+    for (const stT of [0.18, 0.34, 0.56, 0.82]) {
+        const pt = lrtCurve.getPoint(stT);
+        const tan = lrtCurve.getTangent(stT);
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(9, 1.2, 34), stationMat);
+        canopy.position.set(pt.x, 12.8, pt.z);
+        canopy.rotation.y = Math.atan2(tan.x, tan.z);
+        worldGroup.add(canopy);
+    }
+
+    const trainGroup = new THREE.Group();
+    const lrtPos = { x: 0, z: 0 };
+    try {
+        const [kabinGltf, tengahGltf] = await Promise.all([
+            gltfLoader.loadAsync('/game/models/lrt_kabin.glb'),
+            gltfLoader.loadAsync('/game/models/lrt_tengah.glb'),
+        ]);
+        const k1 = kabinGltf.scene;
+        const mid = tengahGltf.scene.clone();
+        const k2 = kabinGltf.scene.clone();
+        k1.position.set(0, 0, 16.5);
+        mid.position.set(0, 0, 0);
+        k2.position.set(0, 0, -16.5);
+        k2.rotation.y = Math.PI;
+        trainGroup.add(k1, mid, k2);
+
+        k1.traverse((o) => {
+            if (o.isMesh && o.material?.name?.includes('Head')) {
+                o.material = o.material.clone();
+                o.material.emissive = new THREE.Color(0xffffff);
+                o.material.emissiveIntensity = 2.0;
+            }
+        });
+        k2.traverse((o) => {
+            if (o.isMesh && (o.material?.name?.includes('Tail') || o.material?.name?.includes('Belakang'))) {
+                o.material = o.material.clone();
+                o.material.emissive = new THREE.Color(0xff2222);
+                o.material.emissiveIntensity = 2.0;
+            }
+        });
+    } catch (e) {
+        console.warn('LRT GLB fallback box:', e);
+    }
+    worldGroup.add(trainGroup);
+
+    let lrtProgress = 0.25;
+    let lrtDir = 1;
+
+    // Frustum culling helpers (zero per-frame GC allocation)
+    const frustum = new THREE.Frustum();
+    const projScreenMatrix = new THREE.Matrix4();
+    let visibleChunks = buildingChunks.length;
+    const totalChunks = buildingChunks.length;
+
+    return {
+        osm,
+        lrtPos,
+        getChunkStats: () => ({ visible: visibleChunks, total: totalChunks }),
+        update(dt, camera, px, pz, viewDist) {
+            lrtProgress += dt * 0.022 * lrtDir;
+            if (lrtProgress >= 0.96) { lrtProgress = 0.96; lrtDir = -1; }
+            if (lrtProgress <= 0.04) { lrtProgress = 0.04; lrtDir = 1; }
+            const pt = lrtCurve.getPoint(lrtProgress);
+            const tan = lrtCurve.getTangent(lrtProgress);
+            trainGroup.position.set(pt.x, 9.2, pt.z);
+            trainGroup.rotation.y = Math.atan2(tan.x, tan.z);
+            lrtPos.x = pt.x;
+            lrtPos.z = pt.z;
+
+            // Real frustum + distance chunk culling!
+            camera.updateMatrixWorld();
+            projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+            frustum.setFromProjectionMatrix(projScreenMatrix);
+
+            const maxDistSq = viewDist * viewDist;
+            const shadowDistSq = 165 * 165;
+            let vis = 0;
+            for (let i = 0; i < buildingChunks.length; i++) {
+                const ch = buildingChunks[i];
+                const dx = ch.center.x - px;
+                const dz = ch.center.z - pz;
+                const d2 = dx * dx + dz * dz;
+                const inDist = d2 <= maxDistSq;
+                const show = inDist && frustum.intersectsBox(ch.box);
+                ch.mesh.visible = show;
+                if (show) {
+                    ch.mesh.castShadow = d2 <= shadowDistSq;
+                    vis++;
+                }
+            }
+            visibleChunks = vis;
+        },
+        setNightMode(mode) {
+            if (mode === 'night') {
+                bulbMat.emissiveIntensity = 3.2;
+                poolMat.opacity = 0.85;
+                mainRoadMat.roughness = 0.42; // wet reflective asphalt at night!
+                mainRoadMat.metalness = 0.34;
+                groundMat.color.setHex(0x283631);
+                buildingsMat.roughness = 0.72;
+            } else if (mode === 'sunset') {
+                bulbMat.emissiveIntensity = 1.6;
+                poolMat.opacity = 0.42;
+                mainRoadMat.roughness = 0.62;
+                mainRoadMat.metalness = 0.22;
+                groundMat.color.setHex(0xb4aca5);
+                buildingsMat.roughness = 0.82;
+            } else {
+                bulbMat.emissiveIntensity = 0.0;
+                poolMat.opacity = 0.0;
+                mainRoadMat.roughness = 0.84;
+                mainRoadMat.metalness = 0.1;
+                groundMat.color.setHex(0xd0dad4);
+                buildingsMat.roughness = 0.92;
+            }
+        },
+    };
+}

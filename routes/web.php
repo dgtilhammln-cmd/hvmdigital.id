@@ -38,6 +38,9 @@ Route::get('/penulis/tim-hvm-digital', [PageController::class, 'author'])->name(
 Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
 Route::get('/kebijakan-privasi', [PageController::class, 'privacy'])->name('privacy');
 
+// Suroboyo Verse 3D Web Game Prototype (isolated Vite bundle)
+Route::get('/game/suroboyoverse', fn () => view('game.suroboyoverse'))->name('game.suroboyoverse');
+
 // Rute Rahasia untuk Preview Error Page (tanpa masuk sitemap)
 Route::get('/preview-error-secret/{code}', function($code) {
     if (!in_array($code, ['403', '404', '419', '429', '500', '503'])) abort(404);

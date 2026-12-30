@@ -1,0 +1,486 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { buildOsmWorld, TELEPORT_POINTS, LRT_WAYPOINTS } from './osmWorld.js';
+import { VEHICLE_SPECS, setupVehicle } from './vehicles.js';
+import { spawnStreetCharacters } from './characters.js';
+
+const canvas = document.getElementById('game-canvas');
+const loaderEl = document.getElementById('loader');
+const loaderBar = document.getElementById('loader-bar');
+const loaderStatus = document.getElementById('loader-status');
+const hudSpeed = document.getElementById('hud-speed');
+const hudLoc = document.getElementById('hud-loc');
+const hudFps = document.getElementById('hud-fps');
+const hudChunks = document.getElementById('hud-chunks');
+const radarCanvas = document.getElementById('radar');
+const radarCtx = radarCanvas.getContext('2d');
+
+const setProgress = (pct, text) => {
+    loaderBar.style.width = `${pct}%`;
+    loaderStatus.textContent = text;
+};
+
+// Renderer
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.4, 900);
+
+// Environment reflections for metallic vehicles & glossy night asphalt
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+// Lights
+const hemi = new THREE.HemisphereLight(0xffe8d6, 0x3b4d44, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffcf99, 2.0);
+sun.position.set(160, 210, -140);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.near = 20;
+sun.shadow.camera.far = 700;
+const sBound = 160;
+sun.shadow.camera.left = -sBound;
+sun.shadow.camera.right = sBound;
+sun.shadow.camera.top = sBound;
+sun.shadow.camera.bottom = -sBound;
+scene.add(sun);
+
+// View distance (chunk culling radius) matching linear far fog
+let viewDistance = 300;
+function updateFog() {
+    if (timeMode === 'day') {
+        scene.fog = new THREE.Fog(0xbad7e9, viewDistance * 0.32, viewDistance * 0.96);
+    } else if (timeMode === 'night') {
+        scene.fog = new THREE.Fog(0x0c1420, viewDistance * 0.22, viewDistance * 0.88);
+    } else {
+        scene.fog = new THREE.Fog(0xdc9f7b, viewDistance * 0.28, viewDistance * 0.92);
+    }
+}
+
+// Day/Sunset/Night presets
+let timeMode = 'sunset';
+let worldRef = null;
+function applyTimeMode(mode) {
+    timeMode = mode;
+    if (mode === 'day') {
+        scene.background = new THREE.Color(0xbad7e9);
+        scene.environmentIntensity = 0.6;
+        hemi.color.setHex(0xffffff);
+        hemi.groundColor.setHex(0x64748b);
+        hemi.intensity = 1.05;
+        sun.color.setHex(0xfff7e6);
+        sun.intensity = 2.4;
+        sun.position.set(140, 260, -110);
+        renderer.toneMappingExposure = 1.02;
+    } else if (mode === 'night') {
+        scene.background = new THREE.Color(0x0c1420);
+        scene.environmentIntensity = 0.22;
+        hemi.color.setHex(0x3b537a);
+        hemi.groundColor.setHex(0x0b1215);
+        hemi.intensity = 0.55;
+        sun.color.setHex(0x7aa2f7);
+        sun.intensity = 0.72;
+        sun.position.set(-120, 180, 90);
+        renderer.toneMappingExposure = 1.22;
+    } else {
+        scene.background = new THREE.Color(0xdc9f7b);
+        scene.environmentIntensity = 0.45;
+        hemi.color.setHex(0xffd6b0);
+        hemi.groundColor.setHex(0x39453f);
+        hemi.intensity = 0.85;
+        sun.color.setHex(0xff9f5c);
+        sun.intensity = 2.15;
+        sun.position.set(-220, 95, 130);
+        renderer.toneMappingExposure = 1.1;
+    }
+    updateFog();
+    worldRef?.setNightMode(mode);
+    document.querySelectorAll('[data-time]').forEach((b) => b.classList.toggle('active', b.dataset.time === mode));
+}
+applyTimeMode('sunset');
+
+// GLTF + Draco loader
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('/game/draco/');
+const gltfLoader = new GLTFLoader();
+gltfLoader.setDRACOLoader(dracoLoader);
+
+// Player state
+const player = {
+    x: TELEPORT_POINTS.tunjungan.x,
+    z: TELEPORT_POINTS.tunjungan.z,
+    yaw: TELEPORT_POINTS.tunjungan.yaw,
+    speed: 0,
+    steer: 0,
+};
+
+let activeVehicle = null;
+let npcGroup = null;
+const vehicleCache = new Map();
+let cameraMode = 'chase'; // chase | top
+
+// Controls state
+const keys = { f: false, b: false, l: false, r: false, brake: false };
+let joyX = 0, joyY = 0;
+
+function syncHudButtons() {
+    if (!activeVehicle) return;
+    const s = activeVehicle.state;
+    document.getElementById('btn-head').classList.toggle('active', s.head);
+    document.getElementById('btn-sein-l').classList.toggle('active', s.seinL);
+    document.getElementById('btn-sein-r').classList.toggle('active', s.seinR);
+    document.getElementById('btn-siren').style.display = activeVehicle.spec.hasSiren ? 'inline-block' : 'none';
+    document.getElementById('btn-siren').classList.toggle('active', s.siren);
+    document.querySelectorAll('[data-vehicle]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.vehicle === activeVehicle.key);
+    });
+}
+
+async function switchVehicle(key) {
+    if (!VEHICLE_SPECS[key]) return;
+    if (!vehicleCache.has(key)) {
+        const gltf = await gltfLoader.loadAsync(VEHICLE_SPECS[key].url);
+        const v = setupVehicle(key, gltf.scene);
+        v.state.head = timeMode !== 'day';
+        vehicleCache.set(key, v);
+    }
+    if (activeVehicle) {
+        const prevState = { ...activeVehicle.state };
+        scene.remove(activeVehicle.root);
+        activeVehicle = vehicleCache.get(key);
+        activeVehicle.state.head = prevState.head;
+        activeVehicle.state.seinL = prevState.seinL;
+        activeVehicle.state.seinR = prevState.seinR;
+        activeVehicle.state.siren = prevState.siren && activeVehicle.spec.hasSiren;
+    } else {
+        activeVehicle = vehicleCache.get(key);
+    }
+    activeVehicle.root.position.set(player.x, 0, player.z);
+    activeVehicle.root.rotation.y = player.yaw;
+    scene.add(activeVehicle.root);
+    syncHudButtons();
+}
+
+// Virtual Joystick (smooth pointer events)
+const joyZone = document.getElementById('joystick');
+const joyKnob = document.getElementById('joystick-knob');
+let joyActiveId = null;
+const updateJoy = (clientX, clientY) => {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) {
+        dx = (dx / d) * maxR;
+        dy = (dy / d) * maxR;
+    }
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyX = dx / maxR;
+    joyY = -dy / maxR;
+};
+const resetJoy = () => {
+    joyActiveId = null;
+    joyX = 0;
+    joyY = 0;
+    joyKnob.style.transform = 'translate(0, 0)';
+};
+joyZone.addEventListener('pointerdown', (e) => {
+    joyActiveId = e.pointerId;
+    joyZone.setPointerCapture(e.pointerId);
+    updateJoy(e.clientX, e.clientY);
+});
+joyZone.addEventListener('pointermove', (e) => {
+    if (e.pointerId === joyActiveId) updateJoy(e.clientX, e.clientY);
+});
+joyZone.addEventListener('pointerup', (e) => { if (e.pointerId === joyActiveId) resetJoy(); });
+joyZone.addEventListener('pointercancel', (e) => { if (e.pointerId === joyActiveId) resetJoy(); });
+
+// Keyboard controls
+window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') keys.f = true;
+    if (k === 's' || k === 'arrowdown') keys.b = true;
+    if (k === 'a' || k === 'arrowleft') keys.l = true;
+    if (k === 'd' || k === 'arrowright') keys.r = true;
+    if (k === ' ') { keys.brake = true; e.preventDefault(); }
+    if (k === 'l' && activeVehicle) { activeVehicle.state.head = !activeVehicle.state.head; syncHudButtons(); }
+    if (k === 'q' && activeVehicle) { activeVehicle.state.seinL = !activeVehicle.state.seinL; if (activeVehicle.state.seinL) activeVehicle.state.seinR = false; syncHudButtons(); }
+    if (k === 'e' && activeVehicle) { activeVehicle.state.seinR = !activeVehicle.state.seinR; if (activeVehicle.state.seinR) activeVehicle.state.seinL = false; syncHudButtons(); }
+    if (k === 'h' && activeVehicle?.spec.hasSiren) { activeVehicle.state.siren = !activeVehicle.state.siren; syncHudButtons(); }
+    if (k === 'c') {
+        cameraMode = cameraMode === 'chase' ? 'top' : 'chase';
+        document.getElementById('btn-cam').textContent = cameraMode === 'chase' ? 'Kamera: Kejar' : 'Kamera: Atas';
+    }
+});
+window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') keys.f = false;
+    if (k === 's' || k === 'arrowdown') keys.b = false;
+    if (k === 'a' || k === 'arrowleft') keys.l = false;
+    if (k === 'd' || k === 'arrowright') keys.r = false;
+    if (k === ' ') keys.brake = false;
+});
+
+// UI Button wiring
+document.querySelectorAll('[data-time]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        applyTimeMode(btn.dataset.time);
+        if (activeVehicle) {
+            activeVehicle.state.head = btn.dataset.time !== 'day';
+            syncHudButtons();
+        }
+    });
+});
+document.querySelectorAll('[data-vehicle]').forEach((btn) => {
+    btn.addEventListener('click', () => switchVehicle(btn.dataset.vehicle));
+});
+document.querySelectorAll('[data-tp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const tp = TELEPORT_POINTS[btn.dataset.tp];
+        if (!tp) return;
+        player.x = tp.x;
+        player.z = tp.z;
+        player.yaw = tp.yaw;
+        player.speed = 0;
+        hudLoc.textContent = tp.label;
+        document.querySelectorAll('[data-tp]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+});
+document.getElementById('btn-cam').addEventListener('click', (e) => {
+    cameraMode = cameraMode === 'chase' ? 'top' : 'chase';
+    e.currentTarget.textContent = cameraMode === 'chase' ? 'Kamera: Kejar' : 'Kamera: Atas';
+});
+document.querySelectorAll('[data-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        viewDistance = parseInt(btn.dataset.view, 10) || 300;
+        camera.far = Math.max(500, viewDistance + 160);
+        camera.updateProjectionMatrix();
+        updateFog();
+        document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+});
+document.getElementById('btn-head').addEventListener('click', () => {
+    if (!activeVehicle) return;
+    activeVehicle.state.head = !activeVehicle.state.head;
+    syncHudButtons();
+});
+document.getElementById('btn-sein-l').addEventListener('click', () => {
+    if (!activeVehicle) return;
+    activeVehicle.state.seinL = !activeVehicle.state.seinL;
+    if (activeVehicle.state.seinL) activeVehicle.state.seinR = false;
+    syncHudButtons();
+});
+document.getElementById('btn-sein-r').addEventListener('click', () => {
+    if (!activeVehicle) return;
+    activeVehicle.state.seinR = !activeVehicle.state.seinR;
+    if (activeVehicle.state.seinR) activeVehicle.state.seinL = false;
+    syncHudButtons();
+});
+document.getElementById('btn-siren').addEventListener('click', () => {
+    if (!activeVehicle?.spec.hasSiren) return;
+    activeVehicle.state.siren = !activeVehicle.state.siren;
+    syncHudButtons();
+});
+const btnBrake = document.getElementById('btn-brake');
+btnBrake.addEventListener('pointerdown', () => { keys.brake = true; btnBrake.classList.add('active'); });
+btnBrake.addEventListener('pointerup', () => { keys.brake = false; btnBrake.classList.remove('active'); });
+btnBrake.addEventListener('pointerleave', () => { keys.brake = false; btnBrake.classList.remove('active'); });
+
+// Mini-map Radar renderer
+function drawRadar() {
+    if (!worldRef) return;
+    const W = radarCanvas.width, H = radarCanvas.height;
+    radarCtx.clearRect(0, 0, W, H);
+    radarCtx.fillStyle = '#0e1915';
+    radarCtx.fillRect(0, 0, W, H);
+
+    const mapX = (x) => ((x + 560) / 1120) * W;
+    const mapZ = (z) => ((z + 560) / 1120) * H;
+
+    // OSM Roads
+    radarCtx.strokeStyle = 'rgba(203, 213, 209, 0.35)';
+    radarCtx.lineWidth = 2;
+    for (const r of worldRef.osm.roads) {
+        radarCtx.beginPath();
+        r.pts.forEach(([x, z], i) => {
+            if (i === 0) radarCtx.moveTo(mapX(x), mapZ(z));
+            else radarCtx.lineTo(mapX(x), mapZ(z));
+        });
+        radarCtx.stroke();
+    }
+
+    // LRT line
+    radarCtx.strokeStyle = '#14b8a6';
+    radarCtx.lineWidth = 3.5;
+    radarCtx.beginPath();
+    LRT_WAYPOINTS.forEach((p, i) => {
+        if (i === 0) radarCtx.moveTo(mapX(p.x), mapZ(p.z));
+        else radarCtx.lineTo(mapX(p.x), mapZ(p.z));
+    });
+    radarCtx.stroke();
+
+    // LRT moving dot
+    radarCtx.fillStyle = '#38bdf8';
+    radarCtx.beginPath();
+    radarCtx.arc(mapX(worldRef.lrtPos.x), mapZ(worldRef.lrtPos.z), 5.5, 0, Math.PI * 2);
+    radarCtx.fill();
+
+    // Player dot + heading arrow
+    const px = mapX(player.x), pz = mapZ(player.z);
+    radarCtx.fillStyle = '#84cc16';
+    radarCtx.beginPath();
+    radarCtx.arc(px, pz, 6.5, 0, Math.PI * 2);
+    radarCtx.fill();
+    radarCtx.strokeStyle = '#ffffff';
+    radarCtx.lineWidth = 2;
+    radarCtx.beginPath();
+    radarCtx.moveTo(px, pz);
+    radarCtx.lineTo(px - Math.sin(player.yaw) * 14, pz - Math.cos(player.yaw) * 14);
+    radarCtx.stroke();
+}
+
+function updateProximityLabel() {
+    let best = null, bestD = 1e9;
+    for (const tp of Object.values(TELEPORT_POINTS)) {
+        const d = Math.hypot(player.x - tp.x, player.z - tp.z);
+        if (d < bestD) { bestD = d; best = tp.label; }
+    }
+    if (best) hudLoc.textContent = best;
+}
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Main boot
+async function init() {
+    try {
+        worldRef = await buildOsmWorld(scene, gltfLoader, setProgress);
+        worldRef.setNightMode(timeMode);
+        setProgress(86, 'Memuat kendaraan Honda Beat & NPC Jl. Tunjungan...');
+        npcGroup = spawnStreetCharacters(scene);
+        await switchVehicle('beat');
+        setProgress(100, 'Siap! Selamat menjelajah Jl. Tunjungan.');
+        setTimeout(() => loaderEl.classList.add('hidden'), 260);
+    } catch (err) {
+        console.error(err);
+        loaderStatus.textContent = 'Gagal memuat aset 3D: ' + (err?.message || err);
+    }
+
+    let last = performance.now();
+    let fpsFrames = 0, fpsTimer = 0;
+    const camPos = new THREE.Vector3();
+    const camLook = new THREE.Vector3();
+
+    function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const t = now / 1000;
+
+        fpsFrames++;
+        fpsTimer += dt;
+        if (fpsTimer >= 0.5) {
+            hudFps.textContent = `${Math.round(fpsFrames / fpsTimer)} FPS`;
+            if (worldRef && hudChunks) {
+                const cs = worldRef.getChunkStats();
+                hudChunks.textContent = `Chunk ${cs.visible}/${cs.total}`;
+            }
+            fpsFrames = 0;
+            fpsTimer = 0;
+            updateProximityLabel();
+        }
+
+        worldRef?.update(dt, camera, player.x, player.z, viewDistance);
+        npcGroup?.update(t);
+
+        if (activeVehicle) {
+            const spec = activeVehicle.spec;
+            const throttle = (keys.f ? 1 : 0) - (keys.b ? 1 : 0) + joyY;
+            const steerRaw = (keys.l ? 1 : 0) - (keys.r ? 1 : 0) - joyX;
+            const clampedThrottle = Math.max(-1, Math.min(1, throttle));
+            const clampedSteer = Math.max(-1, Math.min(1, steerRaw));
+
+            if (keys.brake) {
+                player.speed *= Math.max(0, 1 - dt * 6);
+            } else if (Math.abs(clampedThrottle) > 0.05) {
+                player.speed += clampedThrottle * spec.accel * dt;
+            } else {
+                player.speed *= Math.max(0, 1 - dt * 2.1);
+            }
+            player.speed = Math.max(-spec.maxSpeed * 0.45, Math.min(spec.maxSpeed, player.speed));
+
+            const turnFactor = Math.abs(player.speed) > 0.4 ? Math.sign(player.speed) : 0;
+            player.steer = THREE.MathUtils.lerp(player.steer, clampedSteer, 0.16);
+            player.yaw += player.steer * spec.turnRate * turnFactor * Math.min(1, Math.abs(player.speed) / 4) * dt;
+
+            // Forward direction in Three.js for vehicles facing -Z
+            player.x -= Math.sin(player.yaw) * player.speed * dt;
+            player.z -= Math.cos(player.yaw) * player.speed * dt;
+
+            // Keep inside world bounds
+            player.x = Math.max(-520, Math.min(520, player.x));
+            player.z = Math.max(-520, Math.min(520, player.z));
+
+            activeVehicle.root.position.set(player.x, 0, player.z);
+            activeVehicle.root.rotation.y = player.yaw;
+            activeVehicle.state.brake = keys.brake || (clampedThrottle < -0.1 && player.speed > 0.8);
+            activeVehicle.update(dt, t, player.speed, player.steer);
+
+            hudSpeed.textContent = Math.round(Math.abs(player.speed) * 3.6);
+
+            // Smooth camera
+            if (cameraMode === 'top') {
+                camPos.set(player.x, 65, player.z + 28);
+                camLook.set(player.x, 0, player.z);
+            } else {
+                camPos.set(
+                    player.x + Math.sin(player.yaw) * spec.camDist,
+                    spec.camHeight,
+                    player.z + Math.cos(player.yaw) * spec.camDist
+                );
+                camLook.set(
+                    player.x - Math.sin(player.yaw) * 4,
+                    1.3,
+                    player.z - Math.cos(player.yaw) * 4
+                );
+            }
+            camera.position.lerp(camPos, 1 - Math.exp(-dt * 7));
+            camera.lookAt(camLook);
+
+            // Keep directional sun shadow frustum centered around player for crisp shadows
+            sun.target.position.set(player.x, 0, player.z);
+            sun.target.updateMatrixWorld();
+            if (timeMode === 'day') {
+                sun.position.set(player.x + 110, 175, player.z - 80);
+            } else if (timeMode === 'night') {
+                sun.position.set(player.x - 90, 140, player.z + 70);
+            } else {
+                sun.position.set(player.x - 140, 75, player.z + 90);
+            }
+        }
+
+        drawRadar();
+        renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+}
+
+init();
