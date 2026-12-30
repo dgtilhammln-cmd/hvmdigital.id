@@ -349,12 +349,20 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     ground.receiveShadow = true;
     worldGroup.add(ground);
 
-    // 2. Textured asphalt roads with raised curbs & roughness map for night lamp reflections
-    onProgress?.(32, 'Membuat tekstur aspal & 100 ruas jalan nyata...');
-    const { colorTex: asphaltTex, roughTex: asphaltRough } = createAsphaltTextures();
+    // 2. Real photo asphalt texture + bumpMap + roughness map for night lamp reflections
+    onProgress?.(32, 'Memasang tekstur aspal nyata & 100 ruas jalan...');
+    const { roughTex: asphaltRough } = createAsphaltTextures();
+    const asphaltTex = new THREE.TextureLoader().load('/game/props/aspal.webp');
+    asphaltTex.wrapS = THREE.RepeatWrapping;
+    asphaltTex.wrapT = THREE.RepeatWrapping;
+    asphaltTex.colorSpace = THREE.SRGBColorSpace;
+    asphaltTex.anisotropy = 4;
+
     const mainRoadGeos = [];
     const subRoadGeos = [];
     const curbGeos = [];
+    const lineGeos = [];
+    const edgeLineGeos = [];
 
     const mainNames = [
         'Jalan Tunjungan', 'Jalan Embong Malang', 'Jalan Blauran',
@@ -371,6 +379,9 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
             mainRoadGeos.push(g);
             const curb = makeRoadRibbon(r.pts, w + 4.4, 0.035, true);
             if (curb) curbGeos.push(curb);
+            // Crisp painted center line & edge stripes above photo asphalt
+            const center = makeRoadRibbon(r.pts, 0.28, 0.115, false);
+            if (center) lineGeos.push(center);
         } else {
             subRoadGeos.push(g);
         }
@@ -378,13 +389,18 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
 
     const mainRoadMat = new THREE.MeshStandardMaterial({
         map: asphaltTex,
+        bumpMap: asphaltTex,
+        bumpScale: 0.09,
         roughnessMap: asphaltRough,
+        color: 0xd9dfdc,
         roughness: 0.72,
         metalness: 0.18,
     });
     const subRoadMat = new THREE.MeshStandardMaterial({
         map: asphaltTex,
-        color: 0xaab4b0,
+        bumpMap: asphaltTex,
+        bumpScale: 0.05,
+        color: 0xbfc7c3,
         roughness: 0.88,
         metalness: 0.05,
     });
@@ -410,6 +426,13 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         const subRoadMesh = new THREE.Mesh(mergeGeometries(subRoadGeos, false), subRoadMat);
         subRoadMesh.receiveShadow = true;
         worldGroup.add(subRoadMesh);
+    }
+    if (lineGeos.length) {
+        const linesMesh = new THREE.Mesh(
+            mergeGeometries(lineGeos, false),
+            new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.78 })
+        );
+        worldGroup.add(linesMesh);
     }
 
     // 3. Spatial Chunked Textured Buildings + Fast AABB Collision Grid!
