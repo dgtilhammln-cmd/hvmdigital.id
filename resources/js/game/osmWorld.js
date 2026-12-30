@@ -3,10 +3,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 export const TELEPORT_POINTS = {
     tunjungan: { label: 'Jl. Tunjungan', x: 131.2, z: -76.0, yaw: -2.678 },
-    siola: { label: 'Siola', x: -13.0, z: -340.0, yaw: -2.62 },
-    bgj: { label: 'BG Junction', x: -348, z: -380, yaw: 2.35 },
-    marriott: { label: 'JW Marriott', x: -232, z: 68, yaw: 1.95 },
-    tp: { label: 'Tunjungan Plaza', x: 280.0, z: 195.0, yaw: -2.55 },
+    siola: { label: 'Siola', x: -0.6, z: -326.9, yaw: -2.761 },
+    bgj: { label: 'BG Junction', x: -337.4, z: -444.1, yaw: -0.019 },
+    marriott: { label: 'JW Marriott', x: -234.9, z: 11.5, yaw: 1.137 },
+    tp: { label: 'Tunjungan Plaza', x: 279.1, z: 206.1, yaw: 2.205 },
 };
 
 // LRT elevated corridor matching uploaded "Jalur LRT Surabaya (Fase 2)" map
@@ -363,7 +363,6 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     const subRoadGeos = [];
     const curbGeos = [];
     const lineGeos = [];
-    const edgeLineGeos = [];
 
     const mainNames = [
         'Jalan Tunjungan', 'Jalan Embong Malang', 'Jalan Blauran',
@@ -373,15 +372,17 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
 
     for (const r of osm.roads) {
         const isMain = mainNames.includes(r.name) || r.type === 'primary' || r.type === 'trunk';
-        const w = r.name === 'Jalan Tunjungan' ? 14 : isMain ? 16 : r.type === 'secondary' || r.type === 'tertiary' ? 10 : 6.5;
-        const g = makeRoadRibbon(r.pts, w, isMain ? 0.09 : 0.06, true);
+        const isSubMain = r.type === 'secondary' || r.type === 'tertiary';
+        const w = r.name === 'Jalan Tunjungan' ? 14 : isMain ? 16 : isSubMain ? 11.5 : 8.0;
+        const g = makeRoadRibbon(r.pts, w, isMain ? 0.09 : isSubMain ? 0.075 : 0.06, true);
         if (!g) continue;
-        if (isMain) {
+        if (isMain || isSubMain) {
             mainRoadGeos.push(g);
-            const curb = makeRoadRibbon(r.pts, w + 4.4, 0.035, true);
+            // Raised black-white checkerboard sidewalk slightly below asphalt overlap margin
+            const curb = makeRoadRibbon(r.pts, w + 5.2, 0.045, true);
             if (curb) curbGeos.push(curb);
-            // Crisp painted center line & edge stripes above photo asphalt
-            const center = makeRoadRibbon(r.pts, 0.28, 0.115, false);
+            // Crisp painted center line above photo asphalt
+            const center = makeRoadRibbon(r.pts, 0.24, 0.112, false);
             if (center) lineGeos.push(center);
         } else {
             subRoadGeos.push(g);
@@ -460,9 +461,17 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         const gz = Math.floor(cz / CHUNK_SIZE);
         const key = `${gx},${gz}`;
 
-        // Save lightweight AABB collider in the same spatial bucket
-        if (!colliderBuckets.has(key)) colliderBuckets.set(key, []);
-        colliderBuckets.get(key).push({ minX, maxX, minZ, maxZ });
+        // Save shrunken AABB collider so diagonal building corners never create invisible road walls
+        const pad = 1.6;
+        if ((maxX - minX) > pad * 2.2 && (maxZ - minZ) > pad * 2.2) {
+            if (!colliderBuckets.has(key)) colliderBuckets.set(key, []);
+            colliderBuckets.get(key).push({
+                minX: minX + pad,
+                maxX: maxX - pad,
+                minZ: minZ + pad,
+                maxZ: maxZ - pad,
+            });
+        }
 
         let h = b.h || 7.5;
         const ln = (b.n || '').toLowerCase();
@@ -604,14 +613,31 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     // Tall Pink Tabebuya (8.8m base) & Lush Green Trees (9.6m base)
     addInstancedProp(makeCrossGeo(6.8, 8.8), '/game/props/tabebuya.webp', tabebuyaSpots);
     addInstancedProp(makeCrossGeo(7.6, 9.6), '/game/props/pohon_hijau.webp', greenTreeSpots);
-    // Antique 3-lantern lamp posts (6.8m tall)
-    const lampSpriteMat = addInstancedProp(makeCrossGeo(2.8, 6.8), '/game/props/lampu_antik.webp', lampPosts, true);
+    // Antique 3-lantern lamp posts (6.8m tall) — NO emissive washout so dark iron post stays crisp!
+    addInstancedProp(makeCrossGeo(2.8, 6.8), '/game/props/lampu_antik.webp', lampPosts, false);
+    // Warm glowing lantern bulbs placed inside the 3 top lanterns of each lamp post
+    const bulbMat = new THREE.MeshStandardMaterial({
+        color: 0xffe4b5,
+        emissive: 0xffb84d,
+        emissiveIntensity: 0.9,
+    });
+    if (lampPosts.length > 0) {
+        const bulbGeo = new THREE.SphereGeometry(0.18, 6, 6);
+        const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, lampPosts.length);
+        const bDummy = new THREE.Object3D();
+        lampPosts.forEach((p, idx) => {
+            bDummy.position.set(p.x, 5.75, p.z);
+            bDummy.updateMatrix();
+            bulbs.setMatrixAt(idx, bDummy.matrix);
+        });
+        worldGroup.add(bulbs);
+    }
     // White antique benches, black/gold bollards, twin bike racks
     addInstancedProp(makeFlatGeo(2.9, 1.5), '/game/props/bangku_antik.webp', benchSpots);
     addInstancedProp(makeFlatGeo(3.8, 1.15), '/game/props/bollard_emas.webp', bollardSpots);
     addInstancedProp(makeFlatGeo(2.2, 1.35), '/game/props/rak_sepeda.webp', bikeSpots);
 
-    // 3D Concrete seating cubes (dudukan kubus beton) along Jl. Tunjungan sidewalk
+    // Clean solid 3D Concrete seating cubes (matching real Jl. Tunjungan Capture 5!)
     const cubeSpots = [];
     for (const r of tunjRoads) {
         for (let i = 0; i < r.pts.length - 1; i++) {
@@ -635,18 +661,18 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         }
     }
     if (cubeSpots.length > 0) {
-        const cubeGeo = new THREE.BoxGeometry(0.62, 0.56, 0.62);
+        const cubeGeo = new THREE.BoxGeometry(0.68, 0.48, 0.68);
         const cubeMat = new THREE.MeshStandardMaterial({
-            map: loadPropTex('/game/props/kubus_beton.webp'),
-            roughness: 0.88,
-            metalness: 0.04,
+            color: 0xb2b6b0,
+            roughness: 0.92,
+            metalness: 0.02,
         });
         const cubes = new THREE.InstancedMesh(cubeGeo, cubeMat, cubeSpots.length);
         cubes.castShadow = true;
         cubes.receiveShadow = true;
         const dummy = new THREE.Object3D();
         cubeSpots.forEach((p, idx) => {
-            dummy.position.set(p.x, 0.31, p.z);
+            dummy.position.set(p.x, 0.285, p.z);
             dummy.rotation.set(0, p.yaw, 0);
             dummy.updateMatrix();
             cubes.setMatrixAt(idx, dummy.matrix);
@@ -654,23 +680,36 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         worldGroup.add(cubes);
     }
 
-    // Hero Monument: Golden "TUNJUNGAN" sign near player spawn on Jl. Tunjungan
+    // Zebra crossing stripes across Jl. Tunjungan in front of spawn (matching Capture 5!)
+    const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
+    const zebraGroup = new THREE.Group();
+    const zGeo = new THREE.PlaneGeometry(0.62, 3.6);
+    zGeo.rotateX(-Math.PI / 2);
+    for (let k = -5; k <= 5; k++) {
+        const stripe = new THREE.Mesh(zGeo, zebraMat);
+        stripe.position.set(k * 1.15, 0.118, 0);
+        zebraGroup.add(stripe);
+    }
+    zebraGroup.position.set(137.5, 0, -64.0);
+    zebraGroup.rotation.y = -2.678;
+    worldGroup.add(zebraGroup);
+
+    // Hero Monument: Golden "TUNJUNGAN" sign placed cleanly on the side plaza (NOT blocking the road!)
     const monumenMat = new THREE.MeshStandardMaterial({
         map: loadPropTex('/game/props/monumen_tunjungan.webp'),
         alphaTest: 0.35,
         side: THREE.DoubleSide,
         emissive: 0xffc857,
-        emissiveIntensity: 0.45,
+        emissiveIntensity: 0.35,
         roughness: 0.35,
         metalness: 0.45,
     });
-    const monumen = new THREE.Mesh(makeFlatGeo(11.5, 4.6), monumenMat);
-    monumen.position.set(148, 0.05, -52);
-    monumen.rotation.y = 0.46;
+    const monumen = new THREE.Mesh(makeFlatGeo(9.5, 3.8), monumenMat);
+    monumen.position.set(151, 0.05, -62);
+    monumen.rotation.y = -1.1;
     worldGroup.add(monumen);
 
     // Glowing ground light pools under every Jl. Tunjungan lamp (zero heavy PointLights!)
-    const bulbMat = lampSpriteMat || new THREE.MeshStandardMaterial({ color: 0xffe4b5, emissive: 0xffb347, emissiveIntensity: 0.5 });
     const poolMat = new THREE.MeshBasicMaterial({
         map: createLampPoolTexture(),
         transparent: true,
@@ -691,27 +730,79 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         worldGroup.add(pools);
     }
 
-    // 5. Elevated LRT Viaduct (Fase 2) + 4 station canopies + moving train
-    onProgress?.(70, 'Membangun jalur layang LRT Surabaya...');
-    const lrtCurve = new THREE.CatmullRomCurve3(LRT_WAYPOINTS, false, 'catmullrom', 0.35);
-    const tubeGeo = new THREE.TubeGeometry(lrtCurve, 110, 2.1, 6, false);
-    tubeGeo.scale(1, 0.35, 1);
+    // 5. Elevated LRT Viaduct (exact y = 8.40m) using YOUR real lrt_rel_lurus.glb track segments!
+    onProgress?.(70, 'Memasang rel LRT asli & jalur layang Surabaya...');
+    const DECK_Y = 8.4;
+    const RAIL_TOP_OFFSET = 0.28; // matches lrt_rel_lurus.glb max.y = 0.30
+    const lrtCurvePts = LRT_WAYPOINTS.map((p) => new THREE.Vector3(p.x, DECK_Y, p.z));
+    const lrtCurve = new THREE.CatmullRomCurve3(lrtCurvePts, false, 'catmullrom', 0.35);
+
+    // Concrete girder beam directly underneath the steel rail track
+    const deckSegs = 90;
+    const deckHalfW = 1.95;
+    const deckThick = 1.15;
+    const girderTop = DECK_Y - 0.52;
+    const dPos = [];
+    const dNorm = [];
+    const dIdx = [];
+    for (let i = 0; i <= deckSegs; i++) {
+        const t = i / deckSegs;
+        const pt = lrtCurve.getPoint(t);
+        const tan = lrtCurve.getTangent(t);
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const lx = pt.x - right.x * deckHalfW, lz = pt.z - right.z * deckHalfW;
+        const rx = pt.x + right.x * deckHalfW, rz = pt.z + right.z * deckHalfW;
+        dPos.push(lx, girderTop, lz, rx, girderTop, rz, lx, girderTop - deckThick, lz, rx, girderTop - deckThick, rz);
+        dNorm.push(0, 1, 0, 0, 1, 0, -right.x, -0.5, -right.z, right.x, -0.5, right.z);
+        if (i < deckSegs) {
+            const b = i * 4;
+            dIdx.push(b, b + 4, b + 1, b + 1, b + 4, b + 5);
+            dIdx.push(b + 2, b + 3, b + 6, b + 3, b + 7, b + 6);
+            dIdx.push(b, b + 2, b + 4, b + 2, b + 6, b + 4);
+            dIdx.push(b + 1, b + 5, b + 3, b + 3, b + 5, b + 7);
+        }
+    }
+    const deckGeo = new THREE.BufferGeometry();
+    deckGeo.setAttribute('position', new THREE.Float32BufferAttribute(dPos, 3));
+    deckGeo.setAttribute('normal', new THREE.Float32BufferAttribute(dNorm, 3));
+    deckGeo.setIndex(dIdx);
     const viaduct = new THREE.Mesh(
-        tubeGeo,
-        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 })
+        deckGeo,
+        new THREE.MeshStandardMaterial({ color: 0x5b6770, roughness: 0.85, metalness: 0.08, side: THREE.DoubleSide })
     );
-    viaduct.position.y = 8.6 * (1 - 0.35) - 0.8;
     viaduct.castShadow = true;
+    viaduct.receiveShadow = true;
     worldGroup.add(viaduct);
 
-    const pillarGeo = new THREE.CylinderGeometry(0.65, 0.85, 8.2, 8);
+    // Tile real GLB rail segments (lrt_rel_lurus.glb, 12m long along +Z) along the entire corridor!
+    try {
+        const railGltf = await gltfLoader.loadAsync('/game/models/lrt_rel_lurus.glb');
+        const railProto = railGltf.scene;
+        const totalLen = lrtCurve.getLength();
+        const segCount = Math.ceil(totalLen / 11.8);
+        const railGroup = new THREE.Group();
+        for (let i = 0; i < segCount; i++) {
+            const t = Math.min(0.999, i / segCount);
+            const pt = lrtCurve.getPointAt(t);
+            const tan = lrtCurve.getTangentAt(t);
+            const seg = railProto.clone();
+            seg.position.set(pt.x, DECK_Y, pt.z);
+            seg.rotation.y = Math.atan2(tan.x, tan.z);
+            railGroup.add(seg);
+        }
+        worldGroup.add(railGroup);
+    } catch (e) {
+        console.warn('LRT rail GLB failed to load:', e);
+    }
+
+    const pillarGeo = new THREE.CylinderGeometry(0.65, 0.88, girderTop - deckThick, 8);
     const pillarMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
     const pillars = new THREE.InstancedMesh(pillarGeo, pillarMat, 24);
     pillars.castShadow = true;
     const pDummy = new THREE.Object3D();
     for (let i = 0; i < 24; i++) {
         const pt = lrtCurve.getPoint(i / 23);
-        pDummy.position.set(pt.x, 4.0, pt.z);
+        pDummy.position.set(pt.x, (girderTop - deckThick) / 2, pt.z);
         pDummy.updateMatrix();
         pillars.setMatrixAt(i, pDummy.matrix);
     }
@@ -726,8 +817,8 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     for (const stT of [0.18, 0.34, 0.56, 0.82]) {
         const pt = lrtCurve.getPoint(stT);
         const tan = lrtCurve.getTangent(stT);
-        const canopy = new THREE.Mesh(new THREE.BoxGeometry(9, 1.2, 34), stationMat);
-        canopy.position.set(pt.x, 12.8, pt.z);
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(9, 1.1, 34), stationMat);
+        canopy.position.set(pt.x, DECK_Y + 4.8, pt.z);
         canopy.rotation.y = Math.atan2(tan.x, tan.z);
         worldGroup.add(canopy);
     }
@@ -742,9 +833,15 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         const k1 = kabinGltf.scene;
         const mid = tengahGltf.scene.clone();
         const k2 = kabinGltf.scene.clone();
-        k1.position.set(0, 0, 16.5);
-        mid.position.set(0, 0, 0);
-        k2.position.set(0, 0, -16.5);
+        // Ground each LRT car flush onto y = 0 inside trainGroup (so wheels touch deck exactly!)
+        for (const car of [k1, mid, k2]) {
+            car.updateMatrixWorld(true);
+            const cb = new THREE.Box3().setFromObject(car);
+            if (isFinite(cb.min.y)) car.position.y -= cb.min.y;
+        }
+        k1.position.x = 0; k1.position.z = 16.5;
+        mid.position.x = 0; mid.position.z = 0;
+        k2.position.x = 0; k2.position.z = -16.5;
         k2.rotation.y = Math.PI;
         trainGroup.add(k1, mid, k2);
 
@@ -818,10 +915,27 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         return { x: nx, z: nz, hit };
     }
 
+    // Camera ray-march collision so chase camera NEVER clips inside buildings
+    function resolveCameraCollision(tx, tz, cx, cz) {
+        const steps = 10;
+        for (let s = 1; s <= steps; s++) {
+            const f = s / steps;
+            const px = tx + (cx - tx) * f;
+            const pz = tz + (cz - tz) * f;
+            const check = resolveCollision(px, pz, 0.9);
+            if (check.hit) {
+                const safeF = Math.max(0.22, (s - 1) / steps);
+                return { x: tx + (cx - tx) * safeF, z: tz + (cz - tz) * safeF };
+            }
+        }
+        return { x: cx, z: cz };
+    }
+
     return {
         osm,
         lrtPos,
         resolveCollision,
+        resolveCameraCollision,
         getChunkStats: () => ({ visible: visibleChunks, total: totalChunks }),
         update(dt, camera, px, pz, viewDist) {
             lrtProgress += dt * 0.022 * lrtDir;
@@ -829,7 +943,7 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
             if (lrtProgress <= 0.04) { lrtProgress = 0.04; lrtDir = 1; }
             const pt = lrtCurve.getPoint(lrtProgress);
             const tan = lrtCurve.getTangent(lrtProgress);
-            trainGroup.position.set(pt.x, 9.2, pt.z);
+            trainGroup.position.set(pt.x, DECK_Y + RAIL_TOP_OFFSET, pt.z);
             trainGroup.rotation.y = Math.atan2(tan.x, tan.z);
             lrtPos.x = pt.x;
             lrtPos.z = pt.z;
@@ -859,24 +973,30 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
             if (mode === 'night') {
                 bulbMat.emissiveIntensity = 3.2;
                 poolMat.opacity = 0.88;
-                mainRoadMat.roughness = 0.36;
-                mainRoadMat.metalness = 0.38;
+                mainRoadMat.color.setHex(0xffffff);
+                mainRoadMat.roughness = 0.44;
+                mainRoadMat.metalness = 0.28;
                 buildingsMat.emissiveIntensity = 0.95; // glowing lit windows at night!
-                groundMat.color.setHex(0x2d3a35);
+                groundMat.color.setHex(0x4a5953);
+                subRoadMat.color.setHex(0xd2d8d5);
             } else if (mode === 'sunset') {
                 bulbMat.emissiveIntensity = 1.6;
                 poolMat.opacity = 0.46;
+                mainRoadMat.color.setHex(0xffffff);
                 mainRoadMat.roughness = 0.58;
-                mainRoadMat.metalness = 0.24;
+                mainRoadMat.metalness = 0.22;
                 buildingsMat.emissiveIntensity = 0.42;
                 groundMat.color.setHex(0xb4aca5);
+                subRoadMat.color.setHex(0xcbd2cf);
             } else {
                 bulbMat.emissiveIntensity = 0.0;
                 poolMat.opacity = 0.0;
+                mainRoadMat.color.setHex(0xffffff);
                 mainRoadMat.roughness = 0.82;
                 mainRoadMat.metalness = 0.1;
                 buildingsMat.emissiveIntensity = 0.0;
                 groundMat.color.setHex(0xd0dad4);
+                subRoadMat.color.setHex(0xcbd2cf);
             }
         },
     };

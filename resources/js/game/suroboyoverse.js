@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { buildOsmWorld, TELEPORT_POINTS, LRT_WAYPOINTS } from './osmWorld.js';
 import { VEHICLE_SPECS, setupVehicle } from './vehicles.js';
 import { spawnStreetCharacters } from './characters.js';
+import { spawnTraffic } from './traffic.js';
 
 const canvas = document.getElementById('game-canvas');
 const loaderEl = document.getElementById('loader');
@@ -68,44 +69,82 @@ function updateFog() {
     }
 }
 
+// Atmospheric GLSL Gradient Sky Dome
+const skyUniforms = {
+    topColor: { value: new THREE.Color(0x4b6a8a) },
+    bottomColor: { value: new THREE.Color(0xe6a173) },
+};
+const skyMat = new THREE.ShaderMaterial({
+    uniforms: skyUniforms,
+    vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+    `,
+    fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 bottomColor;
+        varying vec3 vWorldPos;
+        void main() {
+            float h = normalize(vWorldPos).y;
+            float t = clamp(pow(max(h, 0.0), 0.55), 0.0, 1.0);
+            gl_FragColor = vec4(mix(bottomColor, topColor, t), 1.0);
+        }
+    `,
+    side: THREE.BackSide,
+    depthWrite: false,
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(760, 20, 12), skyMat);
+scene.add(skyDome);
+
 // Day/Sunset/Night presets
 let timeMode = 'sunset';
 let worldRef = null;
 function applyTimeMode(mode) {
     timeMode = mode;
     if (mode === 'day') {
-        scene.background = new THREE.Color(0xbad7e9);
-        scene.environmentIntensity = 0.6;
+        skyUniforms.topColor.value.setHex(0x3b82f6);
+        skyUniforms.bottomColor.value.setHex(0xdbeafe);
+        scene.background = new THREE.Color(0xdbeafe);
+        scene.environmentIntensity = 0.65;
         hemi.color.setHex(0xffffff);
         hemi.groundColor.setHex(0x64748b);
         hemi.intensity = 1.05;
         sun.color.setHex(0xfff7e6);
         sun.intensity = 2.4;
         sun.position.set(140, 260, -110);
-        renderer.toneMappingExposure = 1.02;
+        renderer.toneMappingExposure = 1.04;
     } else if (mode === 'night') {
-        scene.background = new THREE.Color(0x0c1420);
-        scene.environmentIntensity = 0.22;
-        hemi.color.setHex(0x3b537a);
-        hemi.groundColor.setHex(0x0b1215);
-        hemi.intensity = 0.55;
-        sun.color.setHex(0x7aa2f7);
-        sun.intensity = 0.72;
+        skyUniforms.topColor.value.setHex(0x091021);
+        skyUniforms.bottomColor.value.setHex(0x1f304a);
+        scene.background = new THREE.Color(0x142033);
+        scene.environmentIntensity = 0.42;
+        hemi.color.setHex(0x6d8fc2);
+        hemi.groundColor.setHex(0x283631);
+        hemi.intensity = 0.88;
+        sun.color.setHex(0x9cbcf7);
+        sun.intensity = 1.05;
         sun.position.set(-120, 180, 90);
-        renderer.toneMappingExposure = 1.22;
+        renderer.toneMappingExposure = 1.28;
     } else {
-        scene.background = new THREE.Color(0xdc9f7b);
-        scene.environmentIntensity = 0.45;
+        skyUniforms.topColor.value.setHex(0x3e4c73);
+        skyUniforms.bottomColor.value.setHex(0xf0a06b);
+        scene.background = new THREE.Color(0xe6a173);
+        scene.environmentIntensity = 0.5;
         hemi.color.setHex(0xffd6b0);
         hemi.groundColor.setHex(0x39453f);
-        hemi.intensity = 0.85;
+        hemi.intensity = 0.9;
         sun.color.setHex(0xff9f5c);
-        sun.intensity = 2.15;
+        sun.intensity = 2.25;
         sun.position.set(-220, 95, 130);
-        renderer.toneMappingExposure = 1.1;
+        renderer.toneMappingExposure = 1.12;
     }
     updateFog();
     worldRef?.setNightMode(mode);
+    trafficGroup?.setNightMode(mode);
     document.querySelectorAll('[data-time]').forEach((b) => b.classList.toggle('active', b.dataset.time === mode));
 }
 applyTimeMode('sunset');
@@ -127,6 +166,7 @@ const player = {
 
 let activeVehicle = null;
 let npcGroup = null;
+let trafficGroup = null;
 const vehicleCache = new Map();
 let cameraMode = 'chase'; // chase | top
 let camYawOffset = 0;
@@ -193,7 +233,7 @@ async function switchVehicle(key) {
     } else {
         activeVehicle = vehicleCache.get(key);
     }
-    activeVehicle.root.position.set(player.x, 0, player.z);
+    activeVehicle.root.position.set(player.x, 0.1, player.z);
     activeVehicle.root.rotation.y = player.yaw;
     scene.add(activeVehicle.root);
     syncHudButtons();
@@ -281,6 +321,11 @@ document.querySelectorAll('[data-tp]').forEach((btn) => {
         if (!tp) return;
         player.x = tp.x;
         player.z = tp.z;
+        if (worldRef?.resolveCollision) {
+            const safe = worldRef.resolveCollision(player.x, player.z, 3.2);
+            player.x = safe.x;
+            player.z = safe.z;
+        }
         player.yaw = tp.yaw;
         player.speed = 0;
         hudLoc.textContent = tp.label;
@@ -400,8 +445,10 @@ async function init() {
     try {
         worldRef = await buildOsmWorld(scene, gltfLoader, setProgress);
         worldRef.setNightMode(timeMode);
-        setProgress(86, 'Memuat kendaraan Honda Beat & NPC Jl. Tunjungan...');
+        setProgress(86, 'Memuat kendaraan, NPC & lalu lintas Jl. Tunjungan...');
         npcGroup = spawnStreetCharacters(scene);
+        trafficGroup = await spawnTraffic(scene, worldRef.osm, gltfLoader);
+        trafficGroup.setNightMode(timeMode);
         await switchVehicle('beat');
         setProgress(100, 'Siap! Selamat menjelajah Jl. Tunjungan.');
         setTimeout(() => loaderEl.classList.add('hidden'), 260);
@@ -436,6 +483,7 @@ async function init() {
 
         worldRef?.update(dt, camera, player.x, player.z, viewDistance);
         npcGroup?.update(t);
+        trafficGroup?.update(dt);
 
         if (activeVehicle) {
             const spec = activeVehicle.spec;
@@ -473,7 +521,7 @@ async function init() {
                 player.z = nextZ;
             }
 
-            activeVehicle.root.position.set(player.x, 0, player.z);
+            activeVehicle.root.position.set(player.x, 0.1, player.z);
             activeVehicle.root.rotation.y = player.yaw;
             activeVehicle.state.brake = keys.brake || (clampedThrottle < -0.1 && player.speed > 0.8);
             activeVehicle.update(dt, t, player.speed, player.steer);
@@ -488,16 +536,24 @@ async function init() {
                 const orbitYaw = player.yaw + camYawOffset;
                 const dist = spec.camDist * camZoom;
                 const height = spec.camHeight * camZoom + camPitchOffset * dist;
+                let desiredX = player.x + Math.sin(orbitYaw) * dist;
+                let desiredZ = player.z + Math.cos(orbitYaw) * dist;
+                if (worldRef?.resolveCameraCollision) {
+                    const safeCam = worldRef.resolveCameraCollision(player.x, player.z, desiredX, desiredZ);
+                    desiredX = safeCam.x;
+                    desiredZ = safeCam.z;
+                }
                 camPos.set(
-                    player.x + Math.sin(orbitYaw) * dist,
+                    desiredX,
                     Math.max(1.4, height),
-                    player.z + Math.cos(orbitYaw) * dist
+                    desiredZ
                 );
                 camLook.set(
                     player.x - Math.sin(orbitYaw) * 2.5,
                     1.3,
                     player.z - Math.cos(orbitYaw) * 2.5
                 );
+                skyDome.position.set(player.x, 0, player.z);
             }
             camera.position.lerp(camPos, 1 - Math.exp(-dt * 7));
             camera.lookAt(camLook);

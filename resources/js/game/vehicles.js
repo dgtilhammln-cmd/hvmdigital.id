@@ -167,22 +167,60 @@ export function setupVehicle(key, gltfScene) {
         if (n === 'Steer') frontSteerNodes.push(o);
     });
 
-    // Attach 1 crisp headlight spotlight (toggled with head state)
+    // Soft additive radial glow texture for ground reflections (0 extra dynamic PointLights!)
+    const makeGlowTex = (r, g, b, a = 0.85) => {
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        const gr = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+        gr.addColorStop(0, `rgba(${r},${g},${b},${a})`);
+        gr.addColorStop(0.45, `rgba(${r},${g},${b},${a * 0.38})`);
+        gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 0, 128, 128);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+    };
+    const makeGroundGlow = (w, h, r, g, b, x, z, a = 0.85) => {
+        const geo = new THREE.PlaneGeometry(w, h);
+        geo.rotateX(-Math.PI / 2);
+        const mat = new THREE.MeshBasicMaterial({
+            map: makeGlowTex(r, g, b, a),
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(x, 0.035, z);
+        wrapper.add(mesh);
+        return mat;
+    };
+
+    // Attach 1 crisp headlight spotlight + additive asphalt light pools (front, brake, sein L/R)
     const size = new THREE.Vector3();
     new THREE.Box3().setFromObject(model).getSize(size);
-    const beam = new THREE.SpotLight(0xfff4d6, 0, 42, Math.PI / 5, 0.5, 1.4);
+    const beam = new THREE.SpotLight(0xfff4d6, 0, 48, Math.PI / 4.6, 0.52, 1.25);
     beam.position.set(0, Math.min(size.y * 0.55, 1.4), -size.z * 0.45);
     const beamTarget = new THREE.Object3D();
-    beamTarget.position.set(0, 0.2, -size.z * 0.45 - 16);
+    beamTarget.position.set(0, 0.15, -size.z * 0.45 - 18);
     wrapper.add(beam, beamTarget);
     beam.target = beamTarget;
 
-    // Optional blue/red police glow light for PJR
+    const headPool = makeGroundGlow(size.x * 3.4, 15, 255, 244, 210, 0, -size.z * 0.5 - 6.0, 0.72);
+    const brakePool = makeGroundGlow(size.x * 2.5, 5.2, 255, 32, 32, 0, size.z * 0.5 + 1.8, 0.82);
+    const seinLPool = makeGroundGlow(4.2, 6.2, 255, 148, 0, -size.x * 0.65 - 0.9, 0, 0.78);
+    const seinRPool = makeGroundGlow(4.2, 6.2, 255, 148, 0, size.x * 0.65 + 0.9, 0, 0.78);
+
+    // Optional blue/red police glow light + asphalt pool for PJR
     let sirenLight = null;
+    let sirenPool = null;
     if (spec.hasSiren) {
-        sirenLight = new THREE.PointLight(0x2563eb, 0, 18, 1.5);
+        sirenLight = new THREE.PointLight(0x2563eb, 0, 22, 1.4);
         sirenLight.position.set(0, size.y + 0.5, 0);
         wrapper.add(sirenLight);
+        sirenPool = makeGroundGlow(11, 11, 37, 99, 235, 0, 0, 0.65);
     }
 
     const state = {
@@ -233,14 +271,22 @@ export function setupVehicle(key, gltfScene) {
             setLamp('Lamp_Sein_R', rOn ? 2.2 : 0);
             setLamp('Lamp_Sein_Spion_R', rOn ? 2.2 : 0);
 
-            beam.intensity = state.head ? 18 : 0;
+            beam.intensity = state.head ? 34 : 0;
+            headPool.opacity = state.head ? 0.58 : 0;
+            brakePool.opacity = state.brake ? 0.85 : state.head ? 0.28 : 0;
+            seinLPool.opacity = lOn ? 0.72 : 0;
+            seinRPool.opacity = rOn ? 0.72 : 0;
 
             if (spec.hasSiren && sirenLight) {
                 const rot = (t * 4.5) % 1 < 0.5;
                 setLamp('Lamp_Rotator_L', state.siren && rot ? 3.2 : 0);
                 setLamp('Lamp_Rotator_R', state.siren && !rot ? 3.2 : 0);
-                sirenLight.intensity = state.siren ? 14 : 0;
+                sirenLight.intensity = state.siren ? 18 : 0;
                 sirenLight.color.setHex(rot ? 0x2563eb : 0xef4444);
+                if (sirenPool) {
+                    sirenPool.opacity = state.siren ? 0.55 : 0;
+                    sirenPool.color.setHex(rot ? 0x3b82f6 : 0xf87171);
+                }
             }
         },
     };
