@@ -8,7 +8,7 @@
         scrolled: false,
         isHome: {{ $isHome ? 'true' : 'false' }},
         layananOpen: false,
-        layananCat: 'digital-marketing',
+        layananCat: 'core-website-seo',
         layananTimer: null,
         aktifitasOpen: false,
         aktifitasTimer: null,

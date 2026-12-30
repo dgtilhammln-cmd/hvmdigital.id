@@ -18,11 +18,11 @@ class ServiceCatalog
     public static function categories(): array
     {
         return [
-            self::CATEGORY_DIGITAL_MARKETING => [
-                'key'         => self::CATEGORY_DIGITAL_MARKETING,
-                'title'       => 'Digital Marketing',
-                'eyebrow'     => 'Pertumbuhan & Akuisisi Pelanggan',
-                'description' => 'Strategi pemasaran digital berbasis data untuk meningkatkan trafik tertarget, leads berkualitas, dan penjualan bisnis Anda di seluruh Indonesia.',
+            self::CATEGORY_CORE_WEB => [
+                'key'         => self::CATEGORY_CORE_WEB,
+                'title'       => 'Website, SEO & Kreatif',
+                'eyebrow'     => 'Fondasi Digital & Brand Authority',
+                'description' => 'Solusi inti pembangunan aset digital: website berkonversi tinggi, optimasi halaman 1 Google (SEO), visibilitas AI (GEO), branding, dan produksi konten.',
             ],
             self::CATEGORY_AI_OTOMASI => [
                 'key'         => self::CATEGORY_AI_OTOMASI,
@@ -30,11 +30,11 @@ class ServiceCatalog
                 'eyebrow'     => 'Efisiensi Operasional & Sistem Cerdas',
                 'description' => 'Otomatisasi proses bisnis, integrasi kecerdasan buatan (AI), pengembangan aplikasi mobile, ERP/CRM, hingga POS terintegrasi untuk skala enterprise maupun UMKM.',
             ],
-            self::CATEGORY_CORE_WEB => [
-                'key'         => self::CATEGORY_CORE_WEB,
-                'title'       => 'Website, SEO & Kreatif',
-                'eyebrow'     => 'Fondasi Digital & Brand Authority',
-                'description' => 'Solusi inti pembangunan aset digital: website berkonversi tinggi, optimasi halaman 1 Google (SEO), visibilitas AI (GEO), branding, dan produksi konten.',
+            self::CATEGORY_DIGITAL_MARKETING => [
+                'key'         => self::CATEGORY_DIGITAL_MARKETING,
+                'title'       => 'Digital Marketing',
+                'eyebrow'     => 'Pertumbuhan & Akuisisi Pelanggan',
+                'description' => 'Strategi pemasaran digital berbasis data untuk meningkatkan trafik tertarget, leads berkualitas, dan penjualan bisnis Anda di seluruh Indonesia.',
             ],
         ];
     }
