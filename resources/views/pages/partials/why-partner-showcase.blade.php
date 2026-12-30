@@ -14,7 +14,7 @@
 @endphp
 
 <section id="home-process-showcase"
-         class="relative bg-[#f4f6f7] dark:bg-[#0a1510] border-y border-gray-200/70 dark:border-white/5 overflow-x-clip lg:h-[290vh]"
+         class="relative bg-[#f4f6f7] dark:bg-[#060606] border-y border-gray-200/70 dark:border-white/5 overflow-x-clip lg:h-[290vh]"
          x-data="{
             active: 1,
             total: {{ $totalSteps }},
@@ -58,7 +58,7 @@
                             @click="selectStep({{ $idx }})"
                             :aria-pressed="(active === {{ $idx }}).toString()"
                             :class="active === {{ $idx }}
-                                ? 'text-black dark:text-white font-semibold bg-white lg:bg-transparent dark:bg-[#11241a] lg:dark:bg-transparent border-gray-300 dark:border-[#9acb03]/35 shadow-xs lg:shadow-none'
+                                ? 'text-black dark:text-white font-semibold bg-white lg:bg-transparent dark:bg-[#141414] lg:dark:bg-transparent border-gray-300 dark:border-[#9acb03]/35 shadow-xs lg:shadow-none'
                                 : 'text-black/35 dark:text-white/35 hover:text-black/70 dark:hover:text-white/75 font-normal bg-white/50 lg:bg-transparent dark:bg-white/[0.02] lg:dark:bg-transparent border-gray-200/70 lg:border-transparent dark:border-white/5 lg:dark:border-transparent'"
                             class="group w-full text-left flex items-start gap-3 px-4 py-3 lg:px-0 lg:py-0.5 rounded-xl lg:rounded-none border lg:border-0 transition-all duration-300 cursor-pointer">
                         <span class="mt-1.5 w-1 h-5 rounded-full shrink-0 transition-all duration-300 hidden lg:block"
@@ -85,7 +85,7 @@
 
                 {{-- Right Column: Single Uniform Deep Forest Showcase Stage + Smooth SVG Crossfade --}}
                 <div class="lg:col-span-7">
-                    <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-gradient-to-br from-[#053d33] via-[#042b23] to-[#021b16] dark:from-[#0a2d21] dark:via-[#071f17] dark:to-[#04120d] border border-emerald-900/20 dark:border-[#9acb03]/20 shadow-xl flex items-center justify-center p-4 sm:p-6">
+                    <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-gradient-to-br from-[#053d33] via-[#042b23] to-[#021b16] dark:from-[#101010] dark:via-[#090909] dark:to-[#040404] border border-emerald-900/20 dark:border-[#9acb03]/20 shadow-xl dark:shadow-[0_20px_55px_rgba(7,87,73,0.24)] flex items-center justify-center p-4 sm:p-6">
                         {{-- Soft Ambient Glow (identical to city-services showcase cards) --}}
                         <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#7de71e]/25 blur-2xl pointer-events-none"></div>
                         <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-[#009b4b]/30 blur-2xl pointer-events-none"></div>

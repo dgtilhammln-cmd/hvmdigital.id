@@ -5,7 +5,7 @@
     $gIsLive = (bool) ($googleReviewsSummary['is_live'] ?? false);
 @endphp
 @if($gReviews->count())
-    <section class="{{ $sectionClass ?? 'py-24 bg-white dark:bg-[#0a1510]' }} relative">
+    <section class="{{ $sectionClass ?? 'py-24 bg-white dark:bg-[#060606]' }} relative">
         <div class="container mx-auto px-4 lg:px-8 relative"
             x-data="{ slide(dir) { $refs.track.scrollBy({ left: dir * 380, behavior: 'smooth' }); } }">
             <div class="flex flex-col lg:flex-row items-center justify-between mb-12 gap-6">
@@ -28,7 +28,7 @@
                 <div class="flex flex-col sm:flex-row items-center gap-4">
                     {{-- Google Rating Agency Card --}}
                     <a href="{{ $gMapsUrl }}" target="_blank" rel="noopener"
-                        class="group flex flex-wrap sm:flex-nowrap items-center gap-4 bg-gradient-to-r from-gray-100 via-gray-50 to-white dark:bg-none dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/20 hover:border-gray-300 dark:hover:border-[#9acb03]/50 rounded-2xl px-5 py-4 shadow-md hover:shadow-xl transition-all duration-300">
+                        class="group flex flex-wrap sm:flex-nowrap items-center gap-4 bg-gradient-to-r from-gray-100 via-gray-50 to-white dark:bg-none dark:bg-[#0f0f0f] border border-gray-200 dark:border-[#9acb03]/20 hover:border-gray-300 dark:hover:border-[#9acb03]/50 rounded-2xl px-5 py-4 shadow-md hover:shadow-xl transition-all duration-300">
                     {{-- Official Google "G" Logo --}}
                     <div
                         class="w-11 h-11 rounded-xl bg-white dark:bg-white/10 border border-gray-200 dark:border-white/10 flex items-center justify-center shrink-0 shadow-xs">
@@ -70,13 +70,13 @@
                     {{-- Slider Controls --}}
                     <div class="hidden md:flex items-center gap-2">
                         <button type="button" @click="slide(-1)" aria-label="Testimoni sebelumnya"
-                            class="w-10 h-10 rounded-full bg-gray-100 dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/20 text-black dark:text-white hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                            class="w-10 h-10 rounded-full bg-gray-100 dark:bg-[#0f0f0f] border border-gray-200 dark:border-[#9acb03]/20 text-black dark:text-white hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white flex items-center justify-center transition-all cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
                         <button type="button" @click="slide(1)" aria-label="Testimoni berikutnya"
-                            class="w-10 h-10 rounded-full bg-gray-100 dark:bg-[#0d1f15] border border-gray-200 dark:border-[#9acb03]/20 text-black dark:text-white hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                            class="w-10 h-10 rounded-full bg-gray-100 dark:bg-[#0f0f0f] border border-gray-200 dark:border-[#9acb03]/20 text-black dark:text-white hover:bg-gradient-to-r hover:from-[#009b4b] hover:to-[#7de71e] hover:text-white flex items-center justify-center transition-all cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
@@ -91,7 +91,7 @@
                     class="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-6 scroll-smooth cursor-grab active:cursor-grabbing"
                     style="scrollbar-width: none;">
                     @foreach($gReviews as $t)
-                        <div class="hvm-review-card {{ $cardClass ?? 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15]' }}">
+                        <div class="hvm-review-card {{ $cardClass ?? 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0f0f0f]' }}">
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-4">
                                     <div class="flex gap-1">

@@ -2,8 +2,8 @@
 @section('content')
 
 {{-- Unified Showcase Backdrop: Header + Rounded Hero Card + Client/Diliput Pills --}}
-<div class="bg-gray-100 dark:bg-[#061009]">
-    <div class="relative overflow-hidden bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#041c10] dark:to-[#0d4d2a] rounded-b-[2.5rem] md:rounded-b-[3.5rem] pt-24 sm:pt-28 pb-7 md:pb-10 shadow-[0_20px_60px_-15px_rgba(0,155,75,0.28)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)]">
+<div class="bg-gray-100 dark:bg-[#000000]">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#050505] dark:to-[#0a0a0a] rounded-b-[2.5rem] md:rounded-b-[3.5rem] pt-24 sm:pt-28 pb-7 md:pb-10 shadow-[0_20px_60px_-15px_rgba(0,155,75,0.28)] dark:shadow-[0_24px_70px_-15px_rgba(7,87,73,0.32)]">
         @include('pages.partials.hero')
         @include('pages.partials.clients')
     </div>
@@ -14,7 +14,7 @@
 
 {{-- === INSTAGRAM FEEDS (SEO FRIENDLY) === --}}
 @if(setting('instagram_feed_enabled', '1') == '1')
-<section class="py-24 bg-white dark:bg-[#0a1510] relative overflow-hidden" itemscope itemtype="https://schema.org/ItemList">
+<section class="py-24 bg-white dark:bg-[#060606] relative overflow-hidden" itemscope itemtype="https://schema.org/ItemList">
     <meta itemprop="name" content="Instagram Feeds & Update HVM Digital">
     <meta itemprop="description" content="Desain feed Instagram terbaru dari HVM Digital yang menampilkan tips, promo, dan portofolio layanan digital marketing.">
     
@@ -53,7 +53,7 @@
                 // Fallback image if not yet uploaded in admin
                 $fallback = asset("images/portfolio/portoweb{$i}.webp");
             @endphp
-            <article class="group relative w-[72vw] max-w-[285px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#0d1f15] shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-200 dark:border-[#9acb03]/10" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" style="aspect-ratio: 4/5;">
+            <article class="group relative w-[72vw] max-w-[285px] shrink-0 snap-start sm:w-auto sm:max-w-none rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#0f0f0f] shadow-lg hover:shadow-2xl dark:shadow-[0_12px_35px_rgba(7,87,73,0.16)] transition-all duration-500 hover:-translate-y-2 border border-gray-200 dark:border-[#9acb03]/10" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" style="aspect-ratio: 4/5;">
                 <meta itemprop="position" content="{{ $i }}">
                 <meta itemprop="name" content="{{ $alt }}">
                 <link itemprop="url" href="{{ $link }}">
@@ -63,7 +63,7 @@
                 </a>
 
                 {{-- Skeleton Background --}}
-                <div class="absolute inset-0 bg-gray-200 dark:bg-[#1a2e1e] animate-pulse z-0"></div>
+                <div class="absolute inset-0 bg-gray-200 dark:bg-[#161616] animate-pulse z-0"></div>
 
                 {{-- Image --}}
                 <img src="{{ $img ? get_image_url($img) : $fallback }}" alt="{{ $alt }}" title="{{ $alt }}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 relative z-10" loading="lazy" width="3375" height="4219" onerror="this.src='{{ $fallback }}'">
@@ -93,15 +93,15 @@
 
 {{-- === TESTIMONI (GOOGLE MAPS LIVE & AGENCY RATING) === --}}
 @include('pages.partials.testimonial-cards', [
-    'sectionClass' => 'py-24 bg-white dark:bg-[#0a1510]',
-    'cardClass'    => 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0d1f15]',
+    'sectionClass' => 'py-24 bg-white dark:bg-[#060606]',
+    'cardClass'    => 'bg-gradient-to-br from-gray-50 to-gray-100 dark:bg-none dark:bg-[#0f0f0f]',
     'showSubtitle' => true,
     'heading'      => 'Testimoni Klien Kami',
 ])
 
 {{-- === ARTIKEL TERBARU === --}}
 @if($articles->count())
-<section class="py-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]">
+<section class="py-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#000000]">
     <div class="container mx-auto px-4 lg:px-8">
         <div class="flex items-end justify-between mb-10 md:mb-12 gap-4">
             <div>
@@ -116,10 +116,10 @@
         </div>
         <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pt-2 pb-6 -mx-4 px-4 scroll-px-4 scroll-smooth no-scrollbar md:mx-0 md:px-0 md:scroll-px-0 md:py-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible">
             @foreach($articles as $article)
-            <article class="w-[82vw] max-w-[335px] shrink-0 snap-start md:w-auto md:max-w-none bg-white dark:bg-[#0d1f15] rounded-3xl overflow-hidden border border-gray-200 dark:border-white/5 flex flex-col group hover:-translate-y-2 transition-all duration-500 shadow-lg hover:shadow-2xl">
-                <div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-[#111d16]">
+            <article class="w-[82vw] max-w-[335px] shrink-0 snap-start md:w-auto md:max-w-none bg-white dark:bg-[#0f0f0f] rounded-3xl overflow-hidden border border-gray-200 dark:border-white/5 flex flex-col group hover:-translate-y-2 transition-all duration-500 shadow-lg hover:shadow-2xl dark:shadow-[0_14px_38px_rgba(7,87,73,0.14)]">
+                <div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-[#141414]">
                     {{-- Skeleton Background --}}
-                    <div class="absolute inset-0 bg-gray-200 dark:bg-[#1a2e1e] animate-pulse z-0"></div>
+                    <div class="absolute inset-0 bg-gray-200 dark:bg-[#161616] animate-pulse z-0"></div>
                     @if($article->featured_image)
                         <img src="{{ get_image_url($article->featured_image_thumb ?? $article->featured_image) }}" alt="{{ $article->featured_image_alt ?: $article->title }}" width="480" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 relative z-10">
                     @else
@@ -127,7 +127,7 @@
                             <svg class="w-12 h-12 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
                         </div>
                     @endif
-                    <div class="absolute top-4 left-4 z-20 bg-white/95 dark:bg-[#0a1f12]/90 backdrop-blur-md px-3.5 py-1 rounded-full text-[11px] font-semibold text-black dark:text-[#9acb03] shadow-sm">
+                    <div class="absolute top-4 left-4 z-20 bg-white/95 dark:bg-[#0a0a0a]/90 backdrop-blur-md px-3.5 py-1 rounded-full text-[11px] font-semibold text-black dark:text-[#9acb03] shadow-sm">
                         {{ $article->articleCategory?->name ?? $article->category ?? 'Digital Marketing' }}
                     </div>
                 </div>

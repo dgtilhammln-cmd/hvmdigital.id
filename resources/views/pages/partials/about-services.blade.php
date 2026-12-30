@@ -3,7 +3,7 @@
 {{-- About Us section removed as requested --}}
 
 {{-- === OUR SERVICES === --}}
-<section class="pt-16 md:pt-20 pb-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]">
+<section class="pt-16 md:pt-20 pb-24 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#000000]">
     <div class="container mx-auto px-4 lg:px-8 max-w-7xl">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-stretch mb-12 pb-10 border-b border-gray-200/80 dark:border-white/10">
             {{-- Kiri: Eyebrow & Stacked Headline --}}

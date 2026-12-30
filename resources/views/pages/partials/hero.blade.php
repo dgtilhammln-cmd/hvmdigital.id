@@ -21,7 +21,7 @@
 @endphp
 
 <div class="max-w-7xl mx-auto px-3 sm:px-6 mb-5 md:mb-6">
-<section id="hero" class="relative px-6 sm:px-10 lg:px-14 py-7 md:py-9 overflow-hidden rounded-[2rem] md:rounded-[2.75rem] bg-gradient-to-br from-white via-gray-50 to-gray-200 dark:from-[#0c2416] dark:via-[#091b10] dark:to-[#07140c] border border-white/80 dark:border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.14)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+<section id="hero" class="relative px-6 sm:px-10 lg:px-14 py-7 md:py-9 overflow-hidden rounded-[2rem] md:rounded-[2.75rem] bg-gradient-to-br from-white via-gray-50 to-gray-200 dark:from-[#0c0c0c] dark:via-[#070707] dark:to-[#040404] border border-white/80 dark:border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.14)] dark:shadow-[0_24px_65px_rgba(7,87,73,0.22)]"
          x-data="{ 
             currentSlide: 0, 
             totalSlides: {{ $hero_slides->count() }},
@@ -131,9 +131,9 @@
                             @if(($slide->rating_text ?? null) || ($slide->avatar_1 ?? null) || ($slide->avatar_2 ?? null) || ($slide->avatar_3 ?? null))
                             <div class="flex flex-col gap-1.5 ml-0 sm:ml-4 border-l-0 sm:border-l-2 sm:border-gray-200 sm:dark:border-white/10 sm:pl-6">
                                 <div class="flex -space-x-3">
-                                    <img class="w-10 h-10 rounded-full border-2 border-white dark:border-[#0a1f12] object-cover bg-gray-200" src="{{ $slide->avatar_1 ? get_image_url($slide->avatar_1) : 'https://i.pravatar.cc/100?img=1' }}" alt="Client" width="40" height="40" loading="lazy">
-                                    <img class="w-10 h-10 rounded-full border-2 border-white dark:border-[#0a1f12] object-cover bg-gray-200" src="{{ $slide->avatar_2 ? get_image_url($slide->avatar_2) : 'https://i.pravatar.cc/100?img=2' }}" alt="Client" width="40" height="40" loading="lazy">
-                                    <img class="w-10 h-10 rounded-full border-2 border-white dark:border-[#0a1f12] object-cover bg-gray-200" src="{{ $slide->avatar_3 ? get_image_url($slide->avatar_3) : 'https://i.pravatar.cc/100?img=3' }}" alt="Client" width="40" height="40" loading="lazy">
+                                    <img class="w-10 h-10 rounded-full border-2 border-white dark:border-[#0a0a0a] object-cover bg-gray-200" src="{{ $slide->avatar_1 ? get_image_url($slide->avatar_1) : 'https://i.pravatar.cc/100?img=1' }}" alt="Client" width="40" height="40" loading="lazy">
+                                    <img class="w-10 h-10 rounded-full border-2 border-white dark:border-[#0a0a0a] object-cover bg-gray-200" src="{{ $slide->avatar_2 ? get_image_url($slide->avatar_2) : 'https://i.pravatar.cc/100?img=2' }}" alt="Client" width="40" height="40" loading="lazy">
+                                    <img class="w-10 h-10 rounded-full border-2 border-white dark:border-[#0a0a0a] object-cover bg-gray-200" src="{{ $slide->avatar_3 ? get_image_url($slide->avatar_3) : 'https://i.pravatar.cc/100?img=3' }}" alt="Client" width="40" height="40" loading="lazy">
                                 </div>
                                 <div class="text-xs font-medium text-black dark:text-gray-400">
                                     <div class="flex items-center gap-1 text-yellow-400 mb-0.5">
@@ -175,7 +175,7 @@
                              decoding="async">
 
                         {{-- Google Reviews Floating Badge --}}
-                        <div class="hidden sm:flex items-center gap-3 bg-white/95 dark:bg-[#0a1f13]/95 backdrop-blur-md rounded-2xl px-3.5 py-2.5 shadow-[0_14px_35px_rgba(0,0,0,0.16)] border border-gray-200/80 dark:border-white/15 absolute bottom-1 right-0 md:right-2 z-20">
+                        <div class="hidden sm:flex items-center gap-3 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md rounded-2xl px-3.5 py-2.5 shadow-[0_14px_35px_rgba(0,0,0,0.16)] border border-gray-200/80 dark:border-white/15 absolute bottom-1 right-0 md:right-2 z-20">
                             <div class="w-9 h-9 rounded-xl bg-gray-50 dark:bg-white border border-gray-100 flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
                                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>

@@ -54,7 +54,7 @@
                         };
                     @endphp
                     <div
-                        class="h-full flex flex-col justify-between rounded-[2rem] md:rounded-[3rem] px-4 py-4 sm:px-6 sm:py-5 md:px-10 md:py-7 bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-[#0c2416] border border-white/80 dark:border-white/10 shadow-[0_14px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_14px_35px_rgba(0,0,0,0.45)]">
+                        class="h-full flex flex-col justify-between rounded-[2rem] md:rounded-[3rem] px-4 py-4 sm:px-6 sm:py-5 md:px-10 md:py-7 bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-[#0f0f0f] border border-white/80 dark:border-white/10 shadow-[0_14px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_14px_38px_rgba(7,87,73,0.18)]">
                         <div class="text-center pb-2.5 mb-3 sm:pb-3.5 sm:mb-4 border-b border-gray-200/80 dark:border-white/10">
                             <span
                                 class="inline-block text-[11px] font-bold tracking-widest uppercase text-black dark:text-[#9acb03]">
@@ -80,7 +80,7 @@
                 {{-- KANAN: DILIPUT & DIAKUI OLEH --}}
                 @if($hasMentions)
                     <div
-                        class="h-full flex flex-col justify-between rounded-[2rem] md:rounded-[3rem] px-6 py-5 md:px-10 md:py-7 bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-[#0c2416] border border-white/80 dark:border-white/10 shadow-[0_14px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_14px_35px_rgba(0,0,0,0.45)]">
+                        class="h-full flex flex-col justify-between rounded-[2rem] md:rounded-[3rem] px-6 py-5 md:px-10 md:py-7 bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:bg-none dark:bg-[#0f0f0f] border border-white/80 dark:border-white/10 shadow-[0_14px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_14px_38px_rgba(7,87,73,0.18)]">
                         <div class="text-center pb-3.5 mb-4 border-b border-gray-200/80 dark:border-white/10">
                             <span
                                 class="inline-block text-[11px] font-bold tracking-widest uppercase text-black dark:text-[#9acb03]">

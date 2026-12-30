@@ -1,5 +1,5 @@
 <footer
-    class="bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#061009] border-t border-white/15 dark:border-white/5 pt-16 pb-8">
+    class="bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:bg-none dark:bg-[#000000] border-t border-white/15 dark:border-white/5 pt-16 pb-8">
     <div class="container mx-auto px-4 lg:px-8">
         {{-- Gradient accent line --}}
         <div

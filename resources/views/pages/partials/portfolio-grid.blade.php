@@ -25,7 +25,7 @@
 @endphp
 
 @if($portfolios->count())
-<section class="py-16 md:py-20 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#061009]" id="portofolio"
+<section class="py-16 md:py-20 bg-gradient-to-b from-gray-100 to-white dark:bg-none dark:bg-[#000000]" id="portofolio"
          itemscope itemtype="https://schema.org/ItemList">
     <meta itemprop="name" content="{{ $sectionTitle }}">
 
@@ -56,13 +56,13 @@
                         ? (str_starts_with($p->url, 'http') ? $p->url : 'https://' . $p->url)
                         : $detailHref;
                 @endphp
-                <article class="group w-[78vw] max-w-[310px] shrink-0 snap-start sm:w-auto sm:max-w-none bg-white dark:bg-[#0d1f15] rounded-2xl overflow-hidden border border-gray-200/90 dark:border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.07)] hover:shadow-[0_20px_45px_rgba(0,155,75,0.18)] dark:shadow-none hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                <article class="group w-[78vw] max-w-[310px] shrink-0 snap-start sm:w-auto sm:max-w-none bg-white dark:bg-[#0f0f0f] rounded-2xl overflow-hidden border border-gray-200/90 dark:border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.07)] hover:shadow-[0_20px_45px_rgba(0,155,75,0.18)] dark:shadow-none hover:-translate-y-1 transition-all duration-300 flex flex-col"
                          itemprop="item" itemscope itemtype="https://schema.org/CreativeWork">
                     <meta itemprop="position" content="{{ $i + 1 }}">
                     <meta itemprop="name" content="{{ $p->title }}">
 
                     {{-- Top White Stage with Laptop Mockup --}}
-                    <a href="{{ $detailHref }}" class="block bg-white dark:bg-[#11261b] px-5 pt-6 pb-8 flex items-center justify-center">
+                    <a href="{{ $detailHref }}" class="block bg-white dark:bg-[#141414] px-5 pt-6 pb-8 flex items-center justify-center">
                         <div class="w-full max-w-[230px] mx-auto">
                             {{-- Laptop Screen Lid --}}
                             <div class="bg-zinc-900 rounded-t-xl p-[6px] sm:p-[7px] border border-zinc-700/80 shadow-md relative">
@@ -85,7 +85,7 @@
                     </a>
 
                     {{-- Bottom Info Card --}}
-                    <div class="bg-gradient-to-b from-gray-100 to-gray-200/80 dark:bg-none dark:bg-[#09160e] px-5 pb-6 pt-0 flex-1 flex flex-col items-center justify-between text-center relative">
+                    <div class="bg-gradient-to-b from-gray-100 to-gray-200/80 dark:bg-none dark:bg-[#0a0a0a] px-5 pb-6 pt-0 flex-1 flex flex-col items-center justify-between text-center relative">
                         {{-- Overlapping Location Badge --}}
                         <div class="-mt-3.5 mb-3 relative z-10 inline-flex items-center gap-1.5 px-4 py-1 rounded-md text-[11px] font-semibold text-white bg-gradient-to-r from-[#009b4b] to-[#7de71e] dark:from-[#075749] dark:to-[#9acb03] shadow-sm">
                             <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20">
