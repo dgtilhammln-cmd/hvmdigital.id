@@ -20,7 +20,7 @@ class PortfolioSeeder extends Seeder
             'pembuatan-website',
         ])->first();
 
-        $seoService = Service::where('slug', 'search-engine-optimization-seo')->first();
+        $seoService = Service::whereIn('slug', ['jasa-seo', 'search-engine-optimization-seo'])->first();
         $geoService = Service::where('slug', 'generative-engine-optimization-geo')->first();
 
         $linkedServiceIds = array_values(array_unique(array_filter([

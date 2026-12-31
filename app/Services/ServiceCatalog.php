@@ -681,6 +681,7 @@ class ServiceCatalog
             'jasa-pembuatan-website-profesional' => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'website', 'anim_label' => 'Website Builder'],
             'jasa-pembuatan-website'             => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'website', 'anim_label' => 'Website Builder'],
             'pembuatan-website'                  => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'website', 'anim_label' => 'Website Builder'],
+            'jasa-seo'                           => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'seo',     'anim_label' => 'SEO Specialist'],
             'search-engine-optimization-seo'     => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'seo',     'anim_label' => 'SEO Specialist'],
             'jasa-optimasi-seo-halaman-1'        => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'seo',     'anim_label' => 'SEO Specialist'],
             'seo-sem'                            => ['category' => self::CATEGORY_CORE_WEB, 'anim' => 'seo',     'anim_label' => 'SEO Specialist'],

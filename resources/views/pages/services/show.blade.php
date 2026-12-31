@@ -7,7 +7,7 @@
         $parentCat = $parentCategory ?? (\App\Services\ServiceCatalog::categories()[\App\Services\ServiceCatalog::categoryForSlug($service->slug)] ?? null);
         $isGoogleAdsPage = $service->slug === 'jasa-google-ads';
         $isMetaAdsPage = in_array($service->slug, ['facebook-instagram-ads', 'meta-ads', 'jasa-facebook-ads', 'jasa-instagram-ads']);
-        $isSeoPage = in_array($service->slug, ['search-engine-optimization-seo', 'jasa-optimasi-seo-halaman-1', 'seo-sem']);
+        $isSeoPage = in_array($service->slug, ['jasa-seo', 'search-engine-optimization-seo', 'jasa-optimasi-seo-halaman-1', 'seo-sem']);
         $isWebsitePage = in_array($service->slug, ['jasa-website', 'pembuatan-website', 'jasa-pembuatan-website', 'jasa-pembuatan-website-profesional']);
         $isCustomAppPage = in_array($service->slug, ['aplikasi-custom-it-solution', 'jasa-pembuatan-aplikasi-mobile']);
     @endphp

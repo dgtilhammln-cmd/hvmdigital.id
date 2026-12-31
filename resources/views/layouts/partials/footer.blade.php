@@ -48,7 +48,7 @@
                     @php
                         $footerServices = [
                             ['Pembuatan Website', 'jasa-website'],
-                            ['SEO & Optimasi', 'search-engine-optimization-seo'],
+                            ['SEO & Optimasi', 'jasa-seo'],
                             ['Digital Marketing', 'digital-marketing'],
                             ['Jasa Google Ads', 'jasa-google-ads'],
                             ['Social Media Management', 'social-media-management'],

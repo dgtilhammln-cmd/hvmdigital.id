@@ -207,7 +207,7 @@ class SchemaService
                 'https://x.com/hvmdigital',
             ],
             'knowsAbout' => [
-                'Search Engine Optimization (SEO)',
+                'Jasa SEO',
                 'Generative Engine Optimization (GEO)',
                 'Web Development & Design',
                 'Mobile App Development',
@@ -515,7 +515,7 @@ class SchemaService
         return [
             '@context'    => 'https://schema.org',
             '@type'       => 'Service',
-            '@id'         => self::BASE_URL . '/layanan/search-engine-optimization-seo/#service',
+            '@id'         => self::BASE_URL . '/layanan/jasa-seo/#service',
             'name'        => 'Jasa Optimasi SEO Halaman 1',
             'serviceType' => 'Search Engine Optimization',
             'provider'    => ['@id' => self::ORG_ID],

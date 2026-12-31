@@ -295,7 +295,7 @@
 @include('pages.partials.portfolio-grid', [
     'portfolios'  => $portfolios,
     'serviceName' => 'Website & SEO',
-    'serviceSlug' => 'search-engine-optimization-seo',
+    'serviceSlug' => 'jasa-seo',
 ])
 @endif
 

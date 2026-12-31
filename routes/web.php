@@ -262,7 +262,7 @@ Route::get('/megpreneur/api/reveal', [MegpreneurController::class, 'apiRevealWin
 Route::get('/layanan/jasa-pembuatan-website-profesional', fn () => redirect()->route('services.show', 'jasa-website', 301));
 Route::get('/layanan/jasa-pembuatan-website', fn () => redirect()->route('services.show', 'jasa-website', 301));
 Route::get('/layanan/pembuatan-website', fn () => redirect()->route('services.show', 'jasa-website', 301));
-Route::get('/layanan/jasa-seo', fn () => redirect()->route('services.show', 'search-engine-optimization-seo', 301))->name('services.seo.hub');
+Route::get('/layanan/search-engine-optimization-seo', fn () => redirect()->route('services.show', 'jasa-seo', 301));
 Route::get('/layanan/jasa-optimasi-seo-halaman-1', [ServiceController::class, 'seoPage'])->name('services.seo');
 Route::get('/layanan', [ServiceController::class, 'index'])->name('services');
 Route::get('/layanan/{service:slug}', [ServiceController::class, 'show'])->name('services.show');

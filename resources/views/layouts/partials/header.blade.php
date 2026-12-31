@@ -113,7 +113,8 @@
                     'ai-chatbot-customer-service-otomatis',
                     'jasa-website',
                     'jasa-pembuatan-website-profesional',
-                    'search-engine-optimization-seo',
+                    'jasa-seo',
+'search-engine-optimization-seo',
                 ];
                 $navLinks = [
                     ['route'=>'home',      'label'=>'Beranda'],

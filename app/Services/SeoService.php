@@ -189,7 +189,7 @@ class SeoService
             ['name' => 'Layanan', 'url' => route('services')],
             [
                 'name' => $serviceType === 'seo' ? 'Jasa SEO' : 'Jasa Website',
-                'url'  => route('services.show', $serviceType === 'seo' ? 'search-engine-optimization-seo' : 'jasa-website'),
+                'url'  => route('services.show', $serviceType === 'seo' ? 'jasa-seo' : 'jasa-website'),
             ],
             [
                 'name' => ($serviceType === 'seo' ? 'Jasa SEO ' : 'Jasa Pembuatan Website ') . $cityConfig['name'],

@@ -131,7 +131,7 @@ class CreatePortfolioTool extends Tool
             'service_ids' => $schema->array()->items($schema->integer()->min(1))
                 ->description('Daftar ID layanan dari list_services untuk menghubungkan portofolio ke halaman layanan terkait.'),
             'service_slugs' => $schema->array()->items($schema->string())
-                ->description('Alternatif/tambahan slug layanan (mis: ["jasa-website", "search-engine-optimization-seo", "generative-engine-optimization-geo"]).'),
+                ->description('Alternatif/tambahan slug layanan (mis: ["jasa-website", "jasa-seo", "generative-engine-optimization-geo"]).'),
             'description' => $schema->string()
                 ->description('Deskripsi proyek yang berfokus pada solusi bisnis perusahaan, Laravel 13, serta struktur SEO, AEO, & GEO friendly (tanpa menyebut vendor hosting/CDN dan tanpa em-dash).'),
             'tech_specs' => $schema->array()->items(
