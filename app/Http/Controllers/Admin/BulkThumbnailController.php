@@ -105,6 +105,9 @@ class BulkThumbnailController extends Controller
         $article->update($updates);
 
         $baseUrl = rtrim((string) config('app.url', url('/')), '/');
+        $fullUrl = str_starts_with($saved['url'], 'http')
+            ? $saved['url']
+            : ($baseUrl . '/' . ltrim($saved['url'], '/'));
 
         return response()->json([
             'success'   => true,
@@ -115,7 +118,7 @@ class BulkThumbnailController extends Controller
             'status'    => $article->status,
             'image_url' => $saved['url'],
             'thumb_url' => $saved['thumb_url'],
-            'full_url'  => $baseUrl . $saved['url'],
+            'full_url'  => $fullUrl,
             'og_url'    => $ogUrl,
             'size_kb'   => $saved['size_kb'],
             'alt'       => $article->featured_image_alt,
@@ -135,9 +138,15 @@ class BulkThumbnailController extends Controller
         $baseUrl = rtrim((string) config('app.url', url('/')), '/');
         $items = [];
 
-        foreach ($request->file('images') as $file) {
+        foreach ($request->file('images') as $index => $file) {
             $origName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-            $slugName = Str::limit(Str::slug($origName) ?: 'hvm-thumb', 64, '');
+            $cleanName = (string) preg_replace('/\b(gemini[-_ ]?generated[-_ ]?image|gemini|chatgpt[-_ ]?image|dall[-_ ]?e)\b/i', '', $origName);
+            $cleanName = (string) preg_replace('/\b[0-9a-f]{8,}\b/i', '', $cleanName);
+            $slugName = Str::slug(trim($cleanName, " -_"));
+            if ($slugName === '' || ctype_digit($slugName)) {
+                $slugName = 'hvm-artikel-' . ($index + 1);
+            }
+            $slugName = Str::limit($slugName, 64, '');
 
             $saved = $this->imageService->uploadAndConvert(
                 $file,
@@ -147,11 +156,15 @@ class BulkThumbnailController extends Controller
                 $slugName
             );
 
+            $fullUrl = str_starts_with($saved['url'], 'http')
+                ? $saved['url']
+                : ($baseUrl . '/' . ltrim($saved['url'], '/'));
+
             $items[] = [
-                'original'  => $file->getClientOriginalName(),
+                'original'  => basename($saved['path']),
                 'path'      => $saved['path'],
                 'url'       => $saved['url'],
-                'full_url'  => $baseUrl . $saved['url'],
+                'full_url'  => $fullUrl,
                 'thumb_url' => $saved['thumb_url'],
                 'size_kb'   => $saved['size_kb'],
             ];
