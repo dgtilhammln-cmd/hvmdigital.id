@@ -2,9 +2,15 @@
 @section('title','Artikel')
 @section('page-title','Manajemen Artikel')
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
     <div><h2 class="text-white font-semibold">Artikel / Blog</h2><p class="text-white/30 text-xs font-light mt-1">{{ $articles->total() }} total artikel</p></div>
-    <a href="{{ route('admin.articles.create') }}" class="bg-gradient-to-r from-[#075749] to-[#9acb03] text-white font-semibold text-sm px-5 py-2.5 rounded-xl hover:scale-105 transition-all flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Tambah Artikel</a>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('admin.articles.bulk-thumbnails') }}" class="bg-white/5 hover:bg-white/10 border border-white/10 text-[#9acb03] font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Upload Thumbnail Cepat
+        </a>
+        <a href="{{ route('admin.articles.create') }}" class="bg-gradient-to-r from-[#075749] to-[#9acb03] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl hover:scale-105 transition-all flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Tambah Artikel</a>
+    </div>
 </div>
 <div class="bg-[#0d1f15] border border-white/5 rounded-2xl overflow-hidden">
     <table class="w-full text-sm">

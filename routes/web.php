@@ -372,6 +372,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('admin.role:admin,copywriter,magang')->group(function () {
             Route::post('articles/upload-inline-image', [AdminArticleController::class, 'uploadInlineImage'])
                  ->name('articles.upload-inline-image');
+            Route::get('articles/bulk-thumbnails', [\App\Http\Controllers\Admin\BulkThumbnailController::class, 'index'])
+                 ->name('articles.bulk-thumbnails');
+            Route::post('articles/bulk-thumbnails/batch', [\App\Http\Controllers\Admin\BulkThumbnailController::class, 'batchUpload'])
+                 ->name('articles.bulk-thumbnails.batch');
+            Route::post('articles/{article:id}/quick-thumbnail', [\App\Http\Controllers\Admin\BulkThumbnailController::class, 'attach'])
+                 ->name('articles.quick-thumbnail');
             Route::resource('articles',         AdminArticleController::class);
             Route::resource('article-categories', ArticleCategoryController::class)
                  ->parameters(['article-categories' => 'articleCategory']);

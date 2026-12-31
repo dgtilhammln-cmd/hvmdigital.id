@@ -20,13 +20,15 @@ class AnalyticsController extends Controller
         Lead::ensureAttributionSchema();
 
         $period = $request->get('period', '7_days');
+        $tz = 'Asia/Jakarta';
+        $nowWib = Carbon::now($tz);
 
         $startDate = match ($period) {
-            'today'     => Carbon::today(),
-            '30_days'   => Carbon::now()->subDays(30),
-            'this_year' => Carbon::now()->startOfYear(),
-            'all_time'  => Carbon::createFromTimestamp(0),
-            default     => Carbon::now()->subDays(7),
+            'today'     => $nowWib->copy()->startOfDay()->utc(),
+            '30_days'   => $nowWib->copy()->subDays(30)->utc(),
+            'this_year' => $nowWib->copy()->startOfYear()->utc(),
+            'all_time'  => Carbon::createFromTimestamp(0, 'UTC'),
+            default     => $nowWib->copy()->subDays(7)->utc(),
         };
 
         $visitors = Visitor::where('created_at', '>=', $startDate)
@@ -182,30 +184,30 @@ class AnalyticsController extends Controller
             ->sortByDesc('clicks')
             ->take(10);
 
-        // Chart Data (Group by Date)
+        // Chart Data (Group by Date in Asia/Jakarta / WIB)
         $chartDates = [];
         $visitorChartData = [];
         $waChartData = [];
         $aiChartData = [];
 
-        $days = $period === 'today' ? 1 : ($period === '30_days' ? 30 : ($period === 'this_year' ? Carbon::now()->dayOfYear : ($period === 'all_time' ? 30 : 7)));
+        $days = $period === 'today' ? 1 : ($period === '30_days' ? 30 : ($period === 'this_year' ? $nowWib->dayOfYear : ($period === 'all_time' ? 30 : 7)));
         if ($period === 'all_time' || $period === 'this_year') {
-            $allDates = $visitors->pluck('created_at')->map->format('Y-m-d')
-                ->concat($waClicks->pluck('created_at')->map->format('Y-m-d'))
+            $allDates = $visitors->pluck('created_at')->map(fn ($dt) => $dt->timezone($tz)->format('Y-m-d'))
+                ->concat($waClicks->pluck('created_at')->map(fn ($dt) => $dt->timezone($tz)->format('Y-m-d')))
                 ->unique()->sort();
             foreach ($allDates as $date) {
-                $chartDates[]       = Carbon::parse($date)->format('d M');
-                $visitorChartData[] = $visitors->filter(fn ($v) => $v->created_at->format('Y-m-d') === $date)->count();
-                $aiChartData[]      = $aiVisitors->filter(fn ($v) => $v->created_at->format('Y-m-d') === $date)->count();
-                $waChartData[]      = $waClicks->filter(fn ($w) => $w->created_at->format('Y-m-d') === $date)->count();
+                $chartDates[]       = Carbon::parse($date, $tz)->format('d M');
+                $visitorChartData[] = $visitors->filter(fn ($v) => $v->created_at->timezone($tz)->format('Y-m-d') === $date)->count();
+                $aiChartData[]      = $aiVisitors->filter(fn ($v) => $v->created_at->timezone($tz)->format('Y-m-d') === $date)->count();
+                $waChartData[]      = $waClicks->filter(fn ($w) => $w->created_at->timezone($tz)->format('Y-m-d') === $date)->count();
             }
         } else {
             for ($i = $days - 1; $i >= 0; $i--) {
-                $date = Carbon::now()->subDays($i)->format('Y-m-d');
-                $chartDates[]       = Carbon::now()->subDays($i)->format('d M');
-                $visitorChartData[] = $visitors->filter(fn ($v) => $v->created_at->format('Y-m-d') === $date)->count();
-                $aiChartData[]      = $aiVisitors->filter(fn ($v) => $v->created_at->format('Y-m-d') === $date)->count();
-                $waChartData[]      = $waClicks->filter(fn ($w) => $w->created_at->format('Y-m-d') === $date)->count();
+                $date = $nowWib->copy()->subDays($i)->format('Y-m-d');
+                $chartDates[]       = $nowWib->copy()->subDays($i)->format('d M');
+                $visitorChartData[] = $visitors->filter(fn ($v) => $v->created_at->timezone($tz)->format('Y-m-d') === $date)->count();
+                $aiChartData[]      = $aiVisitors->filter(fn ($v) => $v->created_at->timezone($tz)->format('Y-m-d') === $date)->count();
+                $waChartData[]      = $waClicks->filter(fn ($w) => $w->created_at->timezone($tz)->format('Y-m-d') === $date)->count();
             }
         }
 

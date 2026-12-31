@@ -49,6 +49,17 @@ class GeminiThumbnailService
             $source = !empty($directBase64) ? 'base64' : 'url';
             $imageBase64 = $directBase64;
             $imageUrl    = $directUrl;
+
+            // Shortcut aman: jika URL mengarah ke file lokal /storage/articles/... milik sendiri,
+            // baca langsung dari disk public agar tidak terkena blokir loopback/firewall Hostinger.
+            if (empty($imageBase64) && !empty($imageUrl)) {
+                $localBase64 = $this->readOwnStorageImageAsBase64((string) $imageUrl);
+                if ($localBase64 !== null) {
+                    $imageBase64 = $localBase64;
+                    $imageUrl    = null;
+                    $source      = 'local_storage';
+                }
+            }
         } else {
             if ($scenePrompt === '') {
                 throw new \InvalidArgumentException('Isi scene_prompt untuk generate lewat Gemini, atau kirim image_base64 / image_url.');
@@ -243,6 +254,39 @@ Replace ONLY these elements:
 
 Output aspect ratio 16:9 (1200x675). Sharp crisp Indonesian text with ZERO typos, natural lighting, professional agency editorial photography look. Do NOT move, distort, or redraw the HVM Digital logo, green curved arc, or "Baca Selengkapnya →" pill.
 PROMPT;
+    }
+
+    private function readOwnStorageImageAsBase64(string $url): ?string
+    {
+        $parts = parse_url(trim($url));
+        if (!is_array($parts)) {
+            return null;
+        }
+
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $appHost = strtolower((string) parse_url((string) config('app.url', 'https://hvm-digital.id'), PHP_URL_HOST));
+        $ownHosts = array_filter(array_unique([$appHost, 'hvm-digital.id', 'www.hvm-digital.id', 'hvmdigital.id', 'www.hvmdigital.id']));
+        if ($host === '' || !in_array($host, $ownHosts, true)) {
+            return null;
+        }
+
+        $path = ltrim((string) ($parts['path'] ?? ''), '/');
+        if (!str_starts_with($path, 'storage/articles/')) {
+            return null;
+        }
+
+        $relative = substr($path, 8);
+        if (str_contains($relative, '..')) {
+            return null;
+        }
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        if (!$disk->exists($relative)) {
+            return null;
+        }
+
+        $binary = $disk->get($relative);
+        return ($binary !== null && strlen($binary) >= 32) ? base64_encode($binary) : null;
     }
 
     private function buildInlinePrompt(string $scenePrompt): string
