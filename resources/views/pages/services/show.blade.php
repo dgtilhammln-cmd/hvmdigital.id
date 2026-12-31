@@ -84,8 +84,20 @@
                             biaya langganan per user bulanan.
                         </p>
                     @else
+                        @php
+                            $hasProfesional = stripos($service->name, 'profesional') !== false;
+                            $heroTitlePrefix = $hasProfesional
+                                ? trim((string) preg_replace('/\s*profesional\s*$/i', '', $service->name))
+                                : $service->name;
+                        @endphp
                         <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-black dark:text-white leading-[1.12] mb-5">
-                            {{ $service->name }} <span class="text-black dark:text-[#9acb03]">Profesional</span>
+                            @if($hasProfesional && $heroTitlePrefix !== '' && stripos($service->name, 'profesional') !== false && preg_match('/\s*profesional\s*$/i', $service->name))
+                                {{ $heroTitlePrefix }} <span class="text-black dark:text-[#9acb03]">Profesional</span>
+                            @elseif($hasProfesional)
+                                {{ $service->name }}
+                            @else
+                                {{ $service->name }} <span class="text-black dark:text-[#9acb03]">Profesional</span>
+                            @endif
                         </h1>
                         <p
                             class="text-black/80 dark:text-white/75 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-8 max-w-xl">
