@@ -212,8 +212,8 @@ class SeoService
             $schemas = array_merge($schemas, $landingData['extra_schemas']);
         }
 
-        // Kota yang di-index oleh Google (Surabaya, Lamongan, Gresik, Bali/Denpasar, Sidoarjo, Solo)
-        $indexedCities = ['surabaya', 'lamongan', 'gresik', 'denpasar', 'sidoarjo', 'solo'];
+        // Kota yang di-index oleh Google (Surabaya, Lamongan, Gresik, Bali/Denpasar, Sidoarjo, Solo, Kediri)
+        $indexedCities = ['surabaya', 'lamongan', 'gresik', 'denpasar', 'sidoarjo', 'solo', 'kediri'];
         $cityKey = $cityConfig['key'] ?? '';
         $robots = in_array($cityKey, $indexedCities)
             ? 'index, follow, max-image-preview:large, max-snippet:-1'
