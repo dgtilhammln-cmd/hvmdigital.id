@@ -386,29 +386,54 @@ class ImageService
                 throw new \InvalidArgumentException('URL gambar harus menggunakan protokol HTTP atau HTTPS.');
             }
 
-            // Cegah akses SSRF ke jaringan lokal / privat
-            $resolvedIps = gethostbynamel($host) ?: [];
-            if (filter_var($host, FILTER_VALIDATE_IP)) {
-                $resolvedIps = [$host];
-            }
-            foreach ($resolvedIps as $ip) {
-                if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                    throw new \InvalidArgumentException('Host URL gambar tidak diizinkan.');
+            // Bypass aman untuk URL /storage/ milik domain sendiri (hindari blokir SSRF/loopback Hostinger)
+            $appHost = strtolower((string) parse_url((string) config('app.url', 'https://hvm-digital.id'), PHP_URL_HOST));
+            $ownHosts = array_filter(array_unique([$appHost, 'hvm-digital.id', 'www.hvm-digital.id', 'hvmdigital.id', 'www.hvmdigital.id']));
+            $rawPath = ltrim((string) ($parts['path'] ?? ''), '/');
+            if (in_array($host, $ownHosts, true) && str_starts_with($rawPath, 'storage/')) {
+                $relative = substr($rawPath, 8);
+                if (str_contains($relative, '..') || str_contains($relative, '\\')) {
+                    throw new \InvalidArgumentException('Path gambar lokal tidak valid.');
                 }
-            }
+                $disk = Storage::disk('public');
+                if (!$disk->exists($relative)) {
+                    throw new \InvalidArgumentException("File gambar '{$relative}' tidak ditemukan di storage publik.");
+                }
+                $rootReal = realpath($disk->path(''));
+                $fileReal = realpath($disk->path($relative));
+                if ($rootReal === false || $fileReal === false || !str_starts_with($fileReal, $rootReal)) {
+                    throw new \InvalidArgumentException('Akses path gambar di luar direktori storage publik ditolak.');
+                }
+                $localBinary = $disk->get($relative);
+                if ($localBinary === null || strlen($localBinary) < 32 || strlen($localBinary) > 10 * 1024 * 1024) {
+                    throw new \InvalidArgumentException('Ukuran file gambar lokal tidak valid atau melebihi 10 MB.');
+                }
+                $binary = $localBinary;
+            } else {
+                // Cegah akses SSRF ke jaringan lokal / privat
+                $resolvedIps = gethostbynamel($host) ?: [];
+                if (filter_var($host, FILTER_VALIDATE_IP)) {
+                    $resolvedIps = [$host];
+                }
+                foreach ($resolvedIps as $ip) {
+                    if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                        throw new \InvalidArgumentException('Host URL gambar tidak diizinkan.');
+                    }
+                }
 
-            $response = \Illuminate\Support\Facades\Http::timeout($timeoutSeconds)
-                ->withHeaders(['User-Agent' => 'HVM-Digital-ImageFetcher/1.0'])
-                ->get($url);
+                $response = \Illuminate\Support\Facades\Http::timeout($timeoutSeconds)
+                    ->withHeaders(['User-Agent' => 'HVM-Digital-ImageFetcher/1.0'])
+                    ->get($url);
 
-            if (!$response->successful()) {
-                throw new \RuntimeException('Gagal mengunduh gambar dari URL (HTTP ' . $response->status() . ').');
+                if (!$response->successful()) {
+                    throw new \RuntimeException('Gagal mengunduh gambar dari URL (HTTP ' . $response->status() . ').');
+                }
+                $body = $response->body();
+                if (strlen($body) < 32 || strlen($body) > 10 * 1024 * 1024) {
+                    throw new \InvalidArgumentException('Ukuran file gambar dari URL tidak valid atau melebihi 10 MB.');
+                }
+                $binary = $body;
             }
-            $body = $response->body();
-            if (strlen($body) < 32 || strlen($body) > 10 * 1024 * 1024) {
-                throw new \InvalidArgumentException('Ukuran file gambar dari URL tidak valid atau melebihi 10 MB.');
-            }
-            $binary = $body;
         } else {
             throw new \InvalidArgumentException('Wajib menyediakan image_base64 atau image_url.');
         }
