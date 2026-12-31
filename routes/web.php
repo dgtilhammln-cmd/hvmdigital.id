@@ -37,6 +37,7 @@ Route::get('/tentang-kami', [PageController::class, 'about'])->name('about');
 Route::get('/penulis/tim-hvm-digital', [PageController::class, 'author'])->name('author.hvm');
 Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
 Route::get('/kebijakan-privasi', [PageController::class, 'privacy'])->name('privacy');
+Route::view('/panduan-thumbnail', 'pages.thumbnail-guideline')->name('thumbnail.guideline');
 
 // Suroboyo Verse 3D Web Game Prototype (isolated Vite bundle)
 Route::get('/game/suroboyoverse', fn () => view('game.suroboyoverse'))->name('game.suroboyoverse');
