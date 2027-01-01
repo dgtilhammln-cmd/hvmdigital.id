@@ -31,15 +31,15 @@
     if (statusEl) statusEl.textContent = 'Membangun koridor Siola - Hotel Majapahit...';
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const T = THREE, PI = Math.PI, S = new T.Scene(), R = new T.WebGLRenderer({ antialias: true }), cam = new T.PerspectiveCamera(65, innerWidth / innerHeight, .3, 3000);
-        R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.setSize(innerWidth, innerHeight); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; document.body.appendChild(R.domElement);
+        R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.0)); R.setSize(innerWidth, innerHeight); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; document.body.appendChild(R.domElement);
         const hemi = new T.HemisphereLight(0xdfeaff, 0x8a8276, .32), sun = new T.DirectionalLight(0xfff0d8, .65); S.add(hemi, sun, sun.target);
-        sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, far: 300 }); sun.shadow.bias = -.00015; sun.shadow.normalBias = .035;
+        sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, far: 300 }); sun.shadow.bias = -.00015; sun.shadow.normalBias = .035;
         S.fog = new T.Fog(0xc3d0da, 35, 430);
         const bin = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
         const raw = bin(A.H.d), hf = new Uint16Array(512 * 256 * 4); for (let i = 0; i < 512 * 256; i++) { const f = Math.pow(2, raw[i * 4 + 3] - 128) / 255; for (let k = 0; k < 3; k++)hf[i * 4 + k] = T.DataUtils.toHalfFloat(raw[i * 4 + k] * f); hf[i * 4 + 3] = T.DataUtils.toHalfFloat(1) }
         const HDR = new T.DataTexture(hf, 512, 256, T.RGBAFormat, T.HalfFloatType); HDR.mapping = T.EquirectangularReflectionMapping; HDR.magFilter = HDR.minFilter = T.LinearFilter; HDR.wrapS = T.RepeatWrapping; HDR.needsUpdate = true;
         S.environment = new T.PMREMGenerator(R).fromEquirectangular(HDR).texture;
-        const LAMPU = new T.MeshBasicMaterial(); LAMPU.color.setRGB(1, .82, .5).multiplyScalar(3.2);
+        const LAMPU = new T.MeshBasicMaterial(); LAMPU.color.setRGB(.88, .87, .84);
         let seed = 5; const rnd = (a, b) => a + (seed = seed * 16807 % 2147483647) / 2147483647 * (b - a);
         const BS = R.getDrawingBufferSize(new T.Vector2()), RRT = new T.WebGLRenderTarget(BS.x >> 1, BS.y >> 1, { type: T.HalfFloatType });
         const RF = { refl: { value: RRT.texture }, rm: { value: new T.Matrix4() }, wet: { value: 0 }, wt: { value: 0 }, nz: { value: null } };
@@ -231,7 +231,7 @@
             if (d % 27 < 9) { cyl(x, 2.1, z + 3, .08, 4.2, 0x1f3a2c); for (const q of [-.5, 0, .5]) mesh(new T.SphereGeometry(.22), LAMPU, x + q, q ? 3.8 : 4.4, z + 3) }
         }
         for (const m of [leaves, bungaM]) { m.count = m.n; S.add(m) }
-        const model = {}, R_RODA = { bus: .51, truk: .41, granmax: .29, suroboyo: .4, polisi: .31, airev: .28, angkot: .29 };
+        const _carLights = []; const model = {}, R_RODA = { bus: .51, truk: .41, granmax: .29, suroboyo: .4, polisi: .31, airev: .28, angkot: .29 };
         for (const n in A.V) {
             const src = A.V[n], g = new T.Group(), TL = new T.TextureLoader(), tex = src.tx.map(u => { const t = TL.load(u); t.anisotropy = 8; return t });
             for (const q of src.m) {
@@ -240,12 +240,12 @@
                 const mapIdx = (q.i === undefined || q.i < 0) ? -1 : q.i; const colVal = q.c !== undefined ? q.c : 0xffffff; const o = { color: colVal, map: mapIdx < 0 ? null : tex[mapIdx], alphaTest: q.m ? .5 : 0, side: T.DoubleSide, roughness: .32, metalness: .15 };
                 const diam = sss(new T.MeshStandardMaterial(o), .1, .04, 'car' + (mapIdx < 0 ? 'p' : 't') + (q.m || 0), .45);
                 let nyala = null; if (q.e) { const gi = q.g !== undefined ? q.g : mapIdx; nyala = new T.MeshBasicMaterial({ map: gi < 0 ? null : tex[gi], color: gi < 0 ? colVal : 0xffffff, alphaTest: q.m ? .5 : 0, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }); nyala.color.multiplyScalar(q.e) }
-                const m = new T.Mesh(geo, q.k || !nyala ? diam : nyala); m.name = q.n; m.position.set(...q.p); m.castShadow = !q.e; m.receiveShadow = true; if (q.k) m.userData = { k: q.k, mati: diam, nyala }; g.add(m)
+                const m = new T.Mesh(geo, diam); m.name = q.n; m.position.set(...q.p); m.castShadow = !q.e; m.receiveShadow = true; if (q.k) m.userData = { k: q.k, mati: diam, nyala }; else if (nyala) { m.userData = { lamp: true, mati: diam, nyala }; } g.add(m)
             }
             if (n == 'granmax' || n == 'suroboyo') {
                 const bb = new T.Box3().setFromObject(g); for (const [z, c, e] of [[bb.max.z, 0xfff2cc, 4], [bb.min.z, 0xff1808, 2.5]]) {
-                    const mt = new T.MeshBasicMaterial(); mt.color.setHex(c).multiplyScalar(e);
-                    for (const s of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.2, .1, .04), mt); m.position.set(s * bb.max.x * .62, .85, z); g.add(m) }
+                    const mtOn = new T.MeshBasicMaterial(); mtOn.color.setHex(c).multiplyScalar(e); const mtOff = new T.MeshBasicMaterial({ color: z > 0 ? 0xd9d8d0 : 0x5c1414 });
+                    for (const s of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.2, .1, .04), mtOff); m.position.set(s * bb.max.x * .62, .85, z); m.userData = { lamp: true, mati: mtOff, nyala: mtOn }; g.add(m) }
                 }
             }
             model[n] = g
@@ -255,6 +255,7 @@
         [[3.8, 7], [.4, 8.5], [-4.4, 6]].forEach(([off, v], L) => {
             const N = Math.floor(TOT / 30); for (let i = 0; i < N; i++) {
                 const jenis = JENIS[(i * 2 + L * 3) % 9], o = model[jenis].clone(); S.add(o);
+                o.children.forEach(c => { if (c.userData && c.userData.lamp) _carLights.push(c); });
                 const blink = o.children.filter(c => c.userData.k), sisi = (i + L) % 2 ? 'L' : 'R';
                 if (!blink.some(c => c.userData.k.startsWith('sein'))) { const bb = new T.Box3().setFromObject(model[jenis]), g = new T.Group(); for (const z of [bb.max.z, bb.min.z]) { const m = new T.Mesh(new T.BoxGeometry(.18, .14, .08), SEIN); m.position.set((sisi == 'L' ? 1 : -1) * (jenis == 'bus' || jenis == 'truk' ? .98 : bb.max.x * .82), .95, z); g.add(m) } g.userData.k = 'kotak'; o.add(g); blink.push(g) }
                 lalu.push({ o, off, v, d: i * TOT / N + L * 11 + rnd(-5, 5), r: R_RODA[jenis], roda: o.children.filter(c => c.name.startsWith('Wheel')), blink, sisi, fase: rnd(0, 11) })
@@ -274,8 +275,13 @@
                 const inFront = top_ || distSq < 324 || (dx * _cDir.x + dz * _cDir.z) > -14;
                 k.o.visible = inFront && distSq < maxDist * maxDist;
                 if (!k.o.visible) continue;
-                for (const w of k.roda) w.rotation.x += k.v * dt / k.r; const sein = kedip && (waktu + k.fase) % 11 < 5;
-                for (const m of k.blink) { const t = m.userData.k; if (t == 'kotak') { m.visible = sein; continue } const on = t.startsWith('rot') ? (t == 'rotL') == putar : sein && t.endsWith(k.sisi); m.material = on ? m.userData.nyala : m.userData.mati }
+                for (const w of k.roda) w.rotation.x += k.v * dt / k.r;
+                const vAhead = at((k.d + 16) % TOT).v;
+                const curveCross = v.x * vAhead.z - v.z * vAhead.x;
+                const isTurning = Math.abs(curveCross) > 0.14;
+                const turnSide = curveCross > 0 ? 'R' : 'L';
+                const sein = kedip && isTurning;
+                for (const m of k.blink) { const t = m.userData.k; if (t == 'kotak') { m.visible = sein && k.sisi === turnSide; continue } const on = t.startsWith('rot') ? ((dk || hujan) && (t == 'rotL') == putar) : (sein && t.endsWith(turnSide)); m.material = on ? m.userData.nyala : m.userData.mati }
             }
         }
         // jembatan Taman Gantung: tapak OSM, dek mulai 5,2 m sehingga jalan tetap terbuka
@@ -298,7 +304,7 @@ float q(vec3 p){p.x+=t*.015;float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p*1.5);p
 void main(){vec3 r=normalize(d);float y=max(r.y,0.),s=max(dot(r,sd),0.);
 vec3 ph=texture2D(env,vec2(atan(r.z,r.x)*.15915+.5,asin(max(r.y,.005))*.31831+.5)).rgb;vec3 c=mix(ph,mix(vec3(.96,.6,.38),vec3(.22,.28,.5),pow(y,.4)),dk);
 c+=vec3(1.,.85,.55)*(pow(s,12.)*.25+pow(s,300.)*.8)+vec3(3.)*smoothstep(.9990,.9995,s);
-float k=1.;vec3 acc=vec3(0.);if(skipCloud<.5&&r.y>.03){float dt=.9/r.y/24.;for(int i=0;i<24;i++){vec3 p=r*(1./r.y+dt*(float(i)+.5));float m=q(p);if(m>.01){float l=exp(-q(p+sd*.18)*2.4),a=1.-exp(-m*dt*8.);
+float k=1.;vec3 acc=vec3(0.);if(skipCloud<.5&&r.y>.03){float dt=.9/r.y/10.;for(int i=0;i<10;i++){vec3 p=r*(1./r.y+dt*(float(i)+.5));float m=q(p);if(m>.01){float l=exp(-q(p+sd*.18)*2.4),a=1.-exp(-m*dt*8.);
 vec3 w=mix(mix(vec3(.64,.69,.76),vec3(1.05,1.03,1.),l),mix(vec3(.35,.27,.38),vec3(1.,.62,.42),l),dk);acc+=k*a*w;k*=1.-a;}}}
 gl_FragColor=vec4(mix(c,c*k+acc,smoothstep(.03,.18,r.y))*gelap,1.);vec3 f=gl_FragColor.rgb;f=mix(f,vec3(dot(f,vec3(.3,.6,.1)))*vec3(.62,.66,.72),hj);gl_FragColor.rgb=mix(fogC,f,smoothstep(0.,.16,r.y));}`})); sky.castShadow = false;
         // ---------- ambient occlusion ----------
@@ -309,8 +315,8 @@ gl_FragColor=vec4(mix(c,c*k+acc,smoothstep(.03,.18,r.y))*gelap,1.);vec3 f=gl_Fra
             fragmentShader: `uniform sampler2D c,z;uniform vec2 px;uniform float skala,on;varying vec2 v;
 float W(vec2 u){float d=texture2D(z,u).x;return (3000.-d*2999.7)/900.;}
 void main(){vec3 col=texture2D(c,v).rgb;float w=W(v),D=1./w;if(on>.5&&D<400.){float r=clamp(skala*1.2/D,3.,60.),a0=dot(mod(floor(gl_FragCoord.xy),4.),vec2(.25,.0625))*.26,o=0.;
-for(int i=0;i<12;i++){float a=a0+float(i)*.2618,l=r*(.25+.75*fract(float(i)*.618));vec2 q=vec2(cos(a),sin(a))*l*px;float k=((W(v+q)+W(v-q))*.5-w)*D*D;o+=smoothstep(.15,.6,k)*(1.-smoothstep(1.2,3.,k));}
-col*=1.-min(.3,o/12.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(-max(col-.8,0.)/.2)),step(.8,col));gl_FragColor=vec4(col,1.);}`});
+for(int i=0;i<6;i++){float a=a0+float(i)*.5236,l=r*(.25+.75*fract(float(i)*.618));vec2 q=vec2(cos(a),sin(a))*l*px;float k=((W(v+q)+W(v-q))*.5-w)*D*D;o+=smoothstep(.15,.6,k)*(1.-smoothstep(1.2,3.,k));}
+col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(-max(col-.8,0.)/.2)),step(.8,col));gl_FragColor=vec4(col,1.);}`});
         const mk = () => new T.WebGLRenderTarget(sz.x >> 2, sz.y >> 2, { type: T.HalfFloatType }), B1 = mk(), B2 = mk();
         const BL = new T.ShaderMaterial({
             uniforms: { c: { value: null }, d: { value: new T.Vector2() }, th: { value: 0 } }, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -339,7 +345,7 @@ col*=1.-min(.3,o/12.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp
             if (!pantul) return;
             _rfFrame++;
             const moved = cam.position.distanceToSquared(_rfLastPos) > 1.5;
-            if (!hujan && !moved && (_rfFrame % 3 !== 0)) return;
+            if (!hujan && !moved && (_rfFrame % 4 !== 0)) return;
             _rfLastPos.copy(cam.position);
             const Y = .06; cam.updateMatrixWorld(); cam.getWorldDirection(arah); mc.position.set(cam.position.x, 2 * Y - cam.position.y, cam.position.z);
             mc.up.set(0, 1, 0).applyQuaternion(cam.quaternion); mc.up.y *= -1; mc.lookAt(mc.position.x + arah.x, mc.position.y - arah.y, mc.position.z + arah.z); mc.projectionMatrix.copy(cam.projectionMatrix); mc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); mc.updateMatrixWorld();
@@ -352,7 +358,7 @@ col*=1.-min(.3,o/12.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp
         }
         function cuaca() {
             U.hj.value = +hujan; RF.wet.value = +hujan; rain.visible = hujan; S.fog.color.set(dk ? (hujan ? 0x5d5a66 : 0xc99a86) : (hujan ? 0x9aa6b0 : 0xc3d0da));
-            sun.intensity = (dk ? .3 : .65) * (hujan ? .35 : 1); hemi.intensity = dk ? .22 : .32; LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk || hujan ? 9 : 3.5); U.gelap.value = dk ? .65 : 1;
+            sun.intensity = (dk ? .3 : .65) * (hujan ? .35 : 1); hemi.intensity = dk ? .22 : .32; const lampsOn = dk || hujan; if (lampsOn) LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk ? 7.5 : 4.2); else LAMPU.color.setRGB(.88, .87, .84); _carLights.forEach(c => { c.material = lampsOn ? c.userData.nyala : c.userData.mati; }); U.gelap.value = dk ? .65 : 1;
             MATS.forEach(m => { if (m.userData.r === undefined) m.userData.r = m.roughness; m.roughness = m.userData.r * (hujan ? .6 : 1) })
         }
         document.getElementById('hj').onclick = e => { hujan = !hujan; e.target.textContent = hujan ? '☀️ Reda' : '🌧 Hujan'; cuaca() };
@@ -396,7 +402,7 @@ col*=1.-min(.3,o/12.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp
             d = Math.max(0, m - 32); const { p, v } = at(d); let a = Math.atan2(t[0] - p.x, t[1] - p.z) - Math.atan2(v.x, v.z); yaw = Math.atan2(Math.sin(a), Math.cos(a)); pit = .14
         });
         $('top').onclick = () => { top_ = !top_; stop() };
-        $('dk').onclick = e => { dk = !dk; U.dk.value = +dk; e.target.textContent = dk ? '☀️ Siang' : '🌙 Sore'; sun.color.set(dk ? 0xff9a55 : 0xfff0d8); hemi.intensity = dk ? .22 : .32; sun.intensity = dk ? .3 : .65; LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk ? 9 : 3.5); U.gelap.value = dk ? .65 : 1; MATS.forEach(m => m.envMapIntensity = (m === LM ? .6 : .65) * (dk ? .5 : 1)); cuaca() };
+        $('dk').onclick = e => { dk = !dk; U.dk.value = +dk; e.target.textContent = dk ? '☀️ Siang' : '🌙 Sore'; sun.color.set(dk ? 0xff9a55 : 0xfff0d8); hemi.intensity = dk ? .22 : .32; sun.intensity = dk ? .3 : .65; if (dk || hujan) LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk ? 7.5 : 4.2); else LAMPU.color.setRGB(.88, .87, .84); U.gelap.value = dk ? .65 : 1; MATS.forEach(m => m.envMapIntensity = (m === LM ? .6 : .65) * (dk ? .5 : 1)); cuaca() };
         const C = R.domElement; C.onpointerdown = e => { drag = [e.clientX, e.clientY]; C.setPointerCapture(e.pointerId) }; C.onpointerup = () => drag = null;
         C.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (drone) hd -= dx * .005; else yaw -= dx * .005; pit = Math.max(drone ? -2.5 : -.4, Math.min(1, pit - dy * .003)); drag = [e.clientX, e.clientY] };
         C.onwheel = e => { if (top_) zoom = Math.max(80, Math.min(900, zoom + e.deltaY * .4)); else { stop(); d = Math.max(0, Math.min(TOT, d - e.deltaY * .08)) } };
@@ -408,10 +414,48 @@ col*=1.-min(.3,o/12.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp
             const { p, v } = at(d), a = Math.atan2(v.x, v.z) + yaw; S.fog.near = top_ ? 2000 : hujan ? 18 : 35; S.fog.far = top_ ? 5000 : hujan ? 260 : 430;
             if (drone) { terbang(dt); cam.position.copy(P); cam.lookAt(P.x + Math.sin(hd), P.y + pit, P.z + Math.cos(hd)); p.set(P.x, 0, P.z); S.fog.near = hujan ? 40 : 90; S.fog.far = hujan ? 420 : 750 }
             else if (top_) { cam.position.set(p.x, zoom, p.z + 1); cam.lookAt(p.x, 0, p.z) } else { cam.position.set(p.x + v.z * 2.5, 2.8, p.z - v.x * 2.5); cam.lookAt(cam.position.x + Math.sin(a), 2.8 + pit, cam.position.z + Math.cos(a)) }
-            sun.target.position.copy(p); sun.position.copy(p).addScaledVector(SD, 120); sky.position.copy(cam.position); U.t.value = t / 1000; AO.uniforms.skala.value = sz.y * .6; RF.wt.value = t / 1000; hm.uniforms.pusat.value.copy(cam.position); pantulkan(); R.setRenderTarget(rt); R.render(S, cam); bloom(); R.setRenderTarget(null); R.render(qs, qc)
+            if (!window._shPos || p.distanceToSquared(window._shPos) > 9 || hujan || dk !== window._shDk) { sun.target.position.copy(p); sun.position.copy(p).addScaledVector(SD, 120); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; window._shPos = p.clone(); window._shDk = dk; } sky.position.copy(cam.position); U.t.value = t / 1000; AO.uniforms.skala.value = sz.y * .6; RF.wt.value = t / 1000; hm.uniforms.pusat.value.copy(cam.position); pantulkan(); R.setRenderTarget(rt); R.render(S, cam); bloom(); R.setRenderTarget(null); R.render(qs, qc)
         });
     
-    if (loader) {
+    
+        // Live Map Telemetry API (used by circular minimap & fullscreen map overlay)
+        window.__SV_MAP__ = {
+            roads: D.r || [],
+            path: D.path || [],
+            landmarks: [
+                { name: 'Siola', x: 42, z: 52 },
+                { name: 'Gedung Sudut', x: 173, z: 324 },
+                { name: 'Hotel Majapahit', x: 265, z: 479 },
+            ],
+            getState: () => {
+                const f = new T.Vector3();
+                cam.getWorldDirection(f);
+                return {
+                    x: cam.position.x,
+                    z: cam.position.z,
+                    heading: Math.atan2(f.x, f.z),
+                    progress: d / TOT,
+                    mode: kaki ? 'Jalan Bebas' : drone ? 'Drone' : top_ ? 'Tampak Atas' : 'Auto Tur',
+                    dk,
+                    hujan,
+                };
+            },
+            jumpTo: (tx, tz) => {
+                stop(); top_ = false;
+                let m = 0, best = 1e9;
+                for (let i = 0; i < TOT; i += 2) {
+                    const pt = at(i).p;
+                    const dist = Math.hypot(pt.x - tx, pt.z - tz);
+                    if (dist < best) { best = dist; m = i; }
+                }
+                d = Math.max(0, m - 28);
+                const q = at(d);
+                let a = Math.atan2(tx - q.p.x, tz - q.p.z) - Math.atan2(q.v.x, q.v.z);
+                yaw = Math.atan2(Math.sin(a), Math.cos(a));
+                pit = 0.08;
+            },
+        };
+        if (loader) {
       loader.style.opacity = '0';
       setTimeout(() => loader.remove(), 350);
     }
