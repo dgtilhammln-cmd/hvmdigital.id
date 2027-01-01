@@ -131,7 +131,9 @@
         const situs = p => dseg(p, KC, GA, 25) < 9 || dseg(p, GB, GU, 40) < 9;
         for (const b of D.b) {
             const { p, f, s, c } = b; if (p.some((q, i) => { const r = p[(i + 1) % p.length]; return [0, .25, .5, .75].some(u => situs([q[0] + (r[0] - q[0]) * u, q[1] + (r[1] - q[1]) * u])) })) continue; TEMBOK.push(p); const h = f * 3.6, sh = new T.Shape(p.map(q => new T.Vector2(q[0], -q[1])));
-            mesh(new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }).rotateX(-PI / 2), [M(f < 4 && s != 'putih' ? 0xa4553c : 0x9a9a96), M(ST[s][0])]);
+            const _winTex = !c ? (() => { const wt = fasad(s, f).clone(); wt.wrapS = wt.wrapT = T.RepeatWrapping; wt.repeat.set(0.18, 0.28 / Math.max(1, f)); wt.needsUpdate = true; return wt; })() : null;
+            const _wallMat = !c ? sss(new T.MeshStandardMaterial({ map: _winTex, color: ST[s][0], roughness: .86 }), .1, .04) : M(ST[s][0]);
+            mesh(new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }).rotateX(-PI / 2), [M(f < 4 && s != 'putih' ? 0xa4553c : 0x9a9a96), _wallMat]);
             if (!c) continue; let A = 0; p.forEach((a, i) => { const q = p[(i + 1) % p.length]; A += a[0] * q[1] - q[0] * a[1] });
             p.forEach((a, i) => {
                 const q = p[(i + 1) % p.length], dx = q[0] - a[0], dz = q[1] - a[1], L = Math.hypot(dx, dz); if (L < 2.5) return; const k = A > 0 ? 1 : -1, nx = k * dz / L, nz = -k * dx / L, t = fasad(s, f).clone();
@@ -231,6 +233,16 @@
             if (d % 27 < 9) { cyl(x, 2.1, z + 3, .08, 4.2, 0x1f3a2c); for (const q of [-.5, 0, .5]) mesh(new T.SphereGeometry(.22), LAMPU, x + q, q ? 3.8 : 4.4, z + 3) }
         }
         for (const m of [leaves, bungaM]) { m.count = m.n; S.add(m) }
+        const _glowPools = [];
+        const _makeGlowTex = (r, g, b, alpha) => canvas(128, 128, ctx => {
+            const gr = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+            gr.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+            gr.addColorStop(0.45, `rgba(${r},${g},${b},${alpha * 0.42})`);
+            gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+            ctx.fillStyle = gr; ctx.fillRect(0, 0, 128, 128);
+        });
+        const _headPoolMat = new T.MeshBasicMaterial({ map: _makeGlowTex(255, 240, 200, 0.72), transparent: true, blending: T.AdditiveBlending, depthWrite: false });
+        const _tailPoolMat = new T.MeshBasicMaterial({ map: _makeGlowTex(255, 45, 30, 0.58), transparent: true, blending: T.AdditiveBlending, depthWrite: false });
         const _carLights = []; const model = {}, R_RODA = { bus: .51, truk: .41, granmax: .29, suroboyo: .4, polisi: .31, airev: .28, angkot: .29 };
         for (const n in A.V) {
             const src = A.V[n], g = new T.Group(), TL = new T.TextureLoader(), tex = src.tx.map(u => { const t = TL.load(u); t.anisotropy = 8; return t });
@@ -256,9 +268,14 @@
             const N = Math.floor(TOT / 30); for (let i = 0; i < N; i++) {
                 const jenis = JENIS[(i * 2 + L * 3) % 9], o = model[jenis].clone(); S.add(o);
                 o.children.forEach(c => { if (c.userData && c.userData.lamp) _carLights.push(c); });
+                const isBig = jenis === 'bus' || jenis === 'truk';
+                const hp = new T.Mesh(new T.PlaneGeometry(isBig ? 4.4 : 3.2, isBig ? 9.5 : 7.0), _headPoolMat);
+                hp.rotation.x = -PI / 2; hp.position.set(0, 0.14, isBig ? 7.8 : 4.6); hp.visible = false; o.add(hp); _glowPools.push(hp);
+                const tp = new T.Mesh(new T.PlaneGeometry(isBig ? 3.8 : 2.6, isBig ? 3.8 : 2.8), _tailPoolMat);
+                tp.rotation.x = -PI / 2; tp.position.set(0, 0.13, isBig ? -6.2 : -3.4); tp.visible = false; o.add(tp); _glowPools.push(tp);
                 const blink = o.children.filter(c => c.userData.k), sisi = (i + L) % 2 ? 'L' : 'R';
                 if (!blink.some(c => c.userData.k.startsWith('sein'))) { const bb = new T.Box3().setFromObject(model[jenis]), g = new T.Group(); for (const z of [bb.max.z, bb.min.z]) { const m = new T.Mesh(new T.BoxGeometry(.18, .14, .08), SEIN); m.position.set((sisi == 'L' ? 1 : -1) * (jenis == 'bus' || jenis == 'truk' ? .98 : bb.max.x * .82), .95, z); g.add(m) } g.userData.k = 'kotak'; o.add(g); blink.push(g) }
-                lalu.push({ o, off, v, d: i * TOT / N + L * 11 + rnd(-5, 5), r: R_RODA[jenis], roda: o.children.filter(c => c.name.startsWith('Wheel')), blink, sisi, fase: rnd(0, 11) })
+                lalu.push({ o, off, v, curV: v, len: (jenis === 'bus' || jenis === 'truk') ? 13.5 : 8.5, lane: L, d: (i * TOT / N + L * 11 + TOT) % TOT, r: R_RODA[jenis], roda: o.children.filter(c => c.name.startsWith('Wheel')), blink, sisi, fase: rnd(0, 11) })
             }
         });
         const _cDir = new T.Vector3();
@@ -267,7 +284,18 @@
             cam.getWorldDirection(_cDir);
             const maxDist = top_ ? 900 : (S.fog.far + 20);
             for (const k of lalu) {
-                k.d = (k.d + k.v * dt) % TOT; const { p, v } = at(k.d);
+                // Smart traffic headway check against vehicle ahead in same lane
+                let minGap = 999, aheadLen = 8.5;
+                for (const other of lalu) {
+                    if (other === k || other.lane !== k.lane) continue;
+                    const gap = (other.d - k.d + TOT) % TOT;
+                    if (gap > 0.1 && gap < minGap) { minGap = gap; aheadLen = other.len; }
+                }
+                const safeDist = (k.len + aheadLen) * 0.5 + 3.2;
+                const targetV = minGap < safeDist + 10 ? Math.max(0, Math.min(k.v, (minGap - safeDist) * 0.85)) : k.v;
+                k.curV += (targetV - k.curV) * Math.min(1, dt * 4.5);
+                if (minGap < safeDist) k.curV = Math.min(k.curV, 0.2);
+                k.d = (k.d + k.curV * dt) % TOT; const { p, v } = at(k.d);
                 const ox = p.x - v.z * k.off, oz = p.z + v.x * k.off;
                 k.o.position.set(ox, .05, oz); k.o.rotation.y = Math.atan2(v.x, v.z);
                 const dx = ox - cam.position.x, dz = oz - cam.position.z;
@@ -275,7 +303,7 @@
                 const inFront = top_ || distSq < 324 || (dx * _cDir.x + dz * _cDir.z) > -14;
                 k.o.visible = inFront && distSq < maxDist * maxDist;
                 if (!k.o.visible) continue;
-                for (const w of k.roda) w.rotation.x += k.v * dt / k.r;
+                for (const w of k.roda) w.rotation.x += k.curV * dt / k.r;
                 const vAhead = at((k.d + 16) % TOT).v;
                 const curveCross = v.x * vAhead.z - v.z * vAhead.x;
                 const isTurning = Math.abs(curveCross) > 0.14;
@@ -358,7 +386,7 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
         }
         function cuaca() {
             U.hj.value = +hujan; RF.wet.value = +hujan; rain.visible = hujan; S.fog.color.set(dk ? (hujan ? 0x5d5a66 : 0xc99a86) : (hujan ? 0x9aa6b0 : 0xc3d0da));
-            sun.intensity = (dk ? .3 : .65) * (hujan ? .35 : 1); hemi.intensity = dk ? .22 : .32; const lampsOn = dk || hujan; if (lampsOn) LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk ? 7.5 : 4.2); else LAMPU.color.setRGB(.88, .87, .84); _carLights.forEach(c => { c.material = lampsOn ? c.userData.nyala : c.userData.mati; }); U.gelap.value = dk ? .65 : 1;
+            sun.intensity = (dk ? .3 : .65) * (hujan ? .35 : 1); hemi.intensity = dk ? .22 : .32; const lampsOn = dk || hujan; if (lampsOn) LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk ? 7.5 : 4.2); else LAMPU.color.setRGB(.88, .87, .84); _carLights.forEach(c => { c.material = lampsOn ? c.userData.nyala : c.userData.mati; }); _glowPools.forEach(gp => { gp.visible = lampsOn; }); U.gelap.value = dk ? .65 : 1;
             MATS.forEach(m => { if (m.userData.r === undefined) m.userData.r = m.roughness; m.roughness = m.userData.r * (hujan ? .6 : 1) })
         }
         document.getElementById('hj').onclick = e => { hujan = !hujan; e.target.textContent = hujan ? '☀️ Reda' : '🌧 Hujan'; cuaca() };
@@ -388,7 +416,10 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
                 if (!tabrak(nx, P.z)) P.x = nx; if (!tabrak(P.x, nz)) P.z = nz; P.y = 1.7; document.getElementById('osd').textContent = 'Kiri: menoleh\nKanan: jalan\nWASD jalan, Shift lari'; return
             }
             hd -= putar * dt * 1.6; const s = Math.sin(hd), o = Math.cos(hd), e = 1 - Math.exp(-dt * 3);
-            V.x += ((s * maju - o * samping) * 22 - V.x) * e; V.z += ((o * maju + s * samping) * 22 - V.z) * e; V.y += (naik * 10 - V.y) * e; P.addScaledVector(V, dt); P.y = Math.max(1, Math.min(250, P.y));
+            V.x += ((s * maju - o * samping) * 22 - V.x) * e; V.z += ((o * maju + s * samping) * 22 - V.z) * e; V.y += (naik * 10 - V.y) * e; const _nx = P.x + V.x * dt, _nz = P.z + V.z * dt;
+            if (P.y > 22 || !tabrak(_nx, P.z)) P.x = _nx; else V.x *= -0.2;
+            if (P.y > 22 || !tabrak(P.x, _nz)) P.z = _nz; else V.z *= -0.2;
+            P.y = Math.max(1.5, Math.min(250, P.y + V.y * dt));
             document.getElementById('osd').textContent = `Tinggi ${P.y.toFixed(0)} m\nLaju ${(Math.hypot(V.x, V.z) * 3.6).toFixed(0)} km/jam\nKiri: naik/turun, putar\nKanan: maju/mundur, geser`
         }
         const $ = i => document.getElementById(i); let d = 0, auto = true, top_ = false, yaw = 0, pit = .07, drag, last = 0, dk = false, zoom = 450;
@@ -413,7 +444,7 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
             if (rawDt > 0 && rawDt < 500) { window._fpsAcc += rawDt; window._fpsCnt++; if (window._fpsAcc >= 500) { if (window._fpsEl) window._fpsEl.textContent = Math.round(window._fpsCnt * 1000 / window._fpsAcc) + ' FPS'; window._fpsAcc = 0; window._fpsCnt = 0; } } jalankan(dt); if (auto) { d = (d + dt * 8) % TOT; yaw *= .97 } $('s').value = d / TOT;
             const { p, v } = at(d), a = Math.atan2(v.x, v.z) + yaw; S.fog.near = top_ ? 2000 : hujan ? 18 : 35; S.fog.far = top_ ? 5000 : hujan ? 260 : 430;
             if (drone) { terbang(dt); cam.position.copy(P); cam.lookAt(P.x + Math.sin(hd), P.y + pit, P.z + Math.cos(hd)); p.set(P.x, 0, P.z); S.fog.near = hujan ? 40 : 90; S.fog.far = hujan ? 420 : 750 }
-            else if (top_) { cam.position.set(p.x, zoom, p.z + 1); cam.lookAt(p.x, 0, p.z) } else { cam.position.set(p.x + v.z * 2.5, 2.8, p.z - v.x * 2.5); cam.lookAt(cam.position.x + Math.sin(a), 2.8 + pit, cam.position.z + Math.cos(a)) }
+            else if (top_) { cam.position.set(p.x, zoom, p.z + 1); cam.lookAt(p.x, 0, p.z) } else { cam.position.set(p.x + v.z * 4.2, 3.2, p.z - v.x * 4.2); cam.lookAt(cam.position.x + Math.sin(a), 3.1 + pit, cam.position.z + Math.cos(a)) }
             if (!window._shPos || p.distanceToSquared(window._shPos) > 9 || hujan || dk !== window._shDk) { sun.target.position.copy(p); sun.position.copy(p).addScaledVector(SD, 120); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; window._shPos = p.clone(); window._shDk = dk; } sky.position.copy(cam.position); U.t.value = t / 1000; AO.uniforms.skala.value = sz.y * .6; RF.wt.value = t / 1000; hm.uniforms.pusat.value.copy(cam.position); pantulkan(); R.setRenderTarget(rt); R.render(S, cam); bloom(); R.setRenderTarget(null); R.render(qs, qc)
         });
     
