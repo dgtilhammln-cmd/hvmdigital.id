@@ -236,10 +236,10 @@
             const src = A.V[n], g = new T.Group(), TL = new T.TextureLoader(), tex = src.tx.map(u => { const t = TL.load(u); t.anisotropy = 8; return t });
             for (const q of src.m) {
                 const ib = new T.InterleavedBuffer(new Float32Array(bin(q.a).buffer), 8), geo = new T.BufferGeometry();
-                ['position', 'normal', 'uv'].forEach((k, i) => geo.setAttribute(k, new T.InterleavedBufferAttribute(ib, i < 2 ? 3 : 2, i * 3))); geo.setIndex(new T.BufferAttribute(new Uint32Array(bin(q.x).buffer), 1));
-                const o = { color: q.c, map: q.i < 0 ? null : tex[q.i], alphaTest: q.m ? .5 : 0, side: T.DoubleSide, roughness: .32, metalness: .15 };
-                const diam = sss(new T.MeshStandardMaterial(o), .1, .04, 'car' + (q.i < 0 ? 'p' : 't') + q.m, .45);
-                let nyala = null; if (q.e) { nyala = new T.MeshBasicMaterial({ map: tex[q.g], color: q.g < 0 ? q.c : 0xffffff, alphaTest: q.m ? .5 : 0, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }); nyala.color.multiplyScalar(q.e) }
+                ['position', 'normal', 'uv'].forEach((k, i) => geo.setAttribute(k, new T.InterleavedBufferAttribute(ib, i < 2 ? 3 : 2, i * 3))); if (q.x) geo.setIndex(new T.BufferAttribute(new Uint32Array(bin(q.x).buffer), 1));
+                const mapIdx = (q.i === undefined || q.i < 0) ? -1 : q.i; const colVal = q.c !== undefined ? q.c : 0xffffff; const o = { color: colVal, map: mapIdx < 0 ? null : tex[mapIdx], alphaTest: q.m ? .5 : 0, side: T.DoubleSide, roughness: .32, metalness: .15 };
+                const diam = sss(new T.MeshStandardMaterial(o), .1, .04, 'car' + (mapIdx < 0 ? 'p' : 't') + (q.m || 0), .45);
+                let nyala = null; if (q.e) { const gi = q.g !== undefined ? q.g : mapIdx; nyala = new T.MeshBasicMaterial({ map: gi < 0 ? null : tex[gi], color: gi < 0 ? colVal : 0xffffff, alphaTest: q.m ? .5 : 0, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }); nyala.color.multiplyScalar(q.e) }
                 const m = new T.Mesh(geo, q.k || !nyala ? diam : nyala); m.name = q.n; m.position.set(...q.p); m.castShadow = !q.e; m.receiveShadow = true; if (q.k) m.userData = { k: q.k, mati: diam, nyala }; g.add(m)
             }
             if (n == 'granmax' || n == 'suroboyo') {
