@@ -661,7 +661,7 @@
             inset: 0;
             background: rgba(17, 24, 19, 0.35);
             backdrop-filter: blur(2px);
-            z-index: 44;
+            z-index: 75;
         }
         @media (max-width: 1023px) {
             .hvm-toptabs { display: none !important; }
@@ -669,11 +669,12 @@
                 top: 0;
                 left: 0;
                 bottom: 0;
-                width: 276px !important;
+                width: 280px !important;
+                z-index: 80 !important;
                 padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
                 background: #f4f7f3;
                 transform: translateX(-105%);
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
             }
             .hvm-rail.mobile-open {
                 transform: translateX(0);
@@ -682,11 +683,16 @@
                 border-radius: 22px;
             }
             .hvm-rail .hvm-rail-item {
+                width: 100% !important;
+                margin: 0 !important;
                 justify-content: flex-start !important;
                 padding: 0 14px !important;
             }
             .hvm-rail .hvm-rail-label {
                 display: inline !important;
+            }
+            .hvm-rail .hvm-rail-group-label {
+                display: block !important;
             }
             .hvm-rail .hvm-rail-item::after {
                 display: none !important;
@@ -728,37 +734,56 @@
                 max-width: calc(100vw - 24px);
             }
             .hvm-bnav-icon {
-                width: 48px;
-                height: 48px;
+                height: 46px;
+                min-width: 46px;
+                padding: 0 12px;
                 border-radius: 999px;
-                display: flex;
+                display: inline-flex;
                 align-items: center;
                 justify-content: center;
+                gap: 0;
                 background: #f1f5f1;
                 color: #475569;
                 text-decoration: none;
                 flex-shrink: 0;
-                transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
+                overflow: hidden;
+                transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
                 -webkit-tap-highlight-color: transparent;
+            }
+            .hvm-bnav-icon .bnav-lbl {
+                max-width: 0;
+                opacity: 0;
+                font-size: 12px;
+                font-weight: 700;
+                white-space: nowrap;
+                overflow: hidden;
+                transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin 0.28s ease;
             }
             .hvm-bnav-icon:active { transform: scale(0.93); }
             .hvm-bnav-icon.active {
                 background: #111813;
                 color: #a3f728;
+                padding: 0 15px;
                 box-shadow: 0 8px 18px -6px rgba(17, 24, 19, 0.4);
             }
+            .hvm-bnav-icon.active .bnav-lbl {
+                max-width: 80px;
+                opacity: 1;
+                margin-left: 6px;
+                color: #ffffff;
+            }
             .hvm-bnav-menu {
-                height: 48px;
-                padding: 0 20px;
+                height: 46px;
+                padding: 0 16px;
                 border-radius: 999px;
                 border: none;
                 background: #b7fb2a;
                 color: #111813;
-                font-size: 14px;
+                font-size: 13px;
                 font-weight: 800;
                 display: inline-flex;
                 align-items: center;
-                gap: 8px;
+                gap: 6px;
                 cursor: pointer;
                 flex-shrink: 0;
                 box-shadow: 0 8px 24px -4px rgba(163, 247, 40, 0.55);
@@ -922,13 +947,13 @@
         </a>
         @endif
         @php
-            $topAvatarPath = session('admin_avatar');
-            if ($topAvatarPath === null && session('admin_user_id')) {
+            $topAvatarPath = '';
+            if (session('admin_user_id')) {
                 \App\Models\User::ensureAvatarSchema();
-                $topAvatarPath = optional(\App\Models\User::find(session('admin_user_id')))->avatar;
-                session(['admin_avatar' => $topAvatarPath ?: '']);
+                $topAvatarPath = (string) (optional(\App\Models\User::find(session('admin_user_id')))->avatar ?? '');
+                session(['admin_avatar' => $topAvatarPath]);
             }
-            $topAvatarUrl = $topAvatarPath ? get_image_url($topAvatarPath) : '';
+            $topAvatarUrl = $topAvatarPath !== '' ? get_image_url($topAvatarPath) : '';
         @endphp
         <a href="{{ route('admin.profile.edit') }}" style="width:38px;height:38px;border-radius:999px;background:#111813;color:#a3f728;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;text-decoration:none;overflow:hidden;border:2px solid #e7ece7;box-shadow:0 6px 16px -6px rgba(17,24,19,0.35);" title="Profil Saya ({{ session('admin_name','Admin') }})">
             @if($topAvatarUrl)
@@ -1053,26 +1078,30 @@
     }
 @endphp
 <nav class="hvm-bottom-nav" aria-label="Navigasi bawah mobile">
-    <a href="{{ route('admin.dashboard') }}" class="hvm-bnav-icon {{ $bnavDash ? 'active' : '' }}" aria-label="Dashboard">
-        <svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+    <a href="{{ route('admin.dashboard') }}" class="hvm-bnav-icon {{ $bnavDash ? 'active' : '' }}" aria-label="Home">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+        <span class="bnav-lbl">Home</span>
     </a>
     @if(in_array('analytics', $allowedPages, true))
     <a href="{{ route('admin.analytics.index') }}" class="hvm-bnav-icon {{ $bnavAna ? 'active' : '' }}" aria-label="Analytics">
-        <svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h8.99c-.47-4.72-4.27-8.52-8.99-8.99zm0 11v9c4.72-.47 8.52-4.27 8.99-9H13z"/></svg>
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h8.99c-.47-4.72-4.27-8.52-8.99-8.99zm0 11v9c4.72-.47 8.52-4.27 8.99-9H13z"/></svg>
+        <span class="bnav-lbl">Analytics</span>
     </a>
     @endif
     @if(in_array('articles', $allowedPages, true))
     <a href="{{ route('admin.articles.index') }}" class="hvm-bnav-icon {{ $bnavArt ? 'active' : '' }}" aria-label="Artikel">
-        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>
+        <span class="bnav-lbl">Artikel</span>
     </a>
     @endif
     @if(in_array('leads', $allowedPages, true))
-    <a href="{{ route('admin.leads.index') }}" class="hvm-bnav-icon {{ $bnavLead ? 'active' : '' }}" aria-label="Leads CRM">
-        <svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    <a href="{{ route('admin.leads.index') }}" class="hvm-bnav-icon {{ $bnavLead ? 'active' : '' }}" aria-label="Leads">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span class="bnav-lbl">Leads</span>
     </a>
     @endif
     <button type="button" class="hvm-bnav-menu" @click="mobileMenuSheet = true">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="7" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="19" cy="17" r="2"/></svg>
+        <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="7" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="19" cy="17" r="2"/></svg>
         Menu
     </button>
 </nav>

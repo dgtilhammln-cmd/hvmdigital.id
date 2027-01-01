@@ -54,11 +54,11 @@
         ],
     ];
     @endphp
-    @foreach($statItems as $s)
-    <div class="stat-card flex flex-col justify-between gap-3 p-4 sm:p-5">
+    @foreach($statItems as $idx => $s)
+    <div class="stat-card flex flex-col justify-between gap-2.5 p-4 sm:p-5 {{ $idx === 4 ? 'col-span-2 sm:col-span-1' : '' }}">
         <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:{{ $s['color'] }}18;color:{{ $s['color'] }};">{!! $s['icon'] !!}</span>
-            <span class="text-xs font-semibold text-[#475569]">{{ $s['label'] }}</span>
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:{{ $s['color'] }}18;color:{{ $s['color'] }};">{!! $s['icon'] !!}</span>
+            <span class="text-xs font-semibold text-[#475569] leading-tight">{{ $s['label'] }}</span>
         </div>
         <div class="text-2xl sm:text-3xl font-extrabold text-[#111813] leading-none tabular-nums">{{ number_format($s['value']) }}</div>
     </div>

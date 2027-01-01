@@ -15,23 +15,13 @@
 
 <div class="space-y-5">
     {{-- Greeting Row --}}
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-            <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#111813] leading-tight">
-                {{ $greeting }}, {{ $adminName }}
-            </h1>
-            <p class="text-xs sm:text-sm text-[#64748b] mt-1">
-                Pantau performa website, artikel, dan klik WhatsApp HVM Digital dalam satu layar.
-            </p>
-        </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-            <a href="{{ route('admin.articles.bulk-thumbnails') }}" class="btn-secondary text-xs sm:text-sm">
-                Upload Thumbnail
-            </a>
-            <a href="{{ route('admin.articles.create') }}" class="btn-primary text-xs sm:text-sm">
-                + Artikel Baru
-            </a>
-        </div>
+    <div>
+        <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#111813] leading-tight">
+            {{ $greeting }}, {{ $adminName }}
+        </h1>
+        <p class="text-xs sm:text-sm text-[#64748b] mt-1">
+            Pantau performa website, artikel, dan klik WhatsApp HVM Digital dalam satu layar.
+        </p>
     </div>
 
     {{-- Main Reference Grid (2/3 Left + 1/3 Right) --}}
