@@ -112,18 +112,27 @@
             border-radius: 26px;
         }
         .hvm-rail-scroll {
-            flex: 1;
+            flex: 1 1 auto;
             overflow-y: auto;
-            scrollbar-width: none;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #d6ddd6 transparent;
             min-height: 0;
+            padding: 10px 8px;
         }
-        .hvm-rail-scroll::-webkit-scrollbar { display: none; }
+        .hvm-rail-scroll::-webkit-scrollbar { width: 4px; }
+        .hvm-rail-scroll::-webkit-scrollbar-track { background: transparent; }
+        .hvm-rail-scroll::-webkit-scrollbar-thumb { background: #d6ddd6; border-radius: 999px; }
 
         .hvm-rail-item {
             position: relative;
+            flex: 0 0 44px;
+            width: 44px;
             height: 44px;
-            min-width: 44px;
-            padding: 0 12px;
+            margin: 0 auto;
+            padding: 0;
             border-radius: 999px;
             display: flex;
             align-items: center;
@@ -140,6 +149,8 @@
             white-space: nowrap;
         }
         .hvm-rail.expanded .hvm-rail-item {
+            width: 100%;
+            margin: 0;
             justify-content: flex-start;
             padding: 0 14px;
         }
@@ -404,10 +415,111 @@
             box-shadow:0 0 0 3px rgba(163, 247, 40, 0.22);
         }
 
-        /* Keep legacy dark-green sub-pages crisp & legible inside the airy shell */
-        main > .bg-\[\#0d1f15\],
+        /* Hide mobile hamburger cleanly on desktop */
+        @media (min-width: 1024px) {
+            .hvm-mobile-only { display: none !important; }
+        }
+        @media (max-width: 1023px) {
+            .hvm-desktop-only { display: none !important; }
+        }
+
+        /* Crisp Light-Mode Harmony for Legacy Dark Sub-Pages (Artikel, Analytics, Portfolio, dll.) */
         main .bg-\[\#0d1f15\] {
-            box-shadow: 0 12px 30px -16px rgba(17, 24, 19, 0.28);
+            background-color: #ffffff !important;
+            border-color: #e8ede8 !important;
+            box-shadow: 0 12px 32px -16px rgba(17, 24, 19, 0.08) !important;
+            border-radius: 22px !important;
+        }
+        main .bg-\[\#0a1f12\] {
+            background-color: #f5f7f5 !important;
+            border-color: #dce3dc !important;
+            color: #111813 !important;
+        }
+        main .bg-black\/30, main .bg-black\/35, main .bg-black\/40 {
+            background-color: #f4f7f3 !important;
+            border-color: #e4eae4 !important;
+        }
+        main .border-white\/5, main .border-white\/10, main .border-white\/15 {
+            border-color: #e8ede8 !important;
+        }
+        main .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #eff3ef !important;
+        }
+        main .bg-white\/5 {
+            background-color: #f2f5f2 !important;
+        }
+        main .bg-white\/10 {
+            background-color: #e8ede8 !important;
+        }
+        main .text-white,
+        main .text-white\/90,
+        main .text-white\/85,
+        main .text-white\/80 {
+            color: #111813 !important;
+        }
+        main .text-white\/75,
+        main .text-white\/70,
+        main .text-white\/65,
+        main .text-white\/60 {
+            color: #334155 !important;
+        }
+        main .text-white\/55,
+        main .text-white\/50,
+        main .text-white\/45,
+        main .text-white\/40,
+        main .text-white\/35,
+        main .text-white\/30,
+        main .text-white\/25 {
+            color: #64748b !important;
+        }
+        /* Keep white text inside dark hero card / gradient buttons */
+        main .hvm-keep-white,
+        main .hvm-keep-white *,
+        main .bg-gradient-to-r,
+        main .bg-gradient-to-r * {
+            color: #ffffff !important;
+        }
+        /* Lime accent text readability on light surfaces */
+        main .text-\[\#9acb03\],
+        main .text-\[\#9acb03\]\/70 {
+            color: #3b7d04 !important;
+        }
+        main .bg-\[\#9acb03\]\/5,
+        main .bg-\[\#9acb03\]\/10,
+        main .bg-\[\#9acb03\]\/15 {
+            background-color: #eef9db !important;
+        }
+        main .bg-green-500\/10,
+        main .bg-green-500\/15 {
+            background-color: #e7f8ea !important;
+        }
+        main .text-green-400 {
+            color: #15803d !important;
+        }
+        main .bg-yellow-500\/10,
+        main .bg-yellow-500\/15 {
+            background-color: #fef3c7 !important;
+        }
+        main .text-yellow-400 {
+            color: #b45309 !important;
+        }
+        main .bg-red-500\/5,
+        main .bg-red-500\/10 {
+            background-color: #fef2f2 !important;
+        }
+        main .text-red-400,
+        main .text-red-400\/70 {
+            color: #dc2626 !important;
+        }
+        main .hover\:bg-white\/5:hover,
+        main .hover\:bg-white\/2:hover {
+            background-color: #f7faf6 !important;
+        }
+        main .text-cyan-300 {
+            color: #0e7490 !important;
+        }
+        main .bg-cyan-400\/15 {
+            background-color: #e0f7fa !important;
         }
 
         /* Mobile Drawer */
@@ -464,7 +576,7 @@
 {{-- TOPBAR --}}
 <header class="hvm-topbar">
     <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-        <button type="button" @click="sidebarOpen = !sidebarOpen" class="hvm-icon-btn lg:hidden" aria-label="Buka menu">
+        <button type="button" @click="sidebarOpen = !sidebarOpen" class="hvm-icon-btn hvm-mobile-only" aria-label="Buka menu">
             <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
 
@@ -518,9 +630,8 @@
         </button>
     </div>
 
-    {{-- Main Icon Pill --}}
-    <nav class="hvm-rail-pill hvm-rail-scroll">
-        <button type="button" @click="toggleRail()" class="hvm-rail-item hidden lg:flex" data-tooltip="Perluas / Ciutkan">
+            <div class="hvm-rail-pill hvm-rail-scroll">
+        <button type="button" @click="toggleRail()" class="hvm-rail-item hvm-desktop-only" data-tooltip="Perluas / Ciutkan">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" :d="railExpanded ? 'M15 19l-7-7 7-7' : 'M9 5l7 7-7 7'"/>
             </svg>
@@ -539,7 +650,7 @@
                 <span class="hvm-rail-label">{{ $item['label'] }}</span>
             </a>
         @endforeach
-    </nav>
+    </div>
 
     {{-- Bottom Utility Pill (Settings & Logout) --}}
     <div class="hvm-rail-pill">

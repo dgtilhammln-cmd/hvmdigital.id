@@ -179,7 +179,7 @@
 
             {{-- Signature Dark Emerald Card (matching reference dark Visa card) --}}
             <div class="bg-white border border-[#e9ede9] rounded-3xl p-5 shadow-[0_10px_30px_-14px_rgba(17,24,19,0.07)] space-y-4">
-                <div class="rounded-2xl p-5 text-white relative overflow-hidden"
+                <div class="hvm-keep-white rounded-2xl p-5 text-white relative overflow-hidden"
                      style="background: radial-gradient(240px 160px at 15% 15%, rgba(163, 247, 40, 0.42), transparent 65%), linear-gradient(145deg, #0b1910 0%, #060907 100%);">
                     <div class="flex items-center justify-between mb-6">
                         <span class="text-[11px] font-semibold uppercase tracking-widest text-white/60">Live Platform</span>

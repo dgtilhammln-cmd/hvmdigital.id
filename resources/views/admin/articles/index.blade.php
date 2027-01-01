@@ -12,8 +12,8 @@
         <a href="{{ route('admin.articles.create') }}" class="bg-gradient-to-r from-[#075749] to-[#9acb03] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl hover:scale-105 transition-all flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Tambah Artikel</a>
     </div>
 </div>
-<div class="bg-[#0d1f15] border border-white/5 rounded-2xl overflow-hidden">
-    <table class="w-full text-sm">
+<div class="bg-[#0d1f15] border border-white/5 rounded-2xl overflow-x-auto">
+    <table class="w-full text-sm min-w-[640px]">
         <thead><tr class="border-b border-white/5">
             <th class="text-left text-white/30 font-medium text-xs px-6 py-4 uppercase tracking-wider">Judul</th>
             <th class="text-left text-white/30 font-medium text-xs px-6 py-4 uppercase tracking-wider hidden md:table-cell">Kategori</th>
@@ -25,7 +25,7 @@
             @forelse($articles as $article)
             <tr class="hover:bg-white/2 transition-colors">
                 <td class="px-6 py-4"><p class="text-white/80 font-light text-sm line-clamp-1">{{ $article->title }}</p><p class="text-white/30 text-xs font-light mt-0.5">{{ $article->published_at?->format('d M Y') ?? 'Draft' }}</p></td>
-                <td class="px-6 py-4 hidden md:table-cell"><span class="bg-white/5 text-white/50 text-xs px-3 py-1 rounded-full">{{ $article->category ?? '-' }}</span></td>
+                <td class="px-6 py-4 hidden md:table-cell"><span class="bg-white/5 text-white/50 text-xs px-3 py-1 rounded-full whitespace-nowrap inline-block">{{ $article->category ?? '-' }}</span></td>
                 <td class="px-6 py-4"><span class="text-xs px-3 py-1 rounded-full font-medium {{ $article->status==='published'?'bg-green-500/10 text-green-400':'bg-yellow-500/10 text-yellow-400' }}">{{ $article->status==='published'?'Published':'Draft' }}</span></td>
                 <td class="px-6 py-4 hidden lg:table-cell text-white/40 text-sm font-light">{{ number_format($article->views) }}</td>
                 <td class="px-6 py-4 text-right">
