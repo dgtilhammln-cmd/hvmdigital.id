@@ -224,6 +224,7 @@
         <span class="badge-dot"></span>
         <span>Suroboyo Verse</span>
         <small>| Jl. Tunjungan</small>
+        <small id="fps-badge" style="color:#a3f728;font-weight:700;margin-left:2px;">-- FPS</small>
     </a>
 
     <div class="st" id="L" style="left:16px"><i></i></div>

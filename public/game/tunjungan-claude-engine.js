@@ -260,11 +260,20 @@
                 lalu.push({ o, off, v, d: i * TOT / N + L * 11 + rnd(-5, 5), r: R_RODA[jenis], roda: o.children.filter(c => c.name.startsWith('Wheel')), blink, sisi, fase: rnd(0, 11) })
             }
         });
+        const _cDir = new T.Vector3();
         let waktu = 0; function jalankan(dt) {
             waktu += dt; const kedip = (waktu * 1.6) % 1 < .5, putar = (waktu * 4) % 1 < .5;
+            cam.getWorldDirection(_cDir);
+            const maxDist = top_ ? 900 : (S.fog.far + 20);
             for (const k of lalu) {
-                k.d = (k.d + k.v * dt) % TOT; const { p, v } = at(k.d); k.o.position.set(p.x - v.z * k.off, .05, p.z + v.x * k.off); k.o.rotation.y = Math.atan2(v.x, v.z);
-                k.o.visible = Math.hypot(k.o.position.x - cam.position.x, k.o.position.z - cam.position.z) < (top_ ? 900 : 300); if (!k.o.visible) continue;
+                k.d = (k.d + k.v * dt) % TOT; const { p, v } = at(k.d);
+                const ox = p.x - v.z * k.off, oz = p.z + v.x * k.off;
+                k.o.position.set(ox, .05, oz); k.o.rotation.y = Math.atan2(v.x, v.z);
+                const dx = ox - cam.position.x, dz = oz - cam.position.z;
+                const distSq = dx * dx + dz * dz;
+                const inFront = top_ || distSq < 324 || (dx * _cDir.x + dz * _cDir.z) > -14;
+                k.o.visible = inFront && distSq < maxDist * maxDist;
+                if (!k.o.visible) continue;
                 for (const w of k.roda) w.rotation.x += k.v * dt / k.r; const sein = kedip && (waktu + k.fase) % 11 < 5;
                 for (const m of k.blink) { const t = m.userData.k; if (t == 'kotak') { m.visible = sein; continue } const on = t.startsWith('rot') ? (t == 'rotL') == putar : sein && t.endsWith(k.sisi); m.material = on ? m.userData.nyala : m.userData.mati }
             }
@@ -279,17 +288,17 @@
             for (const [x, z] of D.tiang) box(x, 2.6, z, 1, 5.2, 1, 0x9e3448)
         }
         // ---------- langit: matahari + awan volumetrik ----------
-        const SD = new T.Vector3(Math.cos(A.H.az) * .82, .57, Math.sin(A.H.az) * .82).normalize(), U = { fogC: { value: S.fog.color }, hj: { value: 0 }, gelap: { value: 1 }, env: { value: HDR }, t: { value: 0 }, dk: { value: 0 }, sd: { value: SD } };
+        const SD = new T.Vector3(Math.cos(A.H.az) * .82, .57, Math.sin(A.H.az) * .82).normalize(), U = { fogC: { value: S.fog.color }, hj: { value: 0 }, gelap: { value: 1 }, env: { value: HDR }, t: { value: 0 }, dk: { value: 0 }, sd: { value: SD }, skipCloud: { value: 0 } };
         const sky = mesh(new T.SphereGeometry(1500, 32, 20), new T.ShaderMaterial({
             side: T.BackSide, depthWrite: false, uniforms: U, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-            fragmentShader: `uniform float t,dk,gelap,hj;uniform vec3 fogC;uniform vec3 sd;uniform sampler2D env;varying vec3 d;
+            fragmentShader: `uniform float t,dk,gelap,hj,skipCloud;uniform vec3 fogC;uniform vec3 sd;uniform sampler2D env;varying vec3 d;
 float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float n(vec3 p){vec3 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float q(vec3 p){p.x+=t*.015;float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p*1.5);p*=2.2;a*=.5;}return smoothstep(.43,.68,v)*smoothstep(1.,1.12,p.y/51.5)*smoothstep(1.9,1.4,p.y/51.5);}
 void main(){vec3 r=normalize(d);float y=max(r.y,0.),s=max(dot(r,sd),0.);
 vec3 ph=texture2D(env,vec2(atan(r.z,r.x)*.15915+.5,asin(max(r.y,.005))*.31831+.5)).rgb;vec3 c=mix(ph,mix(vec3(.96,.6,.38),vec3(.22,.28,.5),pow(y,.4)),dk);
 c+=vec3(1.,.85,.55)*(pow(s,12.)*.25+pow(s,300.)*.8)+vec3(3.)*smoothstep(.9990,.9995,s);
-float k=1.;vec3 acc=vec3(0.);if(r.y>.03){float dt=.9/r.y/24.;for(int i=0;i<24;i++){vec3 p=r*(1./r.y+dt*(float(i)+.5));float m=q(p);if(m>.01){float l=exp(-q(p+sd*.18)*2.4),a=1.-exp(-m*dt*8.);
+float k=1.;vec3 acc=vec3(0.);if(skipCloud<.5&&r.y>.03){float dt=.9/r.y/24.;for(int i=0;i<24;i++){vec3 p=r*(1./r.y+dt*(float(i)+.5));float m=q(p);if(m>.01){float l=exp(-q(p+sd*.18)*2.4),a=1.-exp(-m*dt*8.);
 vec3 w=mix(mix(vec3(.64,.69,.76),vec3(1.05,1.03,1.),l),mix(vec3(.35,.27,.38),vec3(1.,.62,.42),l),dk);acc+=k*a*w;k*=1.-a;}}}
 gl_FragColor=vec4(mix(c,c*k+acc,smoothstep(.03,.18,r.y))*gelap,1.);vec3 f=gl_FragColor.rgb;f=mix(f,vec3(dot(f,vec3(.3,.6,.1)))*vec3(.62,.66,.72),hj);gl_FragColor.rgb=mix(fogC,f,smoothstep(0.,.16,r.y));}`})); sky.castShadow = false;
         // ---------- ambient occlusion ----------
@@ -325,11 +334,21 @@ col*=1.-min(.3,o/12.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp
         const rain = new T.LineSegments(hg, hm); rain.frustumCulled = false; rain.visible = false; S.add(rain);
         // ---------- kamera pantulan ----------
         const mc = new T.PerspectiveCamera(), potong = new T.Plane(new T.Vector3(0, 1, 0), 1e6), arah = new T.Vector3(); R.clippingPlanes = [potong];
+        let _rfFrame = 0; const _rfLastPos = new T.Vector3(1e9, 0, 0);
         function pantulkan() {
-            if (!pantul) return; const Y = .06; cam.updateMatrixWorld(); cam.getWorldDirection(arah); mc.position.set(cam.position.x, 2 * Y - cam.position.y, cam.position.z);
+            if (!pantul) return;
+            _rfFrame++;
+            const moved = cam.position.distanceToSquared(_rfLastPos) > 1.5;
+            if (!hujan && !moved && (_rfFrame % 3 !== 0)) return;
+            _rfLastPos.copy(cam.position);
+            const Y = .06; cam.updateMatrixWorld(); cam.getWorldDirection(arah); mc.position.set(cam.position.x, 2 * Y - cam.position.y, cam.position.z);
             mc.up.set(0, 1, 0).applyQuaternion(cam.quaternion); mc.up.y *= -1; mc.lookAt(mc.position.x + arah.x, mc.position.y - arah.y, mc.position.z + arah.z); mc.projectionMatrix.copy(cam.projectionMatrix); mc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); mc.updateMatrixWorld();
             RF.rm.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(mc.projectionMatrix).multiply(mc.matrixWorldInverse);
-            potong.constant = -Y; sky.position.copy(mc.position); const ada = rain.visible; rain.visible = false; RF.refl.value = null; R.setRenderTarget(RRT); R.render(S, mc); RF.refl.value = RRT.texture; rain.visible = ada; potong.constant = 1e6; sky.position.copy(cam.position)
+            potong.constant = -Y; sky.position.copy(mc.position); const ada = rain.visible; rain.visible = false; RF.refl.value = null;
+            U.skipCloud.value = 1;
+            R.setRenderTarget(RRT); R.render(S, mc);
+            U.skipCloud.value = 0;
+            RF.refl.value = RRT.texture; rain.visible = ada; potong.constant = 1e6; sky.position.copy(cam.position)
         }
         function cuaca() {
             U.hj.value = +hujan; RF.wet.value = +hujan; rain.visible = hujan; S.fog.color.set(dk ? (hujan ? 0x5d5a66 : 0xc99a86) : (hujan ? 0x9aa6b0 : 0xc3d0da));
@@ -383,7 +402,9 @@ col*=1.-min(.3,o/12.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp
         C.onwheel = e => { if (top_) zoom = Math.max(80, Math.min(900, zoom + e.deltaY * .4)); else { stop(); d = Math.max(0, Math.min(TOT, d - e.deltaY * .08)) } };
         addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
         R.setAnimationLoop(t => {
-            const dt = Math.min((t - last) / 1000, .05); last = t; jalankan(dt); if (auto) { d = (d + dt * 8) % TOT; yaw *= .97 } $('s').value = d / TOT;
+            const rawDt = t - last; const dt = Math.min(rawDt / 1000, .05); last = t;
+            if (!window._fpsAcc) { window._fpsAcc = 0; window._fpsCnt = 0; window._fpsEl = document.getElementById('fps-badge'); }
+            if (rawDt > 0 && rawDt < 500) { window._fpsAcc += rawDt; window._fpsCnt++; if (window._fpsAcc >= 500) { if (window._fpsEl) window._fpsEl.textContent = Math.round(window._fpsCnt * 1000 / window._fpsAcc) + ' FPS'; window._fpsAcc = 0; window._fpsCnt = 0; } } jalankan(dt); if (auto) { d = (d + dt * 8) % TOT; yaw *= .97 } $('s').value = d / TOT;
             const { p, v } = at(d), a = Math.atan2(v.x, v.z) + yaw; S.fog.near = top_ ? 2000 : hujan ? 18 : 35; S.fog.far = top_ ? 5000 : hujan ? 260 : 430;
             if (drone) { terbang(dt); cam.position.copy(P); cam.lookAt(P.x + Math.sin(hd), P.y + pit, P.z + Math.cos(hd)); p.set(P.x, 0, P.z); S.fog.near = hujan ? 40 : 90; S.fog.far = hujan ? 420 : 750 }
             else if (top_) { cam.position.set(p.x, zoom, p.z + 1); cam.lookAt(p.x, 0, p.z) } else { cam.position.set(p.x + v.z * 2.5, 2.8, p.z - v.x * 2.5); cam.lookAt(cam.position.x + Math.sin(a), 2.8 + pit, cam.position.z + Math.cos(a)) }
