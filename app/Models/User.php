@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'username', 'is_admin', 'allowed_pages'])]
+#[Fillable(['name', 'email', 'avatar', 'password', 'role', 'username', 'is_admin', 'allowed_pages'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements OAuthenticatable
 {
@@ -60,6 +60,31 @@ class User extends Authenticatable implements OAuthenticatable
             Cache::put($cacheKey, true, now()->addHours(12));
         } catch (\Throwable) {
             // Abaikan error sementara saat koneksi database belum siap
+        }
+    }
+
+    /**
+     * Pastikan kolom avatar pada tabel users tersedia otomatis.
+     */
+    public static function ensureAvatarSchema(): void
+    {
+        $cacheKey = 'hvm_users_avatar_schema_v1';
+        if (Cache::has($cacheKey)) {
+            return;
+        }
+
+        try {
+            if (!Schema::hasTable('users')) {
+                return;
+            }
+            if (!Schema::hasColumn('users', 'avatar')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('avatar', 255)->nullable()->after('email');
+                });
+            }
+            Cache::put($cacheKey, true, now()->addHours(12));
+        } catch (\Throwable) {
+            // Abaikan error sementara
         }
     }
 
