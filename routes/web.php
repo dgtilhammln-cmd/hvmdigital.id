@@ -371,6 +371,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Profil pribadi: semua akun admin/copywriter/magang dapat mengatur profil sendiri
         Route::get('/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
+        Route::post('/profile/pin', [\App\Http\Controllers\Admin\ProfileController::class, 'savePin'])->name('profile.pin.save');
+        Route::post('/profile/pin/verify', [\App\Http\Controllers\Admin\ProfileController::class, 'verifyPin'])->name('profile.pin.verify');
+        Route::delete('/profile/pin', [\App\Http\Controllers\Admin\ProfileController::class, 'clearPin'])->name('profile.pin.clear');
 
         // Khusus Super Admin (role: admin) untuk mengelola seluruh akun & hak akses
         Route::middleware('admin.role:admin')->group(function () {

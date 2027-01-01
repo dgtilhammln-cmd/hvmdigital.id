@@ -79,6 +79,62 @@ class ProfileController extends Controller
         return back()->with('success', 'Profil & foto Anda berhasil diperbarui.');
     }
 
+    /**
+     * Simpan PIN 6 digit (bcrypt hash) ke database agar aktif di browser maupun PWA.
+     */
+    public function savePin(Request $request)
+    {
+        User::ensurePinSchema();
+        $user = $this->currentAdminUser();
+        abort_unless($user, 403);
+
+        $validated = $request->validate([
+            'pin' => ['required', 'digits:6'],
+        ]);
+
+        $user->update(['admin_pin_hash' => Hash::make($validated['pin'])]);
+
+        return response()->json(['success' => true, 'message' => 'PIN 6 digit berhasil disimpan & tersinkron ke semua perangkat.']);
+    }
+
+    /**
+     * Verifikasi PIN 6 digit dari database.
+     */
+    public function verifyPin(Request $request)
+    {
+        User::ensurePinSchema();
+        $user = $this->currentAdminUser();
+        abort_unless($user, 403);
+
+        $validated = $request->validate([
+            'pin' => ['required', 'digits:6'],
+        ]);
+
+        if (!$user->admin_pin_hash) {
+            return response()->json(['success' => false, 'message' => 'PIN belum diatur.'], 422);
+        }
+
+        if (!Hash::check($validated['pin'], $user->admin_pin_hash)) {
+            return response()->json(['success' => false, 'message' => 'PIN salah, coba lagi.'], 422);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Hapus PIN (saat reset / lupa PIN sebelum logout).
+     */
+    public function clearPin()
+    {
+        User::ensurePinSchema();
+        $user = $this->currentAdminUser();
+        if ($user) {
+            $user->update(['admin_pin_hash' => null]);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
     private function currentAdminUser(): ?User
     {
         $userId = session('admin_user_id');

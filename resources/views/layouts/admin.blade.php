@@ -10,7 +10,7 @@
 }">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#f4f7f3">
     <meta name="mobile-web-app-capable" content="yes">
@@ -655,6 +655,15 @@
         html, body {
             overflow-x: clip;
             max-width: 100vw;
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+        }
+        @media (max-width: 1023px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
         }
         .hvm-backdrop {
             position: fixed;
@@ -1203,8 +1212,20 @@
     </form>
 </div>
 
+@php
+    $currentAdminHasPin = false;
+    if (session('admin_user_id')) {
+        \App\Models\User::ensurePinSchema();
+        $currentAdminHasPin = (bool) optional(\App\Models\User::find(session('admin_user_id')))->admin_pin_hash;
+    }
+@endphp
 <script>
 (function () {
+    // 0. Lock accidental pinch-zoom in iOS/Android PWA
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    });
+
     // 1. Register lightweight Admin Service Worker
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
@@ -1221,24 +1242,25 @@
         }
     }
 
-    // 3. 6-Digit PIN Lock (SHA-256 hashed in localStorage, auto-locks after 2m background)
-    const PIN_KEY = 'hvm_admin_pin_sha256';
-    const BG_KEY  = 'hvm_admin_last_hidden';
-    const overlay = document.getElementById('hvm-pin-overlay');
-    const titleEl = document.getElementById('hvm-pin-title');
-    const subEl   = document.getElementById('hvm-pin-sub');
-    const dotsWrap = document.getElementById('hvm-pin-dots');
-    const dots    = Array.from(dotsWrap ? dotsWrap.querySelectorAll('.hvm-pin-dot') : []);
+    // 3. 6-Digit PIN Lock (Synced in Server Database so Browser & iOS/Android PWA match 100%)
+    const CSRF     = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const SAVE_URL = @js(route('admin.profile.pin.save'));
+    const VER_URL  = @js(route('admin.profile.pin.verify'));
+    const CLR_URL  = @js(route('admin.profile.pin.clear'));
+    const BG_KEY   = 'hvm_admin_last_hidden';
+
+    let hasPin = {{ $currentAdminHasPin ? 'true' : 'false' }};
+    const overlay   = document.getElementById('hvm-pin-overlay');
+    const titleEl   = document.getElementById('hvm-pin-title');
+    const subEl     = document.getElementById('hvm-pin-sub');
+    const dotsWrap  = document.getElementById('hvm-pin-dots');
+    const dots      = Array.from(dotsWrap ? dotsWrap.querySelectorAll('.hvm-pin-dot') : []);
     const cancelBtn = document.getElementById('hvm-pin-cancel');
     let mode = 'unlock'; // 'unlock' | 'setup1' | 'setup2'
     let buffer = '';
     let tempFirst = '';
+    let busy = false;
 
-    async function sha256(str) {
-        const enc = new TextEncoder().encode('hvm_pin_v1:' + str);
-        const buf = await crypto.subtle.digest('SHA-256', enc);
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
     function renderDots() {
         dots.forEach((d, i) => d.classList.toggle('filled', i < buffer.length));
     }
@@ -1261,7 +1283,7 @@
             cancelBtn.style.visibility = 'hidden';
         } else {
             titleEl.textContent = 'Atur PIN 6 Digit';
-            subEl.textContent = 'Buat PIN untuk mengunci layar admin di perangkat ini.';
+            subEl.textContent = 'PIN tersinkron otomatis ke browser & aplikasi PWA.';
             cancelBtn.style.visibility = 'visible';
         }
         overlay.classList.add('open');
@@ -1273,6 +1295,7 @@
     }
 
     async function handleComplete() {
+        if (busy) return;
         if (mode === 'setup1') {
             tempFirst = buffer;
             buffer = '';
@@ -1290,31 +1313,56 @@
                 shake('PIN tidak cocok, silakan ulangi dari awal.');
                 return;
             }
-            const hash = await sha256(buffer);
-            localStorage.setItem(PIN_KEY, hash);
-            sessionStorage.setItem('hvm_pin_unlocked', '1');
-            closeOverlay();
+            busy = true;
+            try {
+                const res = await fetch(SAVE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
+                    body: JSON.stringify({ pin: buffer }),
+                });
+                if (!res.ok) throw new Error();
+                hasPin = true;
+                sessionStorage.setItem('hvm_pin_unlocked', '1');
+                closeOverlay();
+            } catch (e) {
+                shake('Gagal menyimpan PIN, coba lagi.');
+            } finally {
+                busy = false;
+            }
             return;
         }
-        const saved = localStorage.getItem(PIN_KEY);
-        const hash = await sha256(buffer);
-        if (saved && hash === saved) {
-            sessionStorage.setItem('hvm_pin_unlocked', '1');
-            closeOverlay();
-        } else {
-            shake('PIN salah, coba lagi.');
+
+        busy = true;
+        try {
+            const res = await fetch(VER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
+                body: JSON.stringify({ pin: buffer }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                sessionStorage.setItem('hvm_pin_unlocked', '1');
+                closeOverlay();
+            } else {
+                shake(data.message || 'PIN salah, coba lagi.');
+            }
+        } catch (e) {
+            shake('Koneksi terganggu, coba lagi.');
+        } finally {
+            busy = false;
         }
     }
 
     overlay?.querySelectorAll('[data-digit]').forEach(btn => {
         btn.addEventListener('click', () => {
-            if (buffer.length >= 6) return;
+            if (busy || buffer.length >= 6) return;
             buffer += btn.dataset.digit;
             renderDots();
             if (buffer.length === 6) setTimeout(handleComplete, 80);
         });
     });
     document.getElementById('hvm-pin-back')?.addEventListener('click', () => {
+        if (busy) return;
         buffer = buffer.slice(0, -1);
         renderDots();
     });
@@ -1322,9 +1370,17 @@
         if (mode !== 'unlock') closeOverlay();
     });
 
-    // Global trigger from sidebar button
+    // Clear server PIN when user clicks "Lupa PIN? Logout & Login Ulang"
+    overlay?.querySelector('form')?.addEventListener('submit', () => {
+        try {
+            navigator.sendBeacon?.(CLR_URL);
+            sessionStorage.removeItem('hvm_pin_unlocked');
+        } catch (e) {}
+    });
+
+    // Global trigger from sidebar / mobile bottom sheet
     window.hvmPinOpen = function () {
-        if (!localStorage.getItem(PIN_KEY)) {
+        if (!hasPin) {
             showOverlay('setup1');
         } else {
             sessionStorage.removeItem('hvm_pin_unlocked');
@@ -1334,7 +1390,7 @@
 
     // Keyboard support on desktop
     window.addEventListener('keydown', (e) => {
-        if (!overlay?.classList.contains('open')) return;
+        if (!overlay?.classList.contains('open') || busy) return;
         if (/^[0-9]$/.test(e.key) && buffer.length < 6) {
             buffer += e.key;
             renderDots();
@@ -1345,14 +1401,14 @@
         }
     });
 
-    // Auto-lock on new session or after >2 min in background
-    if (localStorage.getItem(PIN_KEY) && sessionStorage.getItem('hvm_pin_unlocked') !== '1') {
+    // Auto-lock on new session (browser OR PWA!) or after >2 min in background
+    if (hasPin && sessionStorage.getItem('hvm_pin_unlocked') !== '1') {
         showOverlay('unlock');
     }
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
             localStorage.setItem(BG_KEY, String(Date.now()));
-        } else if (localStorage.getItem(PIN_KEY)) {
+        } else if (hasPin) {
             const last = Number(localStorage.getItem(BG_KEY) || 0);
             if (last && Date.now() - last > 2 * 60 * 1000) {
                 sessionStorage.removeItem('hvm_pin_unlocked');
