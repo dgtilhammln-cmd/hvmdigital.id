@@ -398,7 +398,7 @@ col*=1.-min(.3,o/12.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp
         $('top').onclick = () => { top_ = !top_; stop() };
         $('dk').onclick = e => { dk = !dk; U.dk.value = +dk; e.target.textContent = dk ? '☀️ Siang' : '🌙 Sore'; sun.color.set(dk ? 0xff9a55 : 0xfff0d8); hemi.intensity = dk ? .22 : .32; sun.intensity = dk ? .3 : .65; LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk ? 9 : 3.5); U.gelap.value = dk ? .65 : 1; MATS.forEach(m => m.envMapIntensity = (m === LM ? .6 : .65) * (dk ? .5 : 1)); cuaca() };
         const C = R.domElement; C.onpointerdown = e => { drag = [e.clientX, e.clientY]; C.setPointerCapture(e.pointerId) }; C.onpointerup = () => drag = null;
-        C.onpointermove = e => { if (!drag) return; if (drone) hd += (e.clientX - drag[0]) * .005; else yaw += (e.clientX - drag[0]) * .005; pit = Math.max(drone ? -2.5 : -.4, Math.min(1, pit + (e.clientY - drag[1]) * .003)); drag = [e.clientX, e.clientY] };
+        C.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (drone) hd -= dx * .005; else yaw -= dx * .005; pit = Math.max(drone ? -2.5 : -.4, Math.min(1, pit - dy * .003)); drag = [e.clientX, e.clientY] };
         C.onwheel = e => { if (top_) zoom = Math.max(80, Math.min(900, zoom + e.deltaY * .4)); else { stop(); d = Math.max(0, Math.min(TOT, d - e.deltaY * .08)) } };
         addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight) });
         R.setAnimationLoop(t => {

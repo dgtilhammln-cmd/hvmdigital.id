@@ -4,58 +4,72 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>Suroboyo Verse - Jalan Tunjungan 3D (Siola - Hotel Majapahit) | HVM Digital</title>
+    <title>Suroboyo Verse - Jalan Tunjungan 3D | HVM Digital</title>
     <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --hud-bg: rgba(10, 16, 14, 0.72);
+            --hud-bg-strong: rgba(10, 16, 14, 0.88);
+            --hud-border: rgba(255, 255, 255, 0.13);
+            --hud-accent: #a3f728;
+            --hud-accent-soft: rgba(163, 247, 40, 0.16);
+            --hud-text: #f3f6f4;
+            --hud-muted: #9eb0a7;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
         html, body {
             margin: 0;
             padding: 0;
             height: 100%;
             width: 100%;
             overflow: hidden;
-            background: #0b1411;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Plus Jakarta Sans", sans-serif;
+            background: #080d0b;
+            color: var(--hud-text);
+            font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             touch-action: none;
         }
-        canvas { display: block; outline: none; }
 
-        /* Loading overlay */
+        canvas { display: block; outline: none; cursor: grab; }
+        canvas:active { cursor: grabbing; }
+
+        /* Loading Screen */
         #loading {
             position: fixed;
             inset: 0;
-            z-index: 60;
+            z-index: 80;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at top, #133528 0%, #0b1411 65%);
-            color: #f4f7f5;
-            transition: opacity 0.35s ease;
+            background: radial-gradient(circle at 50% 25%, #163b2c 0%, #090f0d 65%);
+            color: var(--hud-text);
+            transition: opacity 0.4s ease;
         }
         .loading-brand {
             font-size: 11px;
-            letter-spacing: 0.22em;
+            letter-spacing: 0.24em;
             text-transform: uppercase;
-            color: #a3f728;
+            color: var(--hud-accent);
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
         .loading-title {
-            font-size: 26px;
+            font-size: 30px;
             font-weight: 800;
             margin: 0 0 6px;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
         }
         .loading-sub {
             font-size: 13px;
-            color: #a7b8b0;
-            margin: 0 0 22px;
+            color: var(--hud-muted);
+            margin: 0 0 24px;
             text-align: center;
-            padding: 0 20px;
+            padding: 0 24px;
         }
         .loading-track {
-            width: min(290px, 78vw);
-            height: 6px;
+            width: min(300px, 78vw);
+            height: 4px;
             background: rgba(255, 255, 255, 0.12);
             border-radius: 99px;
             overflow: hidden;
@@ -63,150 +77,314 @@
         #loading-bar {
             height: 100%;
             width: 4%;
-            background: linear-gradient(90deg, #16a34a, #a3f728);
+            background: linear-gradient(90deg, #22c55e, var(--hud-accent));
             border-radius: 99px;
             transition: width 0.18s ease;
+            box-shadow: 0 0 12px rgba(163, 247, 40, 0.55);
         }
         #loading-status {
-            margin-top: 10px;
+            margin-top: 12px;
             font-size: 12px;
-            color: #cbd5d1;
+            color: #c7d4cd;
+            letter-spacing: 0.01em;
         }
 
-        /* Top-left brand badge */
-        .badge {
+        /* Shared Glass Surface */
+        .hud-glass {
+            background: var(--hud-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--hud-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        /* Top-Left Studio Title Bar */
+        .hud-top-left {
             position: fixed;
-            top: max(12px, env(safe-area-inset-top, 0px));
-            left: max(12px, env(safe-area-inset-left, 0px));
-            z-index: 20;
+            top: max(14px, env(safe-area-inset-top, 0px));
+            left: max(14px, env(safe-area-inset-left, 0px));
+            z-index: 30;
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 7px 12px;
-            border-radius: 999px;
-            background: rgba(11, 20, 17, 0.72);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(163, 247, 40, 0.28);
-            color: #f4f7f5;
-            font-size: 12px;
-            font-weight: 700;
-            text-decoration: none;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
         }
-        .badge-dot {
+        .hud-home {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--hud-text);
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .hud-home:hover {
+            background: var(--hud-accent-soft);
+            border-color: rgba(163, 247, 40, 0.45);
+            color: var(--hud-accent);
+        }
+        .hud-brand-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px 7px 11px;
+            border-radius: 12px;
+        }
+        .hud-dot {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #a3f728;
-            box-shadow: 0 0 8px #a3f728;
+            background: var(--hud-accent);
+            box-shadow: 0 0 10px var(--hud-accent);
+            flex-shrink: 0;
         }
-        .badge small {
-            font-weight: 500;
-            color: #b7c9c0;
+        .hud-brand-title {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+        .hud-brand-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            font-size: 11px;
+            color: var(--hud-muted);
+        }
+        #fps-badge {
+            color: var(--hud-accent);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
         }
 
-        /* Bottom floating control bar */
-        #ui {
+        /* Top-Right Compact Environment & Graphics Strip */
+        .hud-top-right {
             position: fixed;
-            left: max(10px, env(safe-area-inset-left, 0px));
-            right: max(10px, env(safe-area-inset-right, 0px));
-            bottom: max(10px, env(safe-area-inset-bottom, 0px));
-            z-index: 20;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            padding: 10px 12px;
-            border-radius: 16px;
-            background: rgba(11, 20, 17, 0.68);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
-        }
-        #s {
-            width: 100%;
-            margin: 0;
-            accent-color: #a3f728;
-            cursor: pointer;
-        }
-        .btn-scroll {
+            top: max(14px, env(safe-area-inset-top, 0px));
+            right: max(14px, env(safe-area-inset-right, 0px));
+            z-index: 30;
             display: flex;
             flex-wrap: nowrap;
-            gap: 6px;
+            align-items: center;
+            gap: 5px;
+            padding: 5px;
+            border-radius: 13px;
+            max-width: calc(100vw - 260px);
             overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
-            padding-bottom: 1px;
         }
-        .btn-scroll::-webkit-scrollbar { display: none; }
-        #ui button {
-            flex: 0 0 auto;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 999px;
-            padding: 7px 12px;
-            background: rgba(255, 255, 255, 0.92);
-            color: #111815;
-            font-size: 12px;
-            font-weight: 700;
+        .hud-top-right::-webkit-scrollbar { display: none; }
+
+        /* Console Buttons (Dark Studio Style) */
+        .hud-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            padding: 7px 11px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--hud-text);
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
             cursor: pointer;
-            transition: transform 0.12s ease, background 0.15s ease;
+            white-space: nowrap;
+            flex: 0 0 auto;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        }
+        .hud-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+        .hud-btn:active { transform: scale(0.95); }
+        .hud-btn.is-active {
+            background: var(--hud-accent-soft);
+            border-color: rgba(163, 247, 40, 0.55);
+            color: var(--hud-accent);
+        }
+        .hud-btn-primary {
+            background: var(--hud-accent);
+            color: #0b120e;
+            font-weight: 800;
+            border-color: var(--hud-accent);
+        }
+        .hud-btn-primary:hover {
+            background: #b8ff4d;
+            border-color: #b8ff4d;
+            color: #0b120e;
+        }
+
+        .hud-divider {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.14);
+            margin: 0 3px;
+            flex: 0 0 auto;
+        }
+
+        /* Bottom Floating Studio Dock */
+        #ui {
+            position: fixed;
+            left: 50%;
+            bottom: max(14px, env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            z-index: 30;
+            width: min(860px, calc(100vw - 24px));
+            border-radius: 16px;
+            padding: 10px 12px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        /* Scrubber Row */
+        .hud-scrubber-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #au {
+            padding: 6px 12px;
+            border-radius: 99px;
+            min-width: 82px;
+        }
+        .hud-range-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hud-end-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--hud-muted);
             white-space: nowrap;
         }
-        #ui button:active { transform: scale(0.96); }
-        #ui button:hover { background: #a3f728; border-color: #a3f728; }
+        #s {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.18);
+            outline: none;
+            cursor: pointer;
+        }
+        #s::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--hud-accent);
+            border: 2px solid #0b120e;
+            box-shadow: 0 0 10px rgba(163, 247, 40, 0.7);
+            cursor: pointer;
+        }
+        #s::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--hud-accent);
+            border: 2px solid #0b120e;
+            box-shadow: 0 0 10px rgba(163, 247, 40, 0.7);
+            cursor: pointer;
+        }
 
-        /* Touch joysticks for Walk / Drone modes */
+        /* Controls Row */
+        .hud-dock-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .hud-dock-row::-webkit-scrollbar { display: none; }
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 0 0 auto;
+        }
+        .hud-group-label {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--hud-muted);
+            margin-right: 2px;
+        }
+
+        /* Touch Joysticks (Walk / Drone Mode) */
         .st {
             position: fixed;
-            bottom: max(155px, calc(140px + env(safe-area-inset-bottom, 0px)));
+            bottom: max(132px, calc(122px + env(safe-area-inset-bottom, 0px)));
             width: 112px;
             height: 112px;
             border-radius: 50%;
-            background: rgba(11, 20, 17, 0.42);
-            border: 2px solid rgba(163, 247, 40, 0.55);
+            background: rgba(10, 16, 14, 0.52);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(163, 247, 40, 0.48);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
             touch-action: none;
             display: none;
-            z-index: 25;
+            z-index: 35;
         }
         .st i {
             position: absolute;
-            left: 31px;
-            top: 31px;
-            width: 46px;
-            height: 46px;
+            left: 33px;
+            top: 33px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            background: #ffffff;
+            background: radial-gradient(circle at 35% 35%, #d6ff8a, var(--hud-accent));
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
             pointer-events: none;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
 
+        /* Drone / Walk OSD Telemetry */
         #osd {
             position: fixed;
-            top: max(54px, calc(46px + env(safe-area-inset-top, 0px)));
-            left: max(12px, env(safe-area-inset-left, 0px));
-            z-index: 20;
-            color: #ffffff;
-            font-size: 12px;
+            top: max(64px, calc(58px + env(safe-area-inset-top, 0px)));
+            left: max(14px, env(safe-area-inset-left, 0px));
+            z-index: 30;
+            color: var(--hud-text);
+            font-size: 11.5px;
             font-weight: 600;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+            line-height: 1.45;
             display: none;
             white-space: pre-line;
-            background: rgba(11, 20, 17, 0.55);
-            padding: 6px 10px;
-            border-radius: 10px;
+            padding: 9px 12px;
+            border-radius: 11px;
+            background: var(--hud-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--hud-border);
         }
 
-        @media (min-width: 900px) {
-            #ui {
-                left: 50%;
-                right: auto;
-                transform: translateX(-50%);
-                width: min(1040px, calc(100vw - 28px));
+        /* Mobile Layout */
+        @media (max-width: 760px) {
+            .hud-top-right {
+                top: max(60px, calc(54px + env(safe-area-inset-top, 0px)));
+                left: max(14px, env(safe-area-inset-left, 0px));
+                right: max(14px, env(safe-area-inset-right, 0px));
+                max-width: none;
             }
-            .btn-scroll {
-                flex-wrap: wrap;
-                justify-content: center;
+            .hud-end-label, .hud-group-label { display: none; }
+            #ui {
+                width: calc(100vw - 16px);
+                bottom: max(10px, env(safe-area-inset-bottom, 0px));
+                padding: 9px 10px 10px;
+                border-radius: 14px;
+            }
+            .hud-btn {
+                padding: 7px 10px;
+                font-size: 11px;
             }
         }
     </style>
@@ -220,35 +398,85 @@
         <div id="loading-status">Menyiapkan WebGL...</div>
     </div>
 
-    <a href="/" class="badge" aria-label="Kembali ke HVM Digital">
-        <span class="badge-dot"></span>
-        <span>Suroboyo Verse</span>
-        <small>| Jl. Tunjungan</small>
-        <small id="fps-badge" style="color:#a3f728;font-weight:700;margin-left:2px;">-- FPS</small>
-    </a>
+    <!-- Top Left Studio Header -->
+    <div class="hud-top-left">
+        <a href="/" class="hud-home hud-glass" aria-label="Kembali ke HVM Digital" title="Kembali ke HVM Digital">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </a>
+        <div class="hud-brand-card hud-glass">
+            <span class="hud-dot"></span>
+            <div>
+                <div class="hud-brand-title">Suroboyo Verse</div>
+                <div class="hud-brand-meta">
+                    <span>Jl. Tunjungan</span>
+                    <span>•</span>
+                    <span id="fps-badge">-- FPS</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Top Right Atmosphere & Render Settings -->
+    <div class="hud-top-right hud-glass">
+        <button id="dk" class="hud-btn">🌙 Sore</button>
+        <button id="hj" class="hud-btn">🌧 Hujan</button>
+        <span class="hud-divider"></span>
+        <button id="pt" class="hud-btn is-active">Pantulan: nyala</button>
+        <button id="ao" class="hud-btn is-active">AO: nyala</button>
+        <button id="top" class="hud-btn">🗺 Tampak atas</button>
+    </div>
+
+    <!-- Touch Joysticks & Telemetry -->
     <div class="st" id="L" style="left:16px"><i></i></div>
     <div class="st" id="Rt" style="right:16px"><i></i></div>
     <div id="osd"></div>
 
-    <div id="ui">
-        <input id="s" type="range" min="0" max="1" step=".001" value="0" aria-label="Posisi sepanjang Jalan Tunjungan">
-        <div class="btn-scroll">
-            <button id="hj">🌧 Hujan</button>
-            <button id="pt">Pantulan: nyala</button>
-            <button id="ao">AO: nyala</button>
-            <button id="wk">🚶 Jalan bebas</button>
-            <button id="dr">🚁 Drone</button>
-            <button id="au">⏸ Jeda</button>
-            <button data-p="42,52">Siola</button>
-            <button data-p="173,324">Gedung sudut</button>
-            <button data-p="265,479">Hotel Majapahit</button>
-            <button id="top">🗺 Tampak atas</button>
-            <button id="dk">🌙 Sore</button>
+    <!-- Bottom Floating Console Dock -->
+    <div id="ui" class="hud-glass">
+        <div class="hud-scrubber-row">
+            <button id="au" class="hud-btn hud-btn-primary">⏸ Jeda</button>
+            <div class="hud-range-wrap">
+                <span class="hud-end-label">Siola</span>
+                <input id="s" type="range" min="0" max="1" step=".001" value="0" aria-label="Posisi sepanjang Jalan Tunjungan">
+                <span class="hud-end-label">Majapahit</span>
+            </div>
+        </div>
+        <div class="hud-dock-row">
+            <div class="hud-group">
+                <span class="hud-group-label">Lokasi</span>
+                <button class="hud-btn" data-p="42,52">Siola</button>
+                <button class="hud-btn" data-p="173,324">Gedung Sudut</button>
+                <button class="hud-btn" data-p="265,479">Hotel Majapahit</button>
+            </div>
+            <div class="hud-group">
+                <span class="hud-group-label">Kamera</span>
+                <button id="wk" class="hud-btn">🚶 Jalan bebas</button>
+                <button id="dr" class="hud-btn">🚁 Drone</button>
+            </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
     <script src="/game/tunjungan-claude-engine.js?v={{ @filemtime(public_path('game/tunjungan-claude-engine.js')) ?: '1' }}"></script>
+    <script>
+        // Sync active glow visual states for toggle buttons without touching engine logic
+        (() => {
+            const syncToggle = (id, isOnFn) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const update = () => el.classList.toggle('is-active', !!isOnFn(el.textContent || ''));
+                el.addEventListener('click', () => setTimeout(update, 0));
+                update();
+            };
+            syncToggle('pt', (t) => t.includes('nyala'));
+            syncToggle('ao', (t) => t.includes('nyala'));
+            syncToggle('hj', (t) => t.includes('Reda'));
+            syncToggle('dk', (t) => t.includes('Siang'));
+            syncToggle('wk', (t) => t.includes('Keluar'));
+            syncToggle('dr', (t) => t.includes('Keluar'));
+        })();
+    </script>
 </body>
 </html>
