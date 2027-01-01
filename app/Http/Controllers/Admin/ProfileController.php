@@ -137,7 +137,7 @@ class ProfileController extends Controller
 
     private function currentAdminUser(): ?User
     {
-        $userId = session('admin_user_id');
+        $userId = session('admin_id') ?: session('admin_user_id');
         if ($userId) {
             return User::find($userId);
         }

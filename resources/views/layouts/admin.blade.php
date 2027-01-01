@@ -957,9 +957,10 @@
         @endif
         @php
             $topAvatarPath = '';
-            if (session('admin_user_id')) {
+            $activeAdminId = session('admin_id') ?: session('admin_user_id') ?: auth()->id();
+            if ($activeAdminId) {
                 \App\Models\User::ensureAvatarSchema();
-                $topAvatarPath = (string) (optional(\App\Models\User::find(session('admin_user_id')))->avatar ?? '');
+                $topAvatarPath = (string) (optional(\App\Models\User::find($activeAdminId))->avatar ?? '');
                 session(['admin_avatar' => $topAvatarPath]);
             }
             $topAvatarUrl = $topAvatarPath !== '' ? get_image_url($topAvatarPath) : '';
@@ -1214,9 +1215,10 @@
 
 @php
     $currentAdminHasPin = false;
-    if (session('admin_user_id')) {
+    $activeAdminPinId = session('admin_id') ?: session('admin_user_id') ?: auth()->id();
+    if ($activeAdminPinId) {
         \App\Models\User::ensurePinSchema();
-        $currentAdminHasPin = (bool) optional(\App\Models\User::find(session('admin_user_id')))->admin_pin_hash;
+        $currentAdminHasPin = (bool) optional(\App\Models\User::find($activeAdminPinId))->admin_pin_hash;
     }
 @endphp
 <script>
