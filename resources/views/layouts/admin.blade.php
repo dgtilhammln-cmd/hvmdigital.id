@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" x-data="{
     sidebarOpen: false,
+    mobileMenuSheet: false,
     railExpanded: localStorage.getItem('hvm_admin_rail') === '1',
     toggleRail() {
         this.railExpanded = !this.railExpanded;
@@ -663,6 +664,7 @@
             z-index: 44;
         }
         @media (max-width: 1023px) {
+            .hvm-toptabs { display: none !important; }
             .hvm-rail {
                 top: 0;
                 left: 0;
@@ -691,7 +693,7 @@
             }
             .hvm-main, .hvm-main.rail-expanded {
                 margin-left: 0 !important;
-                padding: calc(74px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+                padding: calc(74px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(102px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
             }
             .hvm-topbar {
                 padding-left: max(14px, env(safe-area-inset-left));
@@ -700,6 +702,135 @@
             }
             main table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
             main .stat-card, main .panel { padding: 16px; border-radius: 20px; }
+        }
+
+        /* Mobile Floating Bottom Navbar (Light Theme Match) */
+        .hvm-bottom-nav {
+            display: none;
+        }
+        @media (max-width: 1023px) {
+            .hvm-bottom-nav {
+                position: fixed;
+                left: 50%;
+                transform: translateX(-50%);
+                bottom: max(14px, env(safe-area-inset-bottom));
+                z-index: 60;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 7px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.94);
+                backdrop-filter: blur(18px);
+                -webkit-backdrop-filter: blur(18px);
+                border: 1px solid #e4ebe4;
+                box-shadow: 0 18px 40px -12px rgba(17, 24, 19, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+                max-width: calc(100vw - 24px);
+            }
+            .hvm-bnav-icon {
+                width: 48px;
+                height: 48px;
+                border-radius: 999px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #f1f5f1;
+                color: #475569;
+                text-decoration: none;
+                flex-shrink: 0;
+                transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .hvm-bnav-icon:active { transform: scale(0.93); }
+            .hvm-bnav-icon.active {
+                background: #111813;
+                color: #a3f728;
+                box-shadow: 0 8px 18px -6px rgba(17, 24, 19, 0.4);
+            }
+            .hvm-bnav-menu {
+                height: 48px;
+                padding: 0 20px;
+                border-radius: 999px;
+                border: none;
+                background: #b7fb2a;
+                color: #111813;
+                font-size: 14px;
+                font-weight: 800;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                cursor: pointer;
+                flex-shrink: 0;
+                box-shadow: 0 8px 24px -4px rgba(163, 247, 40, 0.55);
+                -webkit-tap-highlight-color: transparent;
+            }
+            .hvm-bnav-menu:active { transform: scale(0.95); }
+        }
+
+        /* Mobile Bottom Sheet Menu */
+        .hvm-sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            background: rgba(17, 24, 19, 0.38);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .hvm-sheet {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 71;
+            max-height: 82vh;
+            background: #ffffff;
+            border-radius: 28px 28px 0 0;
+            padding: 12px max(18px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+            box-shadow: 0 -20px 50px rgba(17, 24, 19, 0.16);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .hvm-sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 4px 0 12px;
+        }
+        .hvm-sheet-tile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 16px;
+            background: #f5f7f5;
+            border: 1px solid #e9ede9;
+            text-decoration: none;
+            color: #111813;
+            font-size: 13px;
+            font-weight: 700;
+            min-width: 0;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+        .hvm-sheet-tile:active { transform: scale(0.97); background: #ecf2ec; }
+        .hvm-sheet-tile .tile-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background: #b7fb2a;
+            color: #111813;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .hvm-sheet-tile span.tile-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         /* Splash Logo Screen */
@@ -883,7 +1014,7 @@
 
 {{-- MAIN CONTENT --}}
 <main class="hvm-main" :class="{ 'rail-expanded': railExpanded }">
-    @if(session('success'))
+    @if(session('success') && !str_starts_with(strtolower(trim((string) session('success'))), 'selamat datang'))
     <div class="alert-success">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         {{ session('success') }}
@@ -907,6 +1038,104 @@
 
     @yield('content')
 </main>
+
+{{-- Mobile Floating Bottom Dock (Matches Reference in Light Theme) --}}
+@php
+    $bnavDash = request()->routeIs('admin.dashboard');
+    $bnavAna  = request()->routeIs('admin.analytics*');
+    $bnavArt  = request()->routeIs('admin.articles*');
+    $bnavLead = request()->routeIs('admin.leads*');
+    $sheetItems = [];
+    foreach ($navGroups as $g) {
+        foreach ($g['items'] as $it) {
+            $sheetItems[] = $it;
+        }
+    }
+@endphp
+<nav class="hvm-bottom-nav" aria-label="Navigasi bawah mobile">
+    <a href="{{ route('admin.dashboard') }}" class="hvm-bnav-icon {{ $bnavDash ? 'active' : '' }}" aria-label="Dashboard">
+        <svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+    </a>
+    @if(in_array('analytics', $allowedPages, true))
+    <a href="{{ route('admin.analytics.index') }}" class="hvm-bnav-icon {{ $bnavAna ? 'active' : '' }}" aria-label="Analytics">
+        <svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h8.99c-.47-4.72-4.27-8.52-8.99-8.99zm0 11v9c4.72-.47 8.52-4.27 8.99-9H13z"/></svg>
+    </a>
+    @endif
+    @if(in_array('articles', $allowedPages, true))
+    <a href="{{ route('admin.articles.index') }}" class="hvm-bnav-icon {{ $bnavArt ? 'active' : '' }}" aria-label="Artikel">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>
+    </a>
+    @endif
+    @if(in_array('leads', $allowedPages, true))
+    <a href="{{ route('admin.leads.index') }}" class="hvm-bnav-icon {{ $bnavLead ? 'active' : '' }}" aria-label="Leads CRM">
+        <svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    </a>
+    @endif
+    <button type="button" class="hvm-bnav-menu" @click="mobileMenuSheet = true">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="7" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="19" cy="17" r="2"/></svg>
+        Menu
+    </button>
+</nav>
+
+{{-- Mobile Bottom Sheet Menu (Matches Reference Image 3 in Light Theme) --}}
+<div x-show="mobileMenuSheet" x-cloak @click="mobileMenuSheet = false" class="hvm-sheet-backdrop lg:hidden" x-transition.opacity></div>
+<div x-show="mobileMenuSheet" x-cloak class="hvm-sheet lg:hidden"
+     x-transition:enter="transition ease-out duration-220"
+     x-transition:enter-start="translate-y-full"
+     x-transition:enter-end="translate-y-0"
+     x-transition:leave="transition ease-in duration-180"
+     x-transition:leave-start="translate-y-0"
+     x-transition:leave-end="translate-y-full">
+    <div style="width:42px;height:4px;border-radius:999px;background:#d6dfd6;margin:0 auto 12px;flex-shrink:0;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-shrink:0;">
+        <div>
+            <div style="font-size:15px;font-weight:800;color:#111813;">{{ session('admin_name', 'Admin') }}</div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;">{{ $role === 'admin' ? 'SUPER ADMIN' : $role }}</div>
+        </div>
+        <button type="button" @click="mobileMenuSheet = false" class="hvm-icon-btn" aria-label="Tutup menu">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+    </div>
+
+    <div class="hvm-sheet-grid">
+        @foreach($sheetItems as $item)
+            <a href="{{ route($item['route']) }}" class="hvm-sheet-tile" @click="mobileMenuSheet = false">
+                <span class="tile-icon">
+                    <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}"/></svg>
+                </span>
+                <span class="tile-label">{{ $item['label'] }}</span>
+            </a>
+        @endforeach
+        <a href="{{ route('admin.profile.edit') }}" class="hvm-sheet-tile" @click="mobileMenuSheet = false">
+            <span class="tile-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </span>
+            <span class="tile-label">Profil Saya</span>
+        </a>
+        <button type="button" class="hvm-sheet-tile" @click="mobileMenuSheet = false; window.hvmPinOpen && window.hvmPinOpen()">
+            <span class="tile-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </span>
+            <span class="tile-label">Kunci PIN</span>
+        </button>
+        @if(in_array('settings', $allowedPages, true))
+        <a href="{{ route('admin.settings.index') }}" class="hvm-sheet-tile" @click="mobileMenuSheet = false">
+            <span class="tile-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </span>
+            <span class="tile-label">Settings</span>
+        </a>
+        @endif
+    </div>
+
+    <form method="POST" action="{{ route('admin.logout') }}" style="margin-top:6px;flex-shrink:0;">
+        @csrf
+        <button type="submit" style="width:100%;height:48px;border-radius:16px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Keluar (Logout)
+        </button>
+    </form>
+</div>
 
 {{-- Splash Logo Screen --}}
 <div id="hvm-pwa-splash" aria-hidden="true">
