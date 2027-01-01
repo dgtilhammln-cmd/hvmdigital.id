@@ -5,8 +5,21 @@
 
 @section('content')
 
-{{-- Stats Mini Cards --}}
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:24px;">
+{{-- Page Header --}}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div>
+        <h1 class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#111813] leading-tight">Leads CRM</h1>
+        <p class="text-xs sm:text-sm text-[#64748b] mt-0.5">Kelola prospek, status, follow-up, dan assign agent.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('admin.leads.analytics') }}" class="btn-secondary text-xs py-2 px-4">Analytics</a>
+        <a href="{{ route('admin.leads.tags') }}" class="btn-secondary text-xs py-2 px-4">Kelola Tag</a>
+        <a href="{{ route('admin.leads.export', request()->query()) }}" class="btn-dark text-xs py-2 px-4">Export CSV</a>
+    </div>
+</div>
+
+{{-- Stats Mini Cards (Uniform Monetra Style) --}}
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-5">
     @php
     $statItems = [
         [
@@ -42,35 +55,22 @@
     ];
     @endphp
     @foreach($statItems as $s)
-    <div style="background:#fff;border-radius:14px;padding:16px 18px;border:1px solid #f3f4f6;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:3px solid {{ $s['color'] }};">
-        <span style="color:{{ $s['color'] }};">{!! $s['icon'] !!}</span>
-        <span style="font-size:24px;font-weight:800;color:{{ $s['color'] }};line-height:1;">{{ $s['value'] }}</span>
-        <span style="font-size:11px;color:#6b7280;font-weight:500;text-transform:uppercase;letter-spacing:.03em;">{{ $s['label'] }}</span>
+    <div class="stat-card flex flex-col justify-between gap-3 p-4 sm:p-5">
+        <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:{{ $s['color'] }}18;color:{{ $s['color'] }};">{!! $s['icon'] !!}</span>
+            <span class="text-xs font-semibold text-[#475569]">{{ $s['label'] }}</span>
+        </div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-[#111813] leading-none tabular-nums">{{ number_format($s['value']) }}</div>
     </div>
     @endforeach
 </div>
 
 {{-- CRM Panel --}}
-<div class="panel">
-    {{-- Header + Actions --}}
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
-        <h2 style="font-size:15px;font-weight:700;color:#111827;margin:0;">Daftar Leads</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <a href="{{ route('admin.leads.analytics') }}"
-               style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#6366f1;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                Analytics
-            </a>
-            <a href="{{ route('admin.leads.tags') }}"
-               style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#f59e0b;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
-                Kelola Tag
-            </a>
-            <a href="{{ route('admin.leads.export', request()->query()) }}"
-               style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#10b981;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">
-                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Export CSV
-            </a>
+<div class="bg-white border border-[#e9ede9] rounded-3xl p-4 sm:p-6 shadow-[0_10px_30px_-14px_rgba(17,24,19,0.07)]">
+    <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+            <h2 class="text-base font-bold text-[#111813] m-0">Daftar Leads</h2>
+            <p class="text-xs text-[#64748b] mt-0.5">{{ $leads->total() }} prospek ditemukan</p>
         </div>
     </div>
 
@@ -123,8 +123,8 @@
     </form>
 
     {{-- Table --}}
-    <div style="overflow-x:auto;">
-        <table class="admin-table" id="leads-table">
+    <div class="overflow-x-auto">
+        <table class="admin-table min-w-[980px]" id="leads-table">
             <thead>
                 <tr>
                     <th style="width:85px;">TANGGAL</th>
@@ -263,25 +263,24 @@
                     </td>
 
                     {{-- Aksi --}}
-                    <td>
-                        <button type="button" onclick="openLeadDetailModal({{ $lead->id }})"
-                                style="display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 8px;font-size:11px;background:#059669;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-bottom:5px;width:100%;font-weight:600;">
-                            <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                            Detail
-                        </button>
-                        <button type="button" onclick="openNotesModal({{ $lead->id }})"
-                                style="display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 8px;font-size:11px;background:#6366f1;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-bottom:5px;width:100%;font-weight:500;">
-                            <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                            Catatan
-                        </button>
-                        <form action="{{ route('admin.leads.destroy', $lead) }}" method="POST" onsubmit="return confirm('Hapus lead ini?');">
-                            @csrf @method('DELETE')
-                            <button type="submit"
-                                    style="display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 8px;font-size:11px;background:#fef2f2;color:#ef4444;border:1px solid #fecaca;border-radius:6px;cursor:pointer;width:100%;font-weight:500;">
-                                <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                Hapus
+                    <td class="whitespace-nowrap">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openLeadDetailModal({{ $lead->id }})" title="Detail"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#eef9db] text-[#2f6f05] hover:bg-[#a3f728] hover:text-[#111813] border-none cursor-pointer transition">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
-                        </form>
+                            <button type="button" onclick="openNotesModal({{ $lead->id }})" title="Catatan"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#f3f6f2] text-[#334155] hover:bg-[#111813] hover:text-white border-none cursor-pointer transition">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            </button>
+                            <form action="{{ route('admin.leads.destroy', $lead) }}" method="POST" onsubmit="return confirm('Hapus lead ini?');" class="m-0">
+                                @csrf @method('DELETE')
+                                <button type="submit" title="Hapus"
+                                        class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#fef2f2] text-[#dc2626] hover:bg-[#fee2e2] border-none cursor-pointer transition">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty

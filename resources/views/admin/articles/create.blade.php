@@ -43,15 +43,15 @@
         <div class="cms-card rounded-2xl overflow-hidden shadow-2xl">
             
             {{-- Tabs Navigation --}}
-            <div class="flex items-center border-b border-white/5 px-2 pt-2 overflow-x-auto" style="background:#0d1f15">
-                <button type="button" onclick="switchTab('content')" id="tab-btn-content" class="tab-btn cms-tab-active px-6 py-4 text-sm font-medium transition-all">Content</button>
-                <button type="button" onclick="switchTab('media')" id="tab-btn-media" class="tab-btn cms-tab-inactive px-6 py-4 text-sm font-medium transition-all">Media</button>
-                <button type="button" onclick="switchTab('tags')" id="tab-btn-tags" class="tab-btn cms-tab-inactive px-6 py-4 text-sm font-medium transition-all">Tags &amp; Status</button>
-                <button type="button" onclick="switchTab('seo')" id="tab-btn-seo" class="tab-btn cms-tab-inactive px-6 py-4 text-sm font-medium transition-all">SEO</button>
+            <div class="flex items-center border-b border-white/5 px-2 pt-2 overflow-x-auto whitespace-nowrap">
+                <button type="button" onclick="switchTab('content')" id="tab-btn-content" class="tab-btn cms-tab-active px-4 sm:px-6 py-3.5 text-sm font-medium transition-all shrink-0">Content</button>
+                <button type="button" onclick="switchTab('media')" id="tab-btn-media" class="tab-btn cms-tab-inactive px-4 sm:px-6 py-3.5 text-sm font-medium transition-all shrink-0">Media</button>
+                <button type="button" onclick="switchTab('tags')" id="tab-btn-tags" class="tab-btn cms-tab-inactive px-4 sm:px-6 py-3.5 text-sm font-medium transition-all shrink-0">Tags &amp; Status</button>
+                <button type="button" onclick="switchTab('seo')" id="tab-btn-seo" class="tab-btn cms-tab-inactive px-4 sm:px-6 py-3.5 text-sm font-medium transition-all shrink-0">SEO</button>
             </div>
 
             {{-- Tab Contents --}}
-            <div class="p-6 md:p-8">
+            <div class="p-4 sm:p-6 md:p-8">
 
                 {{-- TAB: CONTENT --}}
                 <div id="tab-content" class="tab-pane block space-y-6">
