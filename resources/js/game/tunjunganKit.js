@@ -80,11 +80,75 @@ function makeFlagTexture() {
     return t;
 }
 
+function makePlasterPbrMaps() {
+    const b = document.createElement('canvas');
+    b.width = 256;
+    b.height = 256;
+    const ctx = b.getContext('2d');
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Fine stucco/plaster grain
+    for (let i = 0; i < 4800; i++) {
+        const v = 98 + Math.floor(Math.random() * 58);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    }
+    // Subtle hairline cracks & weathering streaks
+    ctx.strokeStyle = 'rgba(42,42,40,0.32)';
+    ctx.lineWidth = 1;
+    for (let c = 0; c < 14; c++) {
+        let x = Math.random() * 256;
+        let y = Math.random() * 256;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 5; s++) {
+            x += (Math.random() - 0.5) * 26;
+            y += Math.random() * 20;
+            ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+
+    const bump = new THREE.CanvasTexture(b);
+    bump.wrapS = THREE.RepeatWrapping;
+    bump.wrapT = THREE.RepeatWrapping;
+    bump.repeat.set(2, 2);
+    return bump;
+}
+
+function makeTerracottaTileBumpMap() {
+    const b = document.createElement('canvas');
+    b.width = 256;
+    b.height = 256;
+    const ctx = b.getContext('2d');
+    ctx.fillStyle = '#606060';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let x = 0; x < 256; x += 12) {
+        const g = ctx.createLinearGradient(x, 0, x + 12, 0);
+        g.addColorStop(0, '#404040');
+        g.addColorStop(0.5, '#d8d8d8');
+        g.addColorStop(1, '#404040');
+        ctx.fillStyle = g;
+        ctx.fillRect(x, 0, 12, 256);
+    }
+    for (let y = 0; y < 256; y += 22) {
+        ctx.fillStyle = 'rgba(20,20,20,0.55)';
+        ctx.fillRect(0, y, 256, 3);
+    }
+    const tex = new THREE.CanvasTexture(b);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 2);
+    return tex;
+}
+
 function buildRedArtDecoCorner() {
     const g = new THREE.Group();
-    const maroon = new THREE.MeshStandardMaterial({ color: 0x8f2d38, roughness: 0.72 });
-    const cream = new THREE.MeshStandardMaterial({ color: 0xf1ece2, roughness: 0.65 });
-    const glass = new THREE.MeshStandardMaterial({ color: 0x1e2c36, roughness: 0.22, metalness: 0.55 });
+    const plasterBump = makePlasterPbrMaps();
+    const maroon = new THREE.MeshStandardMaterial({ color: 0x8f2d38, bumpMap: plasterBump, bumpScale: 0.06, roughnessMap: plasterBump, roughness: 0.78 });
+    const cream = new THREE.MeshStandardMaterial({ color: 0xf1ece2, bumpMap: plasterBump, bumpScale: 0.04, roughness: 0.72 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x1a2832, roughness: 0.16, metalness: 0.72 });
 
     // Main 3-story maroon body
     const body = new THREE.Mesh(new THREE.BoxGeometry(22, 13.5, 14), maroon);
@@ -121,9 +185,11 @@ function buildRedArtDecoCorner() {
 
 function buildColonialCreamArcade() {
     const g = new THREE.Group();
-    const cream = new THREE.MeshStandardMaterial({ color: 0xeae2d2, roughness: 0.75 });
-    const darkArch = new THREE.MeshStandardMaterial({ color: 0x262928, roughness: 0.8 });
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0xa6482b, roughness: 0.82 });
+    const plasterBump = makePlasterPbrMaps();
+    const tileBump = makeTerracottaTileBumpMap();
+    const cream = new THREE.MeshStandardMaterial({ color: 0xeae2d2, bumpMap: plasterBump, bumpScale: 0.07, roughnessMap: plasterBump, roughness: 0.84 });
+    const darkArch = new THREE.MeshStandardMaterial({ color: 0x222524, roughness: 0.88 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0xa6482b, bumpMap: tileBump, bumpScale: 0.14, roughness: 0.86 });
 
     // 2-story colonial body
     const body = new THREE.Mesh(new THREE.BoxGeometry(20, 9.2, 14), cream);
@@ -170,9 +236,10 @@ function buildColonialCreamArcade() {
 
 function buildHotelMajapahitHero() {
     const g = new THREE.Group();
-    const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf4f2eb, roughness: 0.62 });
-    const greenAwning = new THREE.MeshStandardMaterial({ color: 0x16643a, roughness: 0.72 });
-    const glass = new THREE.MeshStandardMaterial({ color: 0x243138, roughness: 0.2, metalness: 0.45 });
+    const plasterBump = makePlasterPbrMaps();
+    const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf4f2eb, bumpMap: plasterBump, bumpScale: 0.04, roughnessMap: plasterBump, roughness: 0.68 });
+    const greenAwning = new THREE.MeshStandardMaterial({ color: 0x16643a, bumpMap: plasterBump, bumpScale: 0.03, roughness: 0.76 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x1d2b32, roughness: 0.14, metalness: 0.68 });
     const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2e6b2d, roughness: 0.9 });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b6258, roughness: 0.92 });
     const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x3b7a32, roughness: 0.85, side: THREE.DoubleSide });

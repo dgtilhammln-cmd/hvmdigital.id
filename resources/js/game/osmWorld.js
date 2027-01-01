@@ -366,8 +366,48 @@ function makeBuildingGeometry(pts, height, isLandmark) {
     const uvs = new Float32Array(pos.count * 2);
     const colors = new Float32Array(pos.count * 3);
     const c = new THREE.Color();
-    const baseHue = isLandmark ? 0xb4d1c2 : height > 20 ? 0xd2ddd7 : 0xe5e0d5;
-    const roofHue = isLandmark ? 0x457363 : 0x7e8e88;
+    const baseHuePaletteLow = [
+        0xefe6d4, // heritage cream
+        0xe3d5be, // colonial ivory
+        0xb05a46, // terracotta brick
+        0x8e343e, // Art Deco maroon
+        0xcfa452, // warm mustard ochre
+        0x7d9882, // faded sage green
+        0xd7a88e, // dusty peach plaster
+        0xf3f1eb, // crisp white stucco
+        0xcbd1cf, // light concrete gray
+        0xb8aba0, // warm taupe
+        0x5f7d6e, // heritage dark teal-green
+        0xc97b52, // burnt sienna ruko
+    ];
+    const baseHuePaletteTall = [
+        0x6b8291, // slate glass tower
+        0xaeb7ba, // brushed concrete
+        0x88a2b2, // silver-blue glass
+        0x596268, // charcoal steel
+        0xd4cec2, // warm beige tower
+        0x5c7e76, // emerald tinted glass
+    ];
+    const roofPaletteLow = [0x9e472f, 0x8c3c28, 0x6c7270, 0x5c5b57, 0x7b756c, 0x525856];
+    const roofPaletteTall = [0x4c5457, 0x5d6568, 0x6a6e6c];
+
+    // Deterministic per-building hash from footprint origin
+    const seedX = Math.round(pts[0][0] * 10);
+    const seedZ = Math.round(pts[0][1] * 10);
+    const hash = Math.abs(Math.imul(seedX, 73856093) ^ Math.imul(seedZ, 19349663));
+
+    const baseHue = isLandmark
+        ? [0xf0ede4, 0xd4e2da, 0x9ab0bd][hash % 3]
+        : height > 16
+            ? baseHuePaletteTall[hash % baseHuePaletteTall.length]
+            : baseHuePaletteLow[hash % baseHuePaletteLow.length];
+    const roofHue = isLandmark
+        ? 0x456b5e
+        : height > 16
+            ? roofPaletteTall[hash % roofPaletteTall.length]
+            : roofPaletteLow[(hash >> 3) % roofPaletteLow.length];
+    const uvOffsetX = ((hash % 10) * 0.17);
+    const tileScale = 11 + (hash % 5); // vary window scale slightly between neighbors
 
     for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
@@ -382,10 +422,11 @@ function makeBuildingGeometry(pts, height, isLandmark) {
             uvs[i * 2 + 1] = 0.01;
             c.setHex(roofHue);
         } else {
-            // Side wall tiled cleanly (1 tile = 14m wide x 14m tall ~ 4 floors)
-            uvs[i * 2] = (nx > 0.5 ? z : x) / 14;
-            uvs[i * 2 + 1] = y / 14;
-            const ao = 0.74 + 0.26 * Math.min(1, y / Math.max(height, 1));
+            // Side wall tiled cleanly with per-building offset
+            uvs[i * 2] = (nx > 0.5 ? z : x) / tileScale + uvOffsetX;
+            uvs[i * 2 + 1] = y / 13.5;
+            // Stronger bottom AO / sidewalk grime gradient
+            const ao = 0.66 + 0.34 * Math.min(1, y / Math.max(height, 1));
             c.setHex(baseHue).multiplyScalar(ao);
         }
         colors[i * 3] = c.r;
@@ -557,14 +598,41 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
         chunkBuckets.get(key).geos.push(g);
     }
 
+    // PBR bump & roughness map for subtle weathered plaster, brick grain & cracks
+    const bCanvas = document.createElement('canvas');
+    bCanvas.width = 256;
+    bCanvas.height = 256;
+    const bCtx = bCanvas.getContext('2d');
+    bCtx.fillStyle = '#808080';
+    bCtx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 4200; i++) {
+        const px = Math.random() * 256;
+        const py = Math.random() * 256;
+        const v = 96 + Math.floor(Math.random() * 64);
+        bCtx.fillStyle = `rgb(${v},${v},${v})`;
+        bCtx.fillRect(px, py, 2 + Math.random() * 3, 2);
+    }
+    // Fine vertical weathering & mortar lines
+    bCtx.strokeStyle = 'rgba(40,40,40,0.35)';
+    bCtx.lineWidth = 1;
+    for (let y = 0; y < 256; y += 32) {
+        bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(256, y); bCtx.stroke();
+    }
+    const wallBumpTex = new THREE.CanvasTexture(bCanvas);
+    wallBumpTex.wrapS = THREE.RepeatWrapping;
+    wallBumpTex.wrapT = THREE.RepeatWrapping;
+
     const buildingsMat = new THREE.MeshStandardMaterial({
         map: facadeMap,
+        bumpMap: wallBumpTex,
+        bumpScale: 0.08,
+        roughnessMap: wallBumpTex,
         emissive: 0xffffff,
         emissiveMap: facadeEmissive,
         emissiveIntensity: 0.45,
         vertexColors: true,
-        roughness: 0.82,
-        metalness: 0.08,
+        roughness: 0.86,
+        metalness: 0.06,
     });
 
     const buildingChunks = [];
