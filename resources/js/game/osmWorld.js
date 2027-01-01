@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { createCheckerboardSidewalkTexture, buildTunjunganProceduralCorridor } from './tunjunganKit.js';
 
 export const TELEPORT_POINTS = {
     tunjungan: { label: 'Jl. Tunjungan', x: 131.2, z: -76.0, yaw: -2.678 },
@@ -478,7 +479,7 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     });
 
     if (curbGeos.length) {
-        const pavingTex = createSidewalkPavingTexture();
+        const pavingTex = createCheckerboardSidewalkTexture();
         const curbMesh = new THREE.Mesh(
             mergeGeometries(curbGeos, false),
             new THREE.MeshStandardMaterial({ map: pavingTex, color: 0xf0ece6, roughness: 0.86, side: THREE.DoubleSide })
@@ -615,6 +616,7 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     const bikeSpots = [];
 
     const tunjRoads = osm.roads.filter((r) => r.name === 'Jalan Tunjungan');
+    buildTunjunganProceduralCorridor(scene, tunjRoads);
     for (const r of tunjRoads) {
         for (let i = 0; i < r.pts.length - 1; i++) {
             const [ax, az] = r.pts[i];
