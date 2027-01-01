@@ -368,6 +368,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('admin.auth')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
+        // Profil pribadi: semua akun admin/copywriter/magang dapat mengatur profil sendiri
+        Route::get('/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
+
+        // Khusus Super Admin (role: admin) untuk mengelola seluruh akun & hak akses
+        Route::middleware('admin.role:admin')->group(function () {
+            Route::resource('users', \App\Http\Controllers\Admin\UserController::class);
+        });
+
         // Dapat diakses oleh Admin, Copywriter, & Magang
         Route::middleware('admin.role:admin,copywriter,magang')->group(function () {
             Route::post('articles/upload-inline-image', [AdminArticleController::class, 'uploadInlineImage'])
@@ -390,7 +399,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
 
             // Resources
-            Route::resource('users',        \App\Http\Controllers\Admin\UserController::class);
             Route::resource('pricing_packages', PricingPackageController::class)->except(['show']);
             Route::resource('services',     AdminServiceController::class);
             Route::resource('testimonials', TestimonialController::class);

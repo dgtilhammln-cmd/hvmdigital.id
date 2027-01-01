@@ -9,8 +9,15 @@
 }">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#f4f7f3">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HVM Panel">
+    <link rel="manifest" href="/admin-manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="/admin-pwa-icon-180.png">
     <title>@yield('title', 'Admin') - HVM Digital</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -397,7 +404,7 @@
         .btn-primary {
             background: #a3f728;
             color: #111813;
-            padding: 9px 18px;
+            padding: 8px 18px;
             border-radius: 999px;
             font-size: 13px;
             font-weight: 700;
@@ -406,14 +413,17 @@
             text-decoration: none;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
             transition: transform 0.15s ease, background 0.15s ease;
         }
         .btn-primary:hover { background: #93ea14; transform: translateY(-1px); }
         .btn-dark {
             background: #111813;
             color: #ffffff;
-            padding: 9px 18px;
+            padding: 8px 18px;
             border-radius: 999px;
             font-size: 13px;
             font-weight: 600;
@@ -422,13 +432,16 @@
             text-decoration: none;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
             transition: opacity 0.15s ease;
         }
         .btn-dark:hover { opacity: 0.9; }
-        .btn-danger { background:#fee2e2; color:#dc2626; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:600; border:none; cursor:pointer; transition:background 0.2s; }
+        .btn-danger { background:#fee2e2; color:#dc2626; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:600; border:none; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:background 0.2s; }
         .btn-danger:hover { background:#fecaca; }
-        .btn-secondary { background:#ffffff; color:#1e293b; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:500; border:1px solid #e2e8e2; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s; }
+        .btn-secondary { background:#ffffff; color:#1e293b; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:500; border:1px solid #e2e8e2; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; flex-shrink:0; transition:all 0.2s; }
         .btn-secondary:hover { background:#f3f6f2; }
 
         .form-label { display:block; font-size:13px; font-weight:600; color:#1e293b; margin-bottom:6px; }
@@ -569,12 +582,27 @@
         main .text-white\/25 {
             color: #64748b !important;
         }
-        /* Keep white text inside dark hero card / gradient buttons */
+        /* Uniform electric lime primary buttons across all admin sub-pages */
         main .hvm-keep-white,
-        main .hvm-keep-white *,
-        main .bg-gradient-to-r,
-        main .bg-gradient-to-r * {
+        main .hvm-keep-white * {
             color: #ffffff !important;
+        }
+        main .bg-gradient-to-r,
+        main .bg-gradient-to-r:hover {
+            background: #a3f728 !important;
+            background-image: none !important;
+            color: #111813 !important;
+            border-radius: 999px !important;
+            font-weight: 700 !important;
+            white-space: nowrap !important;
+            box-shadow: 0 6px 16px -8px rgba(132, 204, 22, 0.7) !important;
+        }
+        main .bg-gradient-to-r * {
+            color: #111813 !important;
+        }
+        main .bg-\[\#9acb03\] {
+            background-color: #a3f728 !important;
+            color: #111813 !important;
         }
         /* Lime accent text readability on light surfaces */
         main .text-\[\#9acb03\],
@@ -619,7 +647,21 @@
             background-color: #e0f7fa !important;
         }
 
-        /* Mobile Drawer */
+        /* Mobile Drawer + iOS Notch & Dynamic Island Safe Zones */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        .hvm-topbar {
+            padding-top: env(safe-area-inset-top);
+            padding-left: max(20px, env(safe-area-inset-left));
+            padding-right: max(20px, env(safe-area-inset-right));
+            height: calc(68px + env(safe-area-inset-top));
+        }
+        .hvm-main {
+            padding-bottom: max(32px, env(safe-area-inset-bottom));
+            padding-right: max(24px, env(safe-area-inset-right));
+        }
         .hvm-backdrop {
             position: fixed;
             inset: 0;
@@ -632,8 +674,8 @@
                 top: 0;
                 left: 0;
                 bottom: 0;
-                width: 268px !important;
-                padding: 16px;
+                width: 276px !important;
+                padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
                 background: #f4f7f3;
                 transform: translateX(-105%);
                 box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
@@ -656,13 +698,68 @@
             }
             .hvm-main, .hvm-main.rail-expanded {
                 margin-left: 0 !important;
-                padding: 10px 14px 28px;
+                padding: 12px max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
             }
             .hvm-topbar {
-                padding: 0 14px;
-                height: 62px;
+                padding-left: max(14px, env(safe-area-inset-left));
+                padding-right: max(14px, env(safe-area-inset-right));
+                height: calc(62px + env(safe-area-inset-top));
             }
+            main table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            main .stat-card, main .panel { padding: 16px; border-radius: 20px; }
         }
+
+        /* Splash Logo Screen */
+        #hvm-pwa-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: radial-gradient(520px 360px at 50% 35%, rgba(163, 247, 40, 0.22), transparent 72%), #f4f7f3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        #hvm-pwa-splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        .hvm-splash-bar { width: 120px; height: 4px; border-radius: 999px; background: #e1e8e0; overflow: hidden; }
+        .hvm-splash-bar > span { display: block; height: 100%; width: 45%; border-radius: 999px; background: #a3f728; animation: hvmSplashLoad 1s ease-in-out infinite; }
+        @keyframes hvmSplashLoad { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+
+        /* PIN Lock Screen (iOS Keypad Style) */
+        #hvm-pin-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99990;
+            background: radial-gradient(520px 360px at 50% 10%, rgba(163, 247, 40, 0.20), transparent 72%), rgba(244, 247, 243, 0.98);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: max(24px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+        }
+        #hvm-pin-overlay.open { display: flex; }
+        .hvm-pin-dots { display: flex; gap: 14px; margin: 22px 0 28px; }
+        .hvm-pin-dot { width: 14px; height: 14px; border-radius: 999px; border: 2px solid #cbd5cb; background: transparent; transition: all 0.16s ease; }
+        .hvm-pin-dot.filled { background: #111813; border-color: #111813; transform: scale(1.1); }
+        .hvm-pin-dots.shake { animation: hvmShake 0.32s ease; }
+        @keyframes hvmShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        .hvm-pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
+        .hvm-pin-key {
+            width: 72px; height: 72px; border-radius: 999px;
+            background: #ffffff; border: 1px solid #e4eae4;
+            font-size: 24px; font-weight: 700; color: #111813;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 20px -10px rgba(17, 24, 19, 0.10);
+            transition: transform 0.1s ease, background 0.15s ease;
+            user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .hvm-pin-key:active { transform: scale(0.93); background: #a3f728; }
+        .hvm-pin-key.muted { font-size: 12px; font-weight: 600; color: #64748b; background: transparent; border-color: transparent; box-shadow: none; }
     </style>
 </head>
 <body class="hvm-admin-body">
@@ -678,7 +775,7 @@
         </button>
 
         <a href="{{ route('admin.dashboard') }}" style="display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;">
-            <img src="{{ $adminLogoUrl }}" alt="{{ setting('site_name', 'HVM Digital') }}" style="height:28px;width:auto;max-width:150px;object-fit:contain;display:block;">
+            <img src="{{ $adminLogoUrl }}" alt="{{ setting('site_name', 'HVM Digital') }}" style="height:26px;width:auto;max-width:150px;object-fit:contain;display:block;filter:brightness(0);">
         </a>
     </div>
 
@@ -700,9 +797,9 @@
             <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </a>
         @endif
-        <div style="width:38px;height:38px;border-radius:999px;background:#16a34a;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -6px rgba(22,163,74,0.6);" title="{{ session('admin_name','Admin') }}">
+        <a href="{{ route('admin.profile.edit') }}" style="width:38px;height:38px;border-radius:999px;background:#111813;color:#a3f728;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 6px 16px -6px rgba(17,24,19,0.4);" title="Profil Saya ({{ session('admin_name','Admin') }})">
             {{ strtoupper(substr(session('admin_name','A'), 0, 1)) }}
-        </div>
+        </a>
     </div>
 </header>
 
@@ -711,7 +808,7 @@
     {{-- Mobile drawer header --}}
     <div class="flex lg:hidden items-center justify-between px-1 pb-1">
         <div style="display:flex;align-items:center;gap:10px;">
-            <img src="{{ $adminLogoUrl }}" alt="{{ setting('site_name', 'HVM Digital') }}" style="height:26px;width:auto;max-width:140px;object-fit:contain;">
+            <img src="{{ $adminLogoUrl }}" alt="{{ setting('site_name', 'HVM Digital') }}" style="height:24px;width:auto;max-width:140px;object-fit:contain;filter:brightness(0);">
         </div>
         <button type="button" @click="sidebarOpen = false" class="hvm-icon-btn" aria-label="Tutup menu">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -751,8 +848,16 @@
         @endforeach
     </div>
 
-    {{-- Bottom Utility Pill (Settings & Logout) --}}
+    {{-- Bottom Utility Pill (Profil, PIN Lock, Settings & Logout) --}}
     <div class="hvm-rail-pill">
+        <a href="{{ route('admin.profile.edit') }}" class="hvm-rail-item {{ request()->routeIs('admin.profile*') ? 'active' : '' }}" data-tooltip="Profil Saya">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <span class="hvm-rail-label">Profil Saya</span>
+        </a>
+        <button type="button" onclick="window.hvmPinOpen && window.hvmPinOpen()" class="hvm-rail-item" data-tooltip="PIN &amp; Kunci Layar">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span class="hvm-rail-label">Kunci PIN</span>
+        </button>
         @if(in_array('settings', $allowedPages, true))
             @php $settingActive = request()->routeIs('admin.settings*'); @endphp
             <a href="{{ route('admin.settings.index') }}" class="hvm-rail-item {{ $settingActive ? 'active' : '' }}" data-tooltip="Pengaturan">
@@ -796,6 +901,203 @@
 
     @yield('content')
 </main>
+
+{{-- Splash Logo Screen --}}
+<div id="hvm-pwa-splash" aria-hidden="true">
+    <img src="{{ $adminLogoUrl }}" alt="{{ setting('site_name', 'HVM Digital') }}" style="height:38px;width:auto;object-fit:contain;filter:brightness(0);">
+    <div class="hvm-splash-bar"><span></span></div>
+</div>
+
+{{-- 6-Digit PIN Lock Overlay --}}
+<div id="hvm-pin-overlay" role="dialog" aria-modal="true" aria-label="Kunci PIN Admin">
+    <img src="{{ $adminLogoUrl }}" alt="{{ setting('site_name', 'HVM Digital') }}" style="height:28px;width:auto;object-fit:contain;margin-bottom:14px;filter:brightness(0);">
+    <div id="hvm-pin-title" style="font-size:18px;font-weight:800;color:#111813;">Masukkan PIN</div>
+    <div id="hvm-pin-sub" style="font-size:12px;color:#64748b;margin-top:4px;text-align:center;max-width:260px;">Kunci layar cepat 6 digit untuk keamanan di perangkat ini.</div>
+    <div id="hvm-pin-dots" class="hvm-pin-dots">
+        <span class="hvm-pin-dot"></span><span class="hvm-pin-dot"></span><span class="hvm-pin-dot"></span>
+        <span class="hvm-pin-dot"></span><span class="hvm-pin-dot"></span><span class="hvm-pin-dot"></span>
+    </div>
+    <div class="hvm-pin-pad">
+        <button type="button" class="hvm-pin-key" data-digit="1">1</button>
+        <button type="button" class="hvm-pin-key" data-digit="2">2</button>
+        <button type="button" class="hvm-pin-key" data-digit="3">3</button>
+        <button type="button" class="hvm-pin-key" data-digit="4">4</button>
+        <button type="button" class="hvm-pin-key" data-digit="5">5</button>
+        <button type="button" class="hvm-pin-key" data-digit="6">6</button>
+        <button type="button" class="hvm-pin-key" data-digit="7">7</button>
+        <button type="button" class="hvm-pin-key" data-digit="8">8</button>
+        <button type="button" class="hvm-pin-key" data-digit="9">9</button>
+        <button type="button" class="hvm-pin-key muted" id="hvm-pin-cancel">Batal</button>
+        <button type="button" class="hvm-pin-key" data-digit="0">0</button>
+        <button type="button" class="hvm-pin-key muted" id="hvm-pin-back">Hapus</button>
+    </div>
+    <form method="POST" action="{{ route('admin.logout') }}" onsubmit="try{localStorage.removeItem('hvm_admin_pin_sha256');sessionStorage.removeItem('hvm_pin_unlocked');}catch(e){}" style="margin-top:22px;">
+        @csrf
+        <button type="submit" style="background:none;border:none;color:#dc2626;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;">
+            Lupa PIN? Logout &amp; Login Ulang
+        </button>
+    </form>
+</div>
+
+<script>
+(function () {
+    // 1. Register lightweight Admin Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
+    }
+
+    // 2. Splash Screen (once per session for smooth instant feel)
+    const splash = document.getElementById('hvm-pwa-splash');
+    if (splash) {
+        if (sessionStorage.getItem('hvm_splash_shown') === '1') {
+            splash.classList.add('hide');
+        } else {
+            sessionStorage.setItem('hvm_splash_shown', '1');
+            setTimeout(() => splash.classList.add('hide'), 800);
+        }
+    }
+
+    // 3. 6-Digit PIN Lock (SHA-256 hashed in localStorage, auto-locks after 2m background)
+    const PIN_KEY = 'hvm_admin_pin_sha256';
+    const BG_KEY  = 'hvm_admin_last_hidden';
+    const overlay = document.getElementById('hvm-pin-overlay');
+    const titleEl = document.getElementById('hvm-pin-title');
+    const subEl   = document.getElementById('hvm-pin-sub');
+    const dotsWrap = document.getElementById('hvm-pin-dots');
+    const dots    = Array.from(dotsWrap ? dotsWrap.querySelectorAll('.hvm-pin-dot') : []);
+    const cancelBtn = document.getElementById('hvm-pin-cancel');
+    let mode = 'unlock'; // 'unlock' | 'setup1' | 'setup2'
+    let buffer = '';
+    let tempFirst = '';
+
+    async function sha256(str) {
+        const enc = new TextEncoder().encode('hvm_pin_v1:' + str);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function renderDots() {
+        dots.forEach((d, i) => d.classList.toggle('filled', i < buffer.length));
+    }
+    function shake(msg) {
+        if (subEl && msg) subEl.textContent = msg;
+        dotsWrap?.classList.remove('shake');
+        void dotsWrap?.offsetWidth;
+        dotsWrap?.classList.add('shake');
+        buffer = '';
+        renderDots();
+    }
+    function showOverlay(nextMode) {
+        mode = nextMode;
+        buffer = '';
+        tempFirst = '';
+        renderDots();
+        if (mode === 'unlock') {
+            titleEl.textContent = 'Masukkan PIN';
+            subEl.textContent = 'Buka kunci panel admin HVM Digital.';
+            cancelBtn.style.visibility = 'hidden';
+        } else {
+            titleEl.textContent = 'Atur PIN 6 Digit';
+            subEl.textContent = 'Buat PIN untuk mengunci layar admin di perangkat ini.';
+            cancelBtn.style.visibility = 'visible';
+        }
+        overlay.classList.add('open');
+    }
+    function closeOverlay() {
+        overlay.classList.remove('open');
+        buffer = '';
+        renderDots();
+    }
+
+    async function handleComplete() {
+        if (mode === 'setup1') {
+            tempFirst = buffer;
+            buffer = '';
+            renderDots();
+            mode = 'setup2';
+            titleEl.textContent = 'Ulangi PIN 6 Digit';
+            subEl.textContent = 'Masukkan ulang PIN yang sama untuk konfirmasi.';
+            return;
+        }
+        if (mode === 'setup2') {
+            if (buffer !== tempFirst) {
+                mode = 'setup1';
+                tempFirst = '';
+                titleEl.textContent = 'Atur PIN 6 Digit';
+                shake('PIN tidak cocok, silakan ulangi dari awal.');
+                return;
+            }
+            const hash = await sha256(buffer);
+            localStorage.setItem(PIN_KEY, hash);
+            sessionStorage.setItem('hvm_pin_unlocked', '1');
+            closeOverlay();
+            return;
+        }
+        const saved = localStorage.getItem(PIN_KEY);
+        const hash = await sha256(buffer);
+        if (saved && hash === saved) {
+            sessionStorage.setItem('hvm_pin_unlocked', '1');
+            closeOverlay();
+        } else {
+            shake('PIN salah, coba lagi.');
+        }
+    }
+
+    overlay?.querySelectorAll('[data-digit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (buffer.length >= 6) return;
+            buffer += btn.dataset.digit;
+            renderDots();
+            if (buffer.length === 6) setTimeout(handleComplete, 80);
+        });
+    });
+    document.getElementById('hvm-pin-back')?.addEventListener('click', () => {
+        buffer = buffer.slice(0, -1);
+        renderDots();
+    });
+    cancelBtn?.addEventListener('click', () => {
+        if (mode !== 'unlock') closeOverlay();
+    });
+
+    // Global trigger from sidebar button
+    window.hvmPinOpen = function () {
+        if (!localStorage.getItem(PIN_KEY)) {
+            showOverlay('setup1');
+        } else {
+            sessionStorage.removeItem('hvm_pin_unlocked');
+            showOverlay('unlock');
+        }
+    };
+
+    // Keyboard support on desktop
+    window.addEventListener('keydown', (e) => {
+        if (!overlay?.classList.contains('open')) return;
+        if (/^[0-9]$/.test(e.key) && buffer.length < 6) {
+            buffer += e.key;
+            renderDots();
+            if (buffer.length === 6) setTimeout(handleComplete, 80);
+        } else if (e.key === 'Backspace') {
+            buffer = buffer.slice(0, -1);
+            renderDots();
+        }
+    });
+
+    // Auto-lock on new session or after >2 min in background
+    if (localStorage.getItem(PIN_KEY) && sessionStorage.getItem('hvm_pin_unlocked') !== '1') {
+        showOverlay('unlock');
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            localStorage.setItem(BG_KEY, String(Date.now()));
+        } else if (localStorage.getItem(PIN_KEY)) {
+            const last = Number(localStorage.getItem(BG_KEY) || 0);
+            if (last && Date.now() - last > 2 * 60 * 1000) {
+                sessionStorage.removeItem('hvm_pin_unlocked');
+                showOverlay('unlock');
+            }
+        }
+    });
+})();
+</script>
 
 @stack('scripts')
 </body>

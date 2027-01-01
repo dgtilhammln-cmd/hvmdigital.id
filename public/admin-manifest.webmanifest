@@ -1,0 +1,26 @@
+{
+  "name": "HVM Digital Admin",
+  "short_name": "HVM Panel",
+  "description": "Panel admin mobile friendly HVM Digital untuk mengelola artikel, leads CRM, portfolio, dan analytics.",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7f3",
+  "theme_color": "#f4f7f3",
+  "icons": [
+    {
+      "src": "/admin-pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/admin-pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
