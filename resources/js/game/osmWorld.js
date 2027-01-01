@@ -14,7 +14,7 @@ export const TELEPORT_POINTS = {
 // Keeps Jl. Tunjungan Heritage completely free of pillars!
 export const LRT_WAYPOINTS = [
     new THREE.Vector3(35, 8.6, -540),   // Utara (Tugu Pahlawan / Perak)
-    new THREE.Vector3(32, 8.6, -345),   // Stasiun Siola
+    new THREE.Vector3(48, 8.6, -350),   // Stasiun Siola (geser timur agar tidak menghalangi jalur lurus)
     new THREE.Vector3(-140, 8.6, -365),
     new THREE.Vector3(-348, 8.6, -395), // Stasiun BG Junction Mall
     new THREE.Vector3(-315, 8.6, -150),
@@ -39,47 +39,39 @@ const LANDMARK_HEIGHT_OVERRIDES = {
 const CHUNK_SIZE = 140; // meters per spatial chunk
 
 function createAsphaltTextures() {
-    // 1. Color/albedo seamless asphalt with crisp curbs & dashed feel
+    // 1. Clean matte medium-gray asphalt matching real Google Street View Jl. Tunjungan
     const c = document.createElement('canvas');
     c.width = 512;
     c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#363d3b';
+    ctx.fillStyle = '#525658';
     ctx.fillRect(0, 0, 512, 512);
 
-    // Fine aggregate grain
+    // Subtle fine aggregate grain (zero harsh white speckles!)
     const img = ctx.getImageData(0, 0, 512, 512);
     const d = img.data;
     for (let i = 0; i < d.length; i += 4) {
-        const n = (Math.random() - 0.5) * 34;
-        d[i] = Math.max(0, Math.min(255, 56 + n));
-        d[i + 1] = Math.max(0, Math.min(255, 62 + n));
-        d[i + 2] = Math.max(0, Math.min(255, 61 + n));
+        const n = (Math.random() - 0.5) * 14;
+        d[i] = Math.max(0, Math.min(255, 82 + n));
+        d[i + 1] = Math.max(0, Math.min(255, 86 + n));
+        d[i + 2] = Math.max(0, Math.min(255, 88 + n));
     }
     ctx.putImageData(img, 0, 0);
 
-    // Tire wear tracks
-    const gradL = ctx.createLinearGradient(90, 0, 170, 0);
-    gradL.addColorStop(0, 'rgba(0,0,0,0)');
-    gradL.addColorStop(0.5, 'rgba(18,22,21,0.42)');
-    gradL.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = gradL;
-    ctx.fillRect(90, 0, 80, 512);
-
-    const gradR = ctx.createLinearGradient(340, 0, 420, 0);
-    gradR.addColorStop(0, 'rgba(0,0,0,0)');
-    gradR.addColorStop(0.5, 'rgba(18,22,21,0.42)');
-    gradR.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = gradR;
-    ctx.fillRect(340, 0, 80, 512);
-
-    // Crisp side edge lines + dashed center lane mark
-    ctx.fillStyle = 'rgba(245, 248, 246, 0.78)';
-    ctx.fillRect(14, 0, 10, 512);
-    ctx.fillRect(488, 0, 10, 512);
-    for (let y = 20; y < 512; y += 128) {
-        ctx.fillRect(250, y, 12, 72);
+    // Very soft tire wear darkening along driving lanes
+    for (const cx of [130, 382]) {
+        const grad = ctx.createLinearGradient(cx - 48, 0, cx + 48, 0);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.5, 'rgba(28,31,32,0.16)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - 48, 0, 96, 512);
     }
+
+    // Crisp side edge lines
+    ctx.fillStyle = 'rgba(235, 238, 236, 0.72)';
+    ctx.fillRect(14, 0, 9, 512);
+    ctx.fillRect(489, 0, 9, 512);
 
     const colorTex = new THREE.CanvasTexture(c);
     colorTex.wrapS = THREE.RepeatWrapping;
@@ -87,30 +79,24 @@ function createAsphaltTextures() {
     colorTex.colorSpace = THREE.SRGBColorSpace;
     colorTex.anisotropy = 4;
 
-    // 2. Smooth low-glare wet roughness map (no harsh circular/square patches!)
+    // 2. Smooth matte asphalt roughness (prevents blinding glare / shiny spots)
     const r = document.createElement('canvas');
-    r.width = 512;
-    r.height = 512;
+    r.width = 256;
+    r.height = 256;
     const rctx = r.getContext('2d');
-    rctx.fillStyle = '#c4c4c4';
-    rctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 16; i++) {
-        const px = Math.random() * 512;
-        const py = Math.random() * 512;
-        const rx = 50 + Math.random() * 90;
-        const ry = 80 + Math.random() * 140;
-        rctx.save();
-        rctx.translate(px, py);
-        rctx.scale(1, ry / rx);
-        const rg = rctx.createRadialGradient(0, 0, 4, 0, 0, rx);
-        rg.addColorStop(0, 'rgba(92,92,92,0.45)');
-        rg.addColorStop(0.6, 'rgba(138,138,138,0.28)');
-        rg.addColorStop(1, 'rgba(196,196,196,0)');
+    rctx.fillStyle = '#e0e0e0';
+    rctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 6; i++) {
+        const px = Math.random() * 256;
+        const py = Math.random() * 256;
+        const rx = 40 + Math.random() * 60;
+        const rg = rctx.createRadialGradient(px, py, 4, px, py, rx);
+        rg.addColorStop(0, 'rgba(185,185,185,0.28)');
+        rg.addColorStop(1, 'rgba(224,224,224,0)');
         rctx.fillStyle = rg;
         rctx.beginPath();
-        rctx.arc(0, 0, rx, 0, Math.PI * 2);
+        rctx.arc(px, py, rx, 0, Math.PI * 2);
         rctx.fill();
-        rctx.restore();
     }
     const roughTex = new THREE.CanvasTexture(r);
     roughTex.wrapS = THREE.RepeatWrapping;
@@ -460,14 +446,9 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     ground.receiveShadow = true;
     worldGroup.add(ground);
 
-    // 2. Real photo asphalt texture + bumpMap + roughness map for night lamp reflections
-    onProgress?.(32, 'Memasang tekstur aspal nyata & 100 ruas jalan...');
-    const { roughTex: asphaltRough } = createAsphaltTextures();
-    const asphaltTex = new THREE.TextureLoader().load('/game/props/aspal.webp');
-    asphaltTex.wrapS = THREE.RepeatWrapping;
-    asphaltTex.wrapT = THREE.RepeatWrapping;
-    asphaltTex.colorSpace = THREE.SRGBColorSpace;
-    asphaltTex.anisotropy = 4;
+    // 2. Clean procedural matte gray asphalt matching Google Street View (no noisy aspal.webp!)
+    onProgress?.(32, 'Memasang tekstur aspal matte bersih & 100 ruas jalan...');
+    const { colorTex: asphaltTex, roughTex: asphaltRough } = createAsphaltTextures();
 
     const mainRoadGeos = [];
     const subRoadGeos = [];
@@ -501,21 +482,17 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
 
     const mainRoadMat = new THREE.MeshStandardMaterial({
         map: asphaltTex,
-        bumpMap: asphaltTex,
-        bumpScale: 0.022, // smooth non-glaring wet asphalt!
         roughnessMap: asphaltRough,
-        color: 0xbac0c2,
-        roughness: 0.68,
-        metalness: 0.12,
+        color: 0xd8dcdd,
+        roughness: 0.9,
+        metalness: 0.02,
         side: THREE.DoubleSide,
     });
     const subRoadMat = new THREE.MeshStandardMaterial({
         map: asphaltTex,
-        bumpMap: asphaltTex,
-        bumpScale: 0.015,
-        color: 0xadb4b6,
-        roughness: 0.85,
-        metalness: 0.04,
+        color: 0xcad0d2,
+        roughness: 0.93,
+        metalness: 0.01,
         side: THREE.DoubleSide,
     });
 
@@ -684,7 +661,7 @@ export async function buildOsmWorld(scene, gltfLoader, onProgress) {
     const bikeSpots = [];
 
     const tunjRoads = osm.roads.filter((r) => r.name === 'Jalan Tunjungan');
-    buildTunjunganProceduralCorridor(scene, tunjRoads);
+    buildTunjunganProceduralCorridor(scene, tunjRoads, osm.roads);
     for (const r of tunjRoads) {
         for (let i = 0; i < r.pts.length - 1; i++) {
             const [ax, az] = r.pts[i];

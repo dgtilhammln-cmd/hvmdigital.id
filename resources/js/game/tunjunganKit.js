@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Tekstur trotoar kotak-kotak papan catur abu-abu terang & gelap khas Jl. Tunjungan
- * (sesuai analisa keyframe 24 - 82 Jl. Tunjungan dari video referensi Street View).
+ * Tekstur trotoar kotak-kotak papan catur abu-abu terang & gelap khas Jl. Tunjungan.
  */
 export function createCheckerboardSidewalkTexture() {
     const c = document.createElement('canvas');
@@ -10,21 +9,19 @@ export function createCheckerboardSidewalkTexture() {
     c.height = 512;
     const ctx = c.getContext('2d');
 
-    // Pola papan catur 8x8 abu-abu muda (#d5d8d4) & abu-abu arang (#5b615f)
     const cells = 8;
     const step = 512 / cells;
     for (let gy = 0; gy < cells; gy++) {
         for (let gx = 0; gx < cells; gx++) {
             const isDark = (gx + gy) % 2 === 1;
-            const jitter = ((gx * 13 + gy * 7) % 11) - 5;
+            const jitter = ((gx * 13 + gy * 7) % 9) - 4;
             if (isDark) {
-                ctx.fillStyle = `rgb(${88 + jitter}, ${94 + jitter}, ${92 + jitter})`;
+                ctx.fillStyle = `rgb(${94 + jitter}, ${98 + jitter}, ${97 + jitter})`;
             } else {
-                ctx.fillStyle = `rgb(${210 + jitter}, ${213 + jitter}, ${208 + jitter})`;
+                ctx.fillStyle = `rgb(${210 + jitter}, ${212 + jitter}, ${208 + jitter})`;
             }
             ctx.fillRect(gx * step + 1, gy * step + 1, step - 2, step - 2);
 
-            // Hairline grout & subtle grain
             ctx.strokeStyle = 'rgba(40, 44, 42, 0.22)';
             ctx.lineWidth = 2;
             ctx.strokeRect(gx * step, gy * step, step, step);
@@ -66,6 +63,23 @@ function makeMajapahitSignTexture() {
     return t;
 }
 
+function makeSiolaSignTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f2eee6';
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.fillStyle = '#8b2d38';
+    ctx.font = '800 84px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SIOLA', 256, 68);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+
 function makeFlagTexture() {
     const c = document.createElement('canvas');
     c.width = 128;
@@ -88,26 +102,10 @@ function makePlasterPbrMaps() {
     ctx.fillStyle = '#808080';
     ctx.fillRect(0, 0, 256, 256);
 
-    // Fine stucco/plaster grain
-    for (let i = 0; i < 4800; i++) {
-        const v = 98 + Math.floor(Math.random() * 58);
+    for (let i = 0; i < 3200; i++) {
+        const v = 108 + Math.floor(Math.random() * 40);
         ctx.fillStyle = `rgb(${v},${v},${v})`;
         ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-    }
-    // Subtle hairline cracks & weathering streaks
-    ctx.strokeStyle = 'rgba(42,42,40,0.32)';
-    ctx.lineWidth = 1;
-    for (let c = 0; c < 14; c++) {
-        let x = Math.random() * 256;
-        let y = Math.random() * 256;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        for (let s = 0; s < 5; s++) {
-            x += (Math.random() - 0.5) * 26;
-            y += Math.random() * 20;
-            ctx.lineTo(x, y);
-        }
-        ctx.stroke();
     }
 
     const bump = new THREE.CanvasTexture(b);
@@ -143,42 +141,132 @@ function makeTerracottaTileBumpMap() {
     return tex;
 }
 
+/**
+ * Hero #1: Gedung Siola (2 Jl. Tunjungan) sesuai referensi Google Street View:
+ * fasad sudut melengkung/chamfer merah marun, pilaster vertikal putih tegas,
+ * lis horizontal putih, jendela kotak-kotak kaca gelap berbingkai putih, dan kubah putih di sudut atap.
+ */
 function buildRedArtDecoCorner() {
     const g = new THREE.Group();
     const plasterBump = makePlasterPbrMaps();
-    const maroon = new THREE.MeshStandardMaterial({ color: 0x8f2d38, bumpMap: plasterBump, bumpScale: 0.06, roughnessMap: plasterBump, roughness: 0.78 });
-    const cream = new THREE.MeshStandardMaterial({ color: 0xf1ece2, bumpMap: plasterBump, bumpScale: 0.04, roughness: 0.72 });
-    const glass = new THREE.MeshStandardMaterial({ color: 0x1a2832, roughness: 0.16, metalness: 0.72 });
+    const maroon = new THREE.MeshStandardMaterial({
+        color: 0x9b3a44,
+        bumpMap: plasterBump,
+        bumpScale: 0.035,
+        roughness: 0.82,
+    });
+    const whiteTrim = new THREE.MeshStandardMaterial({
+        color: 0xf3f1ec,
+        bumpMap: plasterBump,
+        bumpScale: 0.025,
+        roughness: 0.72,
+    });
+    const glass = new THREE.MeshStandardMaterial({
+        color: 0x263238,
+        roughness: 0.22,
+        metalness: 0.45,
+    });
+    const groundDark = new THREE.MeshStandardMaterial({
+        color: 0x2d2926,
+        roughness: 0.85,
+    });
 
-    // Main 3-story maroon body
-    const body = new THREE.Mesh(new THREE.BoxGeometry(22, 13.5, 14), maroon);
-    body.position.y = 6.75;
+    // Main 3-story body (20m wide x 14m tall x 12m deep)
+    const body = new THREE.Mesh(new THREE.BoxGeometry(20, 14.0, 12), maroon);
+    body.position.y = 7.0;
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
 
-    // Horizontal cream cornices
-    for (const cy of [4.2, 8.8, 13.3]) {
-        const band = new THREE.Mesh(new THREE.BoxGeometry(22.5, 0.55, 14.5), cream);
+    // Curved/rounded corner tower bay on the front-facing corner
+    const cornerBay = new THREE.Mesh(
+        new THREE.CylinderGeometry(4.2, 4.2, 14.6, 16),
+        maroon
+    );
+    cornerBay.position.set(0, 7.3, 5.2);
+    cornerBay.castShadow = true;
+    cornerBay.receiveShadow = true;
+    g.add(cornerBay);
+
+    // Iconic white corner dome + finial needle on roof (matches Street View Siola!)
+    const domeBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.6, 2.9, 0.9, 16),
+        whiteTrim
+    );
+    domeBase.position.set(0, 15.0, 5.2);
+    g.add(domeBase);
+
+    const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(2.15, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        whiteTrim
+    );
+    dome.position.set(0, 15.4, 5.2);
+    g.add(dome);
+
+    const rod = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.08, 4.2, 6),
+        whiteTrim
+    );
+    rod.position.set(0, 19.2, 5.2);
+    g.add(rod);
+
+    // Crisp horizontal white cornices across main body & rounded corner
+    for (const cy of [4.1, 8.2, 12.2, 14.0]) {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(20.6, 0.48, 12.6), whiteTrim);
         band.position.y = cy;
         g.add(band);
+
+        const cBand = new THREE.Mesh(
+            new THREE.CylinderGeometry(4.5, 4.5, 0.5, 16),
+            whiteTrim
+        );
+        cBand.position.set(0, cy, 5.2);
+        g.add(cBand);
     }
 
-    // Iconic vertical white Art Deco pilasters
-    for (let x = -9; x <= 9; x += 3) {
-        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.65, 13.6, 0.45), cream);
-        pil.position.set(x, 6.8, 7.1);
+    // White parapet crown above roof
+    const parapet = new THREE.Mesh(new THREE.BoxGeometry(20.4, 0.75, 12.4), whiteTrim);
+    parapet.position.y = 14.55;
+    g.add(parapet);
+
+    // SIOLA sign panel facing forward on top parapet
+    const siolaSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.8, 1.35),
+        new THREE.MeshBasicMaterial({ map: makeSiolaSignTexture() })
+    );
+    siolaSign.position.set(0, 14.4, 9.6);
+    g.add(siolaSign);
+
+    // Vertical white Art Deco pilasters on corner cylinder
+    for (let a = -3; a <= 3; a++) {
+        const ang = (a / 4) * (Math.PI * 0.55);
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.42, 14.2, 0.35), whiteTrim);
+        pil.position.set(Math.sin(ang) * 4.22, 7.1, 5.2 + Math.cos(ang) * 4.22);
+        pil.rotation.y = ang;
         g.add(pil);
     }
 
-    // Recessed dark glass windows
-    for (const wy of [6.4, 10.9]) {
-        for (let x = -7.5; x <= 7.5; x += 3) {
-            const win = new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.3, 0.18), glass);
-            win.position.set(x, wy, 7.05);
+    // Vertical white pilasters & recessed grid windows on left/right wings
+    for (const wx of [-8.2, -5.8, 5.8, 8.2]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.5, 14.0, 0.4), whiteTrim);
+        pil.position.set(wx, 7.0, 6.12);
+        g.add(pil);
+    }
+    for (const wy of [6.15, 10.2]) {
+        for (const wx of [-7.0, -4.6, 4.6, 7.0]) {
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.35, 0.22), whiteTrim);
+            frame.position.set(wx, wy, 6.08);
+            g.add(frame);
+            const win = new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.0, 0.24), glass);
+            win.position.set(wx, wy, 6.12);
             g.add(win);
         }
     }
+
+    // Ground-floor dark entrance portal at corner
+    const portal = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 0.8), groundDark);
+    portal.position.set(0, 1.6, 9.1);
+    g.add(portal);
 
     return g;
 }
@@ -187,49 +275,38 @@ function buildColonialCreamArcade() {
     const g = new THREE.Group();
     const plasterBump = makePlasterPbrMaps();
     const tileBump = makeTerracottaTileBumpMap();
-    const cream = new THREE.MeshStandardMaterial({ color: 0xeae2d2, bumpMap: plasterBump, bumpScale: 0.07, roughnessMap: plasterBump, roughness: 0.84 });
+    const cream = new THREE.MeshStandardMaterial({ color: 0xeae2d2, bumpMap: plasterBump, bumpScale: 0.05, roughness: 0.86 });
     const darkArch = new THREE.MeshStandardMaterial({ color: 0x222524, roughness: 0.88 });
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0xa6482b, bumpMap: tileBump, bumpScale: 0.14, roughness: 0.86 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0xa6482b, bumpMap: tileBump, bumpScale: 0.12, roughness: 0.88 });
 
-    // 2-story colonial body
-    const body = new THREE.Mesh(new THREE.BoxGeometry(20, 9.2, 14), cream);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(18, 9.2, 12), cream);
     body.position.y = 4.6;
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
 
-    // Horizontal molding band
-    const mid = new THREE.Mesh(new THREE.BoxGeometry(20.5, 0.5, 14.5), cream);
+    const mid = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.45, 12.5), cream);
     mid.position.y = 4.7;
     g.add(mid);
 
-    // Arcade arches along both floors
     for (const fy of [2.1, 6.6]) {
-        for (let x = -7.5; x <= 7.5; x += 3.0) {
-            const recess = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.8, 0.3), darkArch);
-            recess.position.set(x, fy, 7.02);
+        for (let x = -6.5; x <= 6.5; x += 3.25) {
+            const recess = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.7, 0.28), darkArch);
+            recess.position.set(x, fy, 6.02);
             g.add(recess);
-            const archCap = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.32, 12, 1, false, 0, Math.PI), darkArch);
+            const archCap = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.3, 12, 1, false, 0, Math.PI), darkArch);
             archCap.rotation.z = Math.PI / 2;
             archCap.rotation.y = Math.PI / 2;
-            archCap.position.set(x, fy + 1.4, 7.02);
+            archCap.position.set(x, fy + 1.35, 6.02);
             g.add(archCap);
         }
     }
 
-    // Terracotta pyramidal hip roof
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(13.8, 5.4, 4), roofMat);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(12.2, 4.8, 4), roofMat);
     roof.rotation.y = Math.PI / 4;
-    roof.position.y = 11.8;
+    roof.position.y = 11.5;
     roof.castShadow = true;
     g.add(roof);
-
-    // Small roof dormers
-    for (const dx of [-4.2, 4.2]) {
-        const dormer = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 1.6), cream);
-        dormer.position.set(dx, 10.6, 5.2);
-        g.add(dormer);
-    }
 
     return g;
 }
@@ -237,85 +314,76 @@ function buildColonialCreamArcade() {
 function buildHotelMajapahitHero() {
     const g = new THREE.Group();
     const plasterBump = makePlasterPbrMaps();
-    const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf4f2eb, bumpMap: plasterBump, bumpScale: 0.04, roughnessMap: plasterBump, roughness: 0.68 });
-    const greenAwning = new THREE.MeshStandardMaterial({ color: 0x16643a, bumpMap: plasterBump, bumpScale: 0.03, roughness: 0.76 });
-    const glass = new THREE.MeshStandardMaterial({ color: 0x1d2b32, roughness: 0.14, metalness: 0.68 });
-    const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2e6b2d, roughness: 0.9 });
+    const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf4f2eb, bumpMap: plasterBump, bumpScale: 0.03, roughness: 0.72 });
+    const greenAwning = new THREE.MeshStandardMaterial({ color: 0x16643a, roughness: 0.78 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x1d2b32, roughness: 0.18, metalness: 0.55 });
+    const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2e6b2d, roughness: 0.92 });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b6258, roughness: 0.92 });
     const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x3b7a32, roughness: 0.85, side: THREE.DoubleSide });
 
-    // Wide crisp white Art Deco main building
-    const main = new THREE.Mesh(new THREE.BoxGeometry(36, 9.5, 14), whiteWall);
+    const main = new THREE.Mesh(new THREE.BoxGeometry(34, 9.5, 13), whiteWall);
     main.position.y = 4.75;
     main.castShadow = true;
     main.receiveShadow = true;
     g.add(main);
 
-    // Central elevated lobby block
-    const lobby = new THREE.Mesh(new THREE.BoxGeometry(14, 12.2, 15.2), whiteWall);
+    const lobby = new THREE.Mesh(new THREE.BoxGeometry(13, 12.2, 14.2), whiteWall);
     lobby.position.y = 6.1;
     lobby.castShadow = true;
     g.add(lobby);
 
-    // Signature dark green ground-floor awning
-    const awning = new THREE.Mesh(new THREE.BoxGeometry(36.6, 0.45, 2.8), greenAwning);
-    awning.position.set(0, 3.6, 8.0);
-    awning.rotation.x = 0.18;
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(34.6, 0.42, 2.5), greenAwning);
+    awning.position.set(0, 3.6, 7.6);
+    awning.rotation.x = 0.16;
     g.add(awning);
 
-    // Two symmetrical Art Deco white corner spires flanking lobby
-    for (const sx of [-7.0, 7.0]) {
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(1.7, 15.5, 1.7), whiteWall);
-        tower.position.set(sx, 7.75, 7.2);
+    for (const sx of [-6.5, 6.5]) {
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(1.6, 15.2, 1.6), whiteWall);
+        tower.position.set(sx, 7.6, 6.8);
         g.add(tower);
-        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 4.2, 8), whiteWall);
-        spire.position.set(sx, 17.5, 7.2);
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 4.0, 8), whiteWall);
+        spire.position.set(sx, 17.2, 6.8);
         g.add(spire);
     }
 
-    // HOTEL MAJAPAHIT sign
     const sign = new THREE.Mesh(
-        new THREE.PlaneGeometry(11.6, 2.1),
+        new THREE.PlaneGeometry(11.0, 2.0),
         new THREE.MeshBasicMaterial({ map: makeMajapahitSignTexture() })
     );
-    sign.position.set(0, 9.3, 7.72);
+    sign.position.set(0, 9.3, 7.25);
     g.add(sign);
 
-    // Merah Putih flag on left wing
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 7.5, 8), whiteWall);
-    pole.position.set(-14.5, 13.0, 6.2);
+    pole.position.set(-13.5, 13.0, 5.8);
     g.add(pole);
     const flag = new THREE.Mesh(
         new THREE.PlaneGeometry(2.8, 1.7),
         new THREE.MeshBasicMaterial({ map: makeFlagTexture(), side: THREE.DoubleSide })
     );
-    flag.position.set(-13.1, 15.8, 6.2);
+    flag.position.set(-12.1, 15.8, 5.8);
     g.add(flag);
 
-    // Upper floor windows
-    for (const wx of [-14, -10.5, -4, 0, 4, 10.5, 14]) {
-        const win = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.2, 0.18), glass);
-        win.position.set(wx, 6.4, 7.12);
+    for (const wx of [-13, -9.5, -3.8, 0, 3.8, 9.5, 13]) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.2, 0.18), glass);
+        win.position.set(wx, 6.4, 6.62);
         g.add(win);
     }
 
-    // Low trimmed front hedge
-    const hedge = new THREE.Mesh(new THREE.BoxGeometry(34, 1.15, 1.2), hedgeMat);
-    hedge.position.set(0, 0.58, 9.2);
+    const hedge = new THREE.Mesh(new THREE.BoxGeometry(32, 0.95, 0.95), hedgeMat);
+    hedge.position.set(0, 0.48, 8.6);
     g.add(hedge);
 
-    // 4 Tall Royal Palm Trees in front of Hotel Majapahit
-    for (const px of [-9.5, -3.2, 3.2, 9.5]) {
-        const h = 13.5 + (Math.abs(px) < 5 ? 2.2 : 0);
+    for (const px of [-8.8, -3.0, 3.0, 8.8]) {
+        const h = 13.0 + (Math.abs(px) < 5 ? 2.0 : 0);
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, h, 8), trunkMat);
-        trunk.position.set(px, h / 2, 10.6);
+        trunk.position.set(px, h / 2, 9.8);
         trunk.castShadow = true;
         g.add(trunk);
 
         for (let f = 0; f < 7; f++) {
-            const frond = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.9), palmLeafMat);
+            const frond = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.85), palmLeafMat);
             const ang = (f / 7) * Math.PI * 2;
-            frond.position.set(px + Math.cos(ang) * 1.4, h - 0.1, 10.6 + Math.sin(ang) * 1.4);
+            frond.position.set(px + Math.cos(ang) * 1.3, h - 0.1, 9.8 + Math.sin(ang) * 1.3);
             frond.rotation.y = -ang;
             frond.rotation.z = -0.35;
             g.add(frond);
@@ -325,40 +393,35 @@ function buildHotelMajapahitHero() {
     return g;
 }
 
-function buildSteelSkybridge(spanWidth = 17.5) {
+function buildSteelSkybridge(spanWidth = 17.8) {
     const g = new THREE.Group();
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x262b2c, roughness: 0.55, metalness: 0.65 });
     const blueTarp = new THREE.MeshStandardMaterial({ color: 0x244675, roughness: 0.85 });
 
-    // Overhead dark steel truss deck (clear above trucks/buses at y = 6.9)
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(spanWidth, 0.45, 3.4), steelMat);
-    deck.position.y = 6.9;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(spanWidth, 0.45, 3.2), steelMat);
+    deck.position.y = 7.2;
     deck.castShadow = true;
     g.add(deck);
 
-    // Lower blue canopy fascia (matches 10 Jl. Tunjungan frame!)
-    const tarp = new THREE.Mesh(new THREE.BoxGeometry(spanWidth * 0.92, 0.9, 3.5), blueTarp);
-    tarp.position.y = 6.55;
+    const tarp = new THREE.Mesh(new THREE.BoxGeometry(spanWidth * 0.92, 0.85, 3.3), blueTarp);
+    tarp.position.y = 6.85;
     g.add(tarp);
 
-    // Upper open steel frame
-    const topRail = new THREE.Mesh(new THREE.BoxGeometry(spanWidth, 0.25, 3.4), steelMat);
-    topRail.position.y = 9.4;
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(spanWidth, 0.24, 3.2), steelMat);
+    topRail.position.y = 9.6;
     g.add(topRail);
 
-    // Vertical truss posts
     for (let x = -spanWidth / 2; x <= spanWidth / 2 + 0.1; x += 2.2) {
-        for (const z of [-1.55, 1.55]) {
-            const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.5, 0.16), steelMat);
-            post.position.set(x, 8.15, z);
+        for (const z of [-1.45, 1.45]) {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.4, 0.15), steelMat);
+            post.position.set(x, 8.4, z);
             g.add(post);
         }
     }
 
-    // Side support columns cleanly on outer sidewalks
     for (const sx of [-spanWidth / 2, spanWidth / 2]) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 6.9, 0.45), steelMat);
-        col.position.set(sx, 3.45, 0);
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 7.2, 0.45), steelMat);
+        col.position.set(sx, 3.6, 0);
         g.add(col);
     }
 
@@ -366,129 +429,154 @@ function buildSteelSkybridge(spanWidth = 17.5) {
 }
 
 /**
- * Bangun detail prosedural + GPU InstancedMesh untuk koridor Jl. Tunjungan (Siola -> Hotel Majapahit -> TP).
+ * Hitung jarak minimum dari titik (px, pz) ke seluruh segmen jalan yang ada.
  */
-export function buildTunjunganProceduralCorridor(scene, tunjRoads) {
-    if (!Array.isArray(tunjRoads) || tunjRoads.length === 0) {
-        return { stats: { instances: 0 } };
-    }
+function distPointToSegSq(px, pz, ax, az, bx, bz) {
+    const abx = bx - ax;
+    const abz = bz - az;
+    const apx = px - ax;
+    const apz = pz - az;
+    const lenSq = abx * abx + abz * abz;
+    if (lenSq < 1e-6) return apx * apx + apz * apz;
+    const t = Math.max(0, Math.min(1, (apx * abx + apz * abz) / lenSq));
+    const cx = ax + abx * t;
+    const cz = az + abz * t;
+    const dx = px - cx;
+    const dz = pz - cz;
+    return dx * dx + dz * dz;
+}
 
-    // Kumpulkan sampel titik di sepanjang ruas Jl. Tunjungan
-    const samples = [];
-    let totalLen = 0;
-    for (const r of tunjRoads) {
+function getRoadHalfWidth(r) {
+    if (r.name === 'Jalan Tunjungan') return 7.5;
+    if (r.type === 'primary' || r.type === 'trunk') return 8.5;
+    if (r.type === 'secondary' || r.type === 'tertiary') return 6.2;
+    return 4.5;
+}
+
+function isClearOfRoads(x, z, extraMargin, allRoads) {
+    for (const r of allRoads) {
+        const minDist = getRoadHalfWidth(r) + extraMargin;
+        const minDistSq = minDist * minDist;
         for (let i = 0; i < r.pts.length - 1; i++) {
             const [ax, az] = r.pts[i];
             const [bx, bz] = r.pts[i + 1];
+            if (distPointToSegSq(x, z, ax, az, bx, bz) < minDistSq) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+/**
+ * Cari posisi aman di sisi jalan agar footprint hero landmark TIDAK pernah menabrak/menutup jalan.
+ */
+function placeHeroSafely(scene, group, sp, preferredSide, startOffset, halfW, halfD, allRoads, yawOverride = null) {
+    const yaw = yawOverride !== null ? yawOverride : (sp.yaw + (preferredSide > 0 ? -Math.PI / 2 : Math.PI / 2));
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+
+    for (const side of [preferredSide, -preferredSide]) {
+        for (let extra = 0; extra <= 16; extra += 2.5) {
+            const dist = startOffset + extra;
+            const cx = sp.x + sp.nx * dist * side;
+            const cz = sp.z + sp.nz * dist * side;
+
+            // Check center + 4 footprint corners against ALL roads
+            const checks = [
+                [0, 0],
+                [-halfW, -halfD],
+                [halfW, -halfD],
+                [-halfW, halfD],
+                [halfW, halfD],
+            ];
+            let clear = true;
+            for (const [lx, lz] of checks) {
+                const wx = cx + lx * cosY + lz * sinY;
+                const wz = cz - lx * sinY + lz * cosY;
+                if (!isClearOfRoads(wx, wz, 2.2, allRoads)) {
+                    clear = false;
+                    break;
+                }
+            }
+            if (clear) {
+                group.position.set(cx, 0, cz);
+                group.rotation.y = yaw;
+                scene.add(group);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/**
+ * Bangun detail prosedural bersih & grounded untuk koridor Jl. Tunjungan (Siola -> Hotel Majapahit -> TP).
+ * Tidak ada kanopi melayang, signboard melayang, semak kotak, atau duplikasi kubus/bollard!
+ */
+export function buildTunjunganProceduralCorridor(scene, tunjRoads, allRoads = []) {
+    if (!Array.isArray(tunjRoads) || tunjRoads.length === 0) {
+        return { stats: { instances: 0 } };
+    }
+    const collisionRoads = allRoads.length > 0 ? allRoads : tunjRoads;
+
+    // 1. Normalisasi arah seluruh segmen dari utara (Siola, z ≈ -327) ke selatan (TP, z ≈ +206)
+    const samples = [];
+    for (const r of tunjRoads) {
+        for (let i = 0; i < r.pts.length - 1; i++) {
+            let [ax, az] = r.pts[i];
+            let [bx, bz] = r.pts[i + 1];
+            // Pastikan arah selalu mengarah ke +Z (selatan menuju Hotel Majapahit/TP)
+            if (bz < az) {
+                [ax, bx] = [bx, ax];
+                [az, bz] = [bz, az];
+            }
             const dx = bx - ax;
             const dz = bz - az;
             const len = Math.hypot(dx, dz);
             if (len < 2) continue;
-            const nx = -dz / len;
-            const nz = dx / len;
+            // Normal kanan (+1 = barat/kiri saat melihat selatan, -1 = timur/kanan)
+            const nx = dz / len;
+            const nz = -dx / len;
             const yaw = Math.atan2(dx, dz);
-            const steps = Math.max(1, Math.floor(len / 5.5));
+            const steps = Math.max(1, Math.floor(len / 8.0));
             for (let s = 0; s < steps; s++) {
                 const t = (s + 0.5) / steps;
-                const dAlong = totalLen + t * len;
                 samples.push({
                     x: ax + dx * t,
                     z: az + dz * t,
                     nx,
                     nz,
                     yaw,
-                    d: dAlong,
                 });
             }
-            totalLen += len;
         }
     }
 
-    const cubes = [];
-    const bollards = [];
-    const hedges = [];
+    // 2. Urutkan strictly berdasarkan Z ascending (utara -> selatan)
+    samples.sort((a, b) => a.z - b.z);
+
     const bins = [];
-    const canopies = [];
-    const signboards = [];
-    const lampGlobes = [];
     const pjuArms = [];
 
     for (let i = 0; i < samples.length; i++) {
         const sp = samples[i];
-        for (const side of [-1, 1]) {
-            const idx = i * 2 + (side > 0 ? 1 : 0);
-
-            // Bollards sepanjang tepi kanstin trotoar (±7.05m dari tengah jalan)
-            bollards.push({
-                x: sp.x + sp.nx * 7.05 * side,
-                z: sp.z + sp.nz * 7.05 * side,
-                yaw: sp.yaw,
-            });
-
-            // Kubus duduk beton abu-abu terang tiap ~11m (ikonik di Jl. Tunjungan!)
-            if (i % 2 === 0) {
-                cubes.push({
-                    x: sp.x + sp.nx * 7.9 * side,
-                    z: sp.z + sp.nz * 7.9 * side,
-                    yaw: sp.yaw,
-                });
+        // Tong sampah hijau Surabaya rapi menempel di permukaan trotoar (tidak duplikat dengan kubus/bollard osmWorld)
+        if (i % 5 === 0) {
+            const side = (i % 10 === 0) ? 1 : -1;
+            const bx = sp.x + sp.nx * 8.2 * side;
+            const bz = sp.z + sp.nz * 8.2 * side;
+            if (isClearOfRoads(bx, bz, 0.3, collisionRoads)) {
+                bins.push({ x: bx, z: bz, yaw: sp.yaw });
             }
-
-            // Pagar semak hijau rendah (hedge) di sisi dalam trotoar kafe
-            if (i % 2 === 1 && idx % 3 !== 0) {
-                hedges.push({
-                    x: sp.x + sp.nx * 9.35 * side,
-                    z: sp.z + sp.nz * 9.35 * side,
-                    yaw: sp.yaw,
-                    len: 3.8 + (idx % 3) * 0.6,
-                });
-            }
-
-            // Tong sampah hijau Surabaya tiap ~44m
-            if (i % 8 === 0 && side === 1) {
-                bins.push({
-                    x: sp.x + sp.nx * 8.4 * side,
-                    z: sp.z + sp.nz * 8.4 * side,
-                    yaw: sp.yaw,
-                });
-            }
-
-            // Kanopi ruko prosedural (arkade kaca modern / heritage awning) di depan fasad bangunan
-            if (i % 2 === 0) {
-                canopies.push({
-                    x: sp.x + sp.nx * 10.6 * side,
-                    z: sp.z + sp.nz * 10.6 * side,
-                    yaw: sp.yaw,
-                    side,
-                    colorIdx: idx % 4,
-                });
-            }
-
-            // Papan nama toko kecil prosedural (neon accent)
-            if (i % 3 === 0) {
-                signboards.push({
-                    x: sp.x + sp.nx * 10.1 * side,
-                    z: sp.z + sp.nz * 10.1 * side,
-                    yaw: sp.yaw + (side > 0 ? -Math.PI / 2 : Math.PI / 2),
-                    colorIdx: idx % 4,
-                });
-            }
-
-            // Bola lampu antik hangat (emissive untuk bloom halus malam/senja!)
-            if (i % 3 === 1) {
-                lampGlobes.push({
-                    x: sp.x + sp.nx * 7.5 * side,
-                    z: sp.z + sp.nz * 7.5 * side,
-                });
-            }
-
-            // Tiang PJU melengkung abu-abu modern tiap ~33m
-            if (i % 6 === 2 && side === -1) {
-                pjuArms.push({
-                    x: sp.x + sp.nx * 7.35 * side,
-                    z: sp.z + sp.nz * 7.35 * side,
-                    yaw: sp.yaw + (side > 0 ? Math.PI : 0),
-                });
+        }
+        // Tiang PJU modern ramping tiap ~32m di tepi trotoar
+        if (i % 4 === 2) {
+            const side = -1;
+            const px = sp.x + sp.nx * 7.6 * side;
+            const pz = sp.z + sp.nz * 7.6 * side;
+            if (isClearOfRoads(px, pz, 0.2, collisionRoads)) {
+                pjuArms.push({ x: px, z: pz, yaw: sp.yaw });
             }
         }
     }
@@ -496,67 +584,15 @@ export function buildTunjunganProceduralCorridor(scene, tunjRoads) {
     const dummy = new THREE.Object3D();
     let totalInstances = 0;
 
-    // 1. InstancedMesh: Kubus Duduk Beton
-    if (cubes.length > 0) {
-        const geo = new THREE.BoxGeometry(0.68, 0.52, 0.68);
-        const mat = new THREE.MeshStandardMaterial({ color: 0xd4d7d2, roughness: 0.88 });
-        const im = new THREE.InstancedMesh(geo, mat, cubes.length);
+    // 1. InstancedMesh: Tong Sampah Hijau Surabaya (grounded di y = 0.04 + 0.41)
+    if (bins.length > 0) {
+        const geo = new THREE.BoxGeometry(0.44, 0.82, 0.34);
+        const mat = new THREE.MeshStandardMaterial({ color: 0x1e8f48, roughness: 0.65 });
+        const im = new THREE.InstancedMesh(geo, mat, bins.length);
         im.castShadow = true;
         im.receiveShadow = true;
-        cubes.forEach((c, i) => {
-            dummy.position.set(c.x, 0.42, c.z);
-            dummy.rotation.set(0, c.yaw, 0);
-            dummy.scale.set(1, 1, 1);
-            dummy.updateMatrix();
-            im.setMatrixAt(i, dummy.matrix);
-        });
-        im.instanceMatrix.needsUpdate = true;
-        scene.add(im);
-        totalInstances += cubes.length;
-    }
-
-    // 2. InstancedMesh: Bollard Hitam Tepi Trotoar
-    if (bollards.length > 0) {
-        const geo = new THREE.CylinderGeometry(0.08, 0.11, 0.72, 8);
-        const mat = new THREE.MeshStandardMaterial({ color: 0x222625, roughness: 0.5, metalness: 0.65 });
-        const im = new THREE.InstancedMesh(geo, mat, bollards.length);
-        bollards.forEach((b, i) => {
-            dummy.position.set(b.x, 0.52, b.z);
-            dummy.rotation.set(0, b.yaw, 0);
-            dummy.scale.set(1, 1, 1);
-            dummy.updateMatrix();
-            im.setMatrixAt(i, dummy.matrix);
-        });
-        im.instanceMatrix.needsUpdate = true;
-        scene.add(im);
-        totalInstances += bollards.length;
-    }
-
-    // 3. InstancedMesh: Pagar Semak Hijau (Cafe Hedges)
-    if (hedges.length > 0) {
-        const geo = new THREE.BoxGeometry(0.75, 0.85, 1.0);
-        const mat = new THREE.MeshStandardMaterial({ color: 0x316d2f, roughness: 0.92 });
-        const im = new THREE.InstancedMesh(geo, mat, hedges.length);
-        im.receiveShadow = true;
-        hedges.forEach((h, i) => {
-            dummy.position.set(h.x, 0.58, h.z);
-            dummy.rotation.set(0, h.yaw, 0);
-            dummy.scale.set(1, 1, h.len);
-            dummy.updateMatrix();
-            im.setMatrixAt(i, dummy.matrix);
-        });
-        im.instanceMatrix.needsUpdate = true;
-        scene.add(im);
-        totalInstances += hedges.length;
-    }
-
-    // 4. InstancedMesh: Tong Sampah Hijau Surabaya
-    if (bins.length > 0) {
-        const geo = new THREE.BoxGeometry(0.45, 0.82, 0.36);
-        const mat = new THREE.MeshStandardMaterial({ color: 0x1e8f48, roughness: 0.6 });
-        const im = new THREE.InstancedMesh(geo, mat, bins.length);
         bins.forEach((b, i) => {
-            dummy.position.set(b.x, 0.58, b.z);
+            dummy.position.set(b.x, 0.45, b.z);
             dummy.rotation.set(0, b.yaw, 0);
             dummy.scale.set(1, 1, 1);
             dummy.updateMatrix();
@@ -567,90 +603,14 @@ export function buildTunjunganProceduralCorridor(scene, tunjRoads) {
         totalInstances += bins.length;
     }
 
-    // 5. InstancedMesh: Kanopi Ruko Prosedural (4 variasi warna asli koridor)
-    if (canopies.length > 0) {
-        const geo = new THREE.BoxGeometry(2.4, 0.22, 6.2);
-        const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.25 });
-        const im = new THREE.InstancedMesh(geo, mat, canopies.length);
-        const palette = [
-            new THREE.Color(0x28302e), // besi gelap arkade
-            new THREE.Color(0x1f623c), // hijau tua heritage
-            new THREE.Color(0xebe4d7), // krem klasik
-            new THREE.Color(0xd29c24), // aksen kios kuning
-        ];
-        canopies.forEach((cp, i) => {
-            dummy.position.set(cp.x, 3.65, cp.z);
-            dummy.rotation.set(0, cp.yaw, 0);
-            dummy.scale.set(1, 1, 1);
-            dummy.updateMatrix();
-            im.setMatrixAt(i, dummy.matrix);
-            im.setColorAt(i, palette[cp.colorIdx]);
-        });
-        im.instanceMatrix.needsUpdate = true;
-        if (im.instanceColor) im.instanceColor.needsUpdate = true;
-        scene.add(im);
-        totalInstances += canopies.length;
-    }
-
-    // 6. InstancedMesh: Signboard Toko Prosedural
-    if (signboards.length > 0) {
-        const geo = new THREE.BoxGeometry(1.1, 0.65, 0.14);
-        const mat = new THREE.MeshStandardMaterial({
-            color: 0xffffff,
-            emissive: 0xffe3a3,
-            emissiveIntensity: 0.35,
-            roughness: 0.4,
-        });
-        const im = new THREE.InstancedMesh(geo, mat, signboards.length);
-        const sPalette = [
-            new THREE.Color(0xfff4d4),
-            new THREE.Color(0xffc966),
-            new THREE.Color(0xe63946),
-            new THREE.Color(0x2a9d8f),
-        ];
-        signboards.forEach((sg, i) => {
-            dummy.position.set(sg.x, 4.35, sg.z);
-            dummy.rotation.set(0, sg.yaw, 0);
-            dummy.scale.set(1, 1, 1);
-            dummy.updateMatrix();
-            im.setMatrixAt(i, dummy.matrix);
-            im.setColorAt(i, sPalette[sg.colorIdx]);
-        });
-        im.instanceMatrix.needsUpdate = true;
-        if (im.instanceColor) im.instanceColor.needsUpdate = true;
-        scene.add(im);
-        totalInstances += signboards.length;
-    }
-
-    // 7. InstancedMesh: Kepala Lampu Jalan Hangat
-    if (lampGlobes.length > 0) {
-        const geo = new THREE.SphereGeometry(0.22, 8, 8);
-        const mat = new THREE.MeshStandardMaterial({
-            color: 0xfff3c4,
-            emissive: 0xffd27a,
-            emissiveIntensity: 1.4,
-            roughness: 0.2,
-        });
-        const im = new THREE.InstancedMesh(geo, mat, lampGlobes.length);
-        lampGlobes.forEach((lg, i) => {
-            dummy.position.set(lg.x, 4.85, lg.z);
-            dummy.rotation.set(0, 0, 0);
-            dummy.scale.set(1, 1, 1);
-            dummy.updateMatrix();
-            im.setMatrixAt(i, dummy.matrix);
-        });
-        im.instanceMatrix.needsUpdate = true;
-        scene.add(im);
-        totalInstances += lampGlobes.length;
-    }
-
-    // 8. InstancedMesh: Tiang PJU Modern Melengkung
+    // 2. InstancedMesh: Tiang PJU Modern Ramping (grounded di y = 0.04)
     if (pjuArms.length > 0) {
-        const geo = new THREE.CylinderGeometry(0.08, 0.13, 8.2, 8);
-        const mat = new THREE.MeshStandardMaterial({ color: 0xaab0ad, roughness: 0.4, metalness: 0.72 });
+        const geo = new THREE.CylinderGeometry(0.07, 0.12, 7.6, 8);
+        const mat = new THREE.MeshStandardMaterial({ color: 0x8f9796, roughness: 0.45, metalness: 0.68 });
         const im = new THREE.InstancedMesh(geo, mat, pjuArms.length);
+        im.castShadow = true;
         pjuArms.forEach((p, i) => {
-            dummy.position.set(p.x, 4.1, p.z);
+            dummy.position.set(p.x, 3.84, p.z);
             dummy.rotation.set(0, p.yaw, 0);
             dummy.scale.set(1, 1, 1);
             dummy.updateMatrix();
@@ -661,37 +621,31 @@ export function buildTunjunganProceduralCorridor(scene, tunjRoads) {
         totalInstances += pjuArms.length;
     }
 
-    // 9. Tempatkan 3 Hero Landmark + Steel Skybridge mengikuti sampel jalur nyata Jl. Tunjungan!
+    // 3. Tempatkan 3 Hero Landmark + Steel Skybridge secara AMAN (di luar badan jalan!)
     if (samples.length > 10) {
         const pickAt = (frac) => samples[Math.min(samples.length - 1, Math.max(0, Math.floor(samples.length * frac)))];
 
-        // Steel Skybridge (sekitar 10 Jl. Tunjungan / 16% koridor dari utara)
-        const sBridge = pickAt(0.16);
-        const skybridge = buildSteelSkybridge(17.5);
+        // Steel Skybridge (~18% koridor dari utara, membentang tegak lurus di atas jalan)
+        const sBridge = pickAt(0.18);
+        const skybridge = buildSteelSkybridge(17.8);
         skybridge.position.set(sBridge.x, 0, sBridge.z);
         skybridge.rotation.y = sBridge.yaw;
         scene.add(skybridge);
 
-        // Hero #1: Gedung Sudut Art Deco Merah Marun (sekitar 2 Jl. Tunjungan / 6%)
+        // Hero #1: Gedung Siola (Art Deco Merah Marun + Kubah Putih) di SISI KIRI dekat persimpangan Siola
         const sRed = pickAt(0.06);
         const redArtDeco = buildRedArtDecoCorner();
-        redArtDeco.position.set(sRed.x + sRed.nx * 19.5, 0, sRed.z + sRed.nz * 19.5);
-        redArtDeco.rotation.y = sRed.yaw + Math.PI / 2;
-        scene.add(redArtDeco);
+        placeHeroSafely(scene, redArtDeco, sRed, 1, 16.5, 10.2, 6.2, collisionRoads, sRed.yaw + Math.PI * 0.32);
 
-        // Hero #2: Gedung Sudut Kolonial Krem Arkade (sekitar 33 Jl. Tunjungan / 48%)
-        const sCol = pickAt(0.48);
+        // Hero #2: Gedung Sudut Kolonial Krem Arkade (~46% koridor)
+        const sCol = pickAt(0.46);
         const colArcade = buildColonialCreamArcade();
-        colArcade.position.set(sCol.x + sCol.nx * 20.5, 0, sCol.z + sCol.nz * 20.5);
-        colArcade.rotation.y = sCol.yaw + Math.PI / 2;
-        scene.add(colArcade);
+        placeHeroSafely(scene, colArcade, sCol, 1, 17.5, 9.2, 6.2, collisionRoads);
 
-        // Hero #3: Hotel Majapahit (sekitar 82 Jl. Tunjungan / 82%)
-        const sMaj = pickAt(0.82);
+        // Hero #3: Hotel Majapahit (~80% koridor)
+        const sMaj = pickAt(0.80);
         const majapahit = buildHotelMajapahitHero();
-        majapahit.position.set(sMaj.x - sMaj.nx * 23.0, 0, sMaj.z - sMaj.nz * 23.0);
-        majapahit.rotation.y = sMaj.yaw - Math.PI / 2;
-        scene.add(majapahit);
+        placeHeroSafely(scene, majapahit, sMaj, -1, 19.5, 17.2, 7.2, collisionRoads);
     }
 
     return {
