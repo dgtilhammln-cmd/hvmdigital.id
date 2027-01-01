@@ -89,35 +89,32 @@
         </div>
     </div>
 
-    {{-- Main 3-Color Chart Card (Monetra Theme) --}}
-    <div class="bg-white border border-[#e9ede9] rounded-3xl p-5 sm:p-6 shadow-[0_10px_30px_-14px_rgba(17,24,19,0.07)]" x-data="{ chartMode: 'bar' }">
+    {{-- Main 3-Series Chart Card (Matches /admin style + Dual Y-Axis so AI/WA never sink) --}}
+    <div class="bg-white border border-[#e9ede9] rounded-3xl p-5 sm:p-6 shadow-[0_10px_30px_-14px_rgba(17,24,19,0.07)]" x-data="{ viewMode: 'all' }">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
                 <p class="text-xs font-semibold text-[#64748b]">Tren Interaksi (Zona Waktu Jakarta / WIB)</p>
-                <div class="flex flex-wrap items-center gap-3 mt-1.5">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111813]">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#111813]"></span> Total Kunjungan
+                <div class="flex flex-wrap items-center gap-3.5 mt-1.5">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#334155]">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-[#a3f728]"></span> Total Kunjungan <span class="text-[10px] font-normal text-[#94a3b8]">(skala kiri)</span>
                     </span>
                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0891b2]">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#06b6d4]"></span> AI Search
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#06b6d4]"></span> AI Search <span class="text-[10px] font-normal text-[#94a3b8]">(skala kanan)</span>
                     </span>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3b7d04]">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#a3f728]"></span> Klik WhatsApp
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803d]">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span> Klik WhatsApp <span class="text-[10px] font-normal text-[#94a3b8]">(skala kanan)</span>
                     </span>
                 </div>
             </div>
 
-            <div class="inline-flex items-center gap-1 bg-[#f5f7f5] p-1 rounded-full border border-[#e8ede8] self-start sm:self-auto">
-                <button type="button" @click="chartMode = 'bar'; window.renderAnalyticsChart('bar')"
-                        :class="chartMode === 'bar' ? 'bg-white text-[#111813] shadow-sm' : 'text-[#64748b]'"
-                        class="px-3.5 py-1 rounded-full text-xs font-semibold transition border-none cursor-pointer">
-                    Bar
-                </button>
-                <button type="button" @click="chartMode = 'line'; window.renderAnalyticsChart('line')"
-                        :class="chartMode === 'line' ? 'bg-white text-[#111813] shadow-sm' : 'text-[#64748b]'"
-                        class="px-3.5 py-1 rounded-full text-xs font-semibold transition border-none cursor-pointer">
-                    Line
-                </button>
+            <div class="inline-flex items-center gap-1 bg-[#f5f7f5] p-1 rounded-full border border-[#e8ede8] self-start sm:self-auto overflow-x-auto max-w-full">
+                @foreach(['all' => 'Semua', 'visitors' => 'Kunjungan', 'ai' => 'AI Search', 'wa' => 'Klik WA'] as $mk => $ml)
+                    <button type="button" @click="viewMode = '{{ $mk }}'; window.renderAnalyticsChart('{{ $mk }}')"
+                            :class="viewMode === '{{ $mk }}' ? 'bg-white text-[#111813] shadow-sm' : 'text-[#64748b]'"
+                            class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition border-none cursor-pointer">
+                        {{ $ml }}
+                    </button>
+                @endforeach
             </div>
         </div>
 
@@ -377,72 +374,94 @@
     const visitorData = @json($visitorChartData);
     const aiData      = @json($aiChartData);
     const waData      = @json($waChartData);
+    const maxVisitor  = Math.max(...visitorData, 1);
+    const maxSmall    = Math.max(...aiData, ...waData, 4);
     let chartInstance = null;
 
-    window.renderAnalyticsChart = function (type) {
+    function limeHighlightBg(context, dataArr, maxVal) {
+        const val = context.raw || 0;
+        if (val === maxVal && maxVal > 0) {
+            const { ctx: c, chartArea } = context.chart;
+            if (!chartArea) return '#a3f728';
+            const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+            g.addColorStop(0, '#a3f728');
+            g.addColorStop(1, '#79d70a');
+            return g;
+        }
+        return '#e7ece7';
+    }
+
+    window.renderAnalyticsChart = function (mode) {
         const canvas = document.getElementById('analyticsChart');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-
         if (chartInstance) chartInstance.destroy();
 
-        const isBar = type === 'bar';
+        const datasets = [];
+        const showRightAxis = (mode === 'all' || mode === 'ai' || mode === 'wa');
+
+        if (mode === 'all' || mode === 'visitors') {
+            datasets.push({
+                type: 'bar',
+                label: 'Total Kunjungan',
+                data: visitorData,
+                yAxisID: 'y',
+                backgroundColor: (c) => limeHighlightBg(c, visitorData, maxVisitor),
+                hoverBackgroundColor: '#111813',
+                borderRadius: 10,
+                borderSkipped: false,
+                barPercentage: 0.68,
+                categoryPercentage: 0.78,
+                order: 3,
+            });
+        }
+
+        if (mode === 'all' || mode === 'ai') {
+            datasets.push({
+                type: mode === 'ai' ? 'bar' : 'line',
+                label: 'AI Search',
+                data: aiData,
+                yAxisID: mode === 'ai' ? 'y' : 'y1',
+                backgroundColor: mode === 'ai' ? '#06b6d4' : 'rgba(6, 182, 212, 0.12)',
+                borderColor: '#06b6d4',
+                borderWidth: mode === 'ai' ? 0 : 2.5,
+                borderRadius: mode === 'ai' ? 10 : 0,
+                borderSkipped: false,
+                tension: 0.38,
+                fill: false,
+                pointRadius: mode === 'ai' ? 0 : 4,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#06b6d4',
+                pointBorderWidth: 2.5,
+                order: 1,
+            });
+        }
+
+        if (mode === 'all' || mode === 'wa') {
+            datasets.push({
+                type: mode === 'wa' ? 'bar' : 'line',
+                label: 'Klik WhatsApp',
+                data: waData,
+                yAxisID: mode === 'wa' ? 'y' : 'y1',
+                backgroundColor: mode === 'wa' ? '#a3f728' : 'rgba(22, 163, 74, 0.12)',
+                borderColor: '#16a34a',
+                borderWidth: mode === 'wa' ? 0 : 2.5,
+                borderRadius: mode === 'wa' ? 10 : 0,
+                borderSkipped: false,
+                tension: 0.38,
+                fill: false,
+                pointRadius: mode === 'wa' ? 0 : 4,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#16a34a',
+                pointBorderWidth: 2.5,
+                order: 2,
+            });
+        }
 
         chartInstance = new Chart(ctx, {
-            type: isBar ? 'bar' : 'line',
-            data: {
-                labels,
-                datasets: [
-                    {
-                        label: 'Total Kunjungan',
-                        data: visitorData,
-                        backgroundColor: isBar ? '#111813' : 'rgba(17, 24, 19, 0.08)',
-                        borderColor: '#111813',
-                        borderWidth: isBar ? 0 : 2.5,
-                        borderRadius: isBar ? 7 : 0,
-                        borderSkipped: false,
-                        fill: !isBar,
-                        tension: 0.4,
-                        pointRadius: isBar ? 0 : 3,
-                        pointHoverRadius: 5,
-                        pointBackgroundColor: '#111813',
-                        barPercentage: 0.85,
-                        categoryPercentage: 0.72,
-                    },
-                    {
-                        label: 'AI Search',
-                        data: aiData,
-                        backgroundColor: isBar ? '#06b6d4' : 'rgba(6, 182, 212, 0.14)',
-                        borderColor: '#06b6d4',
-                        borderWidth: isBar ? 0 : 2.5,
-                        borderRadius: isBar ? 7 : 0,
-                        borderSkipped: false,
-                        fill: !isBar,
-                        tension: 0.4,
-                        pointRadius: isBar ? 0 : 3,
-                        pointHoverRadius: 5,
-                        pointBackgroundColor: '#06b6d4',
-                        barPercentage: 0.85,
-                        categoryPercentage: 0.72,
-                    },
-                    {
-                        label: 'Klik WhatsApp',
-                        data: waData,
-                        backgroundColor: isBar ? '#a3f728' : 'rgba(163, 247, 40, 0.22)',
-                        borderColor: isBar ? '#8be010' : '#7ac70a',
-                        borderWidth: isBar ? 0 : 2.5,
-                        borderRadius: isBar ? 7 : 0,
-                        borderSkipped: false,
-                        fill: !isBar,
-                        tension: 0.4,
-                        pointRadius: isBar ? 0 : 3,
-                        pointHoverRadius: 5,
-                        pointBackgroundColor: '#a3f728',
-                        barPercentage: 0.85,
-                        categoryPercentage: 0.72,
-                    },
-                ],
-            },
+            data: { labels, datasets },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -468,9 +487,19 @@
                         border: { display: false },
                     },
                     y: {
+                        position: 'left',
                         beginAtZero: true,
                         grid: { color: '#f0f3f0' },
                         ticks: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 11 }, precision: 0 },
+                        border: { display: false },
+                    },
+                    y1: {
+                        display: showRightAxis && mode === 'all',
+                        position: 'right',
+                        beginAtZero: true,
+                        suggestedMax: maxSmall + 2,
+                        grid: { drawOnChartArea: false },
+                        ticks: { color: '#0891b2', font: { family: 'Plus Jakarta Sans', size: 11 }, precision: 0 },
                         border: { display: false },
                     },
                 },
@@ -478,7 +507,7 @@
         });
     };
 
-    document.addEventListener('DOMContentLoaded', () => window.renderAnalyticsChart('bar'));
+    document.addEventListener('DOMContentLoaded', () => window.renderAnalyticsChart('all'));
 })();
 </script>
 @endpush
