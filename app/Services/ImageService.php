@@ -386,6 +386,15 @@ class ImageService
                 throw new \InvalidArgumentException('URL gambar harus menggunakan protokol HTTP atau HTTPS.');
             }
 
+            // Otomatis ubah link share Google Drive menjadi direct download URL
+            $driveDirectUrl = $this->normalizeGoogleDriveUrl($url);
+            $isGoogleDrive = $driveDirectUrl !== null;
+            if ($isGoogleDrive) {
+                $url = $driveDirectUrl;
+                $parts = parse_url($url);
+                $host = strtolower($parts['host'] ?? '');
+            }
+
             // Bypass aman untuk URL /storage/ milik domain sendiri (hindari blokir SSRF/loopback Hostinger)
             $appHost = strtolower((string) parse_url((string) config('app.url', 'https://hvm-digital.id'), PHP_URL_HOST));
             $ownHosts = array_filter(array_unique([$appHost, 'hvm-digital.id', 'www.hvm-digital.id', 'hvmdigital.id', 'www.hvmdigital.id']));
@@ -422,13 +431,21 @@ class ImageService
                 }
 
                 $response = \Illuminate\Support\Facades\Http::timeout($timeoutSeconds)
+                    ->withOptions(['allow_redirects' => true])
                     ->withHeaders(['User-Agent' => 'HVM-Digital-ImageFetcher/1.0'])
                     ->get($url);
 
                 if (!$response->successful()) {
                     throw new \RuntimeException('Gagal mengunduh gambar dari URL (HTTP ' . $response->status() . ').');
                 }
+
+                $contentType = strtolower((string) $response->header('Content-Type'));
                 $body = $response->body();
+
+                if ($isGoogleDrive && (str_contains($contentType, 'text/html') || str_starts_with(ltrim($body), '<!DOCTYPE') || str_starts_with(ltrim($body), '<html'))) {
+                    throw new \RuntimeException('Link Google Drive mengembalikan halaman HTML, bukan file gambar. Pastikan akses file disetel ke "Anyone with the link" (Siapa saja yang memiliki link) dan berupa file gambar (JPG/PNG/WebP), bukan folder.');
+                }
+
                 if (strlen($body) < 32 || strlen($body) > 10 * 1024 * 1024) {
                     throw new \InvalidArgumentException('Ukuran file gambar dari URL tidak valid atau melebihi 10 MB.');
                 }
@@ -470,5 +487,44 @@ class ImageService
             'thumb_url'  => $thumbUrl,
             'size_kb'    => round(strlen((string) $encoded) / 1024, 2),
         ];
+    }
+
+    /**
+     * Ubah berbagai format URL share Google Drive menjadi direct download URL.
+     * Mendukung:
+     * - https://drive.google.com/file/d/{FILE_ID}/view?...
+     * - https://drive.google.com/open?id={FILE_ID}
+     * - https://drive.google.com/uc?id={FILE_ID}...
+     * - https://drive.usercontent.google.com/download?id={FILE_ID}...
+     */
+    public function normalizeGoogleDriveUrl(string $url): ?string
+    {
+        $parts = parse_url(trim($url));
+        if (!is_array($parts)) {
+            return null;
+        }
+
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (!in_array($host, ['drive.google.com', 'docs.google.com', 'drive.usercontent.google.com'], true)) {
+            return null;
+        }
+
+        $path = (string) ($parts['path'] ?? '');
+        $fileId = null;
+
+        if (preg_match('#/file/d/([a-zA-Z0-9_-]{10,})#', $path, $m)) {
+            $fileId = $m[1];
+        } else {
+            parse_str((string) ($parts['query'] ?? ''), $query);
+            if (!empty($query['id']) && is_string($query['id']) && preg_match('/^[a-zA-Z0-9_-]{10,}$/', $query['id'])) {
+                $fileId = $query['id'];
+            }
+        }
+
+        if ($fileId === null) {
+            return null;
+        }
+
+        return 'https://drive.usercontent.google.com/download?id=' . urlencode($fileId) . '&export=download&confirm=t';
     }
 }

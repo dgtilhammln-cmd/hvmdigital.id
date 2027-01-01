@@ -121,7 +121,7 @@ class GenerateArticleThumbnailTool extends Tool
                 ->description('Opsional: import langsung gambar jadi dari base64 / data-URI (melewati panggilan Gemini API).'),
             'image_url' => $schema->string()
                 ->max(1000)
-                ->description('Opsional: import langsung gambar jadi dari URL HTTP/HTTPS publik (melewati panggilan Gemini API).'),
+                ->description('Opsional: import langsung gambar dari URL HTTP/HTTPS publik ATAU link share Google Drive publik (Anyone with the link, otomatis dikonversi ke direct download).'),
             'set_as_og' => $schema->boolean()
                 ->default(false)
                 ->description('Jika true dan purpose="featured", otomatis simpan juga salinan ke kolom og_image artikel.'),

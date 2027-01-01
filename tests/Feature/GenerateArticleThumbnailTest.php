@@ -158,4 +158,60 @@ class GenerateArticleThumbnailTest extends TestCase
             'featured_image_alt' => 'Tes blokir SSRF',
         ]);
     }
+
+    public function test_google_drive_share_link_is_converted_and_downloaded(): void
+    {
+        Storage::fake('public');
+        $binary = base64_decode($this->makeSamplePngBase64(), true);
+
+        Http::fake([
+            'drive.usercontent.google.com/*' => Http::response($binary, 200, [
+                'Content-Type' => 'image/png',
+            ]),
+        ]);
+
+        $article = Article::create([
+            'title'   => 'Artikel Google Drive',
+            'slug'    => 'artikel-google-drive',
+            'content' => '<p>Konten uji.</p>',
+            'status'  => 'draft',
+        ]);
+
+        $result = app(GeminiThumbnailService::class)->generate([
+            'article_id'         => $article->id,
+            'purpose'            => 'featured',
+            'image_url'          => 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing',
+            'featured_image_alt' => 'Thumbnail artikel dari Google Drive',
+            'custom_name'        => 'thumbnail-google-drive',
+            'set_as_og'          => true,
+        ]);
+
+        $article->refresh();
+
+        $this->assertTrue($result['success']);
+        $this->assertStringStartsWith('articles/thumbnail-google-drive_', (string) $article->featured_image);
+        $this->assertStringStartsWith('articles/thumb_thumbnail-google-drive_', (string) $article->featured_image_thumb);
+        $this->assertStringStartsWith('articles/og/thumbnail-google-drive-og_', (string) $article->og_image);
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'drive.usercontent.google.com/download?id=1AbCdEfGhIjKlMnOpQrStUvWxYz&export=download&confirm=t'));
+    }
+
+    public function test_google_drive_private_html_response_gives_clear_error(): void
+    {
+        Storage::fake('public');
+
+        Http::fake([
+            'drive.usercontent.google.com/*' => Http::response('<!DOCTYPE html><html>Sign in</html>', 200, [
+                'Content-Type' => 'text/html; charset=utf-8',
+            ]),
+        ]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Anyone with the link');
+
+        app(GeminiThumbnailService::class)->generate([
+            'purpose'            => 'inline',
+            'image_url'          => 'https://drive.google.com/file/d/1PrivateFileId123456/view?usp=sharing',
+            'featured_image_alt' => 'Tes Drive private',
+        ]);
+    }
 }

@@ -114,7 +114,7 @@ class UploadArticleImageTool extends Tool
                 ->description('Data gambar base64 (boleh dengan prefix data:image/png;base64,... atau raw base64). Pilih salah satu dengan image_url.'),
             'image_url' => $schema->string()
                 ->max(1000)
-                ->description('URL gambar publik HTTP/HTTPS untuk diambil lalu disimpan sebagai WebP lokal di server. Pilih salah satu dengan image_base64.'),
+                ->description('URL gambar publik HTTP/HTTPS atau link share Google Drive publik (Anyone with the link) untuk diambil lalu disimpan sebagai WebP lokal di server. Pilih salah satu dengan image_base64.'),
             'alt' => $schema->string()
                 ->max(255)
                 ->description('Teks alternatif (Alt Text) deskriptif untuk SEO & aksesibilitas.'),
