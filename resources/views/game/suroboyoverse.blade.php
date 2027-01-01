@@ -1,215 +1,253 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>Suroboyo Verse - Eksplorasi 3D Jl. Tunjungan | HVM Digital</title>
-    @php
-        $gameEntry = '/build/assets/suroboyoverse.js';
-        $manifestPath = public_path('build/manifest.json');
-        if (file_exists($manifestPath)) {
-            $manifest = json_decode(file_get_contents($manifestPath), true);
-            if (!empty($manifest['resources/js/game/suroboyoverse.js']['file'])) {
-                $gameEntry = '/build/' . ltrim($manifest['resources/js/game/suroboyoverse.js']['file'], '/');
-            }
-        }
-    @endphp
-    <script type="module" src="{{ $gameEntry }}"></script>
+    <title>Suroboyo Verse - Jalan Tunjungan 3D (Siola - Hotel Majapahit) | HVM Digital</title>
     <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body {
-            margin: 0; padding: 0; width: 100%; height: 100%;
-            overflow: hidden; background: #0b1411;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: #f4f7f5;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: #0b1411;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Plus Jakarta Sans", sans-serif;
             touch-action: none;
         }
-        #game-canvas {
-            display: block; width: 100vw; height: 100dvh;
-            outline: none; touch-action: none;
+        canvas { display: block; outline: none; }
+
+        /* Loading overlay */
+        #loading {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #133528 0%, #0b1411 65%);
+            color: #f4f7f5;
+            transition: opacity 0.35s ease;
         }
-        .hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-        .hud button, .hud .interactive { pointer-events: auto; }
-        .glass {
+        .loading-brand {
+            font-size: 11px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #a3f728;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .loading-title {
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0 0 6px;
+            letter-spacing: -0.02em;
+        }
+        .loading-sub {
+            font-size: 13px;
+            color: #a7b8b0;
+            margin: 0 0 22px;
+            text-align: center;
+            padding: 0 20px;
+        }
+        .loading-track {
+            width: min(290px, 78vw);
+            height: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        #loading-bar {
+            height: 100%;
+            width: 4%;
+            background: linear-gradient(90deg, #16a34a, #a3f728);
+            border-radius: 99px;
+            transition: width 0.18s ease;
+        }
+        #loading-status {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #cbd5d1;
+        }
+
+        /* Top-left brand badge */
+        .badge {
+            position: fixed;
+            top: max(12px, env(safe-area-inset-top, 0px));
+            left: max(12px, env(safe-area-inset-left, 0px));
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 999px;
             background: rgba(11, 20, 17, 0.72);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(110, 231, 120, 0.22);
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(163, 247, 40, 0.28);
+            color: #f4f7f5;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
         }
-        /* Loading screen */
-        #loader {
-            position: fixed; inset: 0; z-index: 50;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: radial-gradient(circle at top, #123326 0%, #0b1411 65%);
-            transition: opacity 0.45s ease, visibility 0.45s ease;
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a3f728;
+            box-shadow: 0 0 8px #a3f728;
         }
-        #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-        .loader-brand {
-            font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase;
-            color: #7ee84b; font-weight: 700; margin-bottom: 8px;
-        }
-        .loader-title { font-size: 28px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.02em; }
-        .loader-sub { font-size: 13px; color: #a7b8b0; margin: 0 0 22px; text-align: center; padding: 0 20px; }
-        .loader-bar-wrap { width: min(280px, 76vw); height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
-        .loader-bar { height: 100%; width: 5%; background: linear-gradient(90deg, #16a34a, #84cc16); border-radius: 99px; transition: width 0.2s ease; }
-        #loader-status { font-size: 12px; color: #cbd5d1; margin-top: 10px; }
-
-        /* Top bar */
-        .top-left { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; display: flex; flex-direction: column; gap: 8px; max-width: 260px; }
-        .brand-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
-        .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: #7ee84b; box-shadow: 0 0 10px #7ee84b; }
-        .brand-name { font-size: 13px; font-weight: 800; letter-spacing: 0.03em; }
-        .stats-line { font-size: 11px; color: #b7c9c0; display: flex; gap: 10px; margin-top: 2px; }
-        .stats-line strong { color: #ffffff; }
-        .teleport-row { display: flex; flex-wrap: wrap; gap: 5px; }
-        .chip {
-            padding: 5px 9px; font-size: 11px; font-weight: 600; color: #e2ece7;
-            background: rgba(11, 20, 17, 0.72); border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 99px; cursor: pointer; transition: all 0.15s ease;
-        }
-        .chip:hover, .chip.active {
-            background: rgba(126, 232, 75, 0.2); border-color: #7ee84b; color: #d8ffbe;
+        .badge small {
+            font-weight: 500;
+            color: #b7c9c0;
         }
 
-        /* Top right + radar */
-        .top-right { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-        .btn-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-        .radar-wrap { padding: 6px; border-radius: 14px; }
-        #radar { display: block; width: 128px; height: 128px; border-radius: 10px; background: #0e1915; }
+        /* Bottom floating control bar */
+        #ui {
+            position: fixed;
+            left: max(10px, env(safe-area-inset-left, 0px));
+            right: max(10px, env(safe-area-inset-right, 0px));
+            bottom: max(10px, env(safe-area-inset-bottom, 0px));
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 16px;
+            background: rgba(11, 20, 17, 0.68);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+        }
+        #s {
+            width: 100%;
+            margin: 0;
+            accent-color: #a3f728;
+            cursor: pointer;
+        }
+        .btn-scroll {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 1px;
+        }
+        .btn-scroll::-webkit-scrollbar { display: none; }
+        #ui button {
+            flex: 0 0 auto;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 7px 12px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #111815;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease;
+            white-space: nowrap;
+        }
+        #ui button:active { transform: scale(0.96); }
+        #ui button:hover { background: #a3f728; border-color: #a3f728; }
 
-        /* Controls bottom */
-        .joystick-zone {
-            position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 16px;
-            width: 118px; height: 118px; border-radius: 50%;
-            background: rgba(11, 20, 17, 0.52);
-            border: 1.5px solid rgba(126, 232, 75, 0.35);
-            display: flex; align-items: center; justify-content: center;
+        /* Touch joysticks for Walk / Drone modes */
+        .st {
+            position: fixed;
+            bottom: max(155px, calc(140px + env(safe-area-inset-bottom, 0px)));
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: rgba(11, 20, 17, 0.42);
+            border: 2px solid rgba(163, 247, 40, 0.55);
             touch-action: none;
+            display: none;
+            z-index: 25;
         }
-        .joystick-knob {
-            width: 48px; height: 48px; border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #a3e635, #15803d);
-            border: 2px solid rgba(255,255,255,0.55);
-            box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-            transform: translate(0, 0);
+        .st i {
+            position: absolute;
+            left: 31px;
+            top: 31px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #ffffff;
             pointer-events: none;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
 
-        .bottom-right {
-            position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: 12px;
-            display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+        #osd {
+            position: fixed;
+            top: max(54px, calc(46px + env(safe-area-inset-top, 0px)));
+            left: max(12px, env(safe-area-inset-left, 0px));
+            z-index: 20;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+            display: none;
+            white-space: pre-line;
+            background: rgba(11, 20, 17, 0.55);
+            padding: 6px 10px;
+            border-radius: 10px;
         }
-        .panel-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-        .ctrl-btn {
-            min-width: 48px; padding: 8px 11px; font-size: 11px; font-weight: 700;
-            color: #eef5f1; background: rgba(11, 20, 17, 0.78);
-            border: 1px solid rgba(255,255,255,0.16); border-radius: 12px;
-            cursor: pointer; transition: all 0.14s ease;
-        }
-        .ctrl-btn.active {
-            background: linear-gradient(135deg, #16a34a, #65a30d);
-            border-color: #bef264; color: #ffffff;
-            box-shadow: 0 0 12px rgba(132, 204, 22, 0.45);
-        }
-        .ctrl-btn.warn.active {
-            background: linear-gradient(135deg, #d97706, #f59e0b);
-            border-color: #fde68a;
-        }
-        .ctrl-btn.siren.active {
-            background: linear-gradient(135deg, #1d4ed8, #ef4444);
-            border-color: #93c5fd;
-        }
-        .hint-bar {
-            position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%;
-            transform: translateX(-50%); font-size: 11px; color: rgba(235,244,239,0.78);
-            padding: 5px 12px; white-space: nowrap;
-        }
-        @media (max-width: 820px) {
-            .hint-bar { display: none; }
-            #radar { width: 96px; height: 96px; }
-            .joystick-zone { width: 104px; height: 104px; }
-            .joystick-knob { width: 42px; height: 42px; }
-            .ctrl-btn { padding: 7px 9px; font-size: 10.5px; min-width: 42px; }
+
+        @media (min-width: 900px) {
+            #ui {
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                width: min(1040px, calc(100vw - 28px));
+            }
+            .btn-scroll {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
         }
     </style>
 </head>
 <body>
-    <canvas id="game-canvas"></canvas>
-
-    <div id="loader">
-        <div class="loader-brand">HVM Digital | Living Showroom</div>
-        <h1 class="loader-title">Suroboyo Verse</h1>
-        <p class="loader-sub">Peta nyata OpenStreetMap Jl. Tunjungan + armada 3D Draco/WebP</p>
-        <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
-        <div id="loader-status">Menyiapkan mesin WebGL...</div>
+    <div id="loading">
+        <div class="loading-brand">HVM Digital | Suroboyo Verse</div>
+        <h1 class="loading-title">Jalan Tunjungan 3D</h1>
+        <p class="loading-sub">Koridor realistis Siola hingga Hotel Majapahit</p>
+        <div class="loading-track"><div id="loading-bar"></div></div>
+        <div id="loading-status">Menyiapkan WebGL...</div>
     </div>
 
-    <div class="hud">
-        <div class="top-left">
-            <div class="glass brand-row">
-                <span class="brand-dot"></span>
-                <div>
-                    <div class="brand-name">SUROBOYO VERSE</div>
-                    <div class="stats-line">
-                        <span><strong id="hud-speed">0</strong> km/j</span>
-                        <span id="hud-loc">Jl. Tunjungan</span>
-                        <span id="hud-fps">-- FPS</span>
-                        <span id="hud-chunks">Chunk --</span>
-                    </div>
-                </div>
-            </div>
-            <div class="teleport-row">
-                <button class="chip interactive active" data-tp="tunjungan">Jl. Tunjungan</button>
-                <button class="chip interactive" data-tp="siola">Siola</button>
-                <button class="chip interactive" data-tp="bgj">BG Junction</button>
-                <button class="chip interactive" data-tp="marriott">JW Marriott</button>
-                <button class="chip interactive" data-tp="tp">Tunjungan Plaza</button>
-            </div>
-        </div>
+    <a href="/" class="badge" aria-label="Kembali ke HVM Digital">
+        <span class="badge-dot"></span>
+        <span>Suroboyo Verse</span>
+        <small>| Jl. Tunjungan</small>
+    </a>
 
-        <div class="top-right">
-            <div class="btn-row">
-                <button class="chip interactive" data-time="day">Pagi</button>
-                <button class="chip interactive active" data-time="sunset">Senja</button>
-                <button class="chip interactive" data-time="night">Malam</button>
-            </div>
-            <div class="btn-row">
-                <button class="chip interactive" data-view="200">Dekat</button>
-                <button class="chip interactive active" data-view="300">Normal</button>
-                <button class="chip interactive" data-view="460">Jauh</button>
-                <button class="chip interactive" id="btn-cam">Kamera: Kejar</button>
-            </div>
-            <div class="glass radar-wrap">
-                <canvas id="radar" width="256" height="256"></canvas>
-            </div>
-        </div>
+    <div class="st" id="L" style="left:16px"><i></i></div>
+    <div class="st" id="Rt" style="right:16px"><i></i></div>
+    <div id="osd"></div>
 
-        <div class="joystick-zone interactive" id="joystick">
-            <div class="joystick-knob" id="joystick-knob"></div>
-        </div>
-
-        <div class="glass hint-bar">
-            WASD / Panah: Kemudi | Spasi: Rem | L: Lampu | Q/E: Sein | H: Sirine PJR | C: Kamera
-        </div>
-
-        <div class="bottom-right">
-            <div class="panel-row">
-                <button class="ctrl-btn interactive active" data-vehicle="beat">Beat</button>
-                <button class="ctrl-btn interactive" data-vehicle="angkot">Angkot</button>
-                <button class="ctrl-btn interactive" data-vehicle="bus">Bus Tingkat</button>
-                <button class="ctrl-btn interactive" data-vehicle="pjr">Patroli PJR</button>
-            </div>
-            <div class="panel-row">
-                <button class="ctrl-btn interactive" id="btn-head">Lampu</button>
-                <button class="ctrl-btn warn interactive" id="btn-sein-l">Sein L</button>
-                <button class="ctrl-btn warn interactive" id="btn-sein-r">Sein R</button>
-                <button class="ctrl-btn siren interactive" id="btn-siren" style="display:none;">Sirine</button>
-                <button class="ctrl-btn interactive" id="btn-brake">Rem</button>
-            </div>
+    <div id="ui">
+        <input id="s" type="range" min="0" max="1" step=".001" value="0" aria-label="Posisi sepanjang Jalan Tunjungan">
+        <div class="btn-scroll">
+            <button id="hj">🌧 Hujan</button>
+            <button id="pt">Pantulan: nyala</button>
+            <button id="ao">AO: nyala</button>
+            <button id="wk">🚶 Jalan bebas</button>
+            <button id="dr">🚁 Drone</button>
+            <button id="au">⏸ Jeda</button>
+            <button data-p="42,52">Siola</button>
+            <button data-p="173,324">Gedung sudut</button>
+            <button data-p="265,479">Hotel Majapahit</button>
+            <button id="top">🗺 Tampak atas</button>
+            <button id="dk">🌙 Sore</button>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+    <script src="/game/tunjungan-claude-engine.js?v={{ @filemtime(public_path('game/tunjungan-claude-engine.js')) ?: '1' }}"></script>
 </body>
 </html>
