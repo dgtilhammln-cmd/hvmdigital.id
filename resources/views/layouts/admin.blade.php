@@ -247,20 +247,23 @@
             transform: translateX(0);
         }
 
-        /* Topbar */
+        /* Topbar (fixed so it never disappears when scrolling even with overflow-x: hidden) */
         .hvm-topbar {
-            position: sticky;
+            position: fixed;
             top: 0;
-            z-index: 40;
-            height: 68px;
-            padding: 0 20px;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            height: calc(68px + env(safe-area-inset-top));
+            padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            background: rgba(244, 247, 243, 0.82);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            background: rgba(244, 247, 243, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 234, 225, 0.65);
         }
         .hvm-brand-badge {
             width: 38px;
@@ -327,8 +330,8 @@
         /* Main Area */
         .hvm-main {
             margin-left: 100px;
-            padding: 12px 24px 32px;
-            min-height: calc(100vh - 68px);
+            padding: calc(82px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) 24px;
+            min-height: 100vh;
             transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .hvm-main.rail-expanded {
@@ -649,18 +652,8 @@
 
         /* Mobile Drawer + iOS Notch & Dynamic Island Safe Zones */
         html, body {
-            overflow-x: hidden;
+            overflow-x: clip;
             max-width: 100vw;
-        }
-        .hvm-topbar {
-            padding-top: env(safe-area-inset-top);
-            padding-left: max(20px, env(safe-area-inset-left));
-            padding-right: max(20px, env(safe-area-inset-right));
-            height: calc(68px + env(safe-area-inset-top));
-        }
-        .hvm-main {
-            padding-bottom: max(32px, env(safe-area-inset-bottom));
-            padding-right: max(24px, env(safe-area-inset-right));
         }
         .hvm-backdrop {
             position: fixed;
@@ -698,7 +691,7 @@
             }
             .hvm-main, .hvm-main.rail-expanded {
                 margin-left: 0 !important;
-                padding: 12px max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+                padding: calc(74px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
             }
             .hvm-topbar {
                 padding-left: max(14px, env(safe-area-inset-left));
