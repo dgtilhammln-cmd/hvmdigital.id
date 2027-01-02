@@ -115,4 +115,29 @@ class Article extends Model
         // Never mutate updated_at (dateModified) when recording page views
         static::withoutTimestamps(fn () => $this->increment('views'));
     }
+
+    protected static function booted(): void
+    {
+        static::created(function (Article $article) {
+            if ($article->status === 'published') {
+                \App\Services\AdminWebPushService::broadcast([
+                    'title' => 'Artikel Baru Terpublish',
+                    'body' => $article->title,
+                    'url' => url('/admin/articles/' . $article->slug . '/edit'),
+                    'tag' => 'hvm-article-' . $article->id,
+                ]);
+            }
+        });
+
+        static::updated(function (Article $article) {
+            if ($article->wasChanged('status') && $article->status === 'published') {
+                \App\Services\AdminWebPushService::broadcast([
+                    'title' => 'Artikel Terpublish dari Draft',
+                    'body' => $article->title,
+                    'url' => url('/admin/articles/' . $article->slug . '/edit'),
+                    'tag' => 'hvm-article-' . $article->id,
+                ]);
+            }
+        });
+    }
 }

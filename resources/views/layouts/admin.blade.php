@@ -1422,5 +1422,194 @@
 </script>
 
 @stack('scripts')
+
+{{-- First-Open PWA Permission Modal (Notifikasi Push + Lokasi) --}}
+<div id="hvm-perm-modal" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(17,24,19,0.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;">
+    <div style="width:100%;max-width:380px;background:#ffffff;border:1px solid #e6ece6;border-radius:26px;padding:24px 22px;box-shadow:0 24px 60px -18px rgba(17,24,19,0.28);font-family:'Plus Jakarta Sans',sans-serif;">
+        <div style="width:46px;height:46px;border-radius:16px;background:#eef9db;color:#2f6f05;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h3 style="margin:0 0 6px;font-size:18px;font-weight:800;color:#111813;letter-spacing:-0.02em;">Aktifkan Notifikasi &amp; Lokasi</h3>
+        <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#64748b;">
+            Dapatkan pemberitahuan real-time saat <strong>artikel terpublish dari draft</strong> atau ada <strong>lead baru masuk</strong> ke HVM Digital, serta akses lokasi perangkat untuk fitur admin mobile.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;font-size:12px;color:#334155;">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#f7faf6;border:1px solid #e8efe6;">
+                <span style="width:8px;height:8px;border-radius:99px;background:#65a30d;flex-shrink:0;"></span>
+                <span><strong>Notifikasi Push:</strong> artikel publish &amp; prospek baru</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#f7faf6;border:1px solid #e8efe6;">
+                <span style="width:8px;height:8px;border-radius:99px;background:#0ea5e9;flex-shrink:0;"></span>
+                <span><strong>Akses Lokasi:</strong> deteksi lokasi aktif saat buka PWA</span>
+            </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+            <button id="hvm-perm-allow" type="button" style="width:100%;border:0;border-radius:14px;padding:12px 16px;background:#a3f728;color:#111813;font-size:13.5px;font-weight:800;cursor:pointer;">
+                Aktifkan Sekarang
+            </button>
+            <button id="hvm-perm-later" type="button" style="width:100%;border:1px solid #e2e8e2;border-radius:14px;padding:10px 16px;background:#ffffff;color:#64748b;font-size:12.5px;font-weight:600;cursor:pointer;">
+                Nanti Saja
+            </button>
+        </div>
+        <p id="hvm-perm-msg" style="margin:10px 0 0;font-size:11.5px;color:#475569;text-align:center;display:none;"></p>
+    </div>
+</div>
+
+<script>
+(() => {
+    const CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const DISMISS_KEY = 'hvm_pwa_perm_prompt_v1';
+    const LOC_KEY = 'hvm_pwa_location_status_v1';
+
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(base64);
+        const out = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+    }
+
+    async function ensureSw() {
+        if (!('serviceWorker' in navigator)) return null;
+        let reg = await navigator.serviceWorker.getRegistration('/admin-sw.js');
+        if (!reg) {
+            reg = await navigator.serviceWorker.register('/admin-sw.js', { scope: '/' });
+        }
+        return navigator.serviceWorker.ready;
+    }
+
+    async function subscribePush() {
+        if (!('Notification' in window) || !('PushManager' in window)) {
+            return { ok: false, reason: 'Browser ini belum mendukung Web Push (di iOS, tambahkan ke Layar Utama dulu).' };
+        }
+        const perm = Notification.permission === 'granted'
+            ? 'granted'
+            : await Notification.requestPermission();
+        if (perm !== 'granted') {
+            return { ok: false, reason: perm === 'denied' ? 'Izin notifikasi diblokir di pengaturan browser/HP.' : 'Izin notifikasi belum disetujui.' };
+        }
+
+        const reg = await ensureSw();
+        if (!reg) return { ok: false, reason: 'Service Worker tidak tersedia.' };
+
+        const cfgRes = await fetch('/admin/push/config', { headers: { 'Accept': 'application/json' } });
+        if (!cfgRes.ok) return { ok: false, reason: 'Gagal mengambil kunci VAPID server.' };
+        const cfg = await cfgRes.json();
+
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+            sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(cfg.publicKey),
+            });
+        }
+
+        const json = sub.toJSON();
+        const saveRes = await fetch('/admin/push/subscribe', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': CSRF,
+            },
+            body: JSON.stringify({
+                endpoint: json.endpoint,
+                keys: json.keys,
+                contentEncoding: 'aes128gcm',
+            }),
+        });
+        if (!saveRes.ok) return { ok: false, reason: 'Gagal menyimpan langganan notifikasi.' };
+        return { ok: true, subscription: sub };
+    }
+
+    function requestLocation() {
+        return new Promise((resolve) => {
+            if (!('geolocation' in navigator)) {
+                localStorage.setItem(LOC_KEY, 'unsupported');
+                return resolve({ ok: false, status: 'unsupported' });
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    localStorage.setItem(LOC_KEY, 'granted');
+                    localStorage.setItem('hvm_pwa_last_loc', JSON.stringify({
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
+                        at: Date.now(),
+                    }));
+                    resolve({ ok: true, status: 'granted' });
+                },
+                (err) => {
+                    const st = err.code === 1 ? 'denied' : 'unavailable';
+                    localStorage.setItem(LOC_KEY, st);
+                    resolve({ ok: false, status: st });
+                },
+                { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+            );
+        });
+    }
+
+    async function sendTestPush() {
+        const res = await fetch('/admin/push/test', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
+        });
+        return res.json();
+    }
+
+    window.hvmPush = {
+        subscribe: subscribePush,
+        requestLocation,
+        sendTest: sendTestPush,
+        getState: () => ({
+            supported: ('Notification' in window) && ('PushManager' in window),
+            notif: ('Notification' in window) ? Notification.permission : 'unsupported',
+            location: localStorage.getItem(LOC_KEY) || 'prompt',
+        }),
+    };
+
+    // Silently keep push subscription synced if user already granted notification permission
+    if (('Notification' in window) && Notification.permission === 'granted' && ('PushManager' in window)) {
+        subscribePush().catch(() => {});
+    }
+
+    // Show onboarding modal on first open when notification permission hasn't been decided yet
+    const modal = document.getElementById('hvm-perm-modal');
+    const allowBtn = document.getElementById('hvm-perm-allow');
+    const laterBtn = document.getElementById('hvm-perm-later');
+    const msgEl = document.getElementById('hvm-perm-msg');
+
+    const shouldPrompt = () => {
+        if (!('Notification' in window) || !('PushManager' in window)) return false;
+        if (Notification.permission !== 'default') return false;
+        return localStorage.getItem(DISMISS_KEY) !== '1';
+    };
+
+    if (modal && shouldPrompt()) {
+        setTimeout(() => { modal.style.display = 'flex'; }, 900);
+    }
+
+    laterBtn?.addEventListener('click', () => {
+        localStorage.setItem(DISMISS_KEY, '1');
+        modal.style.display = 'none';
+    });
+
+    allowBtn?.addEventListener('click', async () => {
+        allowBtn.disabled = true;
+        allowBtn.textContent = 'Mengaktifkan...';
+        if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = 'Meminta izin notifikasi & lokasi...'; }
+        const [pRes] = await Promise.all([subscribePush(), requestLocation()]);
+        if (pRes.ok) {
+            localStorage.setItem(DISMISS_KEY, '1');
+            if (msgEl) msgEl.textContent = 'Notifikasi push aktif!';
+            setTimeout(() => { modal.style.display = 'none'; }, 650);
+        } else {
+            allowBtn.disabled = false;
+            allowBtn.textContent = 'Coba Lagi';
+            if (msgEl) msgEl.textContent = pRes.reason || 'Izin belum diaktifkan.';
+        }
+    });
+})();
+</script>
 </body>
 </html>

@@ -374,6 +374,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/profile/pin', [\App\Http\Controllers\Admin\ProfileController::class, 'savePin'])->name('profile.pin.save');
         Route::post('/profile/pin/verify', [\App\Http\Controllers\Admin\ProfileController::class, 'verifyPin'])->name('profile.pin.verify');
         Route::delete('/profile/pin', [\App\Http\Controllers\Admin\ProfileController::class, 'clearPin'])->name('profile.pin.clear');
+        // PWA Web Push Notification endpoints
+        Route::get('/push/config', [\App\Http\Controllers\Admin\PushNotificationController::class, 'config'])->name('push.config');
+        Route::post('/push/subscribe', [\App\Http\Controllers\Admin\PushNotificationController::class, 'subscribe'])->name('push.subscribe');
+        Route::post('/push/unsubscribe', [\App\Http\Controllers\Admin\PushNotificationController::class, 'unsubscribe'])->name('push.unsubscribe');
+        Route::post('/push/test', [\App\Http\Controllers\Admin\PushNotificationController::class, 'test'])->name('push.test');
 
         // Khusus Super Admin (role: admin) untuk mengelola seluruh akun & hak akses
         Route::middleware('admin.role:admin')->group(function () {

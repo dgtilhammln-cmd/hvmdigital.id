@@ -142,4 +142,18 @@ class Lead extends Model
             ->where('followup_at', '<=', now())
             ->whereNotIn('status', ['won', 'lost']);
     }
+
+    protected static function booted(): void
+    {
+        static::created(function (Lead $lead) {
+            $detail = trim(($lead->name ?: 'Calon klien') . ($lead->company ? ' (' . $lead->company . ')' : ''));
+            $needs = $lead->needs ? ' - ' . \Illuminate\Support\Str::limit($lead->needs, 80) : '';
+            \App\Services\AdminWebPushService::broadcast([
+                'title' => 'Lead Baru Masuk',
+                'body' => $detail . $needs,
+                'url' => url('/admin/leads'),
+                'tag' => 'hvm-lead-' . $lead->id,
+            ]);
+        });
+    }
 }
