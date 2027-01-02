@@ -129,17 +129,47 @@
         const TEMBOK = [], KC = [173, 324], GA = [.99, -.14], GU = [.5, .866];
         const dseg = (p, a, u, L) => { const t = Math.max(0, Math.min(L, (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1])); return Math.hypot(p[0] - a[0] - u[0] * t, p[1] - a[1] - u[1] * t) }, GB = [KC[0] - 1.7, KC[1] + 1];
         const situs = p => dseg(p, KC, GA, 25) < 9 || dseg(p, GB, GU, 40) < 9;
+        
+        const _bldgNightMats = [];
+        const _makeNightWinTex = (cols, rows, seedOff) => canvas(256, 256, g => {
+            g.fillStyle = '#000000';
+            g.fillRect(0, 0, 256, 256);
+            const cw = 256 / cols, ch = 256 / rows;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const h = Math.abs(Math.sin((r * 17.3 + c * 31.7 + seedOff * 13.1) * 12.9898) * 43758.5453) % 1;
+                    // ~45% of windows warmly lit at night (realistic Surabaya night skyline!)
+                    if (h < 0.45) {
+                        g.fillStyle = h < 0.14 ? '#fff2cc' : h < 0.34 ? '#ffc870' : '#ffad4d';
+                        const padX = cw * 0.22, padY = ch * 0.2;
+                        g.fillRect(c * cw + padX, r * ch + padY, cw - padX * 2, ch - padY * 2);
+                    }
+                }
+            }
+        });
+        const _nightWinCache = [
+            _makeNightWinTex(4, 4, 1),
+            _makeNightWinTex(4, 5, 2),
+            _makeNightWinTex(3, 4, 3),
+        ];
+        _nightWinCache.forEach(t => { t.wrapS = t.wrapT = T.RepeatWrapping; });
+
         for (const b of D.b) {
             const { p, f, s, c } = b; if (p.some((q, i) => { const r = p[(i + 1) % p.length]; return [0, .25, .5, .75].some(u => situs([q[0] + (r[0] - q[0]) * u, q[1] + (r[1] - q[1]) * u])) })) continue; TEMBOK.push(p); const h = f * 3.6, sh = new T.Shape(p.map(q => new T.Vector2(q[0], -q[1])));
             const _winTex = !c ? (() => { const wt = fasad(s, f).clone(); wt.wrapS = wt.wrapT = T.RepeatWrapping; wt.repeat.set(0.18, 0.28 / Math.max(1, f)); wt.needsUpdate = true; return wt; })() : null;
-            const _wallMat = !c ? sss(new T.MeshStandardMaterial({ map: _winTex, color: ST[s][0], roughness: .86 }), .1, .04) : M(ST[s][0]);
+            const _nTex1 = !c ? (() => { const nt = _nightWinCache[f % 3].clone(); nt.repeat.set(0.18, 0.28 / Math.max(1, f)); nt.needsUpdate = true; return nt; })() : null;
+            const _wallMat = !c ? sss(new T.MeshStandardMaterial({ map: _winTex, color: ST[s][0], emissive: 0xffd28a, emissiveMap: _nTex1, emissiveIntensity: 0, roughness: .86 }), .1, .04) : M(ST[s][0]);
+            if (!c) { _wallMat.userData.isNightWin = true; _bldgNightMats.push(_wallMat); }
             mesh(new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }).rotateX(-PI / 2), [M(f < 4 && s != 'putih' ? 0xa4553c : 0x9a9a96), _wallMat]);
             if (!c) continue; let A = 0; p.forEach((a, i) => { const q = p[(i + 1) % p.length]; A += a[0] * q[1] - q[0] * a[1] });
             p.forEach((a, i) => {
                 const q = p[(i + 1) % p.length], dx = q[0] - a[0], dz = q[1] - a[1], L = Math.hypot(dx, dz); if (L < 2.5) return; const k = A > 0 ? 1 : -1, nx = k * dz / L, nz = -k * dx / L, t = fasad(s, f).clone();
                 t.wrapS = T.RepeatWrapping; t.repeat.x = Math.max(1, Math.round(L / 3.5)); t.needsUpdate = true;
                 const x = (a[0] + q[0]) / 2 + nx * .08, z = (a[1] + q[1]) / 2 + nz * .08, ry = Math.atan2(nx, nz);
-                mesh(new T.PlaneGeometry(L, h), sss(new T.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: .025, roughness: .8 }), .15, .08), x, h / 2, z, ry);
+                const _nTex2 = _nightWinCache[(i + f) % 3].clone(); _nTex2.repeat.set(Math.max(1, Math.round(L / 4.2)), Math.max(1, Math.round(f * 0.7))); _nTex2.needsUpdate = true;
+                const _fMat = sss(new T.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: .025, emissive: 0xffd28a, emissiveMap: _nTex2, emissiveIntensity: 0, roughness: .8 }), .15, .08);
+                _fMat.userData.isNightWin = true; _bldgNightMats.push(_fMat);
+                mesh(new T.PlaneGeometry(L, h), _fMat, x, h / 2, z, ry);
                 box(x + nx * .5, 3.55, z + nz * .5, L, .15, 1.1, ST[s][2], ry); box(x, h + .15, z, L + .2, .5, .5, s == 'siola' ? 0xf3ece4 : 0xdedad0, ry)
             })
         }
@@ -251,10 +281,33 @@
                 ['position', 'normal', 'uv'].forEach((k, i) => geo.setAttribute(k, new T.InterleavedBufferAttribute(ib, i < 2 ? 3 : 2, i * 3))); if (q.x) geo.setIndex(new T.BufferAttribute(new Uint32Array(bin(q.x).buffer), 1));
                 const mapIdx = (q.i === undefined || q.i < 0) ? -1 : q.i; const colVal = q.c !== undefined ? q.c : 0xffffff; const o = { color: colVal, map: mapIdx < 0 ? null : tex[mapIdx], alphaTest: q.m ? .5 : 0, side: T.DoubleSide, roughness: .32, metalness: .15 };
                 const diam = sss(new T.MeshStandardMaterial(o), .1, .04, 'car' + (mapIdx < 0 ? 'p' : 't') + (q.m || 0), .45);
-                let nyala = null; if (q.e) { const gi = q.g !== undefined ? q.g : mapIdx; nyala = new T.MeshBasicMaterial({ map: gi < 0 ? null : tex[gi], color: gi < 0 ? colVal : 0xffffff, alphaTest: q.m ? .5 : 0, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }); nyala.color.multiplyScalar(q.e) }
+                let nyala = null; if (q.e) { const gi = q.g !== undefined ? q.g : mapIdx; nyala = new T.MeshBasicMaterial({ map: gi < 0 ? null : tex[gi], color: gi < 0 ? colVal : 0xffffff, alphaTest: q.m ? .5 : 0, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }); nyala.color.multiplyScalar(Math.max(q.e || 3, 5.5)) }
                 const m = new T.Mesh(geo, diam); m.name = q.n; m.position.set(...q.p); m.castShadow = !q.e; m.receiveShadow = true; if (q.k) m.userData = { k: q.k, mati: diam, nyala }; else if (nyala) { m.userData = { lamp: true, mati: diam, nyala }; } g.add(m)
             }
-            if (n == 'granmax' || n == 'suroboyo') {
+            // Add crisp visible headlight & taillight bulb lenses on EVERY vehicle model!
+            {
+                const bb = new T.Box3().setFromObject(g);
+                const wHalf = Math.max(0.65, (bb.max.x - bb.min.x) * 0.36);
+                const isTall = n === 'bus' || n === 'truk' || n === 'suroboyo';
+                const bulbY = isTall ? 1.05 : 0.78;
+                const headOn = new T.MeshBasicMaterial(); headOn.color.setHex(0xfff4cc).multiplyScalar(6.0);
+                const headOff = new T.MeshBasicMaterial({ color: 0xe6e4dc });
+                const tailOn = new T.MeshBasicMaterial(); tailOn.color.setHex(0xff2418).multiplyScalar(5.0);
+                const tailOff = new T.MeshBasicMaterial({ color: 0x5f1515 });
+                const hGeo = new T.BoxGeometry(isTall ? 0.36 : 0.28, isTall ? 0.22 : 0.16, 0.08);
+                const tGeo = new T.BoxGeometry(isTall ? 0.34 : 0.26, isTall ? 0.2 : 0.14, 0.08);
+                for (const side of [-1, 1]) {
+                    const hm = new T.Mesh(hGeo, headOff);
+                    hm.position.set(side * wHalf, bulbY, bb.max.z + 0.04);
+                    hm.userData = { lamp: true, mati: headOff, nyala: headOn };
+                    g.add(hm);
+                    const tm = new T.Mesh(tGeo, tailOff);
+                    tm.position.set(side * wHalf, bulbY, bb.min.z - 0.04);
+                    tm.userData = { lamp: true, mati: tailOff, nyala: tailOn };
+                    g.add(tm);
+                }
+            }
+            if (false && (n == 'granmax' || n == 'suroboyo')) {
                 const bb = new T.Box3().setFromObject(g); for (const [z, c, e] of [[bb.max.z, 0xfff2cc, 4], [bb.min.z, 0xff1808, 2.5]]) {
                     const mtOn = new T.MeshBasicMaterial(); mtOn.color.setHex(c).multiplyScalar(e); const mtOff = new T.MeshBasicMaterial({ color: z > 0 ? 0xd9d8d0 : 0x5c1414 });
                     for (const s of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.2, .1, .04), mtOff); m.position.set(s * bb.max.x * .62, .85, z); m.userData = { lamp: true, mati: mtOff, nyala: mtOn }; g.add(m) }
@@ -275,7 +328,10 @@
                 tp.rotation.x = -PI / 2; tp.position.set(0, 0.13, isBig ? -6.2 : -3.4); tp.visible = false; o.add(tp); _glowPools.push(tp);
                 const blink = o.children.filter(c => c.userData.k), sisi = (i + L) % 2 ? 'L' : 'R';
                 if (!blink.some(c => c.userData.k.startsWith('sein'))) { const bb = new T.Box3().setFromObject(model[jenis]), g = new T.Group(); for (const z of [bb.max.z, bb.min.z]) { const m = new T.Mesh(new T.BoxGeometry(.18, .14, .08), SEIN); m.position.set((sisi == 'L' ? 1 : -1) * (jenis == 'bus' || jenis == 'truk' ? .98 : bb.max.x * .82), .95, z); g.add(m) } g.userData.k = 'kotak'; o.add(g); blink.push(g) }
-                lalu.push({ o, off, v, curV: v, len: (jenis === 'bus' || jenis === 'truk') ? 13.5 : 8.5, lane: L, d: (i * TOT / N + L * 11 + TOT) % TOT, r: R_RODA[jenis], roda: o.children.filter(c => c.name.startsWith('Wheel')), blink, sisi, fase: rnd(0, 11) })
+                const _wheels = o.children.filter(c => c.name.startsWith('Wheel'));
+                const _frontWheels = _wheels.filter(c => c.name.includes('_F'));
+                _frontWheels.forEach(w => { w.rotation.order = 'YXZ'; });
+                lalu.push({ o, off, targetOff: off, laneIdx: L, v, curV: v, len: (jenis === 'bus' || jenis === 'truk') ? 13.5 : 8.5, wid: (jenis === 'bus' || jenis === 'truk') ? 2.8 : 2.1, lane: L, d: (i * TOT / N + L * 11 + TOT) % TOT, r: R_RODA[jenis], roda: _wheels, frontRoda: _frontWheels, steerVis: 0, blink, sisi, fase: rnd(0, 11), changeCd: 0, hornCd: rnd(2, 6), laneSein: '' })
             }
         });
         const _cDir = new T.Vector3();
@@ -284,20 +340,78 @@
             cam.getWorldDirection(_cDir);
             const maxDist = top_ ? 900 : (S.fog.far + 20);
             for (const k of lalu) {
-                // Smart traffic headway check against vehicle ahead in same lane
-                let minGap = 999, aheadLen = 8.5;
-                for (const other of lalu) {
-                    if (other === k || other.lane !== k.lane) continue;
-                    const gap = (other.d - k.d + TOT) % TOT;
-                    if (gap > 0.1 && gap < minGap) { minGap = gap; aheadLen = other.len; }
+                // Smart traffic: detect other vehicles AND playerCar ahead in current lane
+                const _LANES_OFF = [3.8, 0.4, -4.4];
+                if (k.changeCd > 0) k.changeCd -= dt;
+                if (k.hornCd > 0) k.hornCd -= dt;
+
+                const isLaneBlocked = (testOff, testD, lookDist, self) => {
+                    for (const other of lalu) {
+                        if (other === self) continue;
+                        if (Math.abs(other.off - testOff) > 2.2) continue;
+                        const gap = (other.d - testD + TOT) % TOT;
+                        const safe = (self.len + other.len) * 0.5 + 3.2;
+                        if (gap > 0.1 && gap < safe + lookDist) return { gap, safe, len: other.len, isPlayer: false };
+                    }
+                    // Also check playerCar when driving!
+                    if (driveMode && playerCar) {
+                        const px = playerCar.position.x - p.x;
+                        const pz = playerCar.position.z - p.z;
+                        const along = px * v.x + pz * v.z;
+                        const lat = -px * v.z + pz * v.x;
+                        const pLen = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 13.5 : 8.5;
+                        const safe = (self.len + pLen) * 0.5 + 3.5;
+                        if (Math.abs(lat - testOff) < 2.6 && along > -2 && along < safe + lookDist) {
+                            return { gap: Math.max(0.5, along), safe, len: pLen, isPlayer: true };
+                        }
+                    }
+                    return null;
+                };
+
+                const hit = isLaneBlocked(k.off, k.d, 10, k);
+                let targetV = k.v;
+                if (hit) {
+                    targetV = Math.max(0, Math.min(k.v, (hit.gap - hit.safe) * 0.9));
+                    if (hit.gap < hit.safe) targetV = 0;
+
+                    // Try smart lane change to overtake if blocked & cooldown ready!
+                    if (k.changeCd <= 0 && targetV < k.v * 0.6) {
+                        const candidates = [k.laneIdx - 1, k.laneIdx + 1].filter(idx => idx >= 0 && idx < _LANES_OFF.length);
+                        for (const cIdx of candidates) {
+                            const cOff = _LANES_OFF[cIdx];
+                            const adjBlock = isLaneBlocked(cOff, (k.d - 8 + TOT) % TOT, 22, k);
+                            if (!adjBlock) {
+                                k.laneSein = cOff > k.off ? 'L' : 'R';
+                                k.laneIdx = cIdx;
+                                k.lane = cIdx;
+                                k.targetOff = cOff;
+                                k.changeCd = 3.2;
+                                break;
+                            }
+                        }
+                        // If no lane open & stuck behind player, honk softly!
+                        if (k.targetOff === k.off && hit.isPlayer && k.hornCd <= 0 && Math.hypot(p.x - cam.position.x, p.z - cam.position.z) < 40) {
+                            playHorn(false);
+                            k.hornCd = 3.5 + rnd(0, 2);
+                        }
+                    }
                 }
-                const safeDist = (k.len + aheadLen) * 0.5 + 3.2;
-                const targetV = minGap < safeDist + 10 ? Math.max(0, Math.min(k.v, (minGap - safeDist) * 0.85)) : k.v;
-                k.curV += (targetV - k.curV) * Math.min(1, dt * 4.5);
-                if (minGap < safeDist) k.curV = Math.min(k.curV, 0.2);
-                k.d = (k.d + k.curV * dt) % TOT; const { p, v } = at(k.d);
-                const ox = p.x - v.z * k.off, oz = p.z + v.x * k.off;
-                k.o.position.set(ox, .05, oz); k.o.rotation.y = Math.atan2(v.x, v.z);
+
+                // Smooth lane transition & turn signal
+                const dOff = k.targetOff - k.off;
+                if (Math.abs(dOff) > 0.08) {
+                    k.off += Math.sign(dOff) * Math.min(Math.abs(dOff), dt * 2.2);
+                } else {
+                    k.off = k.targetOff;
+                    k.laneSein = '';
+                }
+
+                k.curV += (targetV - k.curV) * Math.min(1, dt * 5.0);
+                if (hit && hit.gap < hit.safe * 0.95) k.curV = 0;
+                k.d = (k.d + k.curV * dt) % TOT; const { p: p2, v: v2 } = at(k.d);
+                const ox = p2.x - v2.z * k.off, oz = p2.z + v2.x * k.off;
+                const laneYawOffset = Math.max(-0.22, Math.min(0.22, dOff * 0.08));
+                k.o.position.set(ox, .05, oz); k.o.rotation.y = Math.atan2(v2.x, v2.z) + laneYawOffset;
                 const dx = ox - cam.position.x, dz = oz - cam.position.z;
                 const distSq = dx * dx + dz * dz;
                 const inFront = top_ || distSq < 324 || (dx * _cDir.x + dz * _cDir.z) > -14;
@@ -305,11 +419,14 @@
                 if (!k.o.visible) continue;
                 for (const w of k.roda) w.rotation.x += k.curV * dt / k.r;
                 const vAhead = at((k.d + 16) % TOT).v;
-                const curveCross = v.x * vAhead.z - v.z * vAhead.x;
+                const curveCross = v2.x * vAhead.z - v2.z * vAhead.x;
                 const isTurning = Math.abs(curveCross) > 0.14;
-                const turnSide = curveCross > 0 ? 'R' : 'L';
-                const sein = kedip && isTurning;
-                for (const m of k.blink) { const t = m.userData.k; if (t == 'kotak') { m.visible = sein && k.sisi === turnSide; continue } const on = t.startsWith('rot') ? ((dk || hujan) && (t == 'rotL') == putar) : (sein && t.endsWith(turnSide)); m.material = on ? m.userData.nyala : m.userData.mati }
+                const targetWheelSteer = Math.max(-0.42, Math.min(0.42, -curveCross * 1.6 + laneYawOffset * 1.4));
+                k.steerVis += (targetWheelSteer - k.steerVis) * Math.min(1, dt * 8);
+                if (k.frontRoda) for (const fw of k.frontRoda) fw.rotation.y = k.steerVis;
+                const turnSide = k.laneSein || (curveCross > 0 ? 'R' : 'L');
+                const sein = kedip && (isTurning || k.laneSein !== '');
+                for (const m of k.blink) { const t = m.userData.k; if (t == 'kotak') { m.visible = sein && (k.laneSein ? true : k.sisi === turnSide); continue } const on = t.startsWith('rot') ? ((tod > 0 || hujan || manualLights) && (t == 'rotL') == putar) : (sein && t.endsWith(turnSide)); m.material = on ? m.userData.nyala : m.userData.mati }
             }
         }
         // jembatan Taman Gantung: tapak OSM, dek mulai 5,2 m sehingga jalan tetap terbuka
@@ -428,6 +545,23 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
             _audioCityGain.gain.setTargetAtTime(_audioMuted ? 0 : 0.09, now, 0.25);
             _audioRainGain.gain.setTargetAtTime((_audioMuted || !hujan) ? 0 : 0.14, now, 0.25);
         }
+        let _lastBrakeSound = 0;
+        function playBrakeSound() {
+            ensureAudio();
+            if (!_audioCtx || _audioMuted) return;
+            const now = _audioCtx.currentTime;
+            if (now - _lastBrakeSound < 0.25) return;
+            _lastBrakeSound = now;
+            const len = Math.floor(_audioCtx.sampleRate * 0.28);
+            const buf = _audioCtx.createBuffer(1, len, _audioCtx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            const srcNode = _audioCtx.createBufferSource(); srcNode.buffer = buf;
+            const bp = _audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1950; bp.Q.value = 3.2;
+            const g = _audioCtx.createGain(); g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            srcNode.connect(bp).connect(g).connect(_audioCtx.destination);
+            srcNode.start(now);
+        }
         function playHorn(isSiren) {
             ensureAudio();
             if (!_audioCtx || _audioMuted) return;
@@ -472,11 +606,11 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
                 if (m.userData.r === undefined) m.userData.r = m.roughness;
                 m.roughness = m.userData.r * (hujan ? 0.55 : isMalam ? 0.78 : 1);
                 m.envMapIntensity = (m === LM ? 0.6 : 0.65) * (isMalam ? 0.28 : isSore ? 0.5 : 1);
-                if (m.emissive && !m.userData.noGlow) {
-                    if (isMalam) { m.emissive.setHex(0x1f1910); m.emissiveIntensity = 0.22; }
-                    else { m.emissive.setHex(0x000000); m.emissiveIntensity = 0; }
+                if (m.userData && m.userData.isNightWin) {
+                    m.emissiveIntensity = isMalam ? 1.55 : isSore ? 0.42 : 0;
                 }
             });
+            _bldgNightMats.forEach(bm => { bm.emissiveIntensity = isMalam ? 1.55 : isSore ? 0.42 : 0; });
             updateAudio();
             window.__SV_TOD_UI__?.(tod);
         }
@@ -527,7 +661,7 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
         
         // ---------- Mode Mengemudi (Drive Mode) ----------
         let driveMode = false, driveVehicleType = 'suroboyo';
-        let playerCar = null, playerRoda = [], playerLights = [], playerPools = [], playerBlink = [];
+        let playerCar = null, playerRoda = [], playerFrontRoda = [], playerLights = [], playerPools = [], playerBlink = [], smoothSteer = 0;
         let carPos = new T.Vector3(), carHeading = 0, carSpeed = 0, playerSein = 0; // -1=L, 0=off, 1=R
         const driveInput = { gas: 0, brake: 0, left: 0, right: 0 };
         function spawnPlayerCar(type) {
@@ -535,6 +669,8 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
             driveVehicleType = model[type] ? type : 'suroboyo';
             playerCar = model[driveVehicleType].clone();
             playerRoda = playerCar.children.filter(c => c.name.startsWith('Wheel'));
+            playerFrontRoda = playerRoda.filter(c => c.name.includes('_F'));
+            playerFrontRoda.forEach(w => { w.rotation.order = 'YXZ'; });
             playerLights = []; playerPools = [];
             playerCar.children.forEach(c => { if (c.userData && c.userData.lamp) playerLights.push(c); });
             playerBlink = playerCar.children.filter(c => c.userData && c.userData.k);
@@ -568,37 +704,77 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
         function updateDrive(dt) {
             const throttle = Math.max(driveInput.gas, key.KeyW || key.ArrowUp ? 1 : 0);
             const braking = Math.max(driveInput.brake, key.KeyS || key.ArrowDown ? 1 : 0);
-            const steer = (driveInput.left || key.KeyA || key.ArrowLeft ? 1 : 0) - (driveInput.right || key.KeyD || key.ArrowRight ? 1 : 0);
+            const steerRaw = (driveInput.left || key.KeyA || key.ArrowLeft ? 1 : 0) - (driveInput.right || key.KeyD || key.ArrowRight ? 1 : 0);
+            // Smooth damped steering so turning feels natural & never jerky!
+            smoothSteer += (steerRaw - smoothSteer) * Math.min(1, dt * 6.5);
             const maxSpd = driveVehicleType === 'bus' || driveVehicleType === 'truk' ? 14 : 20;
-            if (throttle) carSpeed += 9.5 * dt;
-            else if (braking) carSpeed -= (carSpeed > 0.5 ? 16 : 6.5) * dt;
-            else carSpeed *= Math.exp(-dt * 2.2);
+            if (throttle) carSpeed += 9.0 * dt;
+            else if (braking) {
+                if (carSpeed > 3.5) playBrakeSound();
+                carSpeed -= (carSpeed > 0.5 ? 16 : 6.5) * dt;
+            } else carSpeed *= Math.exp(-dt * 2.2);
             carSpeed = Math.max(-6, Math.min(maxSpd, carSpeed));
-            if (Math.abs(carSpeed) > 0.2) {
-                carHeading += steer * 1.45 * dt * (carSpeed > 0 ? 1 : -1);
+
+            // Speed-sensitive smooth turning radius
+            if (Math.abs(carSpeed) > 0.15) {
+                const steerRate = 1.15 * Math.min(1, Math.abs(carSpeed) / 4.5) * (1 - 0.35 * Math.min(1, Math.abs(carSpeed) / maxSpd));
+                carHeading += smoothSteer * steerRate * dt * (carSpeed > 0 ? 1 : -1);
             }
+
+            const pHalfLen = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 6.2 : 3.4;
+            const pHalfWid = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 1.55 : 1.15;
+            const checkPlayerBlocked = (tx, tz) => {
+                // Building wall check with body radius padding
+                for (const [ox, oz] of [[0,0],[pHalfWid,0],[-pHalfWid,0],[0,pHalfLen*0.7],[0,-pHalfLen*0.7]]) {
+                    const rx = tx + ox * Math.cos(carHeading) + oz * Math.sin(carHeading);
+                    const rz = tz - ox * Math.sin(carHeading) + oz * Math.cos(carHeading);
+                    if (tabrak(rx, rz)) return true;
+                }
+                // AI vehicle solid collision check (prevents clipping through buses/cars!)
+                for (const k of lalu) {
+                    const dx = tx - k.o.position.x, dz = tz - k.o.position.z;
+                    const minR = (pHalfLen + k.len * 0.5) * 0.55;
+                    if (Math.hypot(dx, dz) < minR) return true;
+                }
+                return false;
+            };
+
             const nx = carPos.x + Math.sin(carHeading) * carSpeed * dt;
             const nz = carPos.z + Math.cos(carHeading) * carSpeed * dt;
-            if (!tabrak(nx, carPos.z)) carPos.x = nx; else carSpeed *= -0.2;
-            if (!tabrak(carPos.x, nz)) carPos.z = nz; else carSpeed *= -0.2;
+            if (!checkPlayerBlocked(nx, carPos.z)) carPos.x = nx; else { if (Math.abs(carSpeed) > 2) playBrakeSound(); carSpeed *= -0.15; }
+            if (!checkPlayerBlocked(carPos.x, nz)) carPos.z = nz; else { if (Math.abs(carSpeed) > 2) playBrakeSound(); carSpeed *= -0.15; }
+
             playerCar.position.copy(carPos);
             playerCar.rotation.y = carHeading;
             const rWheel = R_RODA[driveVehicleType] || 0.32;
             playerRoda.forEach(w => { w.rotation.x += carSpeed * dt / rWheel; });
+            // Real front wheel turning angle!
+            const wheelSteerAng = smoothSteer * 0.45;
+            playerFrontRoda.forEach(fw => { fw.rotation.y = wheelSteerAng; });
+
             const kedip = ((waktu * 1.6) % 1) < 0.5, putar = ((waktu * 4) % 1) < 0.5;
             playerBlink.forEach(m => {
                 const t = m.userData.k;
                 const on = t.startsWith('rot') ? ((tod > 0 || hujan || manualLights) && (t === 'rotL') === putar) : (kedip && ((playerSein < 0 && t.endsWith('L')) || (playerSein > 0 && t.endsWith('R'))));
                 m.material = on ? m.userData.nyala : m.userData.mati;
             });
-            // Smooth chase camera behind player car
+
+            // Safe anti-clip chase camera behind player vehicle
             const camAng = carHeading + yaw;
-            const distBack = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 13.5 : 8.5;
-            const hCam = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 4.8 : 3.2;
+            let distBack = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 14.0 : 8.8;
+            const hCam = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 5.0 : 3.3;
+            for (let step = 0.25; step <= 1.0; step += 0.15) {
+                const cx = carPos.x - Math.sin(camAng) * distBack * step;
+                const cz = carPos.z - Math.cos(camAng) * distBack * step;
+                if (tabrak(cx, cz)) {
+                    distBack = Math.max(3.5, distBack * (step - 0.16));
+                    break;
+                }
+            }
             const tx = carPos.x - Math.sin(camAng) * distBack;
             const tz = carPos.z - Math.cos(camAng) * distBack;
             cam.position.lerp(new T.Vector3(tx, hCam + Math.max(0, pit * 3), tz), Math.min(1, dt * 6));
-            cam.lookAt(carPos.x + Math.sin(carHeading) * 5, 1.5 + pit, carPos.z + Math.cos(carHeading) * 5);
+            cam.lookAt(carPos.x + Math.sin(carHeading) * 5, 1.8 + pit, carPos.z + Math.cos(carHeading) * 5);
             const spdEl = document.getElementById('drive-speed');
             if (spdEl) spdEl.textContent = Math.round(Math.abs(carSpeed) * 3.6);
         }
