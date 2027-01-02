@@ -278,6 +278,49 @@
             padding: 8px 12px; border-radius: 11px;
         }
 
+        /* Drive Mode Compact HUD */
+        .cc-btn, .dock-play, .dock-ctrl-toggle, .drv-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .ico { width: 14px; height: 14px; flex-shrink: 0; display: block; }
+        .ico-lg { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+        #drive-hud {
+            position: fixed;
+            left: 50%;
+            bottom: max(76px, calc(74px + env(safe-area-inset-bottom, 0px)));
+            transform: translateX(-50%);
+            z-index: 36;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 16px;
+            width: min(640px, calc(100vw - 24px));
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        #drive-hud.open { display: flex; }
+        .drv-spd { font-size: 18px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 72px; }
+        .drv-spd small { font-size: 10px; color: var(--muted); font-weight: 700; margin-left: 2px; }
+        .drv-group { display: flex; gap: 5px; flex-wrap: wrap; }
+        .drv-btn {
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: none;
+        }
+        .drv-btn:active, .drv-btn.is-active { background: rgba(163,247,40,0.22); border-color: var(--accent); color: var(--accent); }
+        .drv-btn-gas { background: rgba(34,197,94,0.28); border-color: rgba(34,197,94,0.65); }
+        .drv-btn-brk { background: rgba(239,68,68,0.26); border-color: rgba(239,68,68,0.6); }
+
         @media (max-width: 640px) {
             .minimap-btn { width: 84px; height: 84px; }
             .st-meta { display: none; }
@@ -306,6 +349,9 @@
             <span class="st-meta" id="mode-badge">Auto Tur</span>
             <span id="fps-badge">-- FPS</span>
         </div>
+        <button id="audio-quick" class="icon-btn glass" type="button" aria-label="Suara" title="Suara Kota & Hujan">
+            <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
     </div>
 
     <!-- Top-Right Circular Moon Minimap (Image 1 Style) -->
@@ -341,6 +387,24 @@
     <div class="st" id="Rt" style="right:16px"><i></i></div>
     <div id="osd" class="glass"></div>
 
+    <!-- Drive Mode HUD (shown only when driving) -->
+    <div id="drive-hud" class="glass">
+        <div class="drv-spd"><span id="drive-speed">0</span><small>km/j</small></div>
+        <div class="drv-group">
+            <button class="drv-btn" id="drv-left" type="button" aria-label="Belok kiri"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="drv-btn" id="drv-right" type="button" aria-label="Belok kanan"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+            <button class="drv-btn drv-btn-gas" id="drv-gas" type="button">GAS</button>
+            <button class="drv-btn drv-btn-brk" id="drv-brk" type="button">REM</button>
+        </div>
+        <div class="drv-group">
+            <button class="drv-btn" id="drv-sl" type="button">Sein L</button>
+            <button class="drv-btn" id="drv-sr" type="button">Sein R</button>
+            <button class="drv-btn" id="drv-lmp" type="button">Lampu</button>
+            <button class="drv-btn" id="drv-hrn" type="button">Klakson</button>
+            <button class="drv-btn" id="drv-exit" type="button">Keluar</button>
+        </div>
+    </div>
+
     <!-- Collapsible Big Control Center Card (Image 2 Style) -->
     <div id="control-card" role="dialog" aria-label="Control Center">
         <div class="cc-head">
@@ -351,16 +415,40 @@
             <div class="cc-section">
                 <div class="cc-label">Mode Kamera</div>
                 <div class="cc-btns">
-                    <button id="wk" class="cc-btn">🚶 Jalan bebas</button>
-                    <button id="dr" class="cc-btn">🚁 Drone</button>
-                    <button id="top" class="cc-btn">🗺 Tampak atas</button>
+                    <button id="wk" class="cc-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M9 21l2-6-2-3 4-3 3 3 2 1"/><path d="M15 21l-1-6"/></svg><span>Jalan bebas</span></button>
+                    <button id="dr" class="cc-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 8l8 8M16 8l-8 8"/></svg><span>Drone</span></button>
+                    <button id="top" class="cc-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg><span>Tampak atas</span></button>
                 </div>
             </div>
             <div class="cc-section">
                 <div class="cc-label">Suasana & Cuaca</div>
                 <div class="cc-btns">
-                    <button id="dk" class="cc-btn">🌙 Sore</button>
-                    <button id="hj" class="cc-btn">🌧 Hujan</button>
+                    <button id="dk" class="cc-btn" style="display:none;">Sore</button>
+                    <button class="cc-btn is-active" data-tod="0"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span>Siang</span></button>
+                    <button class="cc-btn" data-tod="1"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/></svg><span>Sore</span></button>
+                    <button class="cc-btn" data-tod="2"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Malam</span></button>
+                    <button id="hj" class="cc-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/><line x1="8" y1="19" x2="8" y2="21"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="16" y1="19" x2="16" y2="21"/></svg><span>Hujan</span></button>
+                </div>
+            </div>
+            <div class="cc-section">
+                <div class="cc-label">Mode Mengemudi</div>
+                <div class="cc-btns">
+                    <button class="cc-btn" data-drive="suroboyo">Suroboyo Bus</button>
+                    <button class="cc-btn" data-drive="angkot">Angkot</button>
+                    <button class="cc-btn" data-drive="granmax">GranMax</button>
+                    <button class="cc-btn" data-drive="polisi">Patroli PJR</button>
+                    <button class="cc-btn" data-drive="airev">AirEV</button>
+                    <button class="cc-btn" data-drive="bus">Bus</button>
+                    <button class="cc-btn" data-drive="truk">Truk</button>
+                </div>
+            </div>
+            <div class="cc-section">
+                <div class="cc-label">Kualitas & Audio</div>
+                <div class="cc-btns">
+                    <button class="cc-btn" data-q="perf">Performa</button>
+                    <button class="cc-btn is-active" data-q="balanced">Seimbang</button>
+                    <button class="cc-btn" data-q="ultra">Ultra</button>
+                    <button id="audio-btn" class="cc-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span>Suara: Mati</span></button>
                 </div>
             </div>
             <div class="cc-section">
@@ -383,17 +471,34 @@
 
     <!-- Floating Slim Bottom Dock -->
     <div id="ui" class="bottom-dock glass">
-        <button id="au" class="dock-play" type="button">⏸ Jeda</button>
+        <button id="au" class="dock-play" type="button"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Jeda</span></button>
         <div class="dock-range">
             <input id="s" type="range" min="0" max="1" step=".001" value="0" aria-label="Posisi sepanjang Jalan Tunjungan">
         </div>
-        <button id="cc-toggle" class="dock-ctrl-toggle" type="button">☰ Kontrol</button>
+        <button id="cc-toggle" class="dock-ctrl-toggle" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Kontrol</span></button>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
     <script src="/game/tunjungan-claude-engine.js?v={{ @filemtime(public_path('game/tunjungan-claude-engine.js')) ?: '1' }}"></script>
     <script>
         (() => {
+            // SVG icon helpers (zero emojis!)
+            const ICONS = {
+                play: '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+                pause: '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+                rain: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/><line x1="8" y1="19" x2="8" y2="21"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="16" y1="19" x2="16" y2="21"/></svg>',
+                sun: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+                sliders: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+                close: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+                volOn: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+                volOff: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+            };
+            window.__SV_SET_LABEL__ = (id, label, iconKey) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = (ICONS[iconKey] || '') + '<span>' + label + '</span>';
+            };
+
             // 1. Toggle Control Center Card
             const card = document.getElementById('control-card');
             const toggle = document.getElementById('cc-toggle');
@@ -401,7 +506,7 @@
             const setCard = (open) => {
                 card.classList.toggle('open', open);
                 toggle.classList.toggle('open', open);
-                toggle.textContent = open ? '× Tutup' : '☰ Kontrol';
+                toggle.innerHTML = open ? (ICONS.close + '<span>Tutup</span>') : (ICONS.sliders + '<span>Kontrol</span>');
             };
             toggle.addEventListener('click', () => setCard(!card.classList.contains('open')));
             ccClose.addEventListener('click', () => setCard(false));
@@ -550,6 +655,74 @@
                     openMap(false);
                 });
             });
+
+            // 4. Hook up Time of Day (Siang / Sore / Malam), Drive Mode, Audio & Quality Presets
+            window.__SV_TOD_UI__ = (t) => {
+                document.querySelectorAll('[data-tod]').forEach((b) => {
+                    b.classList.toggle('is-active', Number(b.dataset.tod) === t);
+                });
+            };
+            document.querySelectorAll('[data-tod]').forEach((b) => {
+                b.addEventListener('click', () => window.__SV_MAP__?.setTod(Number(b.dataset.tod)));
+            });
+
+            window.__SV_Q_UI__ = (q) => {
+                document.querySelectorAll('[data-q]').forEach((b) => {
+                    b.classList.toggle('is-active', b.dataset.q === q);
+                });
+            };
+            document.querySelectorAll('[data-q]').forEach((b) => {
+                b.addEventListener('click', () => window.__SV_MAP__?.setQuality(b.dataset.q));
+            });
+
+            const audioQuick = document.getElementById('audio-quick');
+            const audioBtn = document.getElementById('audio-btn');
+            const doAudioToggle = () => {
+                if (!window.__SV_MAP__) return;
+                const muted = window.__SV_MAP__.toggleAudio();
+                if (audioQuick) audioQuick.innerHTML = muted ? ICONS.volOff : ICONS.volOn;
+                if (audioBtn) {
+                    audioBtn.innerHTML = (muted ? ICONS.volOff : ICONS.volOn) + '<span>' + (muted ? 'Suara: Mati' : 'Suara: Nyala') + '</span>';
+                    audioBtn.classList.toggle('is-active', !muted);
+                }
+            };
+            audioQuick?.addEventListener('click', doAudioToggle);
+            audioBtn?.addEventListener('click', doAudioToggle);
+
+            const driveHud = document.getElementById('drive-hud');
+            window.__SV_DRIVE_UI__ = (on, type) => {
+                driveHud?.classList.toggle('open', !!on);
+                document.querySelectorAll('[data-drive]').forEach((b) => {
+                    b.classList.toggle('is-active', !!on && b.dataset.drive === type);
+                });
+                const hrn = document.getElementById('drv-hrn');
+                if (hrn) hrn.textContent = type === 'polisi' ? 'Sirine' : 'Klakson';
+            };
+            document.querySelectorAll('[data-drive]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    window.__SV_MAP__?.setDrive(true, b.dataset.drive);
+                    setCard(false);
+                });
+            });
+            document.getElementById('drv-exit')?.addEventListener('click', () => window.__SV_MAP__?.setDrive(false));
+            document.getElementById('drv-sl')?.addEventListener('click', () => window.__SV_MAP__?.toggleSein(-1));
+            document.getElementById('drv-sr')?.addEventListener('click', () => window.__SV_MAP__?.toggleSein(1));
+            document.getElementById('drv-lmp')?.addEventListener('click', () => window.__SV_MAP__?.toggleLights());
+            document.getElementById('drv-hrn')?.addEventListener('click', () => window.__SV_MAP__?.horn());
+            const bindHold = (id, key) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const on = () => window.__SV_MAP__?.setDriveInput(key, 1);
+                const off = () => window.__SV_MAP__?.setDriveInput(key, 0);
+                el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); on(); });
+                el.addEventListener('pointerup', off);
+                el.addEventListener('pointercancel', off);
+                el.addEventListener('pointerleave', off);
+            };
+            bindHold('drv-left', 'left');
+            bindHold('drv-right', 'right');
+            bindHold('drv-gas', 'gas');
+            bindHold('drv-brk', 'brake');
 
             // Smooth lightweight minimap & fullmap loop (~15fps so it costs virtually 0% CPU!)
             setInterval(() => {

@@ -322,21 +322,25 @@
             for (const [x, z] of D.tiang) box(x, 2.6, z, 1, 5.2, 1, 0x9e3448)
         }
         // ---------- langit: matahari + awan volumetrik ----------
-        const SD = new T.Vector3(Math.cos(A.H.az) * .82, .57, Math.sin(A.H.az) * .82).normalize(), U = { fogC: { value: S.fog.color }, hj: { value: 0 }, gelap: { value: 1 }, env: { value: HDR }, t: { value: 0 }, dk: { value: 0 }, sd: { value: SD }, skipCloud: { value: 0 } };
+        const SD = new T.Vector3(Math.cos(A.H.az) * .82, .57, Math.sin(A.H.az) * .82).normalize(), U = { fogC: { value: S.fog.color }, hj: { value: 0 }, gelap: { value: 1 }, env: { value: HDR }, t: { value: 0 }, dk: { value: 0 }, ml: { value: 0 }, sd: { value: SD }, skipCloud: { value: 0 } };
         const sky = mesh(new T.SphereGeometry(1500, 32, 20), new T.ShaderMaterial({
             side: T.BackSide, depthWrite: false, uniforms: U, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-            fragmentShader: `uniform float t,dk,gelap,hj,skipCloud;uniform vec3 fogC;uniform vec3 sd;uniform sampler2D env;varying vec3 d;
+            fragmentShader: `uniform float t,dk,ml,gelap,hj,skipCloud;uniform vec3 fogC;uniform vec3 sd;uniform sampler2D env;varying vec3 d;
 float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float n(vec3 p){vec3 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float q(vec3 p){p.x+=t*.015;float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p*1.5);p*=2.2;a*=.5;}return smoothstep(.43,.68,v)*smoothstep(1.,1.12,p.y/51.5)*smoothstep(1.9,1.4,p.y/51.5);}
 void main(){vec3 r=normalize(d);float y=max(r.y,0.),s=max(dot(r,sd),0.);
-vec3 ph=texture2D(env,vec2(atan(r.z,r.x)*.15915+.5,asin(max(r.y,.005))*.31831+.5)).rgb;vec3 c=mix(ph,mix(vec3(.96,.6,.38),vec3(.22,.28,.5),pow(y,.4)),dk);
-c+=vec3(1.,.85,.55)*(pow(s,12.)*.25+pow(s,300.)*.8)+vec3(3.)*smoothstep(.9990,.9995,s);
+vec3 ph=texture2D(env,vec2(atan(r.z,r.x)*.15915+.5,asin(max(r.y,.005))*.31831+.5)).rgb;
+vec3 c=mix(ph,mix(vec3(.96,.6,.38),vec3(.22,.28,.5),pow(y,.4)),dk);
+vec3 nightSky=mix(vec3(.04,.07,.14),vec3(.01,.02,.05),pow(y,.5));
+float starCell=h(floor(r*260.));float stars=step(.9965,starCell)*smoothstep(.08,.35,y)*(.6+.4*sin(t*2.+starCell*60.));
+c=mix(c,nightSky+vec3(stars),ml);
+c+=mix(vec3(1.,.85,.55),vec3(.78,.86,1.),ml)*(pow(s,12.)*.25*(1.-ml*.6)+pow(s,300.)*.8)+vec3(mix(3.,2.2,ml))*smoothstep(.9990,.9995,s);
 float k=1.;vec3 acc=vec3(0.);if(skipCloud<.5&&r.y>.03){float dt=.9/r.y/10.;for(int i=0;i<10;i++){vec3 p=r*(1./r.y+dt*(float(i)+.5));float m=q(p);if(m>.01){float l=exp(-q(p+sd*.18)*2.4),a=1.-exp(-m*dt*8.);
 vec3 w=mix(mix(vec3(.64,.69,.76),vec3(1.05,1.03,1.),l),mix(vec3(.35,.27,.38),vec3(1.,.62,.42),l),dk);acc+=k*a*w;k*=1.-a;}}}
 gl_FragColor=vec4(mix(c,c*k+acc,smoothstep(.03,.18,r.y))*gelap,1.);vec3 f=gl_FragColor.rgb;f=mix(f,vec3(dot(f,vec3(.3,.6,.1)))*vec3(.62,.66,.72),hj);gl_FragColor.rgb=mix(fogC,f,smoothstep(0.,.16,r.y));}`})); sky.castShadow = false;
         // ---------- ambient occlusion ----------
-        const sz = R.getDrawingBufferSize(new T.Vector2()), rt = new T.WebGLRenderTarget(sz.x, sz.y, { samples: 4, type: T.HalfFloatType, depthTexture: new T.DepthTexture(sz.x, sz.y, T.UnsignedIntType) });
+        const sz = R.getDrawingBufferSize(new T.Vector2()), rt = new T.WebGLRenderTarget(sz.x, sz.y, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(sz.x, sz.y, T.UnsignedIntType) });
         const AO = new T.ShaderMaterial({
             uniforms: { c: { value: rt.texture }, z: { value: rt.depthTexture }, px: { value: new T.Vector2(1 / sz.x, 1 / sz.y) }, skala: { value: 1 }, on: { value: 1 } }, depthTest: false, depthWrite: false,
             vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -384,12 +388,99 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
             U.skipCloud.value = 0;
             RF.refl.value = RRT.texture; rain.visible = ada; potong.constant = 1e6; sky.position.copy(cam.position)
         }
-        function cuaca() {
-            U.hj.value = +hujan; RF.wet.value = +hujan; rain.visible = hujan; S.fog.color.set(dk ? (hujan ? 0x5d5a66 : 0xc99a86) : (hujan ? 0x9aa6b0 : 0xc3d0da));
-            sun.intensity = (dk ? .3 : .65) * (hujan ? .35 : 1); hemi.intensity = dk ? .22 : .32; const lampsOn = dk || hujan; if (lampsOn) LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk ? 7.5 : 4.2); else LAMPU.color.setRGB(.88, .87, .84); _carLights.forEach(c => { c.material = lampsOn ? c.userData.nyala : c.userData.mati; }); _glowPools.forEach(gp => { gp.visible = lampsOn; }); U.gelap.value = dk ? .65 : 1;
-            MATS.forEach(m => { if (m.userData.r === undefined) m.userData.r = m.roughness; m.roughness = m.userData.r * (hujan ? .6 : 1) })
+        let tod = 0; // 0 = Siang, 1 = Sore, 2 = Malam
+        let manualLights = false;
+        let _audioRainGain = null, _audioCityGain = null, _audioCtx = null, _audioMuted = true;
+        function ensureAudio() {
+            if (_audioCtx) { if (_audioCtx.state === 'suspended') _audioCtx.resume(); return; }
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                _audioCtx = new AC();
+                // Procedural filtered noise buffer (city rumble + rain)
+                const len = _audioCtx.sampleRate * 2;
+                const buf = _audioCtx.createBuffer(1, len, _audioCtx.sampleRate);
+                const data = buf.getChannelData(0);
+                let lastOut = 0;
+                for (let i = 0; i < len; i++) {
+                    const white = Math.random() * 2 - 1;
+                    lastOut = (lastOut + (0.04 * white)) / 1.04;
+                    data[i] = lastOut * 3.0;
+                }
+                const citySrc = _audioCtx.createBufferSource(); citySrc.buffer = buf; citySrc.loop = true;
+                const cityFilter = _audioCtx.createBiquadFilter(); cityFilter.type = 'lowpass'; cityFilter.frequency.value = 180;
+                _audioCityGain = _audioCtx.createGain(); _audioCityGain.gain.value = 0;
+                citySrc.connect(cityFilter).connect(_audioCityGain).connect(_audioCtx.destination);
+                citySrc.start();
+
+                const rbuf = _audioCtx.createBuffer(1, len, _audioCtx.sampleRate);
+                const rdata = rbuf.getChannelData(0);
+                for (let i = 0; i < len; i++) rdata[i] = Math.random() * 2 - 1;
+                const rainSrc = _audioCtx.createBufferSource(); rainSrc.buffer = rbuf; rainSrc.loop = true;
+                const rainFilter = _audioCtx.createBiquadFilter(); rainFilter.type = 'bandpass'; rainFilter.frequency.value = 1600; rainFilter.Q.value = 0.55;
+                _audioRainGain = _audioCtx.createGain(); _audioRainGain.gain.value = 0;
+                rainSrc.connect(rainFilter).connect(_audioRainGain).connect(_audioCtx.destination);
+                rainSrc.start();
+            } catch (e) { console.warn('Web Audio unavailable:', e); }
         }
-        document.getElementById('hj').onclick = e => { hujan = !hujan; e.target.textContent = hujan ? '☀️ Reda' : '🌧 Hujan'; cuaca() };
+        function updateAudio() {
+            if (!_audioCtx || !_audioCityGain || !_audioRainGain) return;
+            const now = _audioCtx.currentTime;
+            _audioCityGain.gain.setTargetAtTime(_audioMuted ? 0 : 0.09, now, 0.25);
+            _audioRainGain.gain.setTargetAtTime((_audioMuted || !hujan) ? 0 : 0.14, now, 0.25);
+        }
+        function playHorn(isSiren) {
+            ensureAudio();
+            if (!_audioCtx || _audioMuted) return;
+            const now = _audioCtx.currentTime;
+            if (isSiren) {
+                const osc = _audioCtx.createOscillator(), g = _audioCtx.createGain();
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(660, now); osc.frequency.linearRampToValueAtTime(980, now + 0.35); osc.frequency.linearRampToValueAtTime(660, now + 0.7);
+                g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+                osc.connect(g).connect(_audioCtx.destination); osc.start(now); osc.stop(now + 0.78);
+            } else {
+                for (const freq of [392, 494]) {
+                    const osc = _audioCtx.createOscillator(), g = _audioCtx.createGain();
+                    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
+                    g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    const lp = _audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+                    osc.connect(lp).connect(g).connect(_audioCtx.destination); osc.start(now); osc.stop(now + 0.35);
+                }
+            }
+        }
+        function cuaca() {
+            const isSore = tod === 1, isMalam = tod === 2;
+            dk = isSore || isMalam;
+            U.dk.value = isSore ? 1 : 0;
+            U.ml.value = isMalam ? 1 : 0;
+            U.hj.value = +hujan;
+            RF.wet.value = hujan ? 1 : (isMalam ? 0.25 : 0);
+            rain.visible = hujan;
+            const fogHex = isMalam ? (hujan ? 0x101822 : 0x0b1320) : isSore ? (hujan ? 0x5d5a66 : 0xc99a86) : (hujan ? 0x9aa6b0 : 0xc3d0da);
+            S.fog.color.set(fogHex);
+            sun.color.set(isMalam ? 0x6f8fc9 : isSore ? 0xff9a55 : 0xfff0d8);
+            sun.intensity = (isMalam ? 0.16 : isSore ? 0.32 : 0.65) * (hujan ? 0.45 : 1);
+            hemi.intensity = isMalam ? 0.12 : isSore ? 0.22 : 0.32;
+            const lampsOn = isSore || isMalam || hujan || manualLights;
+            if (lampsOn) LAMPU.color.setRGB(1, .82, .5).multiplyScalar(isMalam ? 10.5 : isSore ? 7.5 : 4.2);
+            else LAMPU.color.setRGB(.88, .87, .84);
+            _carLights.forEach(c => { c.material = lampsOn ? c.userData.nyala : c.userData.mati; });
+            _glowPools.forEach(gp => { gp.visible = lampsOn; });
+            if (playerLights.length) playerLights.forEach(c => { c.material = lampsOn ? c.userData.nyala : c.userData.mati; });
+            if (playerPools.length) playerPools.forEach(gp => { gp.visible = lampsOn; });
+            U.gelap.value = isMalam ? 0.92 : isSore ? 0.65 : 1;
+            MATS.forEach(m => {
+                if (m.userData.r === undefined) m.userData.r = m.roughness;
+                m.roughness = m.userData.r * (hujan ? 0.55 : isMalam ? 0.78 : 1);
+                m.envMapIntensity = (m === LM ? 0.6 : 0.65) * (isMalam ? 0.28 : isSore ? 0.5 : 1);
+                if (m.emissive && !m.userData.noGlow) {
+                    if (isMalam) { m.emissive.setHex(0x1f1910); m.emissiveIntensity = 0.22; }
+                    else { m.emissive.setHex(0x000000); m.emissiveIntensity = 0; }
+                }
+            });
+            updateAudio();
+            window.__SV_TOD_UI__?.(tod);
+        }
+        document.getElementById('hj').onclick = e => { hujan = !hujan; window.__SV_SET_LABEL__?.('hj', hujan ? 'Reda' : 'Hujan', hujan ? 'sun' : 'rain'); cuaca() };
         document.getElementById('pt').onclick = e => { pantul = !pantul; RF.refl.value = pantul ? RRT.texture : null; e.target.textContent = 'Pantulan: ' + (pantul ? 'nyala' : 'mati') };
         // ---------- kamera ----------
         let drone = false, kaki = false, hd = 0; const P = new T.Vector3(), V = new T.Vector3(), key = {}, st = { L: [0, 0], Rt: [0, 0] };
@@ -404,8 +495,8 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
         const tabrak = (x, z) => TEMBOK.some(p => dalam(x, z, p)) || dseg([x, z], KC, GA, 24) < 5 || dseg([x, z], GB, GU, 40) < 4.5 || Math.hypot(x - KC[0], z - KC[1]) < 7;
         function setKaki(v) { if (v) { stop(); top_ = false; const q = at(d); kaki = true; drone = true; P.set(q.p.x + q.v.z * 8, 1.7, q.p.z - q.v.x * 8); hd = Math.atan2(q.v.x, q.v.z); V.set(0, 0, 0); pit = 0; for (const i of ['L', 'Rt', 'osd']) document.getElementById(i).style.display = 'block'; document.getElementById('wk').textContent = 'Keluar jalan kaki' } else setDrone(false) }
         function setDrone(v) {
-            if (kaki) { kaki = false; drone = false; document.getElementById('wk').textContent = '🚶 Jalan bebas'; if (!v) { for (const i of ['L', 'Rt', 'osd']) document.getElementById(i).style.display = 'none'; yaw = 0; pit = .07 } } if (v && !drone) { P.copy(cam.position); P.y = Math.max(P.y, 14); const f = cam.getWorldDirection(new T.Vector3()); hd = Math.atan2(f.x, f.z); V.set(0, 0, 0); pit = -.25 }
-            if (!v && drone) { yaw = 0; pit = .07 } drone = v; for (const i of ['L', 'Rt', 'osd']) document.getElementById(i).style.display = v ? 'block' : 'none'; document.getElementById('dr').textContent = v ? '🚶 Keluar drone' : '🚁 Drone'
+            if (kaki) { kaki = false; drone = false; document.getElementById('wk').textContent = 'Jalan bebas'; if (!v) { for (const i of ['L', 'Rt', 'osd']) document.getElementById(i).style.display = 'none'; yaw = 0; pit = .07 } } if (v && !drone) { P.copy(cam.position); P.y = Math.max(P.y, 14); const f = cam.getWorldDirection(new T.Vector3()); hd = Math.atan2(f.x, f.z); V.set(0, 0, 0); pit = -.25 }
+            if (!v && drone) { yaw = 0; pit = .07 } drone = v; for (const i of ['L', 'Rt', 'osd']) document.getElementById(i).style.display = v ? 'block' : 'none'; document.getElementById('dr').textContent = v ? 'Keluar drone' : 'Drone'
         }
         function terbang(dt) {
             const g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(x => x), ax = i => g && Math.abs(g.axes[i] || 0) > .12 ? g.axes[i] : 0, c = v => Math.max(-1, Math.min(1, v)), k = (a, b) => (key[a] ? 1 : 0) - (key[b] ? 1 : 0);
@@ -423,17 +514,117 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
             document.getElementById('osd').textContent = `Tinggi ${P.y.toFixed(0)} m\nLaju ${(Math.hypot(V.x, V.z) * 3.6).toFixed(0)} km/jam\nKiri: naik/turun, putar\nKanan: maju/mundur, geser`
         }
         const $ = i => document.getElementById(i); let d = 0, auto = true, top_ = false, yaw = 0, pit = .07, drag, last = 0, dk = false, zoom = 450;
-        const stop = () => { setDrone(false); auto = false; $('au').textContent = '▶ Jalan' };
+        const stop = () => { setDrone(false); if (driveMode) setDriveMode(false); auto = false; window.__SV_SET_LABEL__?.('au', 'Jalan', 'play') };
         $('wk').onclick = () => setKaki(!kaki);
         $('dr').onclick = () => { const v = !drone || kaki; stop(); top_ = false; setDrone(v) };
-        $('au').onclick = () => { setDrone(false); auto = !auto; top_ = false; $('au').textContent = auto ? '⏸ Jeda' : '▶ Jalan' };
+        $('au').onclick = () => { setDrone(false); auto = !auto; top_ = false; window.__SV_SET_LABEL__?.('au', auto ? 'Jeda' : 'Jalan', auto ? 'pause' : 'play') };
         $('s').oninput = e => { stop(); top_ = false; d = e.target.value * TOT };
         document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
             stop(); top_ = false; const t = b.dataset.p.split(',').map(Number); let m = 0, best = 1e9; for (let i = 0; i < TOT; i += 2) { const p = at(i).p, k = Math.hypot(p.x - t[0], p.z - t[1]); if (k < best) { best = k; m = i } }
             d = Math.max(0, m - 32); const { p, v } = at(d); let a = Math.atan2(t[0] - p.x, t[1] - p.z) - Math.atan2(v.x, v.z); yaw = Math.atan2(Math.sin(a), Math.cos(a)); pit = .14
         });
         $('top').onclick = () => { top_ = !top_; stop() };
-        $('dk').onclick = e => { dk = !dk; U.dk.value = +dk; e.target.textContent = dk ? '☀️ Siang' : '🌙 Sore'; sun.color.set(dk ? 0xff9a55 : 0xfff0d8); hemi.intensity = dk ? .22 : .32; sun.intensity = dk ? .3 : .65; if (dk || hujan) LAMPU.color.setRGB(1, .82, .5).multiplyScalar(dk ? 7.5 : 4.2); else LAMPU.color.setRGB(.88, .87, .84); U.gelap.value = dk ? .65 : 1; MATS.forEach(m => m.envMapIntensity = (m === LM ? .6 : .65) * (dk ? .5 : 1)); cuaca() };
+        
+        // ---------- Mode Mengemudi (Drive Mode) ----------
+        let driveMode = false, driveVehicleType = 'suroboyo';
+        let playerCar = null, playerRoda = [], playerLights = [], playerPools = [], playerBlink = [];
+        let carPos = new T.Vector3(), carHeading = 0, carSpeed = 0, playerSein = 0; // -1=L, 0=off, 1=R
+        const driveInput = { gas: 0, brake: 0, left: 0, right: 0 };
+        function spawnPlayerCar(type) {
+            if (playerCar) { S.remove(playerCar); playerCar = null; }
+            driveVehicleType = model[type] ? type : 'suroboyo';
+            playerCar = model[driveVehicleType].clone();
+            playerRoda = playerCar.children.filter(c => c.name.startsWith('Wheel'));
+            playerLights = []; playerPools = [];
+            playerCar.children.forEach(c => { if (c.userData && c.userData.lamp) playerLights.push(c); });
+            playerBlink = playerCar.children.filter(c => c.userData && c.userData.k);
+            const isBig = driveVehicleType === 'bus' || driveVehicleType === 'truk';
+            const hp = new T.Mesh(new T.PlaneGeometry(isBig ? 4.8 : 3.5, isBig ? 11.5 : 8.2), _headPoolMat);
+            hp.rotation.x = -PI / 2; hp.position.set(0, 0.14, isBig ? 8.2 : 5.0); playerCar.add(hp); playerPools.push(hp);
+            const tp = new T.Mesh(new T.PlaneGeometry(isBig ? 4.0 : 2.8, isBig ? 4.0 : 3.0), _tailPoolMat);
+            tp.rotation.x = -PI / 2; tp.position.set(0, 0.13, isBig ? -6.2 : -3.5); playerCar.add(tp); playerPools.push(tp);
+            S.add(playerCar);
+            cuaca();
+        }
+        function setDriveMode(on, type) {
+            if (on) {
+                stop(); top_ = false; kaki = false; drone = false;
+                for (const i of ['L', 'Rt', 'osd']) document.getElementById(i).style.display = 'none';
+                document.getElementById('wk').textContent = 'Jalan bebas';
+                document.getElementById('dr').textContent = 'Drone';
+                if (!playerCar || (type && type !== driveVehicleType)) spawnPlayerCar(type || driveVehicleType);
+                const q = at(d);
+                carPos.set(q.p.x + q.v.z * 0.4, 0.06, q.p.z - q.v.x * 0.4);
+                carHeading = Math.atan2(q.v.x, q.v.z);
+                carSpeed = 0; yaw = 0; pit = 0.08;
+                driveMode = true;
+                playerCar.visible = true;
+            } else {
+                driveMode = false;
+                if (playerCar) playerCar.visible = false;
+            }
+            window.__SV_DRIVE_UI__?.(driveMode, driveVehicleType);
+        }
+        function updateDrive(dt) {
+            const throttle = Math.max(driveInput.gas, key.KeyW || key.ArrowUp ? 1 : 0);
+            const braking = Math.max(driveInput.brake, key.KeyS || key.ArrowDown ? 1 : 0);
+            const steer = (driveInput.left || key.KeyA || key.ArrowLeft ? 1 : 0) - (driveInput.right || key.KeyD || key.ArrowRight ? 1 : 0);
+            const maxSpd = driveVehicleType === 'bus' || driveVehicleType === 'truk' ? 14 : 20;
+            if (throttle) carSpeed += 9.5 * dt;
+            else if (braking) carSpeed -= (carSpeed > 0.5 ? 16 : 6.5) * dt;
+            else carSpeed *= Math.exp(-dt * 2.2);
+            carSpeed = Math.max(-6, Math.min(maxSpd, carSpeed));
+            if (Math.abs(carSpeed) > 0.2) {
+                carHeading += steer * 1.45 * dt * (carSpeed > 0 ? 1 : -1);
+            }
+            const nx = carPos.x + Math.sin(carHeading) * carSpeed * dt;
+            const nz = carPos.z + Math.cos(carHeading) * carSpeed * dt;
+            if (!tabrak(nx, carPos.z)) carPos.x = nx; else carSpeed *= -0.2;
+            if (!tabrak(carPos.x, nz)) carPos.z = nz; else carSpeed *= -0.2;
+            playerCar.position.copy(carPos);
+            playerCar.rotation.y = carHeading;
+            const rWheel = R_RODA[driveVehicleType] || 0.32;
+            playerRoda.forEach(w => { w.rotation.x += carSpeed * dt / rWheel; });
+            const kedip = ((waktu * 1.6) % 1) < 0.5, putar = ((waktu * 4) % 1) < 0.5;
+            playerBlink.forEach(m => {
+                const t = m.userData.k;
+                const on = t.startsWith('rot') ? ((tod > 0 || hujan || manualLights) && (t === 'rotL') === putar) : (kedip && ((playerSein < 0 && t.endsWith('L')) || (playerSein > 0 && t.endsWith('R'))));
+                m.material = on ? m.userData.nyala : m.userData.mati;
+            });
+            // Smooth chase camera behind player car
+            const camAng = carHeading + yaw;
+            const distBack = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 13.5 : 8.5;
+            const hCam = (driveVehicleType === 'bus' || driveVehicleType === 'truk') ? 4.8 : 3.2;
+            const tx = carPos.x - Math.sin(camAng) * distBack;
+            const tz = carPos.z - Math.cos(camAng) * distBack;
+            cam.position.lerp(new T.Vector3(tx, hCam + Math.max(0, pit * 3), tz), Math.min(1, dt * 6));
+            cam.lookAt(carPos.x + Math.sin(carHeading) * 5, 1.5 + pit, carPos.z + Math.cos(carHeading) * 5);
+            const spdEl = document.getElementById('drive-speed');
+            if (spdEl) spdEl.textContent = Math.round(Math.abs(carSpeed) * 3.6);
+        }
+        addEventListener('keydown', e => {
+            if (e.code === 'KeyQ') playerSein = playerSein === -1 ? 0 : -1;
+            if (e.code === 'KeyE') playerSein = playerSein === 1 ? 0 : 1;
+            if (e.code === 'KeyL') { manualLights = !manualLights; cuaca(); }
+            if (e.code === 'KeyH') playHorn(driveVehicleType === 'polisi');
+        });
+        // Quality preset switcher
+        let qualityMode = 'balanced';
+        function setQuality(mode) {
+            qualityMode = mode;
+            if (mode === 'perf') {
+                R.setPixelRatio(0.85); AO.uniforms.on.value = 0; pantul = false; RF.refl.value = null; sun.castShadow = false;
+            } else if (mode === 'ultra') {
+                R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); AO.uniforms.on.value = 1; pantul = true; RF.refl.value = RRT.texture; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+            } else {
+                R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.0)); AO.uniforms.on.value = 1; pantul = true; RF.refl.value = RRT.texture; sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+            }
+            R.setSize(innerWidth, innerHeight);
+            R.getDrawingBufferSize(sz); rt.setSize(sz.x, sz.y); B1.setSize(sz.x >> 2, sz.y >> 2); RRT.setSize(sz.x >> 1, sz.y >> 1); B2.setSize(sz.x >> 2, sz.y >> 2); AO.uniforms.px.value.set(1 / sz.x, 1 / sz.y);
+            R.shadowMap.needsUpdate = true;
+            window.__SV_Q_UI__?.(mode);
+        }
+        $('dk').onclick = () => { tod = (tod + 1) % 3; cuaca(); };
         const C = R.domElement; C.onpointerdown = e => { drag = [e.clientX, e.clientY]; C.setPointerCapture(e.pointerId) }; C.onpointerup = () => drag = null;
         C.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (drone) hd -= dx * .005; else yaw -= dx * .005; pit = Math.max(drone ? -2.5 : -.4, Math.min(1, pit - dy * .003)); drag = [e.clientX, e.clientY] };
         C.onwheel = e => { if (top_) zoom = Math.max(80, Math.min(900, zoom + e.deltaY * .4)); else { stop(); d = Math.max(0, Math.min(TOT, d - e.deltaY * .08)) } };
@@ -443,7 +634,8 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
             if (!window._fpsAcc) { window._fpsAcc = 0; window._fpsCnt = 0; window._fpsEl = document.getElementById('fps-badge'); }
             if (rawDt > 0 && rawDt < 500) { window._fpsAcc += rawDt; window._fpsCnt++; if (window._fpsAcc >= 500) { if (window._fpsEl) window._fpsEl.textContent = Math.round(window._fpsCnt * 1000 / window._fpsAcc) + ' FPS'; window._fpsAcc = 0; window._fpsCnt = 0; } } jalankan(dt); if (auto) { d = (d + dt * 8) % TOT; yaw *= .97 } $('s').value = d / TOT;
             const { p, v } = at(d), a = Math.atan2(v.x, v.z) + yaw; S.fog.near = top_ ? 2000 : hujan ? 18 : 35; S.fog.far = top_ ? 5000 : hujan ? 260 : 430;
-            if (drone) { terbang(dt); cam.position.copy(P); cam.lookAt(P.x + Math.sin(hd), P.y + pit, P.z + Math.cos(hd)); p.set(P.x, 0, P.z); S.fog.near = hujan ? 40 : 90; S.fog.far = hujan ? 420 : 750 }
+            if (driveMode && playerCar) { updateDrive(dt); p.set(carPos.x, 0, carPos.z); }
+            else if (drone) { terbang(dt); cam.position.copy(P); cam.lookAt(P.x + Math.sin(hd), P.y + pit, P.z + Math.cos(hd)); p.set(P.x, 0, P.z); S.fog.near = hujan ? 40 : 90; S.fog.far = hujan ? 420 : 750 }
             else if (top_) { cam.position.set(p.x, zoom, p.z + 1); cam.lookAt(p.x, 0, p.z) } else { cam.position.set(p.x + v.z * 4.2, 3.2, p.z - v.x * 4.2); cam.lookAt(cam.position.x + Math.sin(a), 3.1 + pit, cam.position.z + Math.cos(a)) }
             if (!window._shPos || p.distanceToSquared(window._shPos) > 9 || hujan || dk !== window._shDk) { sun.target.position.copy(p); sun.position.copy(p).addScaledVector(SD, 120); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; window._shPos = p.clone(); window._shDk = dk; } sky.position.copy(cam.position); U.t.value = t / 1000; AO.uniforms.skala.value = sz.y * .6; RF.wt.value = t / 1000; hm.uniforms.pusat.value.copy(cam.position); pantulkan(); R.setRenderTarget(rt); R.render(S, cam); bloom(); R.setRenderTarget(null); R.render(qs, qc)
         });
@@ -466,11 +658,22 @@ col*=1.-min(.3,o/6.*.8)*(1.-smoothstep(150.,400.,D));}col=mix(col,.8+.2*(1.-exp(
                     z: cam.position.z,
                     heading: Math.atan2(f.x, f.z),
                     progress: d / TOT,
-                    mode: kaki ? 'Jalan Bebas' : drone ? 'Drone' : top_ ? 'Tampak Atas' : 'Auto Tur',
+                    mode: driveMode ? ('Mengemudi: ' + driveVehicleType) : kaki ? 'Jalan Bebas' : drone ? 'Drone' : top_ ? 'Tampak Atas' : 'Auto Tur',
+                    tod,
+                    muted: _audioMuted,
+                    quality: qualityMode,
                     dk,
                     hujan,
                 };
             },
+            setTod: (n) => { tod = Math.max(0, Math.min(2, n)); cuaca(); },
+            setDrive: (on, type) => setDriveMode(on, type),
+            setDriveInput: (k, v) => { driveInput[k] = v; },
+            toggleSein: (s) => { playerSein = playerSein === s ? 0 : s; },
+            toggleLights: () => { manualLights = !manualLights; cuaca(); },
+            horn: () => playHorn(driveVehicleType === 'polisi'),
+            toggleAudio: () => { ensureAudio(); _audioMuted = !_audioMuted; updateAudio(); return _audioMuted; },
+            setQuality: (q) => setQuality(q),
             jumpTo: (tx, tz) => {
                 stop(); top_ = false;
                 let m = 0, best = 1e9;
