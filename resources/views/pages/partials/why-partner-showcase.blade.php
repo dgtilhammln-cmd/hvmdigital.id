@@ -45,7 +45,7 @@
         <div class="container mx-auto px-4 lg:px-8 max-w-6xl w-full">
 
             {{-- Centered Section Heading (Standard Black/White Theme) --}}
-            <h2 class="text-2xl sm:text-4xl lg:text-[40px] font-bold tracking-tight text-black dark:text-white text-center mb-8 sm:mb-12 leading-tight">
+            <h2 class="text-xl sm:text-2xl lg:text-[28px] font-bold tracking-tight text-black dark:text-white text-center mb-7 sm:mb-10 leading-snug">
                 {{ $processHeading }}
             </h2>
 
@@ -67,7 +67,7 @@
                               :class="active === {{ $idx }} ? 'bg-black text-white dark:bg-[#9acb03] dark:text-[#075749]' : 'bg-gray-200/80 dark:bg-white/10 text-black/60 dark:text-white/50'">
                             {{ $idx }}
                         </span>
-                        <span class="text-sm sm:text-base lg:text-[19px] xl:text-[20px] leading-snug">
+                        <span class="text-sm sm:text-[15px] lg:text-base leading-snug">
                             {{ $item['title'] }}
                         </span>
                     </button>

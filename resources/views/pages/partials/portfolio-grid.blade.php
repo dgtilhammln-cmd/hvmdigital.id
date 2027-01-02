@@ -33,7 +33,7 @@
         {{-- Header --}}
         <div class="text-center mb-12">
             <span class="inline-block text-black dark:text-[#9acb03] text-xs font-semibold tracking-widest uppercase mb-3">Hasil Nyata</span>
-            <h2 class="text-2xl md:text-3xl font-bold text-black dark:text-white mb-3">
+            <h2 class="text-xl sm:text-2xl md:text-[26px] font-bold text-black dark:text-white mb-2.5 leading-snug">
                 {{ $sectionTitle }}
             </h2>
             <p class="text-black/80 dark:text-gray-400 text-sm font-light max-w-xl mx-auto">

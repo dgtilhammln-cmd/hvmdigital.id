@@ -33,7 +33,7 @@ $waOffice = 'https://wa.me/'.setting('whatsapp','6285179982373').'?text='.urlenc
 
                 {{-- Middle: Minimalist CTA Text --}}
                 <div class="flex-1 text-center lg:text-left px-0 lg:px-4">
-                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-3 tracking-tight">
+                    <h2 class="text-xl sm:text-2xl md:text-[26px] font-bold text-white mb-2.5 tracking-tight leading-snug">
                         Konsultasi Gratis Sekarang
                     </h2>
                     <p class="text-sm md:text-base text-white/90 font-light leading-relaxed max-w-xl mx-auto lg:mx-0">

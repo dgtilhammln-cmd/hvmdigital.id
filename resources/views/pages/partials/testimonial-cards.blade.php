@@ -19,7 +19,7 @@
                             <span>Dipercaya Korporat &amp; UMKM</span>
                         </span>
                     @endif
-                    <h2 class="text-3xl md:text-4xl font-bold text-black dark:text-white">
+                    <h2 class="text-xl sm:text-2xl md:text-[28px] font-bold text-black dark:text-white leading-snug">
                         {{ $heading ?? 'Testimoni 50+ Perusahaan & Klien Kami' }}</h2>
                     <p class="text-black/75 dark:text-gray-400 text-sm font-light mt-2">Telah dipercaya oleh 50+ perusahaan,
                         brand, dan pelaku usaha di Indonesia dengan rating {{ $gRating }} di Google Maps</p>

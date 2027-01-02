@@ -11,7 +11,7 @@
                 <span class="inline-block text-xs sm:text-sm font-semibold text-black dark:text-[#9acb03] mb-2.5 tracking-wide uppercase">
                     Apa yang Kami Tawarkan
                 </span>
-                <h2 class="text-2xl sm:text-3xl lg:text-[2.2rem] xl:text-[2.5rem] font-bold text-black dark:text-white leading-[1.16] tracking-tight">
+                <h2 class="text-xl sm:text-2xl lg:text-[28px] font-bold text-black dark:text-white leading-[1.2] tracking-tight">
                     Strategi Tepat<br>
                     Hasil Nyata<br>
                     Pertumbuhan Terukur
